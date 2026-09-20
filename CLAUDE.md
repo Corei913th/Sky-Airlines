@@ -1,0 +1,89 @@
+# Sky Airlines — Backend API
+
+NestJS 11 API for flight booking (Duffel), users/auth, payments. Single app in `api/`. Language of the
+code, comments, commits and docs is **English**; the maintainer talks to Claude in **French**.
+
+## Commands (run from `api/`)
+
+| Task | Command |
+| :-- | :-- |
+| Dev server | `pnpm start:dev` |
+| Lint (auto-fix) | `pnpm lint` |
+| Format check (as CI) | `pnpm exec prettier --check "src/**/*.ts" "test/**/*.ts"` |
+| Typecheck | `pnpm exec tsc --noEmit` |
+| Unit tests | `pnpm test` (single file: `pnpm test -- user.service`) |
+| E2E tests | `pnpm test:e2e` |
+| Build | `pnpm build` |
+| Prisma | `pnpm exec prisma validate` / `generate` / `migrate dev` |
+
+Before declaring a task done, run the same gate as CI: lint → prettier → tsc → test → build
+(`/pre-pr-check`). Package manager is **pnpm 11.5.2**, Node 22. Never use npm/yarn.
+
+## Architecture
+
+Clean Architecture / DDD per business module. **`api/src/modules/users` is the reference implementation** — copy its
+shape for new modules (`/new-module`).
+
+```
+src/modules/<name>/
+  domain/          entities (private fields + getters, static create/reconstitute), abstract repositories
+  application/     services (use cases), DTO mappers, tests/
+  infrastructure/  persistence/prisma/{repository, mappers}  ← only place that touches Prisma types
+  presentation/    controllers, dto/*.schema.ts (Zod)
+  <name>.module.ts binds abstract repo → Prisma impl via { provide, useClass }
+```
+
+- `src/infrastructure/*` = global technical modules (Prisma, Logger, Redis, Mail, Security, Duffel). Pattern is
+  **abstract class as port + concrete adapter** (`HashingService` → `BcryptHashingService`, `AbstractMailService`, …).
+  Inject the abstract class, never the adapter.
+- `src/config/` = Zod env schema; read config through the static `ENV` object (`@/config/env`).
+- `src/modules/shared/` = `ApiResponse<T>`, `GlobalExceptionFilter`, `@Roles`.
+- DTOs are **Zod schemas** (`z.input`/`z.infer` types), not class-validator classes.
+- Path alias `@/` → `src/`. Domain layer must not import Nest, Prisma clients or infrastructure.
+  (Prisma *enums* like `UserRole` are currently imported in domain; keep that consistent, don't spread further.)
+
+## Conventions (enforced by ESLint — see `api/eslint.config.mjs`)
+
+- No `any`, no unsafe member access/call/assignment, no non-null `!`, no floating promises.
+- `import type` for type-only imports (`consistent-type-imports`), no unused imports; unused args must start with `_`.
+- Prettier: single quotes, semicolons, trailing commas, width 100.
+- JSDoc on every class/public method (existing style). No `console.*`; use `LoggerService`.
+- Tests: Jest, `*.spec.ts` next to code in a `tests/` folder, `Test.createTestingModule` with `useValue` mocks of the
+  abstract repositories. See `users/application/tests/user.service.spec.ts`.
+- Commits: Conventional Commits `type(scope): subject` (`feat(users): …`, `fix(ci): …`). Branches `feature/<name>`,
+  PRs target `main`.
+
+## Domain notes (Prisma schema)
+
+- Money is `Decimal` + `currency`; supplier amounts and `platformFeeAmount`/`customerTotalAmount` are separate.
+- Booking* tables are **immutable snapshots**; live search data lives in `FlightSearch/Offer/Slice/Segment`.
+- Payments: `Payment` → `PaymentAttempt` (idempotencyKey) → `PaymentEvent` (raw webhook audit). Never mutate events.
+- Credentials are separate from `User` (`PasswordCredential`), OAuth in `OAuthAccount`, sessions in `UserSession`,
+  one-time tokens in `AuthToken`.
+- Prisma 7 with `@prisma/adapter-pg` (client built with a `pg` Pool in `PrismaService`). Datasource URL comes from
+  `prisma.config.ts` (ENV), not from `schema.prisma`.
+
+## Known gotchas / in-progress work
+
+- Branch `feature/initialise-user-auth-module`: `modules/auth` is unfinished (not imported in `AppModule`, no
+  controller, `login` returns nothing, `loginSchema` password `refine` is inverted, `HashingService` port lacks `hash`).
+- `main.ts` does not yet register `GlobalExceptionFilter`, Zod validation or Swagger; user routes have no guards.
+- `.lintstagedrc.mjs` calls `pnpm run typecheck` but no such script exists in `package.json`.
+- `api/dist/` is tracked in git although it is a build output; do not edit it, do not commit new changes to it.
+- `infrastructure/duffel/duffle.module.ts` is a typo'd re-export shim; import from `duffel.module`.
+- `JWT_SECRET` has an insecure default in the env schema — must be required in production.
+
+## Safety rules
+
+- Never read, print or commit `.env*` (only `api/.env.example` / root `.env.example` are safe).
+- Never run `prisma migrate reset`, `db push --force-reset` or destructive SQL against a non-test database.
+- Never hard-code secrets, Duffel tokens or JWT secrets. Passwords: hash with `HashingService`, never log them.
+- Do not edit already-applied migrations in `api/prisma/migrations/`; create a new one.
+
+## Project tooling (`.claude/`)
+
+- Rules (loaded by topic): `.claude/rules/`
+- Skills: `/new-module`, `/pre-pr-check`, `/prisma-migrate`, `/commit`, plus Prisma reference skills (`prisma-cli`,
+  `prisma-client-api`, `prisma-database-setup`, `prisma-upgrade-v7`).
+- Subagents: `nest-module-architect`, `auth-security-reviewer`, `test-writer`.
+- Docs: `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/adr/`.
