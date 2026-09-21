@@ -13,17 +13,12 @@ PR that completes them.
 Branch `feature/initialise-user-auth-module`; one PR per phase.
 
 **M1.1 Foundation**
-- [ ] `HashingService` port exposes `hash` **and** `compare`
-- [ ] Fix `loginSchema` (positive password rule, max 72 bytes); add `registerSchema`
-- [ ] Registration: `User` + `PasswordCredential` in one transaction
-- [ ] Ports + Prisma repos: `SessionRepository`, `AuthTokenRepository`, `TokenService` (JWT), `TokenHasher` (HMAC)
-- [ ] `LocalStrategy` + `JwtStrategy`; login → access JWT + rotating refresh cookie (`UserSession`), logout / logout-all
-- [ ] `AuthController`; wire `AuthModule` into `AppModule`
-- [ ] Global `JwtAuthGuard` + `@Public()`, `RolesGuard`; lock down `UsersController`
-- [ ] Throttling on auth routes
-- [ ] Bootstrap: `GlobalExceptionFilter`, Zod validation pipe, Swagger, `cookie-parser`, CORS with credentials
-- [ ] Env: mandatory `JWT_SECRET` / `AUTH_TOKEN_PEPPER` in production
-- [ ] Tests (services, guards, strategies, hashing adapter, e2e login/refresh flow)
+- [x] `HashingService` port with `hash` and `compare`
+- [x] `registerSchema`; atomic registration (`User` + `PasswordCredential`)
+- [x] `LocalStrategy` + `JwtStrategy`; access JWT + rotating refresh cookie; register / login / refresh / logout / me
+- [x] Global `JwtAuthGuard` + `@Public()`, `RolesGuard`; `/users` admin-only
+- [x] Throttling on auth routes; `GlobalExceptionFilter`, Zod validation pipe, `cookie-parser`, CORS with credentials
+- [x] Unit tests: `AuthService`, `SessionService`
 
 **M1.2 Email verification and password reset**
 - [ ] `EMAIL_VERIFICATION` link (24 h, single use) sent by `MailService`; resend endpoint

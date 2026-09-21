@@ -1,60 +1,28 @@
 # ADR 0002 — Authentication strategy
 
-- **Status**: Accepted
-- **Date**: 2026-09-20
+- **Status**: Accepted (M1.1 implemented, simplified 2026-09-21)
 - **Depends on**: [ADR 0001](0001-clean-architecture-modules.md)
 
-## Context
-The API needs local sign-in (email + password), email verification, password reset and social sign-in, for a **web SPA** client.
-The Prisma schema already models the pieces: `User`, `PasswordCredential`, `OAuthAccount`, `UserSession`, `AuthToken`
-(`EMAIL_VERIFICATION`, `PASSWORD_RESET`, `REFRESH_TOKEN`, `MAGIC_LINK`, `TWO_FACTOR_OTP`). Dependencies `@nestjs/passport`,
-`passport-local`, `passport-jwt`, `@nestjs/jwt`, `@nestjs/throttler`, bcrypt, Redis and Mail are already installed.
+## Principle
+Simplest thing that works: few files, few dependencies per class, O(1)/O(log n) operations, no speculative features.
+Anything not listed under "Decisions" is deferred until a real need appears.
 
 ## Decisions
-1. **Passport strategies are infrastructure adapters.** `LocalStrategy` (`usernameField: 'email'`), `JwtStrategy`, `GoogleStrategy`
-   only translate the request and call `AuthService` / `OAuthLoginService` (application layer). No business rule lives in a strategy.
-2. **Tokens**
-   - Access token: JWT, 15 min, claims `sub`, `role`, `sid` (= `UserSession.id`), sent in `Authorization: Bearer`.
-   - Refresh token: opaque 256-bit random value, delivered in an `httpOnly; Secure; SameSite=Strict` cookie scoped to `/auth`,
-     stored **HMAC-hashed** in `UserSession.refreshToken`, **rotated** on every use. Re-use of a rotated token revokes the session.
-   - Logout revokes the session (`isRevoked`); "logout all" revokes all sessions of the user.
-3. **Email verification by link.** `AuthToken` type `EMAIL_VERIFICATION`, 32 random bytes, 24 h TTL, single use (`usedAt`),
-   delivered by `MailService`. Login is refused (403) for an unverified email only *after* the password has been validated.
-4. **Password reset**: `PASSWORD_RESET` token (1 h, single use). `forgot-password` always answers 204; a successful reset
-   revokes every session of the user.
-5. **OAuth (authorization-code flow, Google first)**. `GET /auth/oauth/google` → provider → `GET /auth/oauth/google/callback`.
-   - `state` is stored in Redis (passport-oauth2 `store` option); it is never disabled.
-   - Resolution order: existing `OAuthAccount(provider, providerId)` → existing `User` with the same email, linked **only if the
-     provider reports the email as verified** → otherwise create a `User` (`emailVerified = true`, no `PasswordCredential`).
-   - If the matching local account is **unverified**, its `PasswordCredential` is deleted before linking (anti pre-hijacking).
-   - The callback redirects to `FRONTEND_URL` with a one-time code (Redis, 60 s); the SPA calls `POST /auth/oauth/exchange` to
-     receive the tokens. No token ever appears in a URL.
-   - GitHub and Microsoft (already in `OAuthProvider`) are added later behind the same `OAuthLoginService`.
-6. **Secrets at rest**: no token or OTP is stored in clear. `AuthToken.token` and `UserSession.refreshToken` hold
-   `HMAC-SHA256(AUTH_TOKEN_PEPPER, value)`. If OTPs are introduced (2FA), the HMAC input is `userId:otp` because `token` is
-   `@unique` and 6-digit codes would collide across users.
-7. **Passwords**: bcrypt through the `HashingService` port (`hash` **and** `compare`), policy min 8 / **max 72 bytes** (bcrypt
-   truncation), enforced in the Zod schema. Unknown email and wrong password return the same `401` and take comparable time
-   (dummy hash comparison).
-8. **Access control**: `JwtAuthGuard` is registered globally (`APP_GUARD`, deny by default); public routes use `@Public()`;
-   `RolesGuard` enforces `@Roles(...)`. `POST/PATCH/DELETE /users` become admin-only.
-9. **Abuse protection**: `@nestjs/throttler` on register/login/verify/reset/refresh; failed-login counter in Redis per
-   `email + IP` with a temporary lockout; OTP attempts limited to 5.
-10. **Config**: `JWT_SECRET` and `AUTH_TOKEN_PEPPER` are mandatory outside development. New variables: `JWT_ACCESS_EXPIRATION`,
-    `REFRESH_TOKEN_TTL`, `FRONTEND_URL`, `OAUTH_GOOGLE_CLIENT_ID`, `OAUTH_GOOGLE_CLIENT_SECRET`, `OAUTH_GOOGLE_CALLBACK_URL`.
+1. **Passport local + JWT** for a web SPA. Strategies and guards live in `presentation/` and only call application services.
+2. **Two small services**: `AuthService` (register, validate credentials) and `SessionService` (open / refresh / close). 3 dependencies each.
+3. **Access token**: JWT HS256, 15 min (`JWT_EXPIRATION`), claims `sub` + `role`, verified by signature only (no DB hit).
+   Consequence: after logout or a role change it stays valid until it expires (≤ 15 min).
+4. **Refresh token**: 256-bit random, httpOnly + SameSite=Strict cookie (`REFRESH_COOKIE_PATH`, `/api/auth` behind nginx).
+   Only its SHA-256 is stored, in `UserSession.sessionToken`; it is replaced on every refresh (rotation), so a used token is dead.
+5. **Registration** answers `202` whether or not the email exists (no account enumeration). Role is always CLIENT.
+   `User` + `PasswordCredential` are created in one nested Prisma write (atomic). Password: 8–72 characters (bcrypt limit).
+6. **Login** gives the same `401` for unknown email and wrong password, with a dummy bcrypt comparison to keep timing similar.
+7. **Access control**: `JwtAuthGuard` global (deny by default, `@Public()` to open a route) then `RolesGuard` (`@Roles`).
+   `/users` is SUPER_ADMIN only (an ADMIN could otherwise promote themselves); a user reads their own profile with `GET /auth/me`.
+   Emails are normalized in one place, `User.normalizeEmail`, for register, login and admin creation.
+8. **Throttling**: `@nestjs/throttler` on the auth controller (5 requests/minute on register and login, `THROTTLE_LIMIT` elsewhere), in memory.
 
-## Out of scope (later)
-2FA step-up with `TWO_FACTOR_OTP`, magic-link login (`MAGIC_LINK`), OTP email verification (`EMAIL_VERIFICATION_MODE=otp`),
-mobile clients (refresh token in response body), GitHub/Microsoft providers.
-
-## Phasing
-1. Foundation: hashing port, DTO fixes, transactional registration, Local + JWT strategies, sessions and rotating refresh, global guards, bootstrap.
-2. Email verification and password reset.
-3. Google OAuth.
-4. Hardening (lockout, audit log) and optional 2FA.
-
-## Consequences
-- ✅ Business rules are testable without Passport or HTTP; providers can be added without touching use cases.
-- ✅ A database leak does not expose usable refresh/verification/reset tokens.
-- ⚠️ Cookie refresh requires `cookie-parser`, CORS with `credentials`, and CSRF awareness (`SameSite=Strict`, `/auth` path scope).
-- ⚠️ Stateless access tokens live until expiry; immediate revocation needs the `sid` check against Redis/DB in `JwtStrategy`.
+## Planned, not built yet (keep it simple until needed)
+- **M1.2** email verification by link and password reset, using `AuthToken` (store a SHA-256 of a random token, single use, 24 h / 1 h) and `MailService`; refuse login for unverified emails.
+- **M1.3** Google OAuth (authorization-code flow). Rules to keep: `state` stored in Redis; link to an existing user by email only if the provider says the email is verified; delete the `PasswordCredential` of an *unverified* local account before linking; hand tokens to the SPA through a one-time code, never in a URL.
+- **Later, if justified**: refresh-token reuse detection, per-request session check (immediate revocation), logout-all, login lockout, 2FA, GitHub/Microsoft, `JWT_SECRET` mandatory in production (ROADMAP M2).

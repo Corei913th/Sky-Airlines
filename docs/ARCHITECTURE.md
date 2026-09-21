@@ -14,8 +14,8 @@ client ──► nginx :80/:443 ──► api :3000 ──► postgres :5432   (
 ```
 
 - nginx proxies `/api/` → `api:3000/` (prefix stripped) and `/mailhog/`. Port 443 is published but has no TLS config yet.
-- The API container gets `DATABASE_URL`, `REDIS_*`, `MAIL_*`, `DUFFEL_ACCESS_TOKEN` from compose; **`JWT_SECRET`, `LOG_LEVEL` and
-  throttling variables are not forwarded yet** (schema defaults apply).
+- The API container gets `DATABASE_URL`, `REDIS_*`, `MAIL_*`, `DUFFEL_ACCESS_TOKEN`, `JWT_SECRET` (required), `FRONTEND_URL` and
+  `REFRESH_COOKIE_PATH=/api/auth` from compose; `LOG_LEVEL` and throttling variables are not forwarded yet (schema defaults apply).
 - Multi-stage `api/Dockerfile` (deps → build → non-root runtime), healthcheck on `GET /health`.
 
 ## Code layout (`api/src`)
