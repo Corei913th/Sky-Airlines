@@ -66,9 +66,10 @@ src/modules/<name>/
 
 ## Known gotchas / in-progress work
 
-- **Do not expose `/auth/register` publicly before ROADMAP M1.2**: no email ownership is proven, so an address can be squatted (see M1.2).
-- Auth M1.1 is in place (`docs/adr/0002-authentication-strategy.md`); email verification, password reset and OAuth are not built yet
-  (ROADMAP M1.2+). Swagger is not wired. Access JWTs are not revocable before expiry (≤ 15 min) by design.
+- Auth is in place (`docs/adr/0002-authentication-strategy.md`): there is **no password at registration**; `register` and `forgot-password`
+  mail a link, `set-password` uses it. Google OAuth is not built yet (ROADMAP M1.3). Swagger is not wired. Access JWTs are not revocable
+  before expiry (≤ 15 min) by design. Events are in-process: a lost mail is retried by asking for a new link.
+- Events: declare listeners with `@OnEvent` on singleton providers only; never `.on()` / `.once()` in services (MaxListeners, ADR 0002 §9).
 - `.lintstagedrc.mjs` calls `pnpm run typecheck` but no such script exists in `package.json`.
 - `api/dist/` is tracked in git although it is a build output; do not edit it, do not commit new changes to it.
 - `infrastructure/duffel/duffle.module.ts` is a typo'd re-export shim; import from `duffel.module`.

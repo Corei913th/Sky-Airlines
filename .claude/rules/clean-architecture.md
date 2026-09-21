@@ -28,6 +28,8 @@ Reference module: `api/src/modules/users`.
   Controllers never return domain entities or raw Prisma rows.
 - **Ports for technical services**: abstract class in `ports/` (or `abstracts/`), adapter beside it, bound in a
   `@Global()` module. Consumers inject the abstract class.
+- **Events**: one class per file in `domain/events/<fact>.event.ts`, named as a fact (`PasswordLinkRequested`); the application service
+  emits it, a listener in `presentation/listeners/` handles it (see ADR 0002 §9 for the MaxListeners rules).
 - **Errors**: throw Nest HTTP exceptions (`ConflictException`, `NotFoundException`, `UnauthorizedException`) from
   application services; `GlobalExceptionFilter` formats them into `ApiResponse.error`.
 - **Responses**: success payloads go through `ApiResponse.success(data)`. Keep controllers thin (no business logic).
