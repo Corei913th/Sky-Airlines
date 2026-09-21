@@ -81,8 +81,7 @@ services:
     image: mailhog/mailhog:v1.0.1
     pull_policy: missing
     restart: unless-stopped
-    ports:
-      - "${MAILHOG_UI_PORT:-8025}:8025"
+    # The web UI shows every mail, password links included: never publish it here (see the dev override).
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:8025"]
       interval: 10s

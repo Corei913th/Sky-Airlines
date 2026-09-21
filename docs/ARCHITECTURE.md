@@ -9,11 +9,12 @@ PostgreSQL, Redis and an SMTP server (MailHog in dev).
 ```
 client ──► nginx :80/:443 ──► api :3000 ──► postgres :5432   (Prisma 7 + pg adapter)
                  │                    ├──► redis    :6379   (cache / rate-limit / revocation — planned use)
-                 └─ /mailhog/         ├──► mailhog  :1025   (SMTP, UI :8025)
+                                      ├──► mailhog  :1025   (SMTP; its UI is not published, dev override only)
                                       └──► Duffel API       (flights, orders, payments, changes)
 ```
 
-- nginx proxies `/api/` → `api:3000/` (prefix stripped) and `/mailhog/`. Port 443 is published but has no TLS config yet.
+- nginx proxies `/api/` → `api:3000/` (prefix stripped). Port 443 is published but has no TLS config yet. MailHog's web UI is **not**
+  exposed: it lists every mail, and password links are mails.
 - The API container gets `DATABASE_URL`, `REDIS_*`, `MAIL_*`, `DUFFEL_ACCESS_TOKEN`, `JWT_SECRET` (required), `FRONTEND_URL` and
   `REFRESH_COOKIE_PATH=/api/auth` from compose; `LOG_LEVEL` and throttling variables are not forwarded yet (schema defaults apply).
 - Multi-stage `api/Dockerfile` (deps → build → non-root runtime), healthcheck on `GET /health`.
