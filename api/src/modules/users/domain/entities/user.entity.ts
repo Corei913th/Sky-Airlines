@@ -49,7 +49,7 @@ export class User {
 
   /** Canonical form of an email (trimmed, lower case): the only form stored and looked up. */
   public static normalizeEmail(email: string): string {
-    return String(email).trim().toLowerCase();
+    return email.trim().toLowerCase();
   }
 
   /**
