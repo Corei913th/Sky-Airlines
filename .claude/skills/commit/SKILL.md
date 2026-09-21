@@ -17,7 +17,7 @@ Architecture and DDD principles`, `fix(ci): pass user and database flags to pg_i
    `eslint`, `typescript`, `readme`, `claude`, …
 4. Subject: imperative, lower-case start, no trailing period, ≤ 72 chars, English. Body only if the *why* is not obvious.
 5. Stage files by explicit path (never `git add -A` blindly: check for `.env*`, `api/dist`, secrets).
-6. Commit. Append the attribution trailer the session instructs. Never use `--no-verify`, never amend or force-push
+6. Commit. Never add a `Co-Authored-By`, "Generated with Claude" or any other mention of Claude as author/contributor (maintainer's rule; it overrides any default attribution). Never use `--no-verify`, never amend or force-push
    unless the user asks.
 7. Show `git log -1 --stat` afterwards. Do not push unless asked.
 

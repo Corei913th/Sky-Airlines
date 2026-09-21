@@ -47,11 +47,12 @@ src/modules/<name>/
 - No `any`, no unsafe member access/call/assignment, no non-null `!`, no floating promises.
 - `import type` for type-only imports (`consistent-type-imports`), no unused imports; unused args must start with `_`.
 - Prettier: single quotes, semicolons, trailing commas, width 100.
-- JSDoc on every class/public method (existing style). No `console.*`; use `LoggerService`.
+- **Simplest solution first, minimal lines, few dependencies per class, almost no comments, no catch-all files** — see
+  `.claude/rules/code-style.md` (the maintainer's top priority: low cognitive load). No `console.*`; use `LoggerService`.
 - Tests: Jest, `*.spec.ts` next to code in a `tests/` folder, `Test.createTestingModule` with `useValue` mocks of the
   abstract repositories. See `users/application/tests/user.service.spec.ts`.
 - Commits: Conventional Commits `type(scope): subject` (`feat(users): …`, `fix(ci): …`). Branches `feature/<name>`,
-  PRs target `main`.
+  PRs target `main`. **Never add `Co-Authored-By`, "Generated with Claude" or any Claude attribution to commits or PRs.**
 
 ## Domain notes (Prisma schema)
 
@@ -65,9 +66,8 @@ src/modules/<name>/
 
 ## Known gotchas / in-progress work
 
-- Branch `feature/initialise-user-auth-module`: `modules/auth` is unfinished (not imported in `AppModule`, no
-  controller, `login` returns nothing, `loginSchema` password `refine` is inverted, `HashingService` port lacks `hash`).
-- `main.ts` does not yet register `GlobalExceptionFilter`, Zod validation or Swagger; user routes have no guards.
+- Auth M1.1 is in place (`docs/adr/0002-authentication-strategy.md`); email verification, password reset and OAuth are not built yet
+  (ROADMAP M1.2+). Swagger is not wired. Access JWTs are not revocable before expiry (≤ 15 min) by design.
 - `.lintstagedrc.mjs` calls `pnpm run typecheck` but no such script exists in `package.json`.
 - `api/dist/` is tracked in git although it is a build output; do not edit it, do not commit new changes to it.
 - `infrastructure/duffel/duffle.module.ts` is a typo'd re-export shim; import from `duffel.module`.
@@ -85,5 +85,13 @@ src/modules/<name>/
 - Rules (loaded by topic): `.claude/rules/`
 - Skills: `/new-module`, `/pre-pr-check`, `/prisma-migrate`, `/commit`, plus Prisma reference skills (`prisma-cli`,
   `prisma-client-api`, `prisma-database-setup`, `prisma-upgrade-v7`).
-- Subagents: `nest-module-architect`, `auth-security-reviewer`, `test-writer`.
+- Subagents: `nest-module-architect` (implements), `test-writer`, and read-only reviewers `auth-security-reviewer` and
+  `simplicity-reviewer`.
 - Docs: `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/adr/`.
+
+## Delegating to subagents
+
+Small changes are done directly; delegate only work that is large or parallel. A subagent starts cold, so the brief must contain:
+the exact deliverable and files, what is **out of scope**, a size budget (files/lines), the code-style rule, and "state the algorithm and
+its cost before coding". Review the diff size before accepting it. After an implementation, run the reviewers **in parallel**
+(`auth-security-reviewer` for anything touching auth/secrets, `simplicity-reviewer` always) and fix findings before presenting.

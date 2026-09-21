@@ -17,7 +17,9 @@ paths:
 
 - Redis: `ioredis-mock`. Mail/Logger: `useValue` stubs with `jest.fn()` methods. No real DB, SMTP, Redis or Duffel
   call in unit tests.
-- Every test gets a one-line JSDoc describing the behaviour; test names read `should <behaviour> when <condition>`.
+- Test names say the behaviour; add a comment only when something is not obvious (why a fake behaves a certain way, a subtle
+  assertion). No JSDoc on tests.
+- A plain service with no Nest features can be built with `new Service(mocks)`; use `Test.createTestingModule` only when DI matters.
 - Cover the failure paths of each use case (Conflict, NotFound, Unauthorized) and not only the happy path.
 - Domain entities and mappers are tested without Nest (`User.create(...)`, plain calls).
 - Auth/security code: assert that the **same** generic error is returned for unknown email and wrong password, and that

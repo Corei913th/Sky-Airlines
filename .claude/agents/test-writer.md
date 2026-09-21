@@ -16,7 +16,8 @@ You write focused, deterministic tests for the NestJS API in `api/`.
 - Location: a `tests/` folder in the layer being tested, file `<name>.spec.ts`.
 - Provide abstract tokens with `useValue` mocks (`Partial<jest.Mocked<...>>`); no DB, SMTP, Redis server or Duffel network calls.
   Use `ioredis-mock` for Redis.
-- One JSDoc line above each `it`; names `should <behaviour> when <condition>`.
+- No JSDoc on tests; comment only what is not obvious. Names say the behaviour. One spec file per unit, short and readable;
+  `new Service(mocks)` is enough for plain services.
 - Cover happy path, each thrown exception, boundary values, and side effects (`toHaveBeenCalledWith`). For auth code assert
   no secret/hash leaks in results and identical errors for unknown-user vs wrong-password.
 - Keep ESLint clean (no floating promises, `import type` for types). Do not weaken lint rules or use `any` to silence errors.

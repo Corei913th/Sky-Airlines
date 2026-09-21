@@ -19,7 +19,10 @@ You are the architecture owner of the Sky Airlines NestJS API (`api/`, NestJS 11
   Inject ports, never adapters. Cross-module access goes through exported abstract repositories/services.
 - DTOs are Zod schemas with exported types. Controllers stay thin and return `ApiResponse.success(...)`.
 - Multi-write use cases use `prisma.$transaction` inside the infrastructure layer (repository method or unit of work), not in controllers.
-- Follow ESLint strictness (no `any`, `import type`, no floating promises) and add JSDoc like the existing code.
+- Follow ESLint strictness (no `any`, `import type`, no floating promises) and `.claude/rules/code-style.md`: simplest solution first,
+  state the algorithm and its cost before coding, ≤ ~4 dependencies per class, small single-purpose files, no catch-alls, a light one-line JSDoc on contracts (abstract classes,
+  interfaces) and none on implementations.
+  Never add features, ports or layers that were not asked for; list them as follow-ups instead.
 - Write the unit tests with the module (entity, service, mapper), mirroring `users` specs.
 - Register the module in `AppModule` and check the DI graph (missing providers/exports are the #1 runtime failure).
 

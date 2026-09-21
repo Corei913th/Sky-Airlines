@@ -35,7 +35,7 @@ x.module.ts                                 { provide: XRepository, useClass: Pr
 ## After generating
 
 1. Import the module in `api/src/app.module.ts`.
-2. Add JSDoc to every class/method (repo convention) and `import type` for type-only imports.
+2. Follow `.claude/rules/code-style.md`: one use case per class, no JSDoc, no catch-all files; `import type` for type-only imports.
 3. Run `/pre-pr-check`; fix lint/type errors instead of loosening ESLint rules.
 4. Summarise what was created and any decision left open (guards, throttling, transactions).
 
