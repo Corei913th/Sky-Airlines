@@ -33,7 +33,9 @@ Branch `feature/initialise-user-auth-module`; one PR per phase.
 - [ ] Failed-login lockout (Redis, email + IP), audit logging, optional 2FA (`TWO_FACTOR_OTP`), GitHub/Microsoft providers
 
 ## M2 — Platform hardening
-- [ ] Require `JWT_SECRET` in production; forward JWT/log/throttle env in compose
+- [x] `JWT_SECRET` must be at least 32 characters in production (startup fails otherwise)
+- [ ] Forward log/throttle env in compose
+- [ ] `/health` should check the database (`PrismaService` logs "connected" but `$connect()` with the pg adapter proves nothing)
 - [x] `api/.env.example`, README refresh
 - [ ] Remove tracked `api/dist`, fix `typecheck` script for lint-staged
 - [ ] nginx TLS config, security headers

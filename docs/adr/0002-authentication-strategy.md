@@ -12,6 +12,7 @@ Anything not listed under "Decisions" is deferred until a real need appears.
 2. **Two small services**: `AuthService` (register, validate credentials) and `SessionService` (open / refresh / close). 3 dependencies each.
 3. **Access token**: JWT HS256, 15 min (`JWT_EXPIRATION`), claims `sub` + `role`, verified by signature only (no DB hit).
    Consequence: after logout or a role change it stays valid until it expires (≤ 15 min).
+   The secret has a public development default, so startup fails in production if `JWT_SECRET` is shorter than 32 characters.
 4. **Refresh token**: 256-bit random, httpOnly + SameSite=Strict cookie (`REFRESH_COOKIE_PATH`, `/api/auth` behind nginx).
    Only its SHA-256 is stored, in `UserSession.sessionToken`; it is replaced on every refresh (rotation), so a used token is dead.
 5. **Registration** answers `202` whether or not the email exists (no account enumeration). Role is always CLIENT.
@@ -25,4 +26,4 @@ Anything not listed under "Decisions" is deferred until a real need appears.
 ## Planned, not built yet (keep it simple until needed)
 - **M1.2** email verification by link and password reset, using `AuthToken` (store a SHA-256 of a random token, single use, 24 h / 1 h) and `MailService`; refuse login for unverified emails.
 - **M1.3** Google OAuth (authorization-code flow). Rules to keep: `state` stored in Redis; link to an existing user by email only if the provider says the email is verified; delete the `PasswordCredential` of an *unverified* local account before linking; hand tokens to the SPA through a one-time code, never in a URL.
-- **Later, if justified**: refresh-token reuse detection, per-request session check (immediate revocation), logout-all, login lockout, 2FA, GitHub/Microsoft, `JWT_SECRET` mandatory in production (ROADMAP M2).
+- **Later, if justified**: refresh-token reuse detection, per-request session check (immediate revocation), logout-all, login lockout, 2FA, GitHub/Microsoft.

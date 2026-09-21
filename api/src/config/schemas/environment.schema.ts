@@ -5,7 +5,7 @@ import { z } from 'zod';
  * Zod validation schema for application environment variables.
  * Enforces strong typing and default fallback values for runtime configuration.
  */
-export const environmentSchema = z.object({
+const environmentObject = z.object({
   /** Current runtime environment execution mode. */
   NODE_ENV: z.enum(Object.values(NodeEnvironment)).default(NodeEnvironment.Development),
 
@@ -90,6 +90,12 @@ export const environmentSchema = z.object({
   /** Global key namespace prefix for Redis keys. */
   REDIS_KEY_PREFIX: z.string().default('sky_airlines:'),
 });
+
+// The development default of JWT_SECRET is public: tokens signed with it can be forged by anyone.
+export const environmentSchema = environmentObject.refine(
+  (env) => env.NODE_ENV !== NodeEnvironment.Production || env.JWT_SECRET.length >= 32,
+  { message: 'JWT_SECRET must be at least 32 characters in production', path: ['JWT_SECRET'] },
+);
 
 /** Inferred TypeScript type derived from the environment Zod schema. */
 export type EnvironmentVariables = z.infer<typeof environmentSchema>;
