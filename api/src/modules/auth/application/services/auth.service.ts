@@ -16,14 +16,14 @@ export class AuthService {
     private readonly hashing: HashingService,
   ) {}
 
-  // Same response and same cost whether or not the email exists (no account enumeration).
+  // The result is ignored on purpose: same response whether or not the email exists (no enumeration).
   async register(dto: RegisterDto): Promise<void> {
-    const email = User.normalizeEmail(dto.email);
-    const passwordHash = await this.hashing.hash(dto.password);
-    if (await this.users.findByEmail(email)) return;
-
-    const user = User.create({ email, firstName: dto.firstName, lastName: dto.lastName });
-    await this.accounts.createWithPassword(user, passwordHash);
+    const user = User.create({
+      email: dto.email,
+      firstName: dto.firstName,
+      lastName: dto.lastName,
+    });
+    await this.accounts.createWithPassword(user, await this.hashing.hash(dto.password));
   }
 
   async validateCredentials(email: string, password: string): Promise<User> {

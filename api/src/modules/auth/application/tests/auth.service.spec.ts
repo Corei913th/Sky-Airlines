@@ -28,24 +28,21 @@ describe('AuthService', () => {
 
   describe('register', () => {
     it('creates an unverified CLIENT with a normalized email and a hashed password', async () => {
-      users.findByEmail.mockResolvedValue(null);
-
       await service.register({ email: ' Ada@Example.com ', password: 'secret-pass-1' });
 
       const [user, hash] = accounts.createWithPassword.mock.calls[0];
-      expect(users.findByEmail).toHaveBeenCalledWith('ada@example.com');
       expect(user.email).toBe('ada@example.com');
       expect(user.role).toBe(UserRole.CLIENT);
       expect(user.emailVerified).toBe(false);
       expect(hash).toBe('hashed:secret-pass-1');
     });
 
-    it('does nothing when the email is already registered', async () => {
-      users.findByEmail.mockResolvedValue(User.create({ email: 'ada@example.com' }));
+    it('gives the same outcome when the email is already taken', async () => {
+      accounts.createWithPassword.mockResolvedValue(false);
 
-      await service.register({ email: 'ada@example.com', password: 'secret-pass-1' });
-
-      expect(accounts.createWithPassword).not.toHaveBeenCalled();
+      await expect(
+        service.register({ email: 'ada@example.com', password: 'secret-pass-1' }),
+      ).resolves.toBeUndefined();
     });
   });
 

@@ -41,3 +41,6 @@ Prisma **7** + PostgreSQL 15, `@prisma/adapter-pg` driver adapter. For CLI/API d
 - Prefer `upsert`/`findUnique` on unique keys; wrap multi-write use cases in `$transaction`.
 - Do not swallow all errors (`catch { return false }` in `PrismaUserRepository.delete` hides real failures —
   narrow to `P2025`/`PrismaClientKnownRequestError` when touching it).
+- **Do not use try/catch on Prisma error codes (`P2002`…) as control flow.** Make the operation idempotent in the database and return
+  the outcome: `createMany({ skipDuplicates: true })` (INSERT … ON CONFLICT DO NOTHING) inside `$transaction`, then check `count`
+  (see `PrismaAccountRepository.createWithPassword`). It is atomic, race-free and needs no pre-lookup.
