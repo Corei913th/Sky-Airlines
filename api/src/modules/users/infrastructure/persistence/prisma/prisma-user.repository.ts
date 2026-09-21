@@ -73,13 +73,7 @@ export class PrismaUserRepository extends PrismaRepository<PrismaUser> implement
    * Removes a user entity by its unique identifier.
    */
   async delete(id: string): Promise<boolean> {
-    try {
-      await this.prisma.user.delete({
-        where: { id },
-      });
-      return true;
-    } catch {
-      return false;
-    }
+    const { count } = await this.prisma.user.deleteMany({ where: { id } });
+    return count > 0;
   }
 }
