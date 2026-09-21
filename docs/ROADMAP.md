@@ -20,7 +20,13 @@ Branch `feature/initialise-user-auth-module`; one PR per phase.
 - [x] Throttling on auth routes; `GlobalExceptionFilter`, Zod validation pipe, `cookie-parser`, CORS with credentials
 - [x] Unit tests: `AuthService`, `SessionService`
 
-**M1.2 Email verification and password reset**
+**M1.2 Email verification and password reset** — required before any public deployment: M1.1 proves no ownership of an email, so anyone
+can register (and log in with) someone else's address, and the real owner's own registration is silently ignored. The four rules below
+only work together:
+- [ ] Login refused until the email is verified
+- [ ] Registering an email whose account is unverified replaces its password and resends the link; a verified one gets an "account already exists" mail
+- [ ] Case-insensitive uniqueness enforced by the database (`citext` or a unique index on `lower(email)`); today `Case@x.com` and `case@x.com` are two rows
+- [ ] Accounts created without a password (`POST /users`, OAuth) can set one through the reset flow
 - [ ] `EMAIL_VERIFICATION` link (24 h, single use) sent by `MailService`; resend endpoint
 - [ ] `forgot-password` / `reset-password` (`PASSWORD_RESET`, 1 h), revoke all sessions on reset
 - [ ] Mail templates (`mail-layout.helper.ts`)

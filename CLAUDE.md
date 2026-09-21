@@ -66,6 +66,7 @@ src/modules/<name>/
 
 ## Known gotchas / in-progress work
 
+- **Do not expose `/auth/register` publicly before ROADMAP M1.2**: no email ownership is proven, so an address can be squatted (see M1.2).
 - Auth M1.1 is in place (`docs/adr/0002-authentication-strategy.md`); email verification, password reset and OAuth are not built yet
   (ROADMAP M1.2+). Swagger is not wired. Access JWTs are not revocable before expiry (≤ 15 min) by design.
 - `.lintstagedrc.mjs` calls `pnpm run typecheck` but no such script exists in `package.json`.
