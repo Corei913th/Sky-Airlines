@@ -1,12 +1,12 @@
 import { UnauthorizedException } from '@nestjs/common';
-import { UserRole } from '@prisma/client';
 import type { HashingService } from '@/infrastructure/security/ports/hashing.service';
 import { User } from '@/modules/users/domain/entities/user.entity';
 import type { UserRepository } from '@/modules/users/domain/repositories/user.repository';
 import type { AccountRepository } from '../../domain/repositories/account.repository';
 import { AuthService } from '../services/auth.service';
 
-describe('AuthService', () => {
+describe('AuthService.validateCredentials', () => {
+  const user = User.create({ email: 'ada@example.com' });
   let users: jest.Mocked<UserRepository>;
   let accounts: jest.Mocked<AccountRepository>;
   let hashing: jest.Mocked<HashingService>;
@@ -14,10 +14,7 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     users = { findByEmail: jest.fn() } as unknown as jest.Mocked<UserRepository>;
-    accounts = {
-      getPasswordHash: jest.fn(),
-      createWithPassword: jest.fn(),
-    };
+    accounts = { getPasswordHash: jest.fn() };
     // The fake hash embeds its input, so tests can tell which value was hashed.
     hashing = {
       hash: jest.fn((plain: string) => Promise.resolve(`hashed:${plain}`)),
@@ -26,67 +23,43 @@ describe('AuthService', () => {
     service = new AuthService(users, accounts, hashing);
   });
 
-  describe('register', () => {
-    it('creates an unverified CLIENT with a normalized email and a hashed password', async () => {
-      await service.register({ email: ' Ada@Example.com ', password: 'secret-pass-1' });
+  it('returns the user when the password matches', async () => {
+    users.findByEmail.mockResolvedValue(user);
+    accounts.getPasswordHash.mockResolvedValue('stored-hash');
+    hashing.compare.mockResolvedValue(true);
 
-      const [user, hash] = accounts.createWithPassword.mock.calls[0];
-      expect(user.email).toBe('ada@example.com');
-      expect(user.role).toBe(UserRole.CLIENT);
-      expect(user.emailVerified).toBe(false);
-      expect(hash).toBe('hashed:secret-pass-1');
-    });
-
-    it('gives the same outcome when the email is already taken', async () => {
-      accounts.createWithPassword.mockResolvedValue(false);
-
-      await expect(
-        service.register({ email: 'ada@example.com', password: 'secret-pass-1' }),
-      ).resolves.toBeUndefined();
-    });
+    await expect(service.validateCredentials(' Ada@Example.com', 'pw')).resolves.toBe(user);
+    expect(users.findByEmail).toHaveBeenCalledWith('ada@example.com');
+    expect(hashing.compare).toHaveBeenCalledWith('pw', 'stored-hash');
   });
 
-  describe('validateCredentials', () => {
-    const user = User.create({ email: 'ada@example.com' });
+  it('rejects a wrong password', async () => {
+    users.findByEmail.mockResolvedValue(user);
+    accounts.getPasswordHash.mockResolvedValue('stored-hash');
+    hashing.compare.mockResolvedValue(false);
 
-    it('returns the user when the password matches', async () => {
-      users.findByEmail.mockResolvedValue(user);
-      accounts.getPasswordHash.mockResolvedValue('stored-hash');
-      hashing.compare.mockResolvedValue(true);
+    await expect(service.validateCredentials(user.email, 'pw')).rejects.toThrow(
+      UnauthorizedException,
+    );
+  });
 
-      await expect(service.validateCredentials(' Ada@Example.com', 'pw')).resolves.toBe(user);
-      expect(users.findByEmail).toHaveBeenCalledWith('ada@example.com');
-      expect(hashing.compare).toHaveBeenCalledWith('pw', 'stored-hash');
-    });
+  it('rejects an unknown email but still compares against a dummy hash', async () => {
+    users.findByEmail.mockResolvedValue(null);
+    hashing.compare.mockResolvedValue(false);
 
-    it('rejects a wrong password', async () => {
-      users.findByEmail.mockResolvedValue(user);
-      accounts.getPasswordHash.mockResolvedValue('stored-hash');
-      hashing.compare.mockResolvedValue(false);
+    await expect(service.validateCredentials('nobody@example.com', 'pw')).rejects.toThrow(
+      UnauthorizedException,
+    );
+    expect(hashing.compare).toHaveBeenCalledWith('pw', 'hashed:dummy-password');
+  });
 
-      await expect(service.validateCredentials(user.email, 'pw')).rejects.toThrow(
-        UnauthorizedException,
-      );
-    });
+  it('rejects a user without a local password even if the comparison succeeds', async () => {
+    users.findByEmail.mockResolvedValue(user);
+    accounts.getPasswordHash.mockResolvedValue(null);
+    hashing.compare.mockResolvedValue(true);
 
-    it('rejects an unknown email but still compares against a dummy hash', async () => {
-      users.findByEmail.mockResolvedValue(null);
-      hashing.compare.mockResolvedValue(false);
-
-      await expect(service.validateCredentials('nobody@example.com', 'pw')).rejects.toThrow(
-        UnauthorizedException,
-      );
-      expect(hashing.compare).toHaveBeenCalledWith('pw', 'hashed:dummy-password');
-    });
-
-    it('rejects a user without a local password even if the comparison succeeds', async () => {
-      users.findByEmail.mockResolvedValue(user);
-      accounts.getPasswordHash.mockResolvedValue(null);
-      hashing.compare.mockResolvedValue(true);
-
-      await expect(service.validateCredentials(user.email, 'pw')).rejects.toThrow(
-        UnauthorizedException,
-      );
-    });
+    await expect(service.validateCredentials(user.email, 'pw')).rejects.toThrow(
+      UnauthorizedException,
+    );
   });
 });

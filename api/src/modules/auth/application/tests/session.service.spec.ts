@@ -3,7 +3,8 @@ import { UnauthorizedException } from '@nestjs/common';
 import type { JwtService } from '@nestjs/jwt';
 import { User } from '@/modules/users/domain/entities/user.entity';
 import type { UserRepository } from '@/modules/users/domain/repositories/user.repository';
-import type { Session, SessionRepository } from '../../domain/repositories/session.repository';
+import type { Session } from '../../domain/entities/session.entity';
+import type { SessionRepository } from '../../domain/repositories/session.repository';
 import { SessionService } from '../services/session.service';
 
 const sha256 = (value: string): string => createHash('sha256').update(value).digest('hex');

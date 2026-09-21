@@ -3,7 +3,7 @@ import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { UserRole } from '@prisma/client';
 import { ROLES_KEY } from '@/modules/shared/decorators';
-import type { AuthUser } from '@/modules/shared/decorators/current-user.decorator';
+import type { AuthUser } from '@/modules/shared/auth-user';
 
 @Injectable()
 export class RolesGuard implements CanActivate {

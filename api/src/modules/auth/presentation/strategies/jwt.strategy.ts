@@ -3,7 +3,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import type { UserRole } from '@prisma/client';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ENV } from '@/config/env';
-import type { AuthUser } from '@/modules/shared/decorators/current-user.decorator';
+import type { AuthUser } from '@/modules/shared/auth-user';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {

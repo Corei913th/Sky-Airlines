@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
-import type { NewSession, Session } from '../../../domain/repositories/session.repository';
+import type { NewSession, Session } from '../../../domain/entities/session.entity';
 import { SessionRepository } from '../../../domain/repositories/session.repository';
 
 @Injectable()

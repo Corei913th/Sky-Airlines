@@ -3,7 +3,6 @@ import { HashingService } from '@/infrastructure/security/ports/hashing.service'
 import { User } from '@/modules/users/domain/entities/user.entity';
 import { UserRepository } from '@/modules/users/domain/repositories/user.repository';
 import { AccountRepository } from '../../domain/repositories/account.repository';
-import type { RegisterDto } from '../../presentation/dto/register.schema';
 
 @Injectable()
 export class AuthService {
@@ -15,16 +14,6 @@ export class AuthService {
     private readonly accounts: AccountRepository,
     private readonly hashing: HashingService,
   ) {}
-
-  // The result is ignored on purpose: same response whether or not the email exists (no enumeration).
-  async register(dto: RegisterDto): Promise<void> {
-    const user = User.create({
-      email: dto.email,
-      firstName: dto.firstName,
-      lastName: dto.lastName,
-    });
-    await this.accounts.createWithPassword(user, await this.hashing.hash(dto.password));
-  }
 
   async validateCredentials(email: string, password: string): Promise<User> {
     const user = await this.users.findByEmail(User.normalizeEmail(email));

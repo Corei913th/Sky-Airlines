@@ -16,26 +16,27 @@ import { ENV } from '@/config/env';
 import { NodeEnvironment } from '@/infrastructure/types';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
 import { CurrentUser } from '@/modules/shared/decorators/current-user.decorator';
-import type { AuthUser } from '@/modules/shared/decorators/current-user.decorator';
+import type { AuthUser } from '@/modules/shared/auth-user';
 import { Public } from '@/modules/shared/decorators/public.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import type { User } from '@/modules/users/domain/entities/user.entity';
 import { UserService } from '@/modules/users/application/services/user.service';
-import { AuthService } from '../../application/services/auth.service';
+import { PasswordLinkService } from '../../application/services/password-link.service';
 import { SessionService } from '../../application/services/session.service';
-import type { Tokens } from '../../application/services/session.service';
-import { registerSchema } from '../dto/register.schema';
-import type { RegisterDto } from '../dto/register.schema';
+import type { Tokens } from '../../application/tokens';
+import { forgotPasswordSchema, registerSchema, setPasswordSchema } from '../dto/auth.schema';
+import type { ForgotPasswordDto, RegisterDto, SetPasswordDto } from '../dto/auth.schema';
 import { LocalAuthGuard } from '../guards/local-auth.guard';
 
 const REFRESH_COOKIE = 'refresh_token';
 const strict = { default: { limit: 5, ttl: 60_000 } };
+const LINK_SENT = 'If the address can be used, a link to set your password was sent.';
 
 @Controller('auth')
 @UseGuards(ThrottlerGuard)
 export class AuthController {
   constructor(
-    private readonly auth: AuthService,
+    private readonly links: PasswordLinkService,
     private readonly sessions: SessionService,
     private readonly users: UserService,
   ) {}
@@ -45,8 +46,25 @@ export class AuthController {
   @Post('register')
   @HttpCode(HttpStatus.ACCEPTED)
   async register(@Body(new ZodValidationPipe(registerSchema)) dto: RegisterDto) {
-    await this.auth.register(dto);
-    return ApiResponse.success(undefined, 'Registration accepted.');
+    await this.links.request(dto.email, { firstName: dto.firstName, lastName: dto.lastName });
+    return ApiResponse.success(undefined, LINK_SENT);
+  }
+
+  @Public()
+  @Throttle(strict)
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async forgotPassword(@Body(new ZodValidationPipe(forgotPasswordSchema)) dto: ForgotPasswordDto) {
+    await this.links.request(dto.email);
+    return ApiResponse.success(undefined, LINK_SENT);
+  }
+
+  @Public()
+  @Throttle(strict)
+  @Post('set-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async setPassword(@Body(new ZodValidationPipe(setPasswordSchema)) dto: SetPasswordDto) {
+    await this.links.complete(dto.token, dto.password);
   }
 
   @Public()
