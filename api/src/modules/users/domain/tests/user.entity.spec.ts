@@ -21,6 +21,10 @@ describe('User Domain Entity', () => {
     expect(user.updatedAt).toBeInstanceOf(Date);
   });
 
+  it('should store the email trimmed and in lower case', () => {
+    expect(User.create({ email: '  Test@Example.COM ' }).email).toBe('test@example.com');
+  });
+
   /**
    * Verifies that updating profile fields modifies first name and last name.
    */

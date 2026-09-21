@@ -19,7 +19,11 @@ export type CreateUserDto = z.input<typeof createUserSchema>;
 /**
  * Zod validation schema for updating a user profile.
  */
-export const updateUserSchema = createUserSchema.partial();
+export const updateUserSchema = z.object({
+  firstName: z.string().min(1).optional(),
+  lastName: z.string().min(1).optional(),
+  role: z.enum(UserRole).optional(),
+});
 
 /**
  * DTO type for updating a user (input payload).

@@ -11,13 +11,18 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse as SwaggerResponse } from '@nestjs/swagger';
 import { UserService } from '../../application/services/user.service';
+import { createUserSchema, updateUserSchema } from '../dto/user.schema';
 import type { CreateUserDto, UpdateUserDto, UserResponseDto } from '../dto/user.schema';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
+import { Roles } from '@/modules/shared/decorators';
+import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
+import { UserRole } from '@prisma/client';
 
 /**
  * Controller exposing User management REST API endpoints.
  */
 @ApiTags('Users')
+@Roles(UserRole.SUPER_ADMIN)
 @Controller('users')
 export class UserController {
   constructor(private readonly userService: UserService) {}
@@ -32,7 +37,9 @@ export class UserController {
     status: HttpStatus.CREATED,
     description: 'User account successfully created.',
   })
-  async create(@Body() dto: CreateUserDto): Promise<ApiResponse<UserResponseDto>> {
+  async create(
+    @Body(new ZodValidationPipe(createUserSchema)) dto: CreateUserDto,
+  ): Promise<ApiResponse<UserResponseDto>> {
     const data = await this.userService.createUser(dto);
     return ApiResponse.success(data);
   }
@@ -65,7 +72,10 @@ export class UserController {
   @ApiOperation({ summary: 'Update user profile details' })
   @SwaggerResponse({ status: HttpStatus.OK, description: 'User profile successfully updated.' })
   @SwaggerResponse({ status: HttpStatus.NOT_FOUND, description: 'User not found.' })
-  async update(@Param('id') id: string, @Body() dto: UpdateUserDto): Promise<UserResponseDto> {
+  async update(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateUserSchema)) dto: UpdateUserDto,
+  ): Promise<UserResponseDto> {
     return this.userService.updateUser(id, dto);
   }
 

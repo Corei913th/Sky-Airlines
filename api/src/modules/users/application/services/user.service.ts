@@ -22,7 +22,7 @@ export class UserService {
    * Creates a new user in the system.
    */
   async createUser(dto: CreateUserDto): Promise<UserResponseDto> {
-    const existing = await this.userRepository.findByEmail(dto.email);
+    const existing = await this.userRepository.findByEmail(User.normalizeEmail(dto.email));
     if (existing) {
       throw new ConflictException(`User with email '${dto.email}' already exists.`);
     }

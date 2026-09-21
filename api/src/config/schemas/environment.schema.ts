@@ -24,8 +24,17 @@ export const environmentSchema = z.object({
   /** Secret key for JWT signature and verification. */
   JWT_SECRET: z.string().default('your_jwt_secret_key_here'),
 
-  /** JWT token expiration duration string (e.g. 3600s, 1d). */
-  JWT_EXPIRATION: z.string().default('3600s'),
+  /** Access token lifetime as a duration string (e.g. 15m, 3600s, 1d). */
+  JWT_EXPIRATION: z.string().default('15m'),
+
+  /** Refresh token / session lifetime in seconds. */
+  REFRESH_TOKEN_TTL: z.coerce.number().int().default(2592000),
+
+  /** Comma-separated browser origins allowed by CORS. */
+  FRONTEND_URL: z.string().default('http://localhost:5173'),
+
+  /** Path scope of the refresh cookie (`/api/auth` behind nginx). */
+  REFRESH_COOKIE_PATH: z.string().default('/auth'),
 
   /** Throttler rate limiting Time-To-Live in milliseconds. */
   THROTTLE_TTL: z.coerce.number().int().default(60000),

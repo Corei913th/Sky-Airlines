@@ -8,8 +8,9 @@ services:
       context: ./api
       dockerfile: Dockerfile
     restart: unless-stopped
-    ports:
-      - "${PORT:-3000}:3000"
+    # Not published: clients go through nginx, so X-Forwarded-For (throttling, session IP) cannot be forged.
+    expose:
+      - "3000"
     environment:
       NODE_ENV: production
       PORT: 3000
@@ -19,6 +20,9 @@ services:
       MAIL_HOST: mailhog
       MAIL_PORT: ${MAIL_PORT:-1025}
       DUFFEL_ACCESS_TOKEN: ${DUFFEL_ACCESS_TOKEN:?DUFFEL_ACCESS_TOKEN is required}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      REFRESH_COOKIE_PATH: /api/auth
     depends_on:
       postgres:
         condition: service_healthy

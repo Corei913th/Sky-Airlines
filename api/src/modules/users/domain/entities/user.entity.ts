@@ -31,7 +31,7 @@ export class User {
 
   constructor(props: UserProperties) {
     this._id = props.id ?? crypto.randomUUID();
-    this._email = props.email;
+    this._email = User.normalizeEmail(props.email);
     this._emailVerified = props.emailVerified ?? false;
     this._firstName = props.firstName ?? null;
     this._lastName = props.lastName ?? null;
@@ -45,6 +45,11 @@ export class User {
    */
   public static create(props: UserProperties): User {
     return new User(props);
+  }
+
+  /** Canonical form of an email (trimmed, lower case): the only form stored and looked up. */
+  public static normalizeEmail(email: string): string {
+    return String(email).trim().toLowerCase();
   }
 
   /**
