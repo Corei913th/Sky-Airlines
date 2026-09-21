@@ -14,22 +14,19 @@ Branch `feature/initialise-user-auth-module`; one PR per phase.
 
 **M1.1 Foundation**
 - [x] `HashingService` port with `hash` and `compare`
-- [x] `registerSchema`; atomic registration (`User` + `PasswordCredential`)
-- [x] `LocalStrategy` + `JwtStrategy`; access JWT + rotating refresh cookie; register / login / refresh / logout / me
+- [x] `LocalStrategy` + `JwtStrategy`; access JWT + rotating refresh cookie; login / refresh / logout / me
 - [x] Global `JwtAuthGuard` + `@Public()`, `RolesGuard`; `/users` admin-only
 - [x] Throttling on auth routes; `GlobalExceptionFilter`, Zod validation pipe, `cookie-parser`, CORS with credentials
 - [x] Unit tests: `AuthService`, `SessionService`
 
-**M1.2 Email verification and password reset** — required before any public deployment: M1.1 proves no ownership of an email, so anyone
-can register (and log in with) someone else's address, and the real owner's own registration is silently ignored. The four rules below
-only work together:
-- [ ] Login refused until the email is verified
-- [ ] Registering an email whose account is unverified replaces its password and resends the link; a verified one gets an "account already exists" mail
-- [ ] Case-insensitive uniqueness enforced by the database (`citext` or a unique index on `lower(email)`); today `Case@x.com` and `case@x.com` are two rows
-- [ ] Accounts created without a password (`POST /users`, OAuth) can set one through the reset flow
-- [ ] `EMAIL_VERIFICATION` link (24 h, single use) sent by `MailService`; resend endpoint
-- [ ] `forgot-password` / `reset-password` (`PASSWORD_RESET`, 1 h), revoke all sessions on reset
-- [ ] Mail templates (`mail-layout.helper.ts`)
+**M1.2 Password links (sign-up, forgot password)** — the password is chosen only after the mailbox is proven (ADR 0002 §5)
+- [x] `register` and `forgot-password` (same operation), `set-password`; one-hour single-use link stored hashed
+- [x] The link is mailed by an `@OnEvent` listener (`PasswordLinkRequested`); `EventEmitterModule` with `maxListeners: 20`
+- [x] Email verified and sessions revoked when a password is set; accounts created without a password can set one
+- [x] Emails stored lower-case, enforced by a `CHECK` constraint: with the unique index, uniqueness is case-insensitive
+- [x] MailHog's web UI is no longer published or proxied (it displayed every password link)
+- [ ] Frontend contract: the link opens `${FRONTEND_URL}/set-password?token=…`, which posts to `/auth/set-password`
+- [ ] Throttle per target email (mail bombing) and clean up expired links and unverified users
 
 **M1.3 Google OAuth**
 - [ ] `GoogleStrategy`, Redis-backed `state`, account resolution/linking rules, one-time code exchange
