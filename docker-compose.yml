@@ -23,6 +23,9 @@ services:
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
       REFRESH_COOKIE_PATH: /api/auth
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      THROTTLE_TTL: ${THROTTLE_TTL:-60000}
+      THROTTLE_LIMIT: ${THROTTLE_LIMIT:-10}
     depends_on:
       postgres:
         condition: service_healthy
