@@ -3,7 +3,6 @@ import { PrismaPasswordLinkRepository } from '../persistence/prisma/prisma-passw
 
 describe('PrismaPasswordLinkRepository', () => {
   const tx = {
-    $queryRaw: jest.fn(),
     user: { createMany: jest.fn(), update: jest.fn(), deleteMany: jest.fn() },
     authToken: {
       count: jest.fn(),
@@ -27,7 +26,7 @@ describe('PrismaPasswordLinkRepository', () => {
   beforeEach(() => jest.clearAllMocks());
 
   describe('issue', () => {
-    beforeEach(() => tx.$queryRaw.mockResolvedValue([{ id: 'u1' }]));
+    beforeEach(() => tx.user.update.mockResolvedValue({ id: 'u1' }));
 
     it('creates the user only if absent, then stores the link', async () => {
       tx.authToken.count.mockResolvedValue(0);
@@ -42,6 +41,19 @@ describe('PrismaPasswordLinkRepository', () => {
       });
       expect(tx.authToken.create).toHaveBeenCalledWith({
         data: { userId: 'u1', token: 'hash', type: 'PASSWORD_RESET', expiresAt: future },
+      });
+    });
+
+    it('writes to the user row first: that write is what serialises concurrent requests', async () => {
+      tx.authToken.count.mockResolvedValue(0);
+
+      await repository.issue('ada@example.com', {}, 'hash', future, 3);
+
+      // An empty `data` would make Prisma skip the UPDATE, and with it the lock.
+      expect(tx.user.update).toHaveBeenCalledWith({
+        where: { email: 'ada@example.com' },
+        data: { updatedAt: expect.any(Date) },
+        select: { id: true },
       });
     });
 

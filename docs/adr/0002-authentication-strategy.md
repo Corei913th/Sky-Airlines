@@ -29,7 +29,7 @@ Anything not listed under "Decisions" is deferred until a real need appears.
      verifies an account whose password is not theirs. Overwriting the password of an unverified account is just as exploitable.
    - Login therefore needs no "verified" gate: a credential cannot exist for a mailbox nobody proved.
    - **Mail bombing**: an address may hold at most 3 live links (unused, unexpired). The count runs under a row lock on the user
-     (`SELECT … FOR UPDATE`), so concurrent requests cannot overshoot; beyond the limit nothing is stored or mailed, and the answer is
+     (an `UPDATE` of `updatedAt` locks it), so concurrent requests cannot overshoot; beyond the limit nothing is stored or mailed, and the answer is
      still `202`. Trade-off: someone who spams an address can make its owner wait until a link expires (≤ 1 hour) or is used.
    - **Cleanup**: a daily job (`@nestjs/schedule`, 03:00) deletes expired tokens, then client accounts older than 30 days that are
      unverified and have no credential, no OAuth account and no token. Admins and anything with a link still pending are kept;

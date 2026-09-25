@@ -19,10 +19,12 @@ export class PrismaPasswordLinkRepository implements PasswordLinkRepository {
   ): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       await tx.user.createMany({ data: [{ email, ...names }], skipDuplicates: true });
-      // FOR UPDATE: concurrent requests for one address are counted one after the other.
-      const [{ id }] = await tx.$queryRaw<
-        { id: string }[]
-      >`SELECT id FROM "User" WHERE email = ${email} FOR UPDATE`;
+      // A real write locks the row: concurrent requests for one address are counted one after the other.
+      const { id } = await tx.user.update({
+        where: { email },
+        data: { updatedAt: new Date() },
+        select: { id: true },
+      });
       const pending = await tx.authToken.count({
         where: {
           userId: id,
