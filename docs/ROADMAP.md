@@ -40,7 +40,8 @@ Branch `feature/initialise-user-auth-module`; one PR per phase.
 - [ ] Forward log/throttle env in compose
 - [ ] `/health` should check the database (`PrismaService` logs "connected" but `$connect()` with the pg adapter proves nothing)
 - [x] `api/.env.example`, README refresh
-- [ ] Remove tracked `api/dist`, fix `typecheck` script for lint-staged
+- [x] `api/dist` is no longer tracked
+- [ ] Fix the `typecheck` script for lint-staged
 - [ ] nginx TLS config, security headers
 
 ## M3 — Flight search

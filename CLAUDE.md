@@ -71,7 +71,7 @@ src/modules/<name>/
   before expiry (≤ 15 min) by design. Events are in-process: a lost mail is retried by asking for a new link.
 - Events: declare listeners with `@OnEvent` on singleton providers only; never `.on()` / `.once()` in services (MaxListeners, ADR 0002 §9).
 - `.lintstagedrc.mjs` calls `pnpm run typecheck` but no such script exists in `package.json`.
-- `api/dist/` is tracked in git although it is a build output; do not edit it, do not commit new changes to it.
+- `api/dist/` is a build output: git-ignored and no longer tracked; never edit or force-add it.
 - `infrastructure/duffel/duffle.module.ts` is a typo'd re-export shim; import from `duffel.module`.
 - `JWT_SECRET` has a public default for development; the env schema refuses anything under 32 characters in production.
 - `PrismaService` logs "Successfully connected" but `$connect()` with the pg adapter does not verify anything, and `/health` does not
@@ -92,6 +92,8 @@ src/modules/<name>/
 - Subagents: `nest-module-architect` (implements), `test-writer`, and read-only reviewers `auth-security-reviewer` and
   `simplicity-reviewer`.
 - Docs: `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/adr/`.
+- Bruno collection: `bruno/` at the repo root, local only (git-ignored, not on the remote). Open it in Bruno and pick `local` or `docker`. Keep it DRY: auth and token
+  capture live in `collection.bru` / `folder.bru`, values in the environments; add a route = one small `.bru` file.
 
 ## Delegating to subagents
 
