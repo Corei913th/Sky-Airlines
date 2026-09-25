@@ -13,7 +13,7 @@ export class AppController {
   }
 
   @Get('/health')
-  getHealth(): string {
+  getHealth(): Promise<string> {
     return this.appService.getHealth();
   }
 }
