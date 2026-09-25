@@ -25,7 +25,7 @@ Branch `feature/initialise-user-auth-module`; one PR per phase.
 - [x] Email verified and sessions revoked when a password is set; accounts created without a password can set one
 - [x] Emails stored lower-case, enforced by a `CHECK` constraint: with the unique index, uniqueness is case-insensitive
 - [x] MailHog's web UI is no longer published or proxied (it displayed every password link)
-- [ ] Frontend contract: the link opens `${FRONTEND_URL}/set-password?token=…`, which posts to `/auth/set-password`
+- [ ] Frontend contract: the link opens `${FRONTEND_URL}/set-password?token=…`, which posts to `/auth/set-password`; the front also serves `/logo.jpg` (mails load it from there)
 - [ ] Throttle per target email (mail bombing) and clean up expired links and unverified users
 
 **M1.3 Google OAuth**
