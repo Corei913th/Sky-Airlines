@@ -26,7 +26,7 @@ Branch `feature/initialise-user-auth-module`; one PR per phase.
 - [x] Emails stored lower-case, enforced by a `CHECK` constraint: with the unique index, uniqueness is case-insensitive
 - [x] MailHog's web UI is no longer published or proxied (it displayed every password link)
 - [ ] Frontend contract: the link opens `${FRONTEND_URL}/set-password?token=…`, which posts to `/auth/set-password`; the front also serves `/logo.jpg` (mails load it from there)
-- [ ] Throttle per target email (mail bombing) and clean up expired links and unverified users
+- [x] At most 3 live links per address (mail bombing); daily purge of expired tokens and abandoned unverified accounts
 
 **M1.3 Google OAuth**
 - [ ] `GoogleStrategy`, Redis-backed `state`, account resolution/linking rules, one-time code exchange

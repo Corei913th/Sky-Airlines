@@ -18,6 +18,7 @@ import { PrismaSessionRepository } from './infrastructure/persistence/prisma/pri
 import { AuthController } from './presentation/controllers/auth.controller';
 import { JwtAuthGuard } from './presentation/guards/jwt-auth.guard';
 import { RolesGuard } from './presentation/guards/roles.guard';
+import { PurgeStaleLinksJob } from './presentation/jobs/purge-stale-links.job';
 import { SendPasswordLinkMailListener } from './presentation/listeners/send-password-link-mail.listener';
 import { JwtStrategy } from './presentation/strategies/jwt.strategy';
 import { LocalStrategy } from './presentation/strategies/local.strategy';
@@ -41,6 +42,7 @@ import { LocalStrategy } from './presentation/strategies/local.strategy';
     PasswordLinkService,
     SessionService,
     SendPasswordLinkMailListener,
+    PurgeStaleLinksJob,
     LocalStrategy,
     JwtStrategy,
     { provide: AccountRepository, useClass: PrismaAccountRepository },

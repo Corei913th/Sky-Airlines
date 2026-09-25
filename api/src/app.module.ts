@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
@@ -29,6 +30,7 @@ import { GlobalExceptionFilter } from './modules/shared/errors/global-exceptions
     }),
     // Keep a realistic cap so a MaxListenersExceededWarning stays visible instead of hidden (ADR 0002).
     EventEmitterModule.forRoot({ maxListeners: 20, verboseMemoryLeak: true }),
+    ScheduleModule.forRoot(),
     LoggerModule,
     PrismaModule,
     RedisModule,

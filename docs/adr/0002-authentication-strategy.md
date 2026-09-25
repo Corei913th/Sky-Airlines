@@ -28,6 +28,12 @@ Anything not listed under "Decisions" is deferred until a real need appears.
    - Why not "password at registration + verification link": whoever registers first chooses the password, and the real owner later
      verifies an account whose password is not theirs. Overwriting the password of an unverified account is just as exploitable.
    - Login therefore needs no "verified" gate: a credential cannot exist for a mailbox nobody proved.
+   - **Mail bombing**: an address may hold at most 3 live links (unused, unexpired). The count runs under a row lock on the user
+     (`SELECT … FOR UPDATE`), so concurrent requests cannot overshoot; beyond the limit nothing is stored or mailed, and the answer is
+     still `202`. Trade-off: someone who spams an address can make its owner wait until a link expires (≤ 1 hour) or is used.
+   - **Cleanup**: a daily job (`@nestjs/schedule`, 03:00) deletes expired tokens, then client accounts older than 30 days that are
+     unverified and have no credential, no OAuth account and no token. Admins and anything with a link still pending are kept;
+     a user created by an admin who never sets a password is removed after 30 days and can simply be created again.
 6. **Login** gives the same `401` for unknown email, missing credential and wrong password, with a dummy bcrypt comparison to keep timing similar.
 7. **Access control**: `JwtAuthGuard` global (deny by default, `@Public()` to open a route) then `RolesGuard` (`@Roles`).
    `/users` is SUPER_ADMIN only (an ADMIN could otherwise promote themselves); a user reads their own profile with `GET /auth/me`.
@@ -47,5 +53,5 @@ Anything not listed under "Decisions" is deferred until a real need appears.
 ## Planned, not built yet (keep it simple until needed)
 - **M1.3** Google OAuth (authorization-code flow). Rules to keep: `state` stored in Redis; link to an existing user by email only if the
   provider says the email is verified; hand tokens to the SPA through a one-time code, never in a URL.
-- **Later, if justified**: throttle per target email (mail bombing), cleanup of expired links and sessions, refresh-token reuse detection,
-  per-request session check (immediate revocation), logout-all, login lockout, 2FA, GitHub/Microsoft.
+- **Later, if justified**: cleanup of expired sessions, mail bombing aimed at many distinct addresses (only the per-IP throttle limits it),
+  refresh-token reuse detection, per-request session check (immediate revocation), logout-all, login lockout, 2FA, GitHub/Microsoft.

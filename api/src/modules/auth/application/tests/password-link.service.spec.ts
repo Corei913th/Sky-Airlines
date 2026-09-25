@@ -13,7 +13,7 @@ describe('PasswordLinkService', () => {
   let service: PasswordLinkService;
 
   beforeEach(() => {
-    links = { issue: jest.fn(), complete: jest.fn() };
+    links = { issue: jest.fn().mockResolvedValue(true), complete: jest.fn(), purge: jest.fn() };
     hashing = {
       hash: jest.fn((plain: string) => Promise.resolve(`hashed:${plain}`)),
       compare: jest.fn(),
@@ -37,6 +37,13 @@ describe('PasswordLinkService', () => {
       expect(expiresAt.getTime()).toBeGreaterThan(Date.now());
     });
 
+    it('sends nothing, and still answers normally, when the address has too many live links', async () => {
+      links.issue.mockResolvedValue(false);
+
+      await expect(service.request('ada@example.com')).resolves.toBeUndefined();
+      expect(events.emit).not.toHaveBeenCalled();
+    });
+
     it('does not emit when the link could not be stored', async () => {
       links.issue.mockRejectedValue(new Error('db down'));
 
@@ -58,5 +65,11 @@ describe('PasswordLinkService', () => {
 
       await expect(service.complete('token', 'secret-pass-1')).rejects.toThrow(BadRequestException);
     });
+  });
+
+  it('delegates the purge to the repository', async () => {
+    await service.purge();
+
+    expect(links.purge).toHaveBeenCalledTimes(1);
   });
 });

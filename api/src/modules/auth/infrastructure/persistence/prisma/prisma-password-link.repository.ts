@@ -1,25 +1,42 @@
 import { Injectable } from '@nestjs/common';
-import { AuthTokenType } from '@prisma/client';
+import { AuthTokenType, UserRole } from '@prisma/client';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { PasswordLinkRepository } from '../../../domain/repositories/password-link.repository';
+
+const UNVERIFIED_ACCOUNT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class PrismaPasswordLinkRepository implements PasswordLinkRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  // One commit with a write in both cases (new or existing user), so timing does not reveal which.
+  // The user is created when unknown, so the answer never depends on whether the address had an account.
   issue(
     email: string,
     names: { firstName?: string; lastName?: string },
     tokenHash: string,
     expiresAt: Date,
-  ): Promise<void> {
+    maxPending: number,
+  ): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       await tx.user.createMany({ data: [{ email, ...names }], skipDuplicates: true });
-      const { id } = await tx.user.findUniqueOrThrow({ where: { email }, select: { id: true } });
+      // FOR UPDATE: concurrent requests for one address are counted one after the other.
+      const [{ id }] = await tx.$queryRaw<
+        { id: string }[]
+      >`SELECT id FROM "User" WHERE email = ${email} FOR UPDATE`;
+      const pending = await tx.authToken.count({
+        where: {
+          userId: id,
+          type: AuthTokenType.PASSWORD_RESET,
+          usedAt: null,
+          expiresAt: { gt: new Date() },
+        },
+      });
+      if (pending >= maxPending) return false;
+
       await tx.authToken.create({
         data: { userId: id, token: tokenHash, type: AuthTokenType.PASSWORD_RESET, expiresAt },
       });
+      return true;
     });
   }
 
@@ -55,5 +72,23 @@ export class PrismaPasswordLinkRepository implements PasswordLinkRepository {
       await tx.userSession.updateMany({ where: { userId }, data: { isRevoked: true } });
       return true;
     });
+  }
+
+  async purge(): Promise<void> {
+    const now = new Date();
+    // Tokens first: an account that still has a link is never purged.
+    await this.prisma.$transaction([
+      this.prisma.authToken.deleteMany({ where: { expiresAt: { lt: now } } }),
+      this.prisma.user.deleteMany({
+        where: {
+          role: UserRole.CLIENT,
+          emailVerified: false,
+          createdAt: { lt: new Date(now.getTime() - UNVERIFIED_ACCOUNT_TTL_MS) },
+          passwordCredential: null,
+          accounts: { none: {} },
+          tokens: { none: {} },
+        },
+      }),
+    ]);
   }
 }
