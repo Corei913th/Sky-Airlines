@@ -37,11 +37,12 @@ Branch `feature/initialise-user-auth-module`; one PR per phase.
 
 ## M2 — Platform hardening
 - [x] `JWT_SECRET` must be at least 32 characters in production (startup fails otherwise)
-- [ ] Forward log/throttle env in compose
-- [ ] `/health` should check the database (`PrismaService` logs "connected" but `$connect()` with the pg adapter proves nothing)
+- [x] Forward log/throttle env in compose
+- [x] `/health` checks the database (503 when it fails); nginx does not expose it
+- [x] The container and `start:prod` run `dist/src/main.js` (`dist/main.js` does not exist, so the image could not start)
 - [x] `api/.env.example`, README refresh
 - [x] `api/dist` is no longer tracked
-- [ ] Fix the `typecheck` script for lint-staged
+- [x] `typecheck` script for lint-staged
 - [ ] nginx TLS config, security headers
 
 ## M3 — Flight search

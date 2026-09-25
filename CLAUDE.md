@@ -70,12 +70,12 @@ src/modules/<name>/
   mail a link, `set-password` uses it. Google OAuth is not built yet (ROADMAP M1.3). Swagger is not wired. Access JWTs are not revocable
   before expiry (≤ 15 min) by design. Events are in-process: a lost mail is retried by asking for a new link.
 - Events: declare listeners with `@OnEvent` on singleton providers only; never `.on()` / `.once()` in services (MaxListeners, ADR 0002 §9).
-- `.lintstagedrc.mjs` calls `pnpm run typecheck` but no such script exists in `package.json`.
 - `api/dist/` is a build output: git-ignored and no longer tracked; never edit or force-add it.
 - `infrastructure/duffel/duffle.module.ts` is a typo'd re-export shim; import from `duffel.module`.
 - `JWT_SECRET` has a public default for development; the env schema refuses anything under 32 characters in production.
-- `PrismaService` logs "Successfully connected" but `$connect()` with the pg adapter does not verify anything, and `/health` does not
-  touch the database: a running API does not prove the database is reachable.
+- `PrismaService` logs "Successfully connected" but `$connect()` with the pg adapter verifies nothing: trust `GET /health` (one read on
+  `User`, 503 when it fails). It is not throttled, so nginx answers 404 on `/api/health`; only Docker calls it, directly on the API.
+- The build lands in `dist/src/main.js` (`prisma.config.ts` widens the root), so start commands must use that path.
 
 ## Safety rules
 
