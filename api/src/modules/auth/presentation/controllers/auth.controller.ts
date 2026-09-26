@@ -30,7 +30,7 @@ import { LocalAuthGuard } from '../guards/local-auth.guard';
 
 const REFRESH_COOKIE = 'refresh_token';
 const strict = { default: { limit: 5, ttl: 60_000 } };
-const LINK_SENT = 'If the address can be used, a link to set your password was sent.';
+const LINK_SENT = 'Si cette adresse existe, un lien de vérification va vous être envoyé.';
 
 @Controller('auth')
 @UseGuards(ThrottlerGuard)
