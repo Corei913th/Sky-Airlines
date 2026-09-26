@@ -38,6 +38,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           typeof res === 'object'
             ? (res.message as string) || exception.message
             : exception.message;
+        // An exception can carry data for the client, e.g. `new ConflictException({ message, data })`.
+        if (typeof res === 'object' && 'data' in res) data = res.data;
       }
     }
     // Handle generic Errors
