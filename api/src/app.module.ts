@@ -15,6 +15,9 @@ import { MailModule } from './infrastructure/mail/mail.module';
 import { RedisModule } from './infrastructure/redis/redis.module';
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { FlightsModule } from './modules/flights/flights.module';
+import { PassengersModule } from './modules/passengers/passengers.module';
+import { BookingsModule } from './modules/bookings/bookings.module';
 import { GlobalExceptionFilter } from './modules/shared/errors/global-exceptions-filter';
 
 /**
@@ -39,6 +42,9 @@ import { GlobalExceptionFilter } from './modules/shared/errors/global-exceptions
     SecurityModule,
     UsersModule,
     AuthModule,
+    FlightsModule,
+    PassengersModule,
+    BookingsModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_FILTER, useClass: GlobalExceptionFilter }],
