@@ -13,7 +13,7 @@ import {
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { ENV } from '@/config/env';
-import { NodeEnvironment } from '@/infrastructure/types';
+import { NodeEnvironment } from '@/config/node-environment';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
 import { CurrentUser } from '@/modules/shared/decorators/current-user.decorator';
 import type { AuthUser } from '@/modules/shared/auth-user';
@@ -38,7 +38,7 @@ export class AuthController {
   constructor(
     private readonly links: PasswordLinkService,
     private readonly sessions: SessionService,
-    private readonly users: UserService,
+    private readonly userService: UserService,
   ) {}
 
   @Public()
@@ -100,7 +100,7 @@ export class AuthController {
 
   @Get('me')
   async me(@CurrentUser() user: AuthUser) {
-    return ApiResponse.success(await this.users.getUserById(user.id));
+    return ApiResponse.success(await this.userService.getUserById(user.id));
   }
 
   private refreshCookie(req: Request): string | undefined {

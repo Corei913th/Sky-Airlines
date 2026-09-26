@@ -1,7 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { AbstractMailService, SendMailOptions } from './abstracts/mail-service';
 import { AbstractMailProvider } from './abstracts/mail-provider';
-import { LoggerService as Logger } from '@/infrastructure/logger/logger';
+import { LoggerService } from '@/infrastructure/logger/logger';
 
 /**
  * Concrete implementation of the abstract MailService port.
@@ -19,7 +19,7 @@ export class MailService extends AbstractMailService implements OnModuleInit {
    */
   constructor(
     private readonly mailProvider: AbstractMailProvider,
-    private readonly logger: Logger,
+    private readonly logger: LoggerService,
   ) {
     super();
   }

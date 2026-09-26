@@ -1,4 +1,5 @@
-import { NodeEnvironment, LogLevel } from '../../infrastructure/types';
+import { LogLevel } from '../../infrastructure/logger/log-level';
+import { NodeEnvironment } from '../node-environment';
 import { z } from 'zod';
 
 /**

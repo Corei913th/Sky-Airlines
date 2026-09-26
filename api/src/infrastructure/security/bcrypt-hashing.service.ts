@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { BCRYPT_SALT_ROUNDS } from '@/modules/shared/shared.constants';
 import { HashingService } from './ports/hashing.service';
+
+const BCRYPT_SALT_ROUNDS = 10;
 
 @Injectable()
 export class BcryptHashingService extends HashingService {

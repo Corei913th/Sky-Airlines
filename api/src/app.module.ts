@@ -18,7 +18,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { FlightsModule } from './modules/flights/flights.module';
 import { PassengersModule } from './modules/passengers/passengers.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
-import { GlobalExceptionFilter } from './modules/shared/errors/global-exceptions-filter';
+import { GlobalExceptionFilter } from './modules/shared/errors/global-exception.filter';
 
 /**
  * Root application module bootstrapping core infrastructure (Prisma, Duffel, Logger, Security, Redis, Config).

@@ -1,7 +1,8 @@
 import 'dotenv/config';
 import type { EnvironmentVariables } from './schemas/environment.schema';
 import { environmentSchema } from './schemas/environment.schema';
-import { NodeEnvironment, LogLevel } from '../infrastructure/types';
+import { LogLevel } from '../infrastructure/logger/log-level';
+import { NodeEnvironment } from './node-environment';
 
 /**
  * Global static environment variables object.

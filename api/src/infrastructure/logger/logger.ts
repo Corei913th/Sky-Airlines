@@ -4,7 +4,8 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { ILoggerContext } from './interfaces/ilogger-context';
 import { normalizeTrace, normalizeData } from './logger.util';
 import { ENV } from '@/config/env';
-import { NodeEnvironment, LogLevel } from '@/infrastructure/types';
+import { NodeEnvironment } from '@/config/node-environment';
+import { LogLevel } from './log-level';
 
 // One pino instance for the whole process: each pino-pretty transport adds an `exit` listener on
 // `process`, so one instance per LoggerService would trigger MaxListenersExceededWarning after 10.
@@ -85,6 +86,3 @@ export class LoggerService {
     this.logger.fatal({ ...this.getContextData(), ...normalizeData(data) }, message);
   }
 }
-
-/** Alias for LoggerService for backwards compatibility. */
-export const CustomLogger = LoggerService;

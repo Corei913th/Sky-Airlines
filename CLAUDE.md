@@ -84,7 +84,6 @@ src/modules/<name>/
 - Errors can carry data: `new ConflictException({ message, data })` puts `data` in the response body (`GlobalExceptionFilter`).
 - Events: declare listeners with `@OnEvent` on singleton providers only; never `.on()` / `.once()` in services (MaxListeners, ADR 0002 §9).
 - `api/dist/` is a build output: git-ignored and no longer tracked; never edit or force-add it.
-- `infrastructure/duffel/duffle.module.ts` is a typo'd re-export shim; import from `duffel.module`.
 - `JWT_SECRET` has a public default for development; the env schema refuses anything under 32 characters in production.
 - `PrismaService` logs "Successfully connected" but `$connect()` with the pg adapter verifies nothing: trust `GET /health` (one read on
   `User`, 503 when it fails). It is not throttled and sits outside the `/api/v1` prefix, so nginx never proxies it; only Docker calls it, directly on the API.

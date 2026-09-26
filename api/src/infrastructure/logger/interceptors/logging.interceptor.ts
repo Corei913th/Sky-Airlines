@@ -2,9 +2,9 @@ import { Injectable, NestInterceptor, ExecutionContext, CallHandler } from '@nes
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { randomUUID } from 'node:crypto';
-import { LoggerService as Logger } from '../logger';
+import { LoggerService } from '../logger';
 import { Request } from 'express';
-import { User as UserEntity } from '@prisma/client';
+import { User as UserEntity } from '@/modules/users/domain/entities/user.entity';
 
 /**
  * Express Request interface extension containing optional authenticated user entity.
@@ -18,7 +18,7 @@ interface AuthenticatedRequest extends Request {
  */
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {
-  constructor(private readonly logger: Logger) {}
+  constructor(private readonly logger: LoggerService) {}
 
   /**
    * Intercepts HTTP execution context to wrap requests with correlation ID and log request metrics.
@@ -30,7 +30,7 @@ export class LoggingInterceptor implements NestInterceptor {
     const userId = request.user?.id;
     const now = Date.now();
 
-    return Logger.runWithContext({ correlationId, userId }, () => {
+    return LoggerService.runWithContext({ correlationId, userId }, () => {
       this.logger.info(`Incoming Request: ${request.method} ${request.url}`, {
         ip: request.ip,
         userAgent: request.headers['user-agent'],

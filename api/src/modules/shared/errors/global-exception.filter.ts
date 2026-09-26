@@ -1,9 +1,9 @@
 import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus } from '@nestjs/common';
 import { Response } from 'express';
 import { ApiResponse } from '../responses/api-response';
-import { LoggerService as Logger } from '@/infrastructure/logger/logger';
+import { LoggerService } from '@/infrastructure/logger/logger';
 import { ENV } from '@/config/env';
-import { NodeEnvironment } from '@/infrastructure/types';
+import { NodeEnvironment } from '@/config/node-environment';
 
 /**
  * Global filter to catch all unhandled exceptions and format them as ApiResponse.
@@ -11,7 +11,7 @@ import { NodeEnvironment } from '@/infrastructure/types';
  */
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
-  constructor(private readonly logger: Logger) {}
+  constructor(private readonly logger: LoggerService) {}
 
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();

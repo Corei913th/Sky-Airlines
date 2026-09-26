@@ -14,7 +14,7 @@ import { UserService } from '../../application/services/user.service';
 import { createUserSchema, updateUserSchema } from '../dto/user.schema';
 import type { CreateUserDto, UpdateUserDto, UserResponseDto } from '../dto/user.schema';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
-import { Roles } from '@/modules/shared/decorators';
+import { Roles } from '@/modules/shared/decorators/roles.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import { UserRole } from '@prisma/client';
 
