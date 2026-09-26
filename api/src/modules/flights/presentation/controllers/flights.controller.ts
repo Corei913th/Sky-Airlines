@@ -1,0 +1,39 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { ApiResponse } from '@/modules/shared/responses/api-response';
+import { Public } from '@/modules/shared/decorators/public.decorator';
+import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
+import { FlightService } from '../../application/flight.service';
+import { placesSchema, searchSchema } from '../dto/flight.schema';
+import type { PlacesDto, SearchDto } from '../dto/flight.schema';
+
+// A search that misses the cache costs one call to the supplier.
+const limit = { default: { limit: 20, ttl: 60_000 } };
+
+@Public()
+@Controller('flights')
+@UseGuards(ThrottlerGuard)
+@Throttle(limit)
+export class FlightsController {
+  constructor(private readonly flights: FlightService) {}
+
+  @Post('search')
+  @HttpCode(HttpStatus.OK)
+  async search(@Body(new ZodValidationPipe(searchSchema)) dto: SearchDto) {
+    return ApiResponse.success(await this.flights.search(dto));
+  }
+
+  @Get('places')
+  async places(@Query(new ZodValidationPipe(placesSchema)) { query }: PlacesDto) {
+    return ApiResponse.success(await this.flights.suggestPlaces(query));
+  }
+}

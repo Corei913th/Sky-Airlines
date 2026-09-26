@@ -1,0 +1,145 @@
+import { DuffelError } from '@duffel/api';
+import type { Duffel } from '@duffel/api';
+import { BadGatewayException, GoneException } from '@nestjs/common';
+import type { LoggerService } from '@/infrastructure/logger/logger';
+import type { FlightSearchCriteria } from '../../domain/search-criteria';
+import { DuffelFlightSupplier } from '../duffel/duffel-flight.supplier';
+
+describe('DuffelFlightSupplier', () => {
+  const create = jest.fn();
+  const list = jest.fn();
+  const get = jest.fn();
+  const logger = { error: jest.fn() };
+  const supplier = new DuffelFlightSupplier(
+    { offerRequests: { create }, suggestions: { list }, offers: { get } } as unknown as Duffel,
+    logger as unknown as LoggerService,
+  );
+
+  const criteria: FlightSearchCriteria = {
+    origin: 'LHR',
+    destination: 'JFK',
+    departureDate: '2030-06-01',
+    adults: 2,
+    childAges: [7],
+    cabinClass: 'business',
+    maxConnections: 1,
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    create.mockResolvedValue({ data: { offers: [] } });
+  });
+
+  describe('search', () => {
+    it('asks for one slice, one passenger per adult and one per child age', async () => {
+      await supplier.search(criteria);
+
+      expect(create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          slices: [expect.objectContaining({ origin: 'LHR', destination: 'JFK' })],
+          passengers: [{ type: 'adult' }, { type: 'adult' }, { age: 7 }],
+          cabin_class: 'business',
+          max_connections: 1,
+          return_offers: true,
+        }),
+      );
+    });
+
+    it('adds the way back for a round trip', async () => {
+      await supplier.search({ ...criteria, returnDate: '2030-06-15' });
+
+      const [{ slices }] = create.mock.calls[0] as [{ slices: unknown[] }];
+      expect(slices).toEqual([
+        expect.objectContaining({
+          origin: 'LHR',
+          destination: 'JFK',
+          departure_date: '2030-06-01',
+        }),
+        expect.objectContaining({
+          origin: 'JFK',
+          destination: 'LHR',
+          departure_date: '2030-06-15',
+        }),
+      ]);
+    });
+
+    it('answers 502 and logs the cause when the supplier fails', async () => {
+      create.mockRejectedValue(new Error('rate limited'));
+
+      await expect(supplier.search(criteria)).rejects.toThrow(BadGatewayException);
+      expect(logger.error).toHaveBeenCalledWith(
+        'Flight supplier request failed',
+        expect.any(String),
+        { cause: 'rate limited' },
+      );
+    });
+  });
+
+  describe('getOffer', () => {
+    const duffelError = (status: number) =>
+      new DuffelError({
+        meta: { status } as never,
+        errors: [{ code: 'not_found' }] as never,
+        headers: {} as never,
+      });
+
+    it('answers 410 when the supplier does not know the offer', async () => {
+      get.mockRejectedValue(duffelError(404));
+
+      await expect(supplier.getOffer('off_1')).rejects.toThrow(GoneException);
+    });
+
+    it('answers 410 when the offer has expired', async () => {
+      get.mockResolvedValue({ data: { expires_at: '2001-01-01T00:00:00Z' } });
+
+      await expect(supplier.getOffer('off_1')).rejects.toThrow(GoneException);
+    });
+
+    it('answers 502 for any other supplier failure', async () => {
+      get.mockRejectedValue(duffelError(500));
+
+      await expect(supplier.getOffer('off_1')).rejects.toThrow(BadGatewayException);
+    });
+  });
+
+  describe('suggestPlaces', () => {
+    it('keeps airports and cities only', async () => {
+      list.mockResolvedValue({
+        data: [
+          {
+            type: 'airport',
+            iata_code: 'CDG',
+            name: 'Charles de Gaulle',
+            city_name: 'Paris',
+            iata_country_code: 'FR',
+          },
+          {
+            type: 'city',
+            iata_code: 'PAR',
+            name: 'Paris',
+            city_name: null,
+            iata_country_code: 'FR',
+          },
+          {
+            type: 'station',
+            iata_code: 'XYZ',
+            name: 'Somewhere',
+            city_name: null,
+            iata_country_code: 'FR',
+          },
+        ],
+      });
+
+      await expect(supplier.suggestPlaces('par')).resolves.toEqual([
+        {
+          type: 'airport',
+          iataCode: 'CDG',
+          name: 'Charles de Gaulle',
+          cityName: 'Paris',
+          countryCode: 'FR',
+        },
+        { type: 'city', iataCode: 'PAR', name: 'Paris', cityName: null, countryCode: 'FR' },
+      ]);
+    });
+  });
+});
