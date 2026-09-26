@@ -69,12 +69,27 @@ src/modules/<name>/
 - Auth is in place (`docs/adr/0002-authentication-strategy.md`): there is **no password at registration**; `register` and `forgot-password`
   mail a link, `set-password` uses it. Google OAuth is not built yet (ROADMAP M1.3). Swagger is not wired. Access JWTs are not revocable
   before expiry (≤ 15 min) by design. Events are in-process: a lost mail is retried by asking for a new link.
+- Flight search (`modules/flights`, ADR 0003) is public and throttled, cached 5 min in Redis (`ReadThroughCache`), returns the 50 cheapest
+  offers with `PLATFORM_FEE_PERCENT` added, and writes nothing to the database: offers are snapshotted when a booking starts (M4).
+- Passenger profiles (`modules/passengers`) belong to one user: every repository method takes the owner's id, and a profile of someone else answers
+  404 like a missing one. Do the same for bookings (never `findById` alone on a user-owned resource).
+- Money: amounts are decimal strings; maths runs on integer minor units (`shared/money`: `toMinor`, `fromMinor`, `currencyDigits`, `convertCurrency`).
+  Customers pay in `PLATFORM_CURRENCY` (XAF); Duffel prices (EUR) are converted at the fixed CFA peg, then the fee is added (`customerPrice`).
+  There is no rate for other currencies, so they fail loudly. Booking contact phones are international (`+…`, E.164): card payers can be anywhere.
+- Bookings (`modules/bookings`, ADR 0004) stop at `PENDING`: **no route may create a Duffel order** (it spends the platform's Duffel balance);
+  that is `BookingConfirmationService.confirm()`, internal, called once M5 has collected payment: it claims the booking (`PENDING` → `CONFIRMING`, so it
+  buys at most once), orders, then `CONFIRMED` or `FAILED`; an unknown outcome stays `CONFIRMING` for a human (order tagged `metadata.booking_id`).
+  Creating one re-reads the offer, checks `expectedTotal` (409 with the new price),
+  and the database allows one `PENDING` booking per user and offer (partial unique index in `20260925220032_booking_offer_guard`).
+- Errors can carry data: `new ConflictException({ message, data })` puts `data` in the response body (`GlobalExceptionFilter`).
 - Events: declare listeners with `@OnEvent` on singleton providers only; never `.on()` / `.once()` in services (MaxListeners, ADR 0002 §9).
 - `api/dist/` is a build output: git-ignored and no longer tracked; never edit or force-add it.
 - `infrastructure/duffel/duffle.module.ts` is a typo'd re-export shim; import from `duffel.module`.
 - `JWT_SECRET` has a public default for development; the env schema refuses anything under 32 characters in production.
 - `PrismaService` logs "Successfully connected" but `$connect()` with the pg adapter verifies nothing: trust `GET /health` (one read on
-  `User`, 503 when it fails). It is not throttled, so nginx answers 404 on `/api/health`; only Docker calls it, directly on the API.
+  `User`, 503 when it fails). It is not throttled and sits outside the `/api/v1` prefix, so nginx never proxies it; only Docker calls it, directly on the API.
+- Every other route lives under `/api/v1` (`main.ts`). The refresh cookie path is the one the browser sees: `/api/v1/auth` on the API
+  directly, `/api/auth` behind nginx.
 - The build lands in `dist/src/main.js` (`prisma.config.ts` widens the root), so start commands must use that path.
 
 ## Safety rules

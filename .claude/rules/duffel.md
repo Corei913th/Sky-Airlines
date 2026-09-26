@@ -18,7 +18,8 @@ Use `duffel_test_*` tokens outside production. Always confirm behaviour against 
   order (`Booking.duffelOrderId`) → services (`BookingService`) → changes (`BookingChange*`) → cancellation
   (`BookingCancellation`).
 - Offers expire (`FlightOffer.expiresAt`): re-validate the offer before creating an order.
-- Amounts are strings in Duffel → convert to `Decimal` at the mapper boundary; keep `currency` alongside.
+- Amounts are strings in Duffel → keep them as strings with `currency`, and do money maths on integer minor units, never on floats
+  (`modules/flights/application/platform-fee.ts`); convert to `Decimal` only where they are written to the database.
 - Snapshot everything needed for the customer into `Booking*` tables at order time (names, airports, carriers), never
   depend on live Duffel data to render history.
 - Payments and refunds must be idempotent (`idempotencyKey`); process each webhook once (`PaymentEvent.providerEventId` unique).
