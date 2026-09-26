@@ -1,0 +1,137 @@
+import { Prisma } from '@prisma/client';
+import { BookingMapper } from '../persistence/prisma/mappers/booking.mapper';
+import type { BookingRow } from '../persistence/prisma/mappers/booking.mapper';
+
+const row = (currency = 'EUR', total = '110'): BookingRow =>
+  ({
+    id: 'b1',
+    userId: 'u1',
+    status: 'PENDING',
+    bookingReference: null,
+    duffelOfferId: 'off_1',
+    expiresAt: new Date('2030-05-01T10:00:00Z'),
+    currency,
+    supplierCurrency: 'EUR',
+    supplierTotalAmount: new Prisma.Decimal('100'),
+    customerTotalAmount: new Prisma.Decimal(total),
+    createdAt: new Date(0),
+    cancelledAt: null,
+    passengers: [
+      {
+        duffelPassengerId: 'pas_1',
+        firstName: 'Ada',
+        lastName: 'Lovelace',
+        dateOfBirth: new Date('1990-12-31T00:00:00Z'),
+        gender: 'FEMALE',
+        title: 'MS',
+        email: 'secret@example.com',
+        phone: '+33600000000',
+      },
+    ],
+    slices: [
+      {
+        originCode: 'CDG',
+        originName: 'Paris CDG',
+        destinationCode: 'JFK',
+        destinationName: 'JFK',
+        departureAt: new Date('2030-06-15T09:00:00Z'),
+        arrivalAt: new Date('2030-06-15T12:00:00Z'),
+        durationMinutes: 480,
+        segments: [
+          {
+            originCode: 'CDG',
+            originName: 'Paris CDG',
+            destinationCode: 'JFK',
+            destinationName: 'JFK',
+            departureAt: new Date('2030-06-15T09:00:00Z'),
+            arrivalAt: new Date('2030-06-15T12:00:00Z'),
+            marketingCarrierCode: 'AF',
+            marketingCarrierName: 'Air France',
+            operatingCarrierCode: 'DL',
+            operatingCarrierName: null,
+            flightNumber: 'AF7',
+            cabinClass: 'PREMIUM_ECONOMY',
+            durationMinutes: 480,
+          },
+        ],
+      },
+      {
+        originCode: 'JFK',
+        originName: 'JFK',
+        destinationCode: 'CDG',
+        destinationName: 'Paris CDG',
+        departureAt: new Date('2030-06-01T09:00:00Z'),
+        arrivalAt: new Date('2030-06-01T12:00:00Z'),
+        durationMinutes: 470,
+        segments: [],
+      },
+    ],
+  }) as unknown as BookingRow;
+
+describe('BookingMapper', () => {
+  const mapper = new BookingMapper();
+
+  it('writes the amount with the number of decimals of its currency', () => {
+    expect(mapper.toDomain(row('EUR', '110')).total).toEqual({ amount: '110.00', currency: 'EUR' });
+    expect(mapper.toDomain(row('XAF', '152000')).total).toEqual({
+      amount: '152000',
+      currency: 'XAF',
+    });
+    expect(mapper.toDomain(row('JPY', '11000')).total.amount).toBe('11000');
+    expect(mapper.toDomain(row('KWD', '10.5')).total.amount).toBe('10.500');
+  });
+
+  it('gives flight times back as the airport local time, unchanged', () => {
+    const [outbound] = mapper.toDomain(row()).slices;
+
+    expect(outbound.departingAt).toBe('2030-06-01T09:00:00');
+  });
+
+  it('orders the slices by departure', () => {
+    expect(mapper.toDomain(row()).slices.map((s) => s.origin)).toEqual(['JFK', 'CDG']);
+  });
+
+  it('maps the cabin back to its supplier value', () => {
+    const segment = mapper.toDomain(row()).slices[1].segments[0];
+
+    expect(segment).toMatchObject({
+      cabinClass: 'premium_economy',
+      carrier: { code: 'AF', name: 'Air France' },
+      operatedBy: { code: 'DL', name: '' },
+    });
+  });
+
+  it("does not expose the contact details, the owner's id or the supplier amounts", () => {
+    const booking = mapper.toDomain(row());
+    const json = JSON.stringify(booking);
+
+    expect(json).not.toContain('secret@example.com');
+    expect(json).not.toContain('+33600000000');
+    expect(booking).not.toHaveProperty('userId');
+    expect(booking).not.toHaveProperty('supplierTotalAmount');
+  });
+
+  it('gives the date of birth back as the same calendar date', () => {
+    expect(mapper.toDomain(row()).travellers[0].dateOfBirth).toBe('1990-12-31');
+  });
+
+  describe('toBookingToConfirm', () => {
+    it("adds what the supplier order needs: the offer, the supplier's price in its own currency, the contact and the slots", () => {
+      const booking = mapper.toBookingToConfirm(row('XAF', '72156'));
+
+      expect(booking).toMatchObject({
+        offerId: 'off_1',
+        supplierTotal: { amount: '100.00', currency: 'EUR' },
+        contact: { email: 'secret@example.com', phone: '+33600000000' },
+        travellers: [{ firstName: 'Ada', offerPassengerId: 'pas_1' }],
+        total: { amount: '72156', currency: 'XAF' },
+      });
+    });
+
+    it('reads a supplier currency left empty as the booking currency', () => {
+      const withoutSupplierCurrency = { ...row('XAF', '72156'), supplierCurrency: null };
+
+      expect(mapper.toBookingToConfirm(withoutSupplierCurrency).supplierTotal.currency).toBe('XAF');
+    });
+  });
+});

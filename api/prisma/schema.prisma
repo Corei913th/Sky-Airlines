@@ -41,6 +41,8 @@ enum CabinClass {
 
 enum BookingStatus {
   PENDING
+  // The supplier order is being placed. Only its outcome moves the booking on: a lost answer stays here for a human to settle.
+  CONFIRMING
   CONFIRMED
   FAILED
   CANCELLED
@@ -408,6 +410,13 @@ model Booking {
   duffelOrderId        String?
   duffelOrderReference String?
 
+  // The offer this booking was made from. At most one PENDING booking per user and offer: a partial
+  // unique index in the migration (Prisma cannot express it), so a double click cannot book twice.
+  duffelOfferId String?
+
+  // A PENDING booking is worth nothing once its offer has expired.
+  expiresAt DateTime?
+
   // Financial snapshot amounts received from airline supplier.
   supplierBaseAmount    Decimal
   supplierTaxAmount     Decimal
@@ -417,7 +426,11 @@ model Booking {
   platformFeeAmount   Decimal @default(0) // Internal markup or platform fee.
   customerTotalAmount Decimal // Final amount billed to the customer.
 
+  // Currency of the platform fee and of the customer's total, i.e. what the customer is charged in.
   currency String
+
+  // Currency of the supplier* amounts (what the supplier charges us). Null means the same as `currency`.
+  supplierCurrency String?
 
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -449,6 +462,9 @@ model BookingPassenger {
 
   // Optional link to the reusable profile used to create this snapshot.
   passengerProfileId String?
+
+  // The passenger slot of the offer this traveller fills; the order refers to travellers by it.
+  duffelPassengerId String?
 
   // These fields are the historical snapshot used by the booking.
   firstName   String
