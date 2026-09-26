@@ -6,7 +6,7 @@ import { AuthService } from '../../application/services/auth.service';
 
 @Injectable()
 export class LocalStrategy extends PassportStrategy(Strategy) {
-  constructor(private readonly auth: AuthService) {
+  constructor(private readonly authService: AuthService) {
     super({ usernameField: 'email' });
   }
 
@@ -15,6 +15,6 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
     if (typeof email !== 'string' || typeof password !== 'string') {
       throw new UnauthorizedException('Invalid email or password');
     }
-    return this.auth.validateCredentials(email, password);
+    return this.authService.validateCredentials(email, password);
   }
 }
