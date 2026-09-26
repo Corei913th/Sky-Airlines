@@ -21,6 +21,15 @@ const environmentObject = z.object({
   /** Duffel Flights API bearer access token. */
   DUFFEL_ACCESS_TOKEN: z.string().min(1, 'DUFFEL_ACCESS_TOKEN is required'),
 
+  /** Currency customers are charged in (ISO 4217). Supplier prices are converted into it; XAF is the FCFA. */
+  PLATFORM_CURRENCY: z
+    .string()
+    .regex(/^[A-Z]{3}$/)
+    .default('XAF'),
+
+  /** Platform fee added to the supplier price of a flight, in percent (0 = none). */
+  PLATFORM_FEE_PERCENT: z.coerce.number().min(0).max(50).default(5),
+
   /** Secret key for JWT signature and verification. */
   JWT_SECRET: z.string().default('your_jwt_secret_key_here'),
 
@@ -34,7 +43,7 @@ const environmentObject = z.object({
   FRONTEND_URL: z.string().default('http://localhost:5173'),
 
   /** Path scope of the refresh cookie (`/api/auth` behind nginx). */
-  REFRESH_COOKIE_PATH: z.string().default('/auth'),
+  REFRESH_COOKIE_PATH: z.string().default('/api/v1/auth'),
 
   /** Throttler rate limiting Time-To-Live in milliseconds. */
   THROTTLE_TTL: z.coerce.number().int().default(60000),
