@@ -1,0 +1,51 @@
+import { createPassengerSchema, updatePassengerSchema } from '../dto/passenger.schema';
+
+const valid = { firstName: 'Ada', lastName: "O'Brien-Lovelace" };
+const accepts = (input: object) => createPassengerSchema.safeParse(input).success;
+
+describe('createPassengerSchema', () => {
+  it('accepts a minimal profile and a full one', () => {
+    expect(accepts(valid)).toBe(true);
+    expect(accepts({ ...valid, dateOfBirth: '1990-12-31', gender: 'FEMALE', title: 'DR' })).toBe(
+      true,
+    );
+  });
+
+  it('accepts accents and trims the names', () => {
+    expect(createPassengerSchema.parse({ firstName: '  Zoë ', lastName: 'Müller' })).toEqual({
+      firstName: 'Zoë',
+      lastName: 'Müller',
+    });
+  });
+
+  it.each([
+    ['a name of 21 characters', { firstName: 'a'.repeat(21) }],
+    ['a name with a digit', { firstName: 'Ada2' }],
+    ['a blank name', { lastName: '   ' }],
+    ['a date in the future', { dateOfBirth: '2999-01-01' }],
+    ['a date before 1900', { dateOfBirth: '1899-12-31' }],
+    ['a malformed date', { dateOfBirth: '31/12/1990' }],
+    ['an unknown gender', { gender: 'OTHER' }],
+    ['an unknown title', { title: 'LORD' }],
+  ])('rejects %s', (_name, input) => {
+    expect(accepts({ ...valid, ...input })).toBe(false);
+  });
+
+  it('rejects a missing name', () => {
+    expect(accepts({ firstName: 'Ada' })).toBe(false);
+  });
+});
+
+describe('updatePassengerSchema', () => {
+  it('accepts any single field', () => {
+    expect(updatePassengerSchema.safeParse({ title: 'MR' }).success).toBe(true);
+  });
+
+  it('rejects an empty update, which would write nothing', () => {
+    expect(updatePassengerSchema.safeParse({}).success).toBe(false);
+  });
+
+  it('applies the same rules as creation', () => {
+    expect(updatePassengerSchema.safeParse({ firstName: 'a'.repeat(21) }).success).toBe(false);
+  });
+});
