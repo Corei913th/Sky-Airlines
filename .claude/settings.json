@@ -17,6 +17,8 @@
       "Bash(pnpm exec prisma format)",
       "Bash(pnpm exec prisma generate)",
       "Bash(pnpm exec prisma migrate status)",
+      "Bash(pnpm install)",
+      "Bash(pnpm dlx shadcn *)",
       "Bash(git status *)",
       "Bash(git diff *)",
       "Bash(git log *)"

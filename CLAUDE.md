@@ -1,7 +1,15 @@
-# Sky Airlines — Backend API
+# Sky Airlines
 
-NestJS 11 API for flight booking (Duffel), users/auth, payments. Single app in `api/`. Language of the
-code, comments, commits and docs is **English**; the maintainer talks to Claude in **French**.
+pnpm **monorepo**: `api/` (NestJS 11, flight booking via Duffel, users/auth, payments),
+`frontend/` (Next.js 15 — see `frontend/CLAUDE.md` for its own conventions), and
+`packages/contracts/` (Zod schemas/types shared by both — `@sky-airlines/contracts`, pre-built via
+`pnpm --filter @sky-airlines/contracts build`, see `frontend/CLAUDE.md` for how/why). One root
+`pnpm-workspace.yaml`/`pnpm-lock.yaml` for all three — run package scripts as
+`pnpm --filter <api|frontend|@sky-airlines/contracts> <script>` from the repo root, not `cd` + bare
+`pnpm <script>` (each package no longer has its own lockfile). The rest of this file is
+backend-specific (`api/`); frontend work should start from `frontend/CLAUDE.md` instead. Language
+of the code, comments, commits and docs is **English**; the maintainer talks to Claude in
+**French**.
 
 ## Commands (run from `api/`)
 
@@ -80,7 +88,22 @@ src/modules/<name>/
   that is `BookingConfirmationService.confirm()`, internal, called once M5 has collected payment: it claims the booking (`PENDING` → `CONFIRMING`, so it
   buys at most once), orders, then `CONFIRMED` or `FAILED`; an unknown outcome stays `CONFIRMING` for a human (order tagged `metadata.booking_id`).
   Creating one re-reads the offer, checks `expectedTotal` (409 with the new price),
-  and the database allows one `PENDING` booking per user and offer (partial unique index in `20260925220032_booking_offer_guard`).
+  and the database allows one `PENDING` booking per user and offer (partial unique index in `20260925220032_booking_offer_guard`). `BookingConfirmed` also builds an e-ticket PDF
+  attached to the confirmation mail; it is plain HTML/CSS (`ticket-html.template.ts`, QR + barcode of the reference embedded as base64) printed to PDF by a headless Chromium (`TicketPdfGenerator`/Puppeteer,
+  `PUPPETEER_EXECUTABLE_PATH` points it at Alpine's own Chromium in Docker). Terminal and included baggage come from the order response (`FlightOrder.segments`), not persisted. The PDF itself **is** persisted, through the
+  `StorageProvider` port (`src/infrastructure/storage`, local disk adapter for now, Cloudflare planned later — swap the `useClass` binding, the port does not change) under `tickets/<reference>.pdf`, and re-servable at
+  `GET /bookings/:id/ticket.pdf` (owner-only, `StreamableFile`, no `ApiResponse` wrapper). `STORAGE_LOCAL_PATH` is the adapter's root; Docker mounts a volume there.
+- `SendFlightRemindersJob` (hourly `@Cron`) mails a CONFIRMED booking's traveller at H-48 and H-3 before their slice's departure (`REMINDER_STAGES`, `domain/booking-reminder.ts`); a `BookingReminder` row per
+  `(sliceId, stage)`, inserted with `skipDuplicates: true` as the atomic claim, stops a retried tick from sending the same reminder twice. Tracked per **slice**, not per booking, so a round trip's return leg gets
+  its own H-48/H-3 mails instead of being blocked by the outbound leg's. No Duffel webhook involvement: this is purely computed from the booking snapshot already in the database.
+- Payments (`modules/payments`, ADR 0005): NotchPay behind the `PaymentGateway` port. `POST /bookings/:id/pay` takes `{ method: 'MOBILE_MONEY', operator, phone }` (charged directly, no redirection: the payer
+  confirms a USSD prompt, then the front calls `/pay/verify`) or `{ method: 'CARD' }` (redirection to NotchPay's page: it takes cards only there, never send card data through our server). It starts an attempt
+  (one live attempt per payment, partial unique index in `20260926120000_payment_notchpay`); **only the provider settles it**: a signed webhook (`POST /webhooks/notchpay`, HMAC SHA-256 of the raw body,
+  `rawBody: true` in `main.ts`) or our own query of the payment, then `PaymentSucceeded` calls `confirm()`, a job every minute catches up the paid bookings left `PENDING`, and one every 5 minutes asks NotchPay about attempts whose webhook never came (`PaymentReconciliationService`). The `payment.complete` webhook is unreliable (never received in our
+  sandbox tests), so the return page calls `POST /bookings/:id/pay/verify`, which asks NotchPay right away (`PaymentVerificationService`) and then polls `GET /bookings/:id`. A paid booking that cannot
+  be confirmed is logged for a human (refunds are manual for now). Keys: `NOTCHPAY_PUBLIC_KEY`, `NOTCHPAY_WEBHOOK_HASH` (required in production).
+- Logs: the global `LoggingInterceptor` (`APP_INTERCEPTOR`) gives each request a `correlationId`, shared by every log it produces (`AsyncLocalStorage`), logs the request when it starts (`debug`, so `LOG_LEVEL=debug` shows a request that hangs or kills the process) and one line when the response is sent
+  (`POST /api/v1/bookings 201`, `warn` for 4xx, `error` for 5xx). Never the query string or the body; `/health` is skipped. The level is `LOG_LEVEL` (`debug|info|warn|error`).
 - Errors can carry data: `new ConflictException({ message, data })` puts `data` in the response body (`GlobalExceptionFilter`).
 - Events: declare listeners with `@OnEvent` on singleton providers only; never `.on()` / `.once()` in services (MaxListeners, ADR 0002 §9).
 - `api/dist/` is a build output: git-ignored and no longer tracked; never edit or force-add it.
