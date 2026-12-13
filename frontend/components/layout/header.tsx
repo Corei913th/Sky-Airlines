@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { Menu, X, User, LogOut, Calendar } from 'lucide-react';
-import { NavLinksList } from '@/components/nav-link-list';
+import { Menu, X, LogOut } from 'lucide-react';
+import { NavLinksList, isActiveLink } from '@/components/nav-link-list';
 import { useActiveSection, type NavLinkItem } from '@/hooks/use-active-section';
 import { Button } from '@/components/ui/button';
 import {
@@ -63,6 +63,12 @@ export function Header() {
   }, []);
 
   const handleNavigation = (href: string) => {
+    if (!href.startsWith('#')) {
+      router.push(href);
+      setMenuOpen(false);
+      return;
+    }
+
     const section = href.replace('#', '');
 
     const scrollToSection = () => {
@@ -100,36 +106,24 @@ export function Header() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-20 items-center justify-between">
             <Link href={ROUTES.home} className="group flex items-center gap-3">
-              <div className="flex h-30 w-30 items-center justify-center rounded-xl bg-transparent">
+              <div className="h-20 w-20">
                 <Logo />
               </div>
               <span className="text-xl font-bold text-primary">{APP_NAME}</span>
             </Link>
 
-            <div className="hidden items-center gap-1 lg:flex">
+            <div className="hidden items-center gap-1 whitespace-nowrap xl:flex">
               <NavLinksList
                 navLinks={navLinks}
                 activeSection={activeSection}
                 onNavigate={handleNavigation}
                 className="flex gap-1"
-                linkClassName="px-4 py-2 rounded-lg text-sm font-medium text-foreground hover:text-primary"
+                linkClassName="relative px-4 py-2 rounded-lg text-sm font-medium text-foreground hover:text-primary"
                 activeLinkClassName="bg-primary/10 text-primary"
               />
             </div>
 
-            <div className="hidden items-center gap-3 lg:flex">
-              {isConnected && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => router.push(ROUTES.bookings)}
-                  className="gap-2 text-foreground hover:bg-primary/10 hover:text-primary"
-                >
-                  <Calendar className="h-4 w-4" />
-                  Mes réservations
-                </Button>
-              )}
-
+            <div className="hidden items-center gap-3 whitespace-nowrap xl:flex">
               {isConnected ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger
@@ -148,15 +142,6 @@ export function Header() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuLabel>Mon compte</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => router.push(ROUTES.bookings)}>
-                      <Calendar className="mr-2 h-4 w-4" />
-                      Mes réservations
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => router.push(ROUTES.profile)}>
-                      <User className="mr-2 h-4 w-4" />
-                      Profil
-                    </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       onClick={handleLogout}
@@ -182,7 +167,7 @@ export function Header() {
 
             <button
               onClick={() => setMenuOpen(true)}
-              className="rounded-lg p-2 transition-colors hover:bg-accent lg:hidden"
+              className="rounded-lg p-2 transition-colors hover:bg-accent xl:hidden"
               aria-label="Ouvrir le menu"
             >
               <Menu className="h-6 w-6 text-foreground" />
@@ -195,13 +180,13 @@ export function Header() {
 
       {menuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/50 xl:hidden"
           onClick={() => setMenuOpen(false)}
         />
       )}
 
       <div
-        className={`fixed top-0 right-0 z-50 h-full w-80 max-w-full transform bg-background shadow-2xl transition-transform duration-300 ease-in-out lg:hidden ${
+        className={`fixed top-0 right-0 z-50 h-full w-80 max-w-full transform bg-background shadow-2xl transition-transform duration-300 ease-in-out xl:hidden ${
           menuOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
@@ -245,7 +230,7 @@ export function Header() {
                   key={link.href}
                   onClick={() => handleNavigation(link.href)}
                   className={`w-full rounded-lg px-4 py-3 text-left text-base font-medium transition-all ${
-                    activeSection === link.href
+                    isActiveLink(link.href, pathname, activeSection)
                       ? 'bg-primary/10 text-primary'
                       : 'text-foreground hover:bg-accent'
                   }`}
@@ -253,32 +238,6 @@ export function Header() {
                   {link.name}
                 </button>
               ))}
-            </div>
-
-            <div className="mt-6 border-t border-border pt-6">
-              <button
-                onClick={() => {
-                  router.push(ROUTES.bookings);
-                  setMenuOpen(false);
-                }}
-                className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-foreground transition-colors hover:bg-accent"
-              >
-                <Calendar className="h-5 w-5" />
-                <span className="font-medium">Mes réservations</span>
-              </button>
-
-              {isConnected && (
-                <button
-                  onClick={() => {
-                    router.push(ROUTES.profile);
-                    setMenuOpen(false);
-                  }}
-                  className="mt-1 flex w-full items-center gap-3 rounded-lg px-4 py-3 text-foreground transition-colors hover:bg-accent"
-                >
-                  <User className="h-5 w-5" />
-                  <span className="font-medium">Mon profil</span>
-                </button>
-              )}
             </div>
           </div>
 

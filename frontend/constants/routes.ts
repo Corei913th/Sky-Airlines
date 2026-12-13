@@ -7,6 +7,7 @@ export const ROUTES = {
   // bare root, never under /auth/.
   setPassword: '/set-password',
   flights: '/flights',
+  offer: (id: string) => `/flights/offers/${encodeURIComponent(id)}`,
   profile: '/profile',
   bookings: '/user/bookings',
 } as const;

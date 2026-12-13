@@ -1,7 +1,15 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import type { NavLinkItem } from '@/hooks/use-active-section';
+
+// "#section" links live on the home page only; the others are routes.
+export function isActiveLink(href: string, pathname: string, activeSection: string) {
+  return href.startsWith('#')
+    ? pathname === '/' && activeSection === href.slice(1)
+    : pathname.startsWith(href);
+}
 
 interface Props {
   navLinks: NavLinkItem[];
@@ -20,12 +28,12 @@ export function NavLinksList({
   linkClassName,
   activeLinkClassName,
 }: Readonly<Props>) {
+  const pathname = usePathname();
+
   return (
     <div className={className}>
       {navLinks.map((link) => {
-        const isActive =
-          activeSection === link.href.replace('#', '') ||
-          (link.href === '#' && activeSection === '');
+        const isActive = isActiveLink(link.href, pathname, activeSection);
         const baseClass =
           linkClassName ||
           'font-medium transition-all duration-200 relative text-foreground hover:text-primary';

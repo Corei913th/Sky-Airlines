@@ -1,34 +1,14 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { Plane, PlaneTakeoff, SlidersHorizontal, TriangleAlert } from 'lucide-react';
 import type { FlightOffer } from '@sky-airlines/contracts';
-import { FlightOfferCard } from './flight-offer-card';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Checkbox } from '@/components/ui/checkbox';
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from '@/components/ui/select';
+import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
-
-type SortOption = 'price' | 'duration';
-
-const SORT_LABELS: Record<SortOption, string> = {
-  price: 'Moins cher',
-  duration: 'Plus rapide',
-};
-
-function totalDurationMinutes(offer: FlightOffer): number {
-  return offer.slices.reduce((sum, slice) => sum + slice.durationMinutes, 0);
-}
-
-function isDirect(offer: FlightOffer): boolean {
-  return offer.slices.every((slice) => slice.segments.length === 1);
-}
+import { OfferList } from './offer-list';
+import { ResultFilters } from './result-filters';
 
 export function FlightResults({
   offers,
@@ -41,25 +21,14 @@ export function FlightResults({
   error: unknown;
   onRetry: () => void;
 }>) {
-  const [sortBy, setSortBy] = useState<SortOption>('price');
-  const [directOnly, setDirectOnly] = useState(false);
-
-  // The whole result set is already in memory (the backend caps it at 50, no server-side
-  // pagination) — sorting/filtering here is real, not decorative.
-  const visible = useMemo(() => {
-    const filtered = offers && directOnly ? offers.filter(isDirect) : (offers ?? []);
-    return [...filtered].sort((a, b) =>
-      sortBy === 'price'
-        ? Number(a.total.amount) - Number(b.total.amount)
-        : totalDurationMinutes(a) - totalDurationMinutes(b),
-    );
-  }, [offers, sortBy, directOnly]);
-
   if (isLoading) {
     return (
-      <div className="space-y-2">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-20 w-full" />
+      <div className="space-y-3" aria-busy="true">
+        <p className="text-sm text-muted-foreground" role="status">
+          Recherche des meilleurs tarifs…
+        </p>
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-36 w-full rounded-xl" />
         ))}
       </div>
     );
@@ -67,45 +36,54 @@ export function FlightResults({
 
   if (error) {
     return (
-      <div className="flex flex-col items-center gap-3 py-10 text-center">
-        <p className="text-muted-foreground">
-          {getFriendlyErrorMessage(error, 'La recherche a échoué.')}
-        </p>
-        <Button variant="outline" onClick={onRetry}>
-          Réessayer
-        </Button>
-      </div>
+      <EmptyState
+        icon={TriangleAlert}
+        title="La recherche n'a pas abouti"
+        description={getFriendlyErrorMessage(error, 'Vérifiez votre connexion puis réessayez.')}
+      >
+        <Button onClick={onRetry}>Réessayer</Button>
+      </EmptyState>
     );
   }
 
-  if (!offers) return null;
+  if (!offers) {
+    return (
+      <EmptyState
+        icon={PlaneTakeoff}
+        title="Où partez-vous ?"
+        description="Choisissez un départ, une destination et une date : les prix affichés sont en FCFA, frais inclus."
+      />
+    );
+  }
 
   if (offers.length === 0) {
     return (
-      <p className="py-10 text-center text-muted-foreground">Aucun vol trouvé pour ces critères.</p>
+      <EmptyState
+        icon={Plane}
+        title="Aucun vol trouvé"
+        description="Essayez une autre date, un aéroport voisin ou autorisez des escales."
+      />
     );
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={directOnly} onCheckedChange={(checked) => setDirectOnly(!!checked)} />
-          Vols directs uniquement
-        </label>
-        <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortOption)}>
-          <SelectTrigger>
-            <SelectValue>{(value: SortOption) => SORT_LABELS[value]}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="price">Moins cher</SelectItem>
-            <SelectItem value="duration">Plus rapide</SelectItem>
-          </SelectContent>
-        </Select>
+    <div className="grid items-start gap-6 lg:grid-cols-[16rem_1fr]">
+      <aside className="hidden rounded-xl border p-4 lg:block">
+        <ResultFilters offers={offers} />
+      </aside>
+      <div className="space-y-3">
+        <Dialog>
+          <DialogTrigger render={<Button variant="outline" className="w-full lg:hidden" />}>
+            <SlidersHorizontal />
+            Filtres
+          </DialogTrigger>
+          <DialogContent className="max-h-[85vh] overflow-y-auto">
+            <DialogTitle>Filtres</DialogTitle>
+            <ResultFilters offers={offers} />
+          </DialogContent>
+        </Dialog>
+        <OfferList offers={offers} />
       </div>
-      {visible.map((offer) => (
-        <FlightOfferCard key={offer.id} offer={offer} />
-      ))}
     </div>
   );
 }

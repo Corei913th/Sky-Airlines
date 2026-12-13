@@ -1,0 +1,56 @@
+'use client';
+
+import { useState } from 'react';
+import { SearchX } from 'lucide-react';
+import type { FlightOffer } from '@sky-airlines/contracts';
+import { EmptyState } from '@/components/empty-state';
+import { Button } from '@/components/ui/button';
+import { filterOffers, sortOffers } from '../_lib/sort-and-filter';
+import { useResultView } from '../_lib/use-result-view';
+import { FlightOfferCard } from './flight-offer-card';
+import { SortTabs } from './sort-tabs';
+
+const PAGE = 15;
+
+export function OfferList({ offers }: Readonly<{ offers: FlightOffer[] }>) {
+  const [view, setView] = useResultView();
+  const [shown, setShown] = useState(PAGE);
+  const matching = filterOffers(offers, view);
+
+  if (matching.length === 0) {
+    return (
+      <EmptyState
+        icon={SearchX}
+        title="Aucun vol avec ces filtres"
+        description={`${offers.length} vols correspondent à votre recherche.`}
+      >
+        <Button onClick={() => void setView({ maxStops: null, airlines: null, periods: null })}>
+          Retirer les filtres
+        </Button>
+      </EmptyState>
+    );
+  }
+
+  const sorted = sortOffers(matching, view.sort);
+  const highlights = {
+    [sortOffers(matching, 'duration')[0].id]: 'Plus rapide',
+    [sortOffers(matching, 'price')[0].id]: 'Moins cher',
+  };
+
+  return (
+    <div className="space-y-3">
+      <SortTabs offers={matching} value={view.sort} onChange={(sort) => void setView({ sort })} />
+      <p className="text-sm text-muted-foreground" role="status">
+        {matching.length} vol{matching.length > 1 ? 's' : ''}
+      </p>
+      {sorted.slice(0, shown).map((offer) => (
+        <FlightOfferCard key={offer.id} offer={offer} highlight={highlights[offer.id]} />
+      ))}
+      {sorted.length > shown && (
+        <Button variant="outline" className="w-full" onClick={() => setShown(shown + PAGE)}>
+          Voir plus de vols
+        </Button>
+      )}
+    </div>
+  );
+}

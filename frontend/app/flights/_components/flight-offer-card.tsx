@@ -1,46 +1,55 @@
-import { Plane } from 'lucide-react';
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { ChevronDown } from 'lucide-react';
 import type { FlightOffer } from '@sky-airlines/contracts';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { formatMoney } from '@/lib/format-money';
+import { ROUTES } from '@/constants/routes';
+import { SliceDetails } from './slice-details';
+import { SliceRow } from './slice-row';
 
-function formatDuration(minutes: number): string {
-  return `${Math.floor(minutes / 60)}h${(minutes % 60).toString().padStart(2, '0')}`;
-}
-
-function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-}
-
-export function FlightOfferCard({ offer }: Readonly<{ offer: FlightOffer }>) {
-  const outbound = offer.slices[0];
-  const stops = outbound.segments.length - 1;
+export function FlightOfferCard({
+  offer,
+  highlight,
+}: Readonly<{ offer: FlightOffer; highlight?: string }>) {
+  const [open, setOpen] = useState(false);
 
   return (
-    <div className="rounded-xl border border-border bg-card p-2 transition-shadow hover:shadow-lg">
-      <div className="flex items-center justify-between gap-4 p-2">
-        <div className="flex flex-1 items-center gap-3">
-          <Plane className="h-5 w-5 shrink-0 text-muted-foreground" />
-          <div>
-            <p className="text-xs text-muted-foreground">{outbound.segments[0].carrier.name}</p>
-            <p className="font-semibold">
-              {formatTime(outbound.departingAt)} {outbound.origin} —{' '}
-              {formatTime(outbound.arrivingAt)} {outbound.destination}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {formatDuration(outbound.durationMinutes)} ·{' '}
-              {stops === 0 ? 'Direct' : `${stops} escale${stops > 1 ? 's' : ''}`}
-            </p>
+    <article className="rounded-xl border bg-card transition-shadow hover:shadow-md">
+      <div className="grid gap-4 p-4 md:grid-cols-[1fr_12rem]">
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <p className="text-sm font-medium">{offer.owner.name}</p>
+            {highlight && <Badge>{highlight}</Badge>}
           </div>
+          {offer.slices.map((slice) => (
+            <SliceRow key={`${slice.origin}-${slice.departingAt}`} slice={slice} />
+          ))}
         </div>
-        <div className="flex flex-col items-end gap-2">
-          <div className="text-right">
-            <div className="mb-1 text-xs text-muted-foreground">1 option de réservation</div>
-            <div className="mb-2 text-2xl leading-tight font-bold">{formatMoney(offer.total)}</div>
-            <div className="rounded-lg bg-blue-900 px-5 py-2 text-sm font-medium text-white">
-              À partir de {formatMoney(offer.total)}
-            </div>
+        <div className="flex items-end justify-between gap-2 border-t pt-3 md:flex-col md:justify-center md:border-t-0 md:border-l md:pt-0 md:pl-4">
+          <div className="md:text-right">
+            <p className="text-2xl font-bold">{formatMoney(offer.total)}</p>
+            <p className="text-xs text-muted-foreground">Total, frais inclus</p>
           </div>
+          <Button nativeButton={false} render={<Link href={ROUTES.offer(offer.id)} />}>
+            Choisir
+          </Button>
+          <Button variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
+            Itinéraire
+            <ChevronDown className={open ? 'rotate-180' : undefined} />
+          </Button>
         </div>
       </div>
-    </div>
+      {open && (
+        <div className="grid gap-6 border-t p-4 md:grid-cols-2">
+          {offer.slices.map((slice) => (
+            <SliceDetails key={`${slice.origin}-${slice.departingAt}`} slice={slice} />
+          ))}
+        </div>
+      )}
+    </article>
   );
 }
