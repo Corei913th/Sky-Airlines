@@ -1,4 +1,18 @@
 services:
+  # Applies the pending migrations, then exits: the API starts once it has succeeded.
+  migrate:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      target: dependencies
+    working_dir: /app/api
+    command: node_modules/.bin/prisma migrate deploy --config prisma/deploy.config.ts
+    environment:
+      DATABASE_URL: postgresql://${DATABASE_USER:?DATABASE_USER is required}:${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}@postgres:5432/${DATABASE_NAME:?DATABASE_NAME is required}?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   # =========================================================
   # NESTJS BACKEND API SERVICE
   # =========================================================
@@ -34,8 +48,8 @@ services:
     volumes:
       - storage_data:/app/storage
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       mailhog:
