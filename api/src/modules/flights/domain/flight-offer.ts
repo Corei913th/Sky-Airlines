@@ -6,6 +6,7 @@ export type { Money };
 export interface Airline {
   code: string;
   name: string;
+  logoUrl?: string | null;
 }
 
 export interface FlightSegment {

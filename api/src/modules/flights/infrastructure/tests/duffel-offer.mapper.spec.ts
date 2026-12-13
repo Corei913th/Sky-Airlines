@@ -72,6 +72,17 @@ describe('toFlightOffer', () => {
     });
   });
 
+  it('keeps each airline logo, `null` when the supplier has none', () => {
+    const offer = duffelOffer('PT8H', 'PT8H');
+    offer.owner.logo_symbol_url = 'https://assets.duffel.com/BA.svg';
+    offer.slices[0].segments[0].marketing_carrier.logo_symbol_url = null;
+
+    const { owner, slices } = toFlightOffer(offer);
+
+    expect(owner.logoUrl).toBe('https://assets.duffel.com/BA.svg');
+    expect(slices[0].segments[0].carrier.logoUrl).toBeNull();
+  });
+
   it.each([
     ['PT2H26M', 146],
     ['PT45M', 45],

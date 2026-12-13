@@ -68,7 +68,7 @@ function toSegment(segment: OfferSliceSegment): FlightSegment {
 }
 
 function toAirline(airline: DuffelAirline): Airline {
-  return { code: airline.iata_code ?? '', name: airline.name };
+  return { code: airline.iata_code ?? '', name: airline.name, logoUrl: airline.logo_symbol_url };
 }
 
 // ISO 8601 duration such as `PT2H26M` or `P1DT3H`; 0 when the supplier gives none.
