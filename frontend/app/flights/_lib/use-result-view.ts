@@ -11,7 +11,8 @@ import { PERIODS, SORTS, type Period, type Sort } from './sort-and-filter';
 
 // Sort and filters live in the URL, like the search itself: reload and share keep them.
 export function useResultView() {
-  return useQueryStates({
+  const [view, setState] = useQueryStates({
+    page: parseAsInteger.withDefault(1),
     sort: parseAsStringEnum<Sort>([...SORTS]).withDefault('best'),
     maxStops: parseAsInteger,
     airlines: parseAsArrayOf(parseAsString).withDefault([]),
@@ -19,4 +20,9 @@ export function useResultView() {
       parseAsStringEnum<Period>(Object.keys(PERIODS) as Period[]),
     ).withDefault([]),
   });
+
+  // Any change of sort or filters goes back to the first page.
+  const setView = (values: Parameters<typeof setState>[0]) => setState({ page: null, ...values });
+
+  return [view, setView] as const;
 }

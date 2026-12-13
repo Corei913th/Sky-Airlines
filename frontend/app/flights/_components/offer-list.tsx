@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { SearchX } from 'lucide-react';
 import type { FlightOffer } from '@sky-airlines/contracts';
@@ -9,13 +9,15 @@ import { Button } from '@/components/ui/button';
 import { filterOffers, sortOffers } from '../_lib/sort-and-filter';
 import { useResultView } from '../_lib/use-result-view';
 import { FlightOfferCard } from './flight-offer-card';
+import { Pagination } from './pagination';
+import { PageStepper } from './page-stepper';
 import { SortTabs } from './sort-tabs';
 
-const PAGE = 15;
+const PAGE_SIZE = 10;
 
 export function OfferList({ offers }: Readonly<{ offers: FlightOffer[] }>) {
   const [view, setView] = useResultView();
-  const [shown, setShown] = useState(PAGE);
+  const top = useRef<HTMLDivElement>(null);
   const matching = filterOffers(offers, view);
 
   if (matching.length === 0) {
@@ -38,28 +40,35 @@ export function OfferList({ offers }: Readonly<{ offers: FlightOffer[] }>) {
     [sortOffers(matching, 'price')[0].id]: 'Moins cher',
   };
 
+  const pageCount = Math.ceil(sorted.length / PAGE_SIZE);
+  const page = Math.min(Math.max(view.page, 1), pageCount);
+
+  function goTo(next: number) {
+    void setView({ page: next });
+    top.current?.scrollIntoView({ behavior: 'smooth' });
+  }
+
   return (
-    <div className="space-y-3">
+    <div ref={top} className="scroll-mt-44 space-y-3">
       <SortTabs offers={matching} value={view.sort} onChange={(sort) => void setView({ sort })} />
-      <p className="text-sm text-muted-foreground" role="status">
-        {matching.length} vol{matching.length > 1 ? 's' : ''}
-      </p>
-      {sorted.slice(0, shown).map((offer, index) => (
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground" role="status">
+          {matching.length} vol{matching.length > 1 ? 's' : ''}
+        </p>
+        {pageCount > 1 && <PageStepper page={page} count={pageCount} onChange={goTo} />}
+      </div>
+      {sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((offer, index) => (
         <motion.div
           key={offer.id}
           layout="position"
           initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0, transition: { delay: (index % PAGE) * 0.03 } }}
+          animate={{ opacity: 1, y: 0, transition: { delay: index * 0.03 } }}
           transition={{ duration: 0.3, ease: 'easeOut' }}
         >
           <FlightOfferCard offer={offer} highlight={highlights[offer.id]} />
         </motion.div>
       ))}
-      {sorted.length > shown && (
-        <Button variant="outline" className="w-full" onClick={() => setShown(shown + PAGE)}>
-          Voir plus de vols
-        </Button>
-      )}
+      {pageCount > 1 && <Pagination page={page} count={pageCount} onChange={goTo} />}
     </div>
   );
 }

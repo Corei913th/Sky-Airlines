@@ -19,6 +19,7 @@ import { FlightSearchForm } from './flight-search-form';
 import { FlightResults } from './flight-results';
 import { SearchSummary } from './search-summary';
 import { SearchBand } from './search-band';
+import { useResultView } from '../_lib/use-result-view';
 import { useFlightSearch } from '@/hooks/queries/flights/use-flight-search';
 
 // Search criteria live in the URL (not a component/context state) — shareable, bookmarkable, and
@@ -38,6 +39,7 @@ export function FlightSearchPage() {
   const [criteria, setCriteria] = useQueryStates(searchParamParsers);
 
   const [editing, setEditing] = useState(false);
+  const [, setView] = useResultView();
 
   const dto: Partial<SearchFlightsDto> = {
     ...criteria,
@@ -55,7 +57,10 @@ export function FlightSearchPage() {
             <SearchSummary
               criteria={dto}
               onEdit={() => setEditing(true)}
-              onDates={(dates) => void setCriteria(dates)}
+              onDates={(dates) => {
+                void setView({});
+                void setCriteria(dates);
+              }}
             />
           </SearchBand>
         ) : (
@@ -64,6 +69,7 @@ export function FlightSearchPage() {
             showIdeas={!searchSchema.safeParse(dto).success}
             onSubmit={(next) => {
               setEditing(false);
+              void setView({});
               void setCriteria(next);
             }}
           />
