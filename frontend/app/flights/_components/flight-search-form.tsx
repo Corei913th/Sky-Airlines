@@ -5,7 +5,6 @@ import { useState, type FormEvent } from 'react';
 import { ArrowLeftRight, Search } from 'lucide-react';
 import { searchSchema, type SearchFlightsDto } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import {
   Select,
   SelectContent,
@@ -16,6 +15,8 @@ import {
 import { AirportCombobox, type AirportValue } from '@/components/airport-combobox';
 import { PassengerSelector, type PassengerSelection } from '@/components/passenger-selector';
 import { DateField } from '@/components/date-field';
+import { DestinationIdeas } from './destination-ideas';
+import { SearchBand } from './search-band';
 import { cn } from '@/lib/utils';
 
 const EMPTY_AIRPORT: AirportValue = { code: '', label: '' };
@@ -28,7 +29,9 @@ const TRIP_LABELS: Record<TripType, string> = { oneway: 'Aller simple', roundtri
 export function FlightSearchForm({
   initial,
   onSubmit,
+  showIdeas,
 }: Readonly<{
+  showIdeas: boolean;
   initial: Partial<SearchFlightsDto>;
   onSubmit: (dto: SearchFlightsDto) => void;
 }>) {
@@ -47,6 +50,13 @@ export function FlightSearchForm({
     cabinClass: initial.cabinClass ?? 'economy',
   });
   const [error, setError] = useState<string | null>(null);
+  const [dateOpen, setDateOpen] = useState(false);
+
+  function pickIdea(code: string, city: string) {
+    setDestination({ code, label: `${city} (${code})` });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!departureDate) setDateOpen(true);
+  }
 
   function swap() {
     setOrigin(destination);
@@ -76,83 +86,92 @@ export function FlightSearchForm({
   }
 
   return (
-    <Card className="overflow-hidden rounded-2xl border-0 bg-linear-to-br from-primary to-blue-900 text-white shadow-2xl">
-      <form onSubmit={handleSubmit} className="space-y-6 p-6 sm:p-8">
-        <Select value={tripType} onValueChange={(v) => changeTripType(v as TripType)}>
-          <SelectTrigger className="h-11 w-48 rounded-lg border-2 border-white/30 text-white hover:bg-blue-900/70">
-            <SelectValue>{(v: TripType) => TRIP_LABELS[v]}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="oneway">Aller simple</SelectItem>
-            <SelectItem value="roundtrip">Aller-retour</SelectItem>
-          </SelectContent>
-        </Select>
+    <>
+      <SearchBand className="py-8 text-white">
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <Select value={tripType} onValueChange={(v) => changeTripType(v as TripType)}>
+            <SelectTrigger className="h-11 w-48 rounded-lg border-2 border-white/30 text-white hover:bg-white/10">
+              <SelectValue>{(v: TripType) => TRIP_LABELS[v]}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="oneway">Aller simple</SelectItem>
+              <SelectItem value="roundtrip">Aller-retour</SelectItem>
+            </SelectContent>
+          </Select>
 
-        <div className="flex flex-col overflow-hidden rounded-xl bg-white shadow-lg sm:flex-row sm:items-stretch">
-          <AirportCombobox
-            label="De"
-            placeholder="ex. Douala"
-            value={origin}
-            onChange={setOrigin}
-            allowGeolocation
-            className={cn(
-              'border-b border-gray-200 sm:border-r sm:border-b-0',
-              !origin.code && PLACEHOLDER_STYLE,
-            )}
-          />
+          <div className="flex flex-col overflow-hidden rounded-xl bg-white shadow-lg sm:flex-row sm:items-stretch">
+            <AirportCombobox
+              label="De"
+              placeholder="ex. Douala"
+              value={origin}
+              onChange={setOrigin}
+              allowGeolocation
+              className={cn(
+                'border-b border-gray-200 sm:border-r sm:border-b-0',
+                !origin.code && PLACEHOLDER_STYLE,
+              )}
+            />
 
-          <div className="relative flex items-center justify-center sm:-mx-4 sm:z-10">
-            <button
-              type="button"
-              onClick={swap}
-              aria-label="Inverser origine et destination"
-              className="flex h-10 w-10 items-center justify-center rounded-full border-2 bg-white text-primary shadow-md transition-all hover:bg-blue-50"
-            >
-              <ArrowLeftRight className="h-4 w-4" />
-            </button>
-          </div>
+            <div className="relative flex items-center justify-center sm:-mx-4 sm:z-10">
+              <button
+                type="button"
+                onClick={swap}
+                aria-label="Inverser origine et destination"
+                className="flex h-10 w-10 items-center justify-center rounded-full border-2 bg-white text-[#0b1b3a] shadow-md transition-all hover:bg-slate-200"
+              >
+                <ArrowLeftRight className="h-4 w-4" />
+              </button>
+            </div>
 
-          <AirportCombobox
-            label="Vers"
-            placeholder="ex. Paris"
-            value={destination}
-            onChange={setDestination}
-            className={cn(
-              'border-b border-gray-200 sm:border-r sm:border-b-0',
-              !destination.code && PLACEHOLDER_STYLE,
-            )}
-          />
+            <AirportCombobox
+              label="Vers"
+              placeholder="ex. Paris"
+              value={destination}
+              onChange={setDestination}
+              className={cn(
+                'border-b border-gray-200 sm:border-r sm:border-b-0',
+                !destination.code && PLACEHOLDER_STYLE,
+              )}
+            />
 
-          <DateField
-            label="Départ"
-            value={departureDate}
-            onChange={setDepartureDate}
-            className="border-b border-gray-200 sm:border-r sm:border-b-0"
-          />
-
-          {tripType === 'roundtrip' && (
             <DateField
-              label="Retour"
-              value={returnDate}
-              onChange={setReturnDate}
-              minDate={departureDate}
+              label="Départ"
+              value={departureDate}
+              onChange={setDepartureDate}
+              open={dateOpen}
+              onOpenChange={setDateOpen}
               className="border-b border-gray-200 sm:border-r sm:border-b-0"
             />
-          )}
 
-          <PassengerSelector value={passengers} onChange={setPassengers} />
+            {tripType === 'roundtrip' && (
+              <DateField
+                label="Retour"
+                value={returnDate}
+                onChange={setReturnDate}
+                minDate={departureDate}
+                className="border-b border-gray-200 sm:border-r sm:border-b-0"
+              />
+            )}
+
+            <PassengerSelector value={passengers} onChange={setPassengers} />
+          </div>
+
+          {error && <FormAlert>{error}</FormAlert>}
+
+          <Button
+            type="submit"
+            className="h-14 w-full rounded-xl bg-white text-lg font-semibold text-[#0b1b3a] shadow-lg hover:bg-slate-200"
+          >
+            <Search className="h-5 w-5" />
+            Rechercher des vols
+          </Button>
+        </form>
+      </SearchBand>
+      {showIdeas && (
+        <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+          <DestinationIdeas originCode={origin.code} onPick={pickIdea} />
         </div>
-
-        {error && <FormAlert>{error}</FormAlert>}
-
-        <Button
-          type="submit"
-          className="h-14 w-full rounded-xl bg-white text-lg font-semibold text-primary shadow-lg hover:bg-blue-50"
-        >
-          <Search className="h-5 w-5" />
-          Rechercher des vols
-        </Button>
-      </form>
-    </Card>
+      )}
+    </>
   );
 }

@@ -11,12 +11,7 @@ export function Photo({
   className,
 }: Readonly<{ src: string; alt: string; sizes: string; priority?: boolean; className?: string }>) {
   return (
-    <span
-      className={cn(
-        'relative block overflow-hidden bg-linear-to-br from-sky-300 via-blue-500 to-indigo-900',
-        className,
-      )}
-    >
+    <span className={cn('relative block overflow-hidden bg-muted', className)}>
       <Image
         src={src}
         alt={alt}

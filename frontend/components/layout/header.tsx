@@ -7,6 +7,7 @@ import { Menu, X, LogOut } from 'lucide-react';
 import { NavLinksList, isActiveLink } from '@/components/nav-link-list';
 import { useActiveSection, type NavLinkItem } from '@/hooks/use-active-section';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -93,13 +94,21 @@ export function Header() {
     setMenuOpen(false);
   };
 
+  // The search band of the flights page starts at the very top: the header wears its colour.
+  const onBrand = pathname === ROUTES.flights;
+
   const userInitial = user?.email ? user.email.charAt(0).toUpperCase() : 'U';
 
   return (
     <>
       <nav
         ref={navbarRef}
-        className="nav-bar sticky top-0 z-50 w-full border-none bg-background shadow-none backdrop-blur-0 transition-all duration-200 ease-in-out"
+        className={cn(
+          'nav-bar sticky top-0 z-50 w-full border-none shadow-none backdrop-blur-0 transition-all duration-200 ease-in-out',
+          onBrand
+            ? 'bg-[#0b1b3a] text-white [&_a]:text-white [&_a.text-primary]:bg-white/20 [&_a>div.rounded-full]:bg-white [&_a>span]:text-white [&_a:hover]:bg-white/10 [&_button:not(.bg-white):hover]:bg-white/10 [&_button:not(.bg-white):hover]:text-white [&_button[aria-expanded=true]]:bg-white/10 [&_span.text-foreground]:text-white [&_svg.text-foreground]:text-white'
+            : 'bg-background',
+        )}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-20 items-center justify-between">
@@ -155,7 +164,11 @@ export function Header() {
                   <Button variant="ghost" size="sm" onClick={() => router.push(ROUTES.signup)}>
                     S&apos;inscrire
                   </Button>
-                  <Button size="sm" onClick={() => router.push(ROUTES.login)}>
+                  <Button
+                    size="sm"
+                    className={cn(onBrand && 'bg-white text-[#0b1b3a] hover:bg-slate-100')}
+                    onClick={() => router.push(ROUTES.login)}
+                  >
                     Connexion
                   </Button>
                 </div>
@@ -174,7 +187,11 @@ export function Header() {
         </div>
       </nav>
 
-      <div ref={triggerRef} aria-hidden="true" className="h-px w-full bg-transparent" />
+      <div
+        ref={triggerRef}
+        aria-hidden="true"
+        className={cn('h-px w-full', onBrand && 'bg-[#0b1b3a]')}
+      />
 
       {menuOpen && (
         <div

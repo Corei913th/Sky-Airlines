@@ -38,11 +38,7 @@ export function FlightOfferCard({
               Total, frais inclus
             </p>
           </div>
-          <Button
-            className="bg-blue-950 text-white hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-500"
-            nativeButton={false}
-            render={<Link href={ROUTES.offer(offer.id)} />}
-          >
+          <Button nativeButton={false} render={<Link href={ROUTES.offer(offer.id)} />}>
             Choisir
             <ArrowRight />
           </Button>

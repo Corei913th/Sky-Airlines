@@ -57,7 +57,7 @@ export function PassengerSelector({
           <button
             type="button"
             className={cn(
-              'flex-1 px-6 py-5 text-left cursor-pointer transition-colors hover:bg-blue-100',
+              'flex-1 px-6 py-5 text-left cursor-pointer transition-colors hover:bg-slate-200',
               className,
             )}
           />

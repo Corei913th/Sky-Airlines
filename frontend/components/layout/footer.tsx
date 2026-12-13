@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { APP_NAME } from '@/constants/app';
 import { ROUTES } from '@/constants/routes';
 
@@ -28,6 +31,10 @@ const COLUMNS = [
 ] as const;
 
 export function Footer() {
+  const pathname = usePathname();
+  // Sign-in pages stay focused on their form.
+  if (pathname.startsWith('/auth') || pathname === ROUTES.setPassword) return null;
+
   return (
     <footer className="w-full bg-[#0b1b3a] text-slate-300">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">

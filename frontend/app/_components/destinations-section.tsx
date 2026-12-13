@@ -1,16 +1,8 @@
+import { DESTINATIONS } from '@/constants/destinations';
 import { Carousel } from './carousel';
 import { DestinationCard } from './destination-card';
 import { Reveal } from './reveal';
 import { SectionHeading } from './section-heading';
-
-// Durations are straight-line estimates from Douala, not schedules.
-const DESTINATIONS = [
-  { code: 'CDG', slug: 'paris', city: 'Paris', country: 'France', duration: '6 h 30' },
-  { code: 'DXB', slug: 'dubai', city: 'Dubaï', country: 'Émirats arabes unis', duration: '7 h 15' },
-  { code: 'IST', slug: 'istanbul', city: 'Istanbul', country: 'Turquie', duration: '6 h' },
-  { code: 'NSI', slug: 'yaounde', city: 'Yaoundé', country: 'Cameroun', duration: '45 min' },
-  { code: 'ABJ', slug: 'abidjan', city: 'Abidjan', country: 'Côte d’Ivoire', duration: '2 h 15' },
-] as const;
 
 export function DestinationsSection() {
   return (

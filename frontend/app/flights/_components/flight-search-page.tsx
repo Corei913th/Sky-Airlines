@@ -18,6 +18,7 @@ import {
 import { FlightSearchForm } from './flight-search-form';
 import { FlightResults } from './flight-results';
 import { SearchSummary } from './search-summary';
+import { SearchBand } from './search-band';
 import { useFlightSearch } from '@/hooks/queries/flights/use-flight-search';
 
 // Search criteria live in the URL (not a component/context state) — shareable, bookmarkable, and
@@ -48,29 +49,34 @@ export function FlightSearchPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      <>
         {searchSchema.safeParse(dto).success && !editing ? (
-          <SearchSummary
-            criteria={dto}
-            onEdit={() => setEditing(true)}
-            onDates={(dates) => void setCriteria(dates)}
-          />
+          <SearchBand className="sticky top-20 z-30 py-3">
+            <SearchSummary
+              criteria={dto}
+              onEdit={() => setEditing(true)}
+              onDates={(dates) => void setCriteria(dates)}
+            />
+          </SearchBand>
         ) : (
           <FlightSearchForm
             initial={dto}
+            showIdeas={!searchSchema.safeParse(dto).success}
             onSubmit={(next) => {
               setEditing(false);
               void setCriteria(next);
             }}
           />
         )}
-        <FlightResults
-          offers={offers}
-          isLoading={isFetching && !offers}
-          error={error}
-          onRetry={() => void refetch()}
-        />
-      </div>
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <FlightResults
+            offers={offers}
+            isLoading={isFetching && !offers}
+            error={error}
+            onRetry={() => void refetch()}
+          />
+        </div>
+      </>
     </MotionConfig>
   );
 }

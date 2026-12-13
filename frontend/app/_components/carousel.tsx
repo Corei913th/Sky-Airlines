@@ -3,9 +3,11 @@
 import { useRef, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useDragScroll } from './use-drag-scroll';
 
 export function Carousel({ children }: Readonly<{ children: ReactNode }>) {
   const track = useRef<HTMLUListElement>(null);
+  const dragHandlers = useDragScroll();
   // The scroll-smooth class gives the animation, which reduced motion switches off.
   const move = (direction: number) =>
     track.current?.scrollBy({ left: direction * track.current.clientWidth * 0.8 });
@@ -24,7 +26,8 @@ export function Carousel({ children }: Readonly<{ children: ReactNode }>) {
       </div>
       <ul
         ref={track}
-        className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth py-4"
+        {...dragHandlers}
+        className="flex cursor-grab snap-x snap-mandatory gap-5 overflow-x-auto overflow-y-hidden scroll-smooth py-4 select-none [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
       >
         {children}
       </ul>

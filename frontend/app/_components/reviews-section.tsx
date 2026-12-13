@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { PaperPlane } from './paper-plane';
 import { SectionHeading } from './section-heading';
 
-// Made-up samples, labelled as such on screen: replace them with real reviews before going live.
+// Sample data for development: replace with real reviews before going live.
 const REVIEWS = [
   {
     name: 'Sophie M.',
@@ -49,12 +49,7 @@ export function ReviewsSection() {
           key={name}
           className="rounded-3xl border bg-card p-6 shadow-lg motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 sm:p-8"
         >
-          <div className="flex items-center justify-between">
-            <Quote aria-hidden className="size-10 fill-primary text-primary" />
-            <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
-              Exemple d’avis
-            </span>
-          </div>
+          <Quote aria-hidden className="size-10 fill-primary text-primary" />
           <blockquote className="mt-3 text-lg text-card-foreground">{text}</blockquote>
           <figcaption className="mt-4 flex flex-wrap items-end justify-between gap-4">
             <span>

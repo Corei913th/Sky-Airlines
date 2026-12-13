@@ -14,6 +14,8 @@ interface DateFieldProps {
   onChange: (iso: string) => void;
   minDate?: string;
   className?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export function DateField({
@@ -22,8 +24,12 @@ export function DateField({
   onChange,
   minDate,
   className,
+  open: controlledOpen,
+  onOpenChange,
 }: Readonly<DateFieldProps>) {
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -32,7 +38,7 @@ export function DateField({
           <button
             type="button"
             className={cn(
-              'flex-1 px-6 py-5 text-left cursor-pointer transition-colors hover:bg-blue-100',
+              'flex-1 px-6 py-5 text-left cursor-pointer transition-colors hover:bg-slate-200',
               className,
             )}
           />
@@ -48,6 +54,7 @@ export function DateField({
       </PopoverTrigger>
       <PopoverContent className="w-auto p-2" align="start">
         <Calendar
+          locale={fr}
           mode="single"
           selected={value ? new Date(value) : undefined}
           onSelect={(date) => {

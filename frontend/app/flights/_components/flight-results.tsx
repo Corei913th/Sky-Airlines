@@ -1,6 +1,6 @@
 'use client';
 
-import { Plane, PlaneTakeoff, SlidersHorizontal, TriangleAlert } from 'lucide-react';
+import { Plane, SlidersHorizontal, TriangleAlert } from 'lucide-react';
 import type { FlightOffer } from '@sky-airlines/contracts';
 import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
@@ -39,13 +39,7 @@ export function FlightResults({
   }
 
   if (!offers) {
-    return (
-      <EmptyState
-        icon={PlaneTakeoff}
-        title="Où partez-vous ?"
-        description="Choisissez un départ, une destination et une date : les prix affichés sont en FCFA, frais inclus."
-      />
-    );
+    return null;
   }
 
   if (offers.length === 0) {

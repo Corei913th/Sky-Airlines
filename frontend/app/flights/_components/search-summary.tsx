@@ -18,7 +18,7 @@ export function SearchSummary({
   const { departureDate = '', returnDate = null } = criteria;
 
   return (
-    <div className="sticky top-20 z-30 flex items-center justify-between gap-3 rounded-xl border bg-card p-3 shadow-sm">
+    <div className="flex items-center justify-between gap-3 rounded-xl border bg-card p-3 shadow-sm">
       <div className="space-y-1">
         <p className="font-semibold">
           {criteria.origin} {returnDate ? '⇄' : '→'} {criteria.destination}

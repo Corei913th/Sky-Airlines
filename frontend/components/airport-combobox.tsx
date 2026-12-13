@@ -17,6 +17,7 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useSearchPlaces } from '@/hooks/queries/flights/use-search-places';
 import { nearestAirport } from '@/lib/nearest-airport';
 import { useToast } from '@/hooks/use-toast';
+import { DESTINATIONS } from '@/constants/destinations';
 import { cn } from '@/lib/utils';
 
 export interface AirportValue {
@@ -76,7 +77,7 @@ export function AirportCombobox({
           <button
             type="button"
             className={cn(
-              'flex-1 px-6 py-5 text-left cursor-pointer transition-colors hover:bg-blue-100',
+              'flex-1 px-6 py-5 text-left cursor-pointer transition-colors hover:bg-slate-200',
               className,
             )}
           />
@@ -101,6 +102,22 @@ export function AirportCombobox({
           <CommandList>
             {isFetching && <CommandEmpty>Recherche…</CommandEmpty>}
             {!isFetching && places?.length === 0 && <CommandEmpty>Aucun résultat.</CommandEmpty>}
+            {!query && (
+              <CommandGroup heading="Villes proposées">
+                {[{ code: 'DLA', city: 'Douala' }, ...DESTINATIONS].map(({ code, city }) => (
+                  <CommandItem
+                    key={code}
+                    onSelect={() => {
+                      onChange({ code, label: `${city} (${code})` });
+                      setOpen(false);
+                    }}
+                  >
+                    <Plane className="h-4 w-4 text-primary" />
+                    {city} ({code})
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
             <CommandGroup>
               {places?.map((place) => (
                 <CommandItem
