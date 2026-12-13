@@ -5,12 +5,12 @@ services:
   api:
     container_name: api
     build:
-      context: ./api
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: api/Dockerfile
     restart: unless-stopped
     # Not published: clients go through nginx, so X-Forwarded-For (throttling, session IP) cannot be forged.
     expose:
-      - "3000"
+      - "5000"
     environment:
       NODE_ENV: production
       PORT: 3000
@@ -21,13 +21,18 @@ services:
       MAIL_PORT: ${MAIL_PORT:-1025}
       DUFFEL_ACCESS_TOKEN: ${DUFFEL_ACCESS_TOKEN:?DUFFEL_ACCESS_TOKEN is required}
       PLATFORM_CURRENCY: ${PLATFORM_CURRENCY:-XAF}
-      PLATFORM_FEE_PERCENT: ${PLATFORM_FEE_PERCENT:-5}
+      PLATFORM_FEE_PERCENT: ${PLATFORM_FEE_PERCENT:-10}
+      NOTCHPAY_PUBLIC_KEY: ${NOTCHPAY_PUBLIC_KEY:-}
+      NOTCHPAY_WEBHOOK_HASH: ${NOTCHPAY_WEBHOOK_HASH:-}
+      NOTCHPAY_BASE_URL: ${NOTCHPAY_BASE_URL:-https://api.notchpay.co}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
       REFRESH_COOKIE_PATH: /api/auth
       LOG_LEVEL: ${LOG_LEVEL:-info}
       THROTTLE_TTL: ${THROTTLE_TTL:-60000}
       THROTTLE_LIMIT: ${THROTTLE_LIMIT:-10}
+    volumes:
+      - storage_data:/app/storage
     depends_on:
       postgres:
         condition: service_healthy
@@ -36,7 +41,7 @@ services:
       mailhog:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
       interval: 15s
       timeout: 5s
       start_period: 20s
@@ -66,7 +71,7 @@ services:
   # REDIS CACHE & QUEUE SERVICE
   # =========================================================
   redis:
-    container_name: redis
+    container_name: redis_test
     image: redis:7.4-alpine
     pull_policy: missing
     restart: unless-stopped
@@ -82,7 +87,7 @@ services:
   # MAILHOG LOCAL SMTP & TESTING WEB DASHBOARD
   # =========================================================
   mailhog:
-    container_name: mailhog
+    container_name: mailhog_test
     image: mailhog/mailhog:v1.0.1
     pull_policy: missing
     restart: unless-stopped
@@ -113,3 +118,4 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  storage_data:

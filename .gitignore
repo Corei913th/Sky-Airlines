@@ -77,3 +77,8 @@ Thumbs.db
 
 # Local API client collection (Bruno), never pushed
 bruno/
+
+# Sample e-ticket used as a visual reference for the PDF template, contains real traveller data
+/billet-*.pdf
+/billet-*.htm
+/billet-*_files/

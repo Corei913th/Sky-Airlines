@@ -14,7 +14,7 @@ const environmentObject = z.object({
   LOG_LEVEL: z.enum(Object.values(LogLevel)).default(LogLevel.Info),
 
   /** HTTP server port number. */
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  PORT: z.coerce.number().int().min(1).max(65535).default(5000),
 
   /** Database connection string URL. */
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
@@ -31,6 +31,14 @@ const environmentObject = z.object({
   /** Platform fee added to the supplier price of a flight, in percent (0 = none). */
   PLATFORM_FEE_PERCENT: z.coerce.number().min(0).max(50).default(5),
 
+  /** NotchPay public key (`pk_test…` outside production): authenticates our calls. Empty disables payments. */
+  NOTCHPAY_PUBLIC_KEY: z.string().default(''),
+
+  /** NotchPay webhook hash (`hsk_test…`): the key its webhooks are signed with. Empty rejects every webhook. */
+  NOTCHPAY_WEBHOOK_HASH: z.string().default(''),
+
+  NOTCHPAY_BASE_URL: z.url().default('https://api.notchpay.co'),
+
   /** Secret key for JWT signature and verification. */
   JWT_SECRET: z.string().default('your_jwt_secret_key_here'),
 
@@ -41,7 +49,7 @@ const environmentObject = z.object({
   REFRESH_TOKEN_TTL: z.coerce.number().int().default(2592000),
 
   /** Comma-separated browser origins allowed by CORS. */
-  FRONTEND_URL: z.string().default('http://localhost:5173'),
+  FRONTEND_URL: z.string().default('http://localhost:3000'),
 
   /** Path scope of the refresh cookie (`/api/auth` behind nginx). */
   REFRESH_COOKIE_PATH: z.string().default('/api/v1/auth'),
@@ -99,13 +107,29 @@ const environmentObject = z.object({
 
   /** Global key namespace prefix for Redis keys. */
   REDIS_KEY_PREFIX: z.string().default('sky_airlines:'),
+
+  /** Chromium binary Puppeteer drives to render the e-ticket PDF. Empty lets it use its own bundled Chromium (fine outside Docker). */
+  PUPPETEER_EXECUTABLE_PATH: z.string().default(''),
+
+  /** Root directory the local file storage provider reads and writes under. */
+  STORAGE_LOCAL_PATH: z.string().default('./storage'),
 });
 
 // The development default of JWT_SECRET is public: tokens signed with it can be forged by anyone.
-export const environmentSchema = environmentObject.refine(
-  (env) => env.NODE_ENV !== NodeEnvironment.Production || env.JWT_SECRET.length >= 32,
-  { message: 'JWT_SECRET must be at least 32 characters in production', path: ['JWT_SECRET'] },
-);
+export const environmentSchema = environmentObject
+  .refine((env) => env.NODE_ENV !== NodeEnvironment.Production || env.JWT_SECRET.length >= 32, {
+    message: 'JWT_SECRET must be at least 32 characters in production',
+    path: ['JWT_SECRET'],
+  })
+  .refine(
+    (env) =>
+      env.NODE_ENV !== NodeEnvironment.Production ||
+      (env.NOTCHPAY_PUBLIC_KEY !== '' && env.NOTCHPAY_WEBHOOK_HASH !== ''),
+    {
+      message: 'NOTCHPAY_PUBLIC_KEY and NOTCHPAY_WEBHOOK_HASH are required in production',
+      path: ['NOTCHPAY_PUBLIC_KEY'],
+    },
+  );
 
 /** Inferred TypeScript type derived from the environment Zod schema. */
 export type EnvironmentVariables = z.infer<typeof environmentSchema>;

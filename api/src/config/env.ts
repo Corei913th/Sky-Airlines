@@ -13,7 +13,7 @@ const parsedEnv = environmentSchema.safeParse(process.env);
 export const ENV: EnvironmentVariables = parsedEnv.success
   ? parsedEnv.data
   : {
-      PORT: Number(process.env['PORT']) || 3000,
+      PORT: Number(process.env['PORT']) || 5000,
       NODE_ENV:
         (process.env['NODE_ENV'] as EnvironmentVariables['NODE_ENV']) ||
         NodeEnvironment.Development,
@@ -22,6 +22,9 @@ export const ENV: EnvironmentVariables = parsedEnv.success
       LOG_LEVEL: (process.env['LOG_LEVEL'] as EnvironmentVariables['LOG_LEVEL']) || LogLevel.Info,
       PLATFORM_CURRENCY: String(process.env['PLATFORM_CURRENCY'] || 'XAF'),
       PLATFORM_FEE_PERCENT: Number(process.env['PLATFORM_FEE_PERCENT'] ?? 5),
+      NOTCHPAY_PUBLIC_KEY: String(process.env['NOTCHPAY_PUBLIC_KEY'] || ''),
+      NOTCHPAY_WEBHOOK_HASH: String(process.env['NOTCHPAY_WEBHOOK_HASH'] || ''),
+      NOTCHPAY_BASE_URL: String(process.env['NOTCHPAY_BASE_URL'] || 'https://api.notchpay.co'),
       JWT_SECRET: String(process.env['JWT_SECRET'] || 'your_jwt_secret_key_here'),
       JWT_EXPIRATION: String(process.env['JWT_EXPIRATION'] || '15m'),
       REFRESH_TOKEN_TTL: Number(process.env['REFRESH_TOKEN_TTL']) || 2592000,
@@ -50,4 +53,6 @@ export const ENV: EnvironmentVariables = parsedEnv.success
           : null,
       REDIS_DB: Number(process.env['REDIS_DB']) || 0,
       REDIS_KEY_PREFIX: String(process.env['REDIS_KEY_PREFIX'] || 'sky_airlines:'),
+      PUPPETEER_EXECUTABLE_PATH: String(process.env['PUPPETEER_EXECUTABLE_PATH'] || ''),
+      STORAGE_LOCAL_PATH: String(process.env['STORAGE_LOCAL_PATH'] || './storage'),
     };
