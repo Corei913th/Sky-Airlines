@@ -6,7 +6,8 @@ import { ENV } from './config/env';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
-  app.setGlobalPrefix('api/v1');
+  // Health stays at the root: Docker probes it, and it must not move with the API version.
+  app.setGlobalPrefix('api/v1', { exclude: ['health'] });
   app.set('trust proxy', 1);
   app.use(cookieParser());
   app.enableCors({

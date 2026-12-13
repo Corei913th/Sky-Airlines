@@ -25,13 +25,14 @@ RUN pnpm --filter api exec prisma generate
 # Build the shared contracts package and the API, then materialize a
 # self-contained deployable (pnpm's own mechanism for a monorepo package).
 # =========================================================
-FROM base AS builder
-COPY --from=dependencies /app ./
+FROM dependencies AS builder
 COPY packages/contracts ./packages/contracts
 COPY api ./api
 RUN pnpm --filter @sky-airlines/contracts build \
  && pnpm --filter api build \
- && pnpm --filter api deploy --prod --legacy /app/deployed-api
+ && pnpm --filter api deploy --prod --legacy --prefer-offline /app/deployed-api
+# The deployed folder has a fresh node_modules without the generated client. Run beside the schema, away from prisma.config.ts.
+RUN cd /app/deployed-api/prisma && /app/api/node_modules/.bin/prisma generate --schema schema.prisma
 
 # =========================================================
 # Minimal production runtime image
@@ -53,7 +54,7 @@ RUN mkdir -p /app/storage && chown nestjs:nodejs /app/storage
 ENV STORAGE_LOCAL_PATH=/app/storage
 
 # Copy built dist, production node_modules (contracts included via the workspace deploy), and prisma schema
-COPY --from=builder --chown=nestjs:nodejs /app/deployed-api/dist/src ./dist/src
+COPY --from=builder --chown=nestjs:nodejs /app/api/dist/src ./dist/src
 COPY --from=builder --chown=nestjs:nodejs /app/deployed-api/node_modules ./node_modules
 COPY --from=builder --chown=nestjs:nodejs /app/deployed-api/prisma ./prisma
 
