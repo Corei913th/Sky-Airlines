@@ -25,15 +25,15 @@ describe('PaymentReconciliationService', () => {
   it('asks the provider about the attempts under way for more than two minutes, and handles what it says like a webhook', async () => {
     const event = { id: 'poll:trx.1:complete' } as GatewayEvent;
     gateway.retrieve.mockResolvedValueOnce(event).mockResolvedValueOnce(event);
-    const before = Date.now();
 
     await service.reconcile();
+    const after = Date.now();
 
     const [startedBefore, limit] = settlements.findStaleProviderReferences.mock.calls[0] as [
       Date,
       number,
     ];
-    expect(before - startedBefore.getTime()).toBeGreaterThanOrEqual(2 * 60_000);
+    expect(after - startedBefore.getTime()).toBeGreaterThanOrEqual(2 * 60_000);
     expect(limit).toBe(25);
     expect(gateway.retrieve.mock.calls).toEqual([['trx.1'], ['trx.2']]);
     expect(paymentEvents.handle).toHaveBeenCalledTimes(2);
