@@ -3,8 +3,6 @@ import { createPassengerSchema } from '../../../passengers/presentation/dto/pass
 
 export const PHONE_REGEX = /^\+[1-9]\d{7,14}$/;
 
-export const CAMEROON_MOBILE_MONEY_REGEX = /^(\+237)?6[5-9][0-9]{7}$/;
-
 const money = z.object({
   amount: z.string().regex(/^\d+(\.\d+)?$/),
   currency: z

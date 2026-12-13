@@ -117,6 +117,7 @@ enum PaymentAttemptStatus {
 enum PaymentProvider {
   DUFFEL
   STRIPE
+  NOTCHPAY
   OTHER
 }
 
@@ -506,9 +507,22 @@ model BookingSlice {
 
   booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
-  segments BookingSegment[]
+  segments  BookingSegment[]
+  reminders BookingReminder[]
 
   @@index([bookingId])
+}
+
+// One row per reminder actually sent for a slice: the unique pair is the claim that stops it being sent twice.
+model BookingReminder {
+  id      String   @id @default(uuid())
+  sliceId String
+  stage   String // 'H48' | 'H3'
+  sentAt  DateTime @default(now())
+
+  slice BookingSlice @relation(fields: [sliceId], references: [id], onDelete: Cascade)
+
+  @@unique([sliceId, stage])
 }
 
 // Historical snapshot of booked flight segments.
@@ -620,6 +634,8 @@ model PaymentAttempt {
 
   paymentId String
 
+  // What the gateway echoes back on its webhook. At most one attempt per payment is live (PENDING, PROCESSING or
+  // REQUIRES_ACTION): a partial unique index in the migration (Prisma cannot express it), so a double click starts one payment.
   attemptReference String @unique
 
   status PaymentAttemptStatus @default(PENDING)
