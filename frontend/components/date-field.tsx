@@ -32,7 +32,7 @@ export function DateField({
           <button
             type="button"
             className={cn(
-              'flex-1 px-6 py-5 text-left transition-colors hover:bg-gray-50',
+              'flex-1 px-6 py-5 text-left cursor-pointer transition-colors hover:bg-blue-100',
               className,
             )}
           />
@@ -41,8 +41,8 @@ export function DateField({
         <span className="mb-1 block text-xs font-semibold text-gray-600">{label}</span>
         <span className="flex items-center gap-2">
           <CalendarIcon className="h-4 w-4 text-gray-500" />
-          <span className="text-lg font-medium text-gray-900">
-            {value ? format(new Date(value), 'd MMM', { locale: fr }) : 'Date'}
+          <span className={cn('text-lg', value ? 'font-medium text-gray-900' : 'text-gray-500')}>
+            {value ? format(new Date(value), 'd MMM', { locale: fr }) : 'ex. 15 janv.'}
           </span>
         </span>
       </PopoverTrigger>

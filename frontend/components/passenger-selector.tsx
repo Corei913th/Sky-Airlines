@@ -57,7 +57,7 @@ export function PassengerSelector({
           <button
             type="button"
             className={cn(
-              'flex-1 px-6 py-5 text-left transition-colors hover:bg-gray-50',
+              'flex-1 px-6 py-5 text-left cursor-pointer transition-colors hover:bg-blue-100',
               className,
             )}
           />
@@ -68,13 +68,17 @@ export function PassengerSelector({
           {total} voyageur{total > 1 ? 's' : ''}, {CABIN_LABELS[value.cabinClass]}
         </span>
       </PopoverTrigger>
-      <PopoverContent className="w-96 p-5" align="end">
+      <PopoverContent
+        className="max-h-(--available-height) w-96 overflow-y-auto p-5"
+        align="end"
+        collisionAvoidance={{ side: 'none' }}
+      >
         <div className="space-y-5">
           <div className="space-y-2">
-            <span className="mb-3 block text-sm font-semibold text-gray-700">Passagers</span>
+            <span className="mb-3 block text-sm font-semibold text-foreground">Passagers</span>
 
             <div className="flex items-center justify-between">
-              <span className="text-gray-700">Adultes</span>
+              <span className="text-foreground">Adultes</span>
               <div className="flex items-center gap-3">
                 <Button
                   type="button"
@@ -101,7 +105,7 @@ export function PassengerSelector({
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="text-gray-700">Enfants</span>
+              <span className="text-foreground">Enfants</span>
               <Button
                 type="button"
                 size="sm"
@@ -120,9 +124,9 @@ export function PassengerSelector({
                   max={17}
                   value={age}
                   onChange={(e) => setChildAge(index, Number(e.target.value))}
-                  className="h-8 w-16 rounded-lg border border-gray-300 bg-transparent px-2 text-sm text-gray-900"
+                  className="h-8 w-16 rounded-lg border border-border bg-transparent px-2 text-sm text-foreground"
                 />
-                <span className="text-sm text-gray-500">ans</span>
+                <span className="text-sm text-muted-foreground">ans</span>
                 <Button
                   type="button"
                   size="icon-sm"
@@ -136,7 +140,9 @@ export function PassengerSelector({
           </div>
 
           <div className="border-t pt-4">
-            <span className="mb-3 block text-sm font-semibold text-gray-700">Classe de voyage</span>
+            <span className="mb-3 block text-sm font-semibold text-foreground">
+              Classe de voyage
+            </span>
             <div className="space-y-2">
               {CABIN_CLASSES.map((cabinClass) => (
                 <button
@@ -147,7 +153,7 @@ export function PassengerSelector({
                     'w-full rounded-lg border-2 px-4 py-3 text-left transition-all',
                     value.cabinClass === cabinClass
                       ? 'border-primary bg-primary/5 text-primary'
-                      : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50',
+                      : 'border-border bg-background text-foreground hover:bg-muted',
                   )}
                 >
                   <div className="flex items-center justify-between">

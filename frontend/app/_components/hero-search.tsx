@@ -1,18 +1,20 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { searchSchema } from '@sky-airlines/contracts';
 import { AirportCombobox, type AirportValue } from '@/components/airport-combobox';
 import { DateField } from '@/components/date-field';
 import { PassengerSelector, type PassengerSelection } from '@/components/passenger-selector';
-import { Button } from '@/components/ui/button';
+import { FormAlert } from '@/components/form-alert';
+import { PendingButton } from '@/components/pending-button';
 import { ROUTES } from '@/constants/routes';
 import { useSearchDestination } from './search-destination-provider';
 
 export function HeroSearch() {
   const router = useRouter();
+  const [pending, startTransition] = useTransition();
   const [origin, setOrigin] = useState<AirportValue>({ code: 'DLA', label: 'Douala (DLA)' });
   const [destination, setDestination] = useSearchDestination();
   const [departureDate, setDepartureDate] = useState<string>();
@@ -42,7 +44,7 @@ export function HeroSearch() {
       cabinClass: passengers.cabinClass,
     });
     if (passengers.childAges.length) query.set('childAges', passengers.childAges.join(','));
-    router.push(`${ROUTES.flights}?${query}`);
+    startTransition(() => router.push(`${ROUTES.flights}?${query}`));
   }
 
   return (
@@ -53,7 +55,7 @@ export function HeroSearch() {
     >
       <AirportCombobox
         label="De"
-        placeholder="Départ"
+        placeholder="ex. Douala"
         value={origin}
         onChange={setOrigin}
         allowGeolocation
@@ -61,7 +63,7 @@ export function HeroSearch() {
       />
       <AirportCombobox
         label="Vers"
-        placeholder="Destination"
+        placeholder="ex. Paris"
         value={destination}
         onChange={setDestination}
         className="min-w-0 rounded-xl px-3 py-3"
@@ -77,15 +79,15 @@ export function HeroSearch() {
         onChange={setPassengers}
         className="min-w-0 rounded-xl px-3 py-3"
       />
-      <Button type="submit" className="col-span-2 h-12 rounded-xl px-6 text-base lg:col-span-1">
+      <PendingButton
+        pending={pending}
+        pendingLabel="Recherche…"
+        className="col-span-2 h-12 rounded-xl px-6 text-base lg:col-span-1"
+      >
         <Search className="h-5 w-5" />
         Rechercher
-      </Button>
-      {error && (
-        <p role="alert" className="col-span-full px-3 py-2 text-sm text-red-600">
-          {error}
-        </p>
-      )}
+      </PendingButton>
+      {error && <FormAlert className="col-span-full">{error}</FormAlert>}
     </form>
   );
 }

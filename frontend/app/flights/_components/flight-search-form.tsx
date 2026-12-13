@@ -1,5 +1,6 @@
 'use client';
 
+import { FormAlert } from '@/components/form-alert';
 import { useState, type FormEvent } from 'react';
 import { ArrowLeftRight, Search } from 'lucide-react';
 import { searchSchema, type SearchFlightsDto } from '@sky-airlines/contracts';
@@ -90,7 +91,7 @@ export function FlightSearchForm({
         <div className="flex flex-col overflow-hidden rounded-xl bg-white shadow-lg sm:flex-row sm:items-stretch">
           <AirportCombobox
             label="De"
-            placeholder="D’où partez-vous ? (ex. Douala)"
+            placeholder="ex. Douala"
             value={origin}
             onChange={setOrigin}
             allowGeolocation
@@ -113,7 +114,7 @@ export function FlightSearchForm({
 
           <AirportCombobox
             label="Vers"
-            placeholder="Où allez-vous ? (ex. Paris)"
+            placeholder="ex. Paris"
             value={destination}
             onChange={setDestination}
             className={cn(
@@ -123,7 +124,7 @@ export function FlightSearchForm({
           />
 
           <DateField
-            label={departureDate ? 'Départ' : 'Départ (ex. 15 janv.)'}
+            label="Départ"
             value={departureDate}
             onChange={setDepartureDate}
             className="border-b border-gray-200 sm:border-r sm:border-b-0"
@@ -131,7 +132,7 @@ export function FlightSearchForm({
 
           {tripType === 'roundtrip' && (
             <DateField
-              label={returnDate ? 'Retour' : 'Retour (ex. 29 janv.)'}
+              label="Retour"
               value={returnDate}
               onChange={setReturnDate}
               minDate={departureDate}
@@ -142,7 +143,7 @@ export function FlightSearchForm({
           <PassengerSelector value={passengers} onChange={setPassengers} />
         </div>
 
-        {error && <p className="text-sm text-red-100">{error}</p>}
+        {error && <FormAlert>{error}</FormAlert>}
 
         <Button
           type="submit"

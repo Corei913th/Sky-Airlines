@@ -76,7 +76,7 @@ export function AirportCombobox({
           <button
             type="button"
             className={cn(
-              'flex-1 px-6 py-5 text-left transition-colors hover:bg-gray-50',
+              'flex-1 px-6 py-5 text-left cursor-pointer transition-colors hover:bg-blue-100',
               className,
             )}
           />
@@ -85,7 +85,12 @@ export function AirportCombobox({
         <span className="mb-1 block text-xs font-semibold text-gray-600">{label}</span>
         <span className="flex items-center gap-2">
           <MapPin className="h-4 w-4 shrink-0 text-gray-500" />
-          <span className="truncate text-lg font-medium text-gray-900">
+          <span
+            className={cn(
+              'truncate text-lg',
+              value.label ? 'font-medium text-gray-900' : 'text-gray-500',
+            )}
+          >
             {value.label || placeholder}
           </span>
         </span>

@@ -27,7 +27,7 @@ export function Providers({ children }: Readonly<{ children: ReactNode }>) {
               <LayoutProvider>{children}</LayoutProvider>
             </AuthProvider>
           </MotionConfig>
-          <Toaster richColors closeButton />
+          <Toaster richColors closeButton position="top-center" />
           <NetworkNotice />
         </ThemeProvider>
       </NuqsAdapter>
