@@ -46,3 +46,12 @@ Also: save tokens. No bulky tasks for nothing, no image hunting, short reports.
 - [x] Hero: the search form must not cover the photos.
 - [x] The traveller reviews section of the mock-up was dropped: bring it back.
 - [ ] Replace the three sample reviews with real ones before going live.
+- [x] Sign-in pages show no footer.
+- [ ] Flight search card: not a solid blue block on a white page.
+- [x] Flight page and airport field propose destinations.
+- [x] Calendar was in English: now French.
+- [x] Destination carousel: drag to swipe, no visible scrollbar.
+- [x] No "sample review" label on screen.
+- [ ] Flights page: header and search form are one section with the same background.
+- [ ] The bright blue is too glaring: the navy becomes the primary colour, hovers and dark mode included.
+- [ ] Buttons on photos or navy must stay clearly visible (white).
