@@ -82,3 +82,11 @@ bruno/
 /billet-*.pdf
 /billet-*.htm
 /billet-*_files/
+
+# Local AI tooling and working notes
+.claude/
+frontend/.claude/
+api/.agents/
+docs/FEEDBACK.md
+docs/image-prompts.md
+docs/specs/
