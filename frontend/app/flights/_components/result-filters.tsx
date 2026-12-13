@@ -1,0 +1,59 @@
+'use client';
+
+import type { FlightOffer } from '@sky-airlines/contracts';
+import { Button } from '@/components/ui/button';
+import { carriersOf } from '../_lib/offer-facts';
+import { PERIODS, type Period } from '../_lib/sort-and-filter';
+import { useResultView } from '../_lib/use-result-view';
+import { FilterGroup } from './filter-group';
+
+const STOPS = [
+  { value: null, label: 'Toutes' },
+  { value: 0, label: 'Direct' },
+  { value: 1, label: '1 max.' },
+];
+
+export function ResultFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
+  const [view, setView] = useResultView();
+  const airlines = [...new Set(offers.flatMap(carriersOf))].sort();
+
+  return (
+    <div className="space-y-6">
+      <fieldset>
+        <legend className="mb-2 text-sm font-semibold">Escales</legend>
+        <div className="flex gap-2">
+          {STOPS.map(({ value, label }) => (
+            <Button
+              key={label}
+              size="sm"
+              variant={view.maxStops === value ? 'default' : 'outline'}
+              aria-pressed={view.maxStops === value}
+              onClick={() => void setView({ maxStops: value })}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      </fieldset>
+      <FilterGroup
+        title="Heure de départ"
+        options={Object.entries(PERIODS).map(([value, { label }]) => ({ value, label }))}
+        selected={view.periods}
+        onChange={(next) => void setView({ periods: next as Period[] })}
+      />
+      <FilterGroup
+        title="Compagnies"
+        options={airlines.map((name) => ({ value: name, label: name }))}
+        selected={view.airlines}
+        onChange={(next) => void setView({ airlines: next })}
+      />
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => void setView({ maxStops: null, airlines: null, periods: null })}
+      >
+        Réinitialiser les filtres
+      </Button>
+    </div>
+  );
+}

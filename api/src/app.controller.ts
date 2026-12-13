@@ -1,6 +1,8 @@
 import { Controller, Get } from '@nestjs/common';
 import { AppService } from './app.service';
+import { Public } from './modules/shared/decorators/public.decorator';
 
+@Public()
 @Controller()
 export class AppController {
   constructor(private readonly appService: AppService) {}
@@ -11,7 +13,7 @@ export class AppController {
   }
 
   @Get('/health')
-  getHealth(): string {
+  getHealth(): Promise<string> {
     return this.appService.getHealth();
   }
 }

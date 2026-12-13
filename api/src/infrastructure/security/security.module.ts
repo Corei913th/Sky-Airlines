@@ -1,12 +1,10 @@
 import { Global, Module } from '@nestjs/common';
-import { HashingService } from './hashing.service';
+import { HashingService } from './ports/hashing.service';
+import { BcryptHashingService } from './bcrypt-hashing.service';
 
-/**
- * Global infrastructure security module exporting HashingService across the application.
- */
 @Global()
 @Module({
-  providers: [HashingService],
+  providers: [{ provide: HashingService, useClass: BcryptHashingService }],
   exports: [HashingService],
 })
 export class SecurityModule {}

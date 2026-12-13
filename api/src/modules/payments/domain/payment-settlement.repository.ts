@@ -1,0 +1,53 @@
+import type { AttemptToSettle } from './payment-attempt';
+import type { GatewayEvent, GatewayOutcome } from './payment-gateway';
+
+/** Persistence of what the gateway reports: webhook events and the outcome of the attempts. Not scoped to a user. */
+export abstract class PaymentSettlementRepository {
+  /**
+   * Finds the attempt a webhook is about.
+   *
+   * @param references The references the event carries: the attempt is the one whose reference, or the gateway's own reference for it, is among them.
+   * @returns {Promise<AttemptToSettle | null>} The attempt, or `null` when it is unknown.
+   */
+  abstract findAttempt(references: string[]): Promise<AttemptToSettle | null>;
+
+  /**
+   * Records a webhook event and applies it, in one transaction: an event delivered twice, or two at the same time, is applied once.
+   * A success also settles the payment; a failure ends the attempt if it is still under way. A success after a failure still counts.
+   *
+   * @param event The event, whose outcome is what to apply.
+   * @param attempt The attempt it is about.
+   * @returns {Promise<GatewayOutcome | 'duplicate'>} What was applied, `'duplicate'` when the event was already recorded, and
+   * `'ignored'` when it changed nothing (including a success for a payment already settled).
+   */
+  abstract apply(
+    event: GatewayEvent,
+    attempt: AttemptToSettle,
+  ): Promise<GatewayOutcome | 'duplicate'>;
+
+  /**
+   * Finds the payment of a booking that is still under way.
+   *
+   * @param bookingId The booking's identifier.
+   * @returns {Promise<string | null>} The provider's reference of the attempt under way, or `null` when there is none.
+   */
+  abstract findLiveProviderReference(bookingId: string): Promise<string | null>;
+
+  /**
+   * Lists the payments the provider has been asked about but has not reported on for a while: attempts still under way, started before a time.
+   *
+   * @param startedBefore Only the attempts started before this time.
+   * @param limit At most this many, oldest first.
+   * @returns {Promise<string[]>} The provider's reference of each attempt.
+   */
+  abstract findStaleProviderReferences(startedBefore: Date, limit: number): Promise<string[]>;
+
+  /**
+   * Lists the bookings that are paid but were not confirmed, oldest payment first. Recent payments are left out: their confirmation
+   * is under way.
+   *
+   * @param settledBefore Only the payments settled before this time.
+   * @returns {Promise<string[]>} At most 50 booking identifiers.
+   */
+  abstract findPaidBookingIds(settledBefore: Date): Promise<string[]>;
+}

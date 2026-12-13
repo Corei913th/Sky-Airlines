@@ -1,33 +1,61 @@
 services:
+  # Applies the pending migrations, then exits: the API starts once it has succeeded.
+  migrate:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      target: dependencies
+    working_dir: /app/api
+    command: node_modules/.bin/prisma migrate deploy --config prisma/deploy.config.ts
+    environment:
+      DATABASE_URL: postgresql://${DATABASE_USER:?DATABASE_USER is required}:${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}@postgres:5432/${DATABASE_NAME:?DATABASE_NAME is required}?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   # =========================================================
   # NESTJS BACKEND API SERVICE
   # =========================================================
   api:
     container_name: api
     build:
-      context: ./api
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: api/Dockerfile
     restart: unless-stopped
-    ports:
-      - "${PORT:-3000}:3000"
+    # Not published: clients go through nginx, so X-Forwarded-For (throttling, session IP) cannot be forged.
+    expose:
+      - "5000"
     environment:
       NODE_ENV: production
-      PORT: 3000
+      PORT: 5000
       DATABASE_URL: postgresql://${DATABASE_USER:?DATABASE_USER is required}:${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}@postgres:5432/${DATABASE_NAME:?DATABASE_NAME is required}?schema=public
       REDIS_HOST: redis
       REDIS_PORT: ${REDIS_PORT:-6379}
       MAIL_HOST: mailhog
       MAIL_PORT: ${MAIL_PORT:-1025}
       DUFFEL_ACCESS_TOKEN: ${DUFFEL_ACCESS_TOKEN:?DUFFEL_ACCESS_TOKEN is required}
+      PLATFORM_CURRENCY: ${PLATFORM_CURRENCY:-XAF}
+      PLATFORM_FEE_PERCENT: ${PLATFORM_FEE_PERCENT:-10}
+      NOTCHPAY_PUBLIC_KEY: ${NOTCHPAY_PUBLIC_KEY:-}
+      NOTCHPAY_WEBHOOK_HASH: ${NOTCHPAY_WEBHOOK_HASH:-}
+      NOTCHPAY_BASE_URL: ${NOTCHPAY_BASE_URL:-https://api.notchpay.co}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      REFRESH_COOKIE_PATH: /api/auth
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      THROTTLE_TTL: ${THROTTLE_TTL:-60000}
+      THROTTLE_LIMIT: ${THROTTLE_LIMIT:-10}
+    volumes:
+      - storage_data:/app/storage
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       mailhog:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
       interval: 15s
       timeout: 5s
       start_period: 20s
@@ -57,7 +85,7 @@ services:
   # REDIS CACHE & QUEUE SERVICE
   # =========================================================
   redis:
-    container_name: redis
+    container_name: redis_test
     image: redis:7.4-alpine
     pull_policy: missing
     restart: unless-stopped
@@ -73,12 +101,11 @@ services:
   # MAILHOG LOCAL SMTP & TESTING WEB DASHBOARD
   # =========================================================
   mailhog:
-    container_name: mailhog
+    container_name: mailhog_test
     image: mailhog/mailhog:v1.0.1
     pull_policy: missing
     restart: unless-stopped
-    ports:
-      - "${MAILHOG_UI_PORT:-8025}:8025"
+    # The web UI shows every mail, password links included: never publish it here (see the dev override).
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:8025"]
       interval: 10s
@@ -105,3 +132,4 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  storage_data:

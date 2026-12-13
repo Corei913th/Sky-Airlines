@@ -4,7 +4,23 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { ILoggerContext } from './interfaces/ilogger-context';
 import { normalizeTrace, normalizeData } from './logger.util';
 import { ENV } from '@/config/env';
-import { NodeEnvironment, LogLevel } from '@/infrastructure/types';
+import { NodeEnvironment } from '@/config/node-environment';
+import { LogLevel } from './log-level';
+
+// One pino instance for the whole process: each pino-pretty transport adds an `exit` listener on
+// `process`, so one instance per LoggerService would trigger MaxListenersExceededWarning after 10.
+let rootLogger: PinoLogger | undefined;
+const getRootLogger = (): PinoLogger =>
+  (rootLogger ??= pino({
+    level: ENV.LOG_LEVEL || LogLevel.Info,
+    transport:
+      ENV.NODE_ENV !== NodeEnvironment.Production
+        ? {
+            target: 'pino-pretty',
+            options: { colorize: true, translateTime: 'SYS:standard', ignore: 'pid,hostname' },
+          }
+        : undefined,
+  }));
 
 /**
  * Context-aware transient infrastructure logger service wrapping Pino.
@@ -21,22 +37,8 @@ export class LoggerService {
    * Creates a new instance of LoggerService.
    * @param context - The context name (usually controller/service name).
    */
-  constructor(@Optional() context: string = 'Application') {
-    const isDev = ENV.NODE_ENV !== NodeEnvironment.Production;
-
-    this.logger = pino({
-      level: ENV.LOG_LEVEL || LogLevel.Info,
-      transport: isDev
-        ? {
-            target: 'pino-pretty',
-            options: {
-              colorize: true,
-              translateTime: 'SYS:standard',
-              ignore: 'pid,hostname',
-            },
-          }
-        : undefined,
-    }).child({ context });
+  constructor(@Optional() context = 'Application') {
+    this.logger = getRootLogger().child({ context });
   }
 
   /**
@@ -84,6 +86,3 @@ export class LoggerService {
     this.logger.fatal({ ...this.getContextData(), ...normalizeData(data) }, message);
   }
 }
-
-/** Alias for LoggerService for backwards compatibility. */
-export const CustomLogger = LoggerService;

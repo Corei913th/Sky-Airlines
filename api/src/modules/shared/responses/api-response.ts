@@ -1,9 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
+import type { ApiResponse as ApiResponseContract } from '@sky-airlines/contracts';
 
 /**
  * Uniform API Response structure for consistent communication with consumers.
  */
-export class ApiResponse<T> {
+export class ApiResponse<T> implements ApiResponseContract<T> {
   @ApiProperty({ example: true, description: 'Operation success status' })
   success: boolean;
 

@@ -1,7 +1,7 @@
 import { Duffel } from '@duffel/api';
 import { ConfigService } from '@nestjs/config';
 import { ENV } from '@/config/env';
-import { NodeEnvironment } from '../types';
+import { NodeEnvironment } from '@/config/node-environment';
 
 /**
  * Injection token for the Duffel API client instance.

@@ -2,7 +2,8 @@ import { Global, Module } from '@nestjs/common';
 import { Redis, type RedisOptions } from 'ioredis';
 import { RedisService } from './redis.service';
 import { AbstractRedisService } from './abstracts/redis-service';
-import { REDIS_CLIENT } from './constants';
+import { REDIS_CLIENT } from './redis-client.token';
+import { ReadThroughCache } from './read-through.cache';
 import { ENV } from '@/config/env';
 
 /**
@@ -31,7 +32,8 @@ import { ENV } from '@/config/env';
       provide: AbstractRedisService,
       useClass: RedisService,
     },
+    ReadThroughCache,
   ],
-  exports: [AbstractRedisService, REDIS_CLIENT],
+  exports: [AbstractRedisService, REDIS_CLIENT, ReadThroughCache],
 })
 export class RedisModule {}

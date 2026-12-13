@@ -1,0 +1,109 @@
+import { DuffelError } from '@duffel/api';
+import type { Duffel } from '@duffel/api';
+import {
+  BadGatewayException,
+  GoneException,
+  Inject,
+  Injectable,
+  UnprocessableEntityException,
+} from '@nestjs/common';
+import { LoggerService } from '@/infrastructure/logger/logger';
+import { DUFFEL_CLIENT } from '@/infrastructure/duffel/duffel.client';
+import type { FlightOffer } from '../../domain/flight-offer';
+import type { FlightOrder, NewFlightOrder } from '../../domain/flight-order';
+import { FlightSupplier } from '../../domain/flight-supplier';
+import type { OfferDetail } from '../../domain/offer-detail';
+import type { Place } from '../../domain/place';
+import type { FlightSearchCriteria } from '../../domain/search-criteria';
+import { toFlightOffer, toOfferDetail } from './duffel-offer.mapper';
+import { toDuffelOrder, toOrderSegmentExtras } from './duffel-order.mapper';
+
+// Bounds how long one search can take: Duffel would otherwise wait for its slowest airline.
+const SUPPLIER_TIMEOUT_MS = 10_000;
+const OFFER_GONE = 'This offer is no longer available';
+
+@Injectable()
+export class DuffelFlightSupplier extends FlightSupplier {
+  constructor(
+    @Inject(DUFFEL_CLIENT) private readonly duffel: Duffel,
+    private readonly logger: LoggerService,
+  ) {
+    super();
+  }
+
+  async search(c: FlightSearchCriteria): Promise<FlightOffer[]> {
+    const slice = (origin: string, destination: string, departure_date: string) => ({
+      origin,
+      destination,
+      departure_date,
+      departure_time: null,
+      arrival_time: null,
+    });
+    const slices = [slice(c.origin, c.destination, c.departureDate)];
+    if (c.returnDate) slices.push(slice(c.destination, c.origin, c.returnDate));
+    const adults = Array.from({ length: c.adults }, () => ({ type: 'adult' as const }));
+    const children = c.childAges.map((age) => ({ age }));
+
+    const { data } = await this.call(() =>
+      this.duffel.offerRequests.create({
+        slices,
+        passengers: [...adults, ...children],
+        cabin_class: c.cabinClass,
+        max_connections: c.maxConnections,
+        return_offers: true,
+        supplier_timeout: SUPPLIER_TIMEOUT_MS,
+      }),
+    );
+    return data.offers.map(toFlightOffer);
+  }
+
+  async getOffer(id: string): Promise<OfferDetail> {
+    const { data } = await this.call(() => this.duffel.offers.get(id));
+    if (new Date(data.expires_at) <= new Date()) throw new GoneException(OFFER_GONE);
+    return toOfferDetail(data);
+  }
+
+  async createOrder(order: NewFlightOrder): Promise<FlightOrder> {
+    const { data } = await this.call(() => this.duffel.orders.create(toDuffelOrder(order)));
+    return { id: data.id, reference: data.booking_reference, segments: toOrderSegmentExtras(data) };
+  }
+
+  async suggestPlaces(query: string): Promise<Place[]> {
+    const { data } = await this.call(() => this.duffel.suggestions.list({ query }));
+
+    return data.flatMap((place) =>
+      place.type === 'airport' || place.type === 'city'
+        ? [
+            {
+              type: place.type,
+              iataCode: place.iata_code,
+              name: place.name,
+              cityName: place.city_name,
+              countryCode: place.iata_country_code,
+            },
+          ]
+        : [],
+    );
+  }
+
+  // An unknown offer is a 410 and a request the supplier rejects as invalid (400, 422) a 422: nothing happened either way.
+  // Whatever else goes wrong (401, 429, 5xx, timeout) is one 502, and the log keeps the cause.
+  private async call<T>(request: () => Promise<T>): Promise<T> {
+    try {
+      return await request();
+    } catch (error) {
+      const status = error instanceof DuffelError ? error.meta.status : null;
+      if (status === 404) throw new GoneException(OFFER_GONE);
+
+      this.logger.error(
+        'Flight supplier request failed',
+        error instanceof Error ? error.stack : undefined,
+        { cause: error instanceof Error ? error.message : String(error) },
+      );
+      if (status === 400 || status === 422) {
+        throw new UnprocessableEntityException('The flight supplier refused the request');
+      }
+      throw new BadGatewayException('Flight supplier unavailable');
+    }
+  }
+}

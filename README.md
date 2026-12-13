@@ -16,7 +16,8 @@ Production-ready NestJS backend service for **Sky Airlines** providing flight bo
 - **Language**: TypeScript 5
 - **Database & ORM**: PostgreSQL + [Prisma 7](https://www.prisma.io/) with `@prisma/adapter-pg` driver adapter
 - **Integrations**: [Duffel Flights API](https://duffel.com/)
-- **Security**: Bcrypt Hashing Service (`SecurityModule`), JWT & User Sessions
+- **Security**: Bcrypt Hashing Service (`SecurityModule`), JWT & User Sessions *(auth module in progress)*
+- **Cache / Mail**: Redis (`ioredis`) and Nodemailer SMTP (MailHog in dev)
 - **Logging**: Pino Logger with AsyncLocalStorage correlation context (`LoggerModule`)
 - **Configuration & Validation**: Zod + `@nestjs/config` with static `ENV` single source of truth
 - **Package Manager**: pnpm v11.5.2
@@ -36,12 +37,17 @@ Sky-Airlines/
 │   ├── prisma/                # Prisma Schema & Database Migrations
 │   ├── src/
 │   │   ├── config/            # Strongly-typed environment schemas (Zod)
-│   │   ├── infrastructure/    # Core infrastructure providers (Prisma, Duffel, Logger, Security)
-│   │   └── modules/           # Business domain modules & shared utilities
+│   │   ├── infrastructure/    # Core infrastructure providers (Prisma, Duffel, Logger, Security, Redis, Mail)
+│   │   └── modules/           # Business domain modules (Clean Architecture) & shared utilities
 │   ├── test/                  # E2E & Integration tests
 │   ├── package.json
 │   ├── pnpm-lock.yaml
 │   └── tsconfig.json
+├── docs/                      # Architecture, roadmap and ADRs
+├── nginx/                     # Reverse proxy configuration
+├── .claude/                   # Shared Claude Code agents, skills, rules and settings
+├── CLAUDE.md                  # Project guide for AI assistants (commands, architecture, conventions)
+├── docker-compose.yml         # api + postgres + redis + mailhog + nginx
 └── .gitignore
 ```
 
@@ -57,15 +63,14 @@ Sky-Airlines/
 
 ### 2. Environment Configuration
 
-Create a `.env` file inside the `api/` directory:
+Copy `api/.env.example` to `api/.env` and adjust the values (never commit `.env`):
 
-```env
-PORT=3000
-NODE_ENV=development
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/sky_airlines?schema=public"
-DUFFEL_ACCESS_TOKEN="duffel_test_your_access_token"
-LOG_LEVEL=info
+```bash
+cp api/.env.example api/.env
 ```
+
+For the Docker stack, copy the root `.env.example` to `.env` (variables consumed by `docker-compose.yml`) and run
+`docker compose up --build`.
 
 ### 3. Installation & Database Setup
 
@@ -97,6 +102,14 @@ All commands should be executed inside the `api/` directory:
 | `pnpm test:e2e` | Run end-to-end tests |
 | `pnpm lint` | Run ESLint static analysis with auto-fix |
 | `pnpm format` | Format code using Prettier |
+
+---
+
+## 📚 Documentation
+
+- [Architecture](docs/ARCHITECTURE.md) — topology, layers, data model
+- [Roadmap](docs/ROADMAP.md) — milestones
+- [ADR 0001](docs/adr/0001-clean-architecture-modules.md) — Clean Architecture per module
 
 ---
 

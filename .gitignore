@@ -4,7 +4,7 @@ node_modules/
 .pnpm-store/
 
 # Build and distribution outputs
-dist/
+api/dist/
 **/dist/
 build/
 **/build/
@@ -53,7 +53,13 @@ coverage/
 
 # AI Agents & Assistants
 .agents/
-.claude/
+# Share project agents, skills, rules and settings; keep personal overrides local.
+.claude/*
+!.claude/agents/
+!.claude/skills/
+!.claude/rules/
+!.claude/hooks/
+!.claude/settings.json
 
 # OS Metadata
 .DS_Store
@@ -68,3 +74,11 @@ Thumbs.db
 .tmp/
 .temp/
 *.tmp
+
+# Local API client collection (Bruno), never pushed
+bruno/
+
+# Sample e-ticket used as a visual reference for the PDF template, contains real traveller data
+/billet-*.pdf
+/billet-*.htm
+/billet-*_files/
