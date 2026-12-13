@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail, MailCheck } from 'lucide-react';
 import { forgotPasswordSchema, type ForgotPasswordDto } from '@sky-airlines/contracts';
-import { Button } from '@/components/ui/button';
+import { PendingButton } from '@/components/pending-button';
 import { IconInput } from '@/components/icon-input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { StatusCard } from '@/components/status-card';
@@ -37,8 +37,11 @@ export function ForgotPasswordForm() {
     try {
       await mutateAsync(values);
       setSent(true);
+      toast.success('Demande envoyée. Consultez votre boîte mail.');
     } catch (error) {
-      toast.error(getFriendlyErrorMessage(error, 'La demande a échoué.'));
+      toast.error(
+        getFriendlyErrorMessage(error, 'La demande n’a pas abouti. Réessayez dans un instant.'),
+      );
     }
   };
 
@@ -53,7 +56,7 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle>Mot de passe oublié</CardTitle>
         <CardDescription>Recevez un lien pour (re)définir votre mot de passe.</CardDescription>
@@ -68,15 +71,21 @@ export function ForgotPasswordForm() {
                 <FormItem>
                   <FormLabel>Email</FormLabel>
                   <FormControl>
-                    <IconInput icon={Mail} type="email" autoComplete="email" {...field} />
+                    <IconInput
+                      icon={Mail}
+                      type="email"
+                      autoComplete="email"
+                      placeholder="ex. amina.ngo@exemple.com"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={isPending}>
-              {isPending ? 'Envoi…' : 'Envoyer le lien'}
-            </Button>
+            <PendingButton pending={isPending} pendingLabel="Envoi…">
+              Envoyer le lien
+            </PendingButton>
           </form>
         </Form>
         <p className="mt-6 text-center text-sm text-muted-foreground">

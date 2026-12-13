@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail, Lock } from 'lucide-react';
 import { loginSchema, type LoginDto } from '@sky-airlines/contracts';
-import { Button } from '@/components/ui/button';
+import { PendingButton } from '@/components/pending-button';
 import { IconInput } from '@/components/icon-input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import {
@@ -37,14 +37,19 @@ export function LoginForm() {
   const onSubmit = async (values: LoginDto) => {
     try {
       await mutateAsync(values);
+      toast.success('Vous êtes connecté.');
       router.push(returnPath() ?? ROUTES.home);
     } catch (error) {
-      toast.error(getFriendlyErrorMessage(error, 'Email ou mot de passe incorrect.'));
+      toast.error(
+        getFriendlyErrorMessage(error, 'La connexion n’a pas abouti. Réessayez dans un instant.', {
+          401: 'Email ou mot de passe incorrect.',
+        }),
+      );
     }
   };
 
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle>Connexion</CardTitle>
         <CardDescription>Accédez à votre compte {APP_NAME}.</CardDescription>
@@ -59,7 +64,13 @@ export function LoginForm() {
                 <FormItem>
                   <FormLabel>Email</FormLabel>
                   <FormControl>
-                    <IconInput icon={Mail} type="email" autoComplete="email" {...field} />
+                    <IconInput
+                      icon={Mail}
+                      type="email"
+                      autoComplete="email"
+                      placeholder="ex. amina.ngo@exemple.com"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -76,6 +87,7 @@ export function LoginForm() {
                       icon={Lock}
                       type="password"
                       autoComplete="current-password"
+                      placeholder="Votre mot de passe"
                       {...field}
                     />
                   </FormControl>
@@ -83,9 +95,9 @@ export function LoginForm() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={isPending}>
-              {isPending ? 'Connexion…' : 'Se connecter'}
-            </Button>
+            <PendingButton pending={isPending} pendingLabel="Connexion…">
+              Se connecter
+            </PendingButton>
           </form>
         </Form>
         <div className="mt-6 space-y-2 text-center text-sm text-muted-foreground">

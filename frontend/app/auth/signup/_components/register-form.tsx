@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail, MailCheck, User } from 'lucide-react';
 import { registerSchema, type RegisterDto } from '@sky-airlines/contracts';
-import { Button } from '@/components/ui/button';
+import { PendingButton } from '@/components/pending-button';
 import { IconInput } from '@/components/icon-input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { StatusCard } from '@/components/status-card';
@@ -39,8 +39,11 @@ export function RegisterForm() {
     try {
       await mutateAsync(values);
       setSent(true);
+      toast.success('Demande envoyée. Consultez votre boîte mail.');
     } catch (error) {
-      toast.error(getFriendlyErrorMessage(error, "L'inscription a échoué."));
+      toast.error(
+        getFriendlyErrorMessage(error, 'L’inscription n’a pas abouti. Réessayez dans un instant.'),
+      );
     }
   };
 
@@ -55,7 +58,7 @@ export function RegisterForm() {
   }
 
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle>Créer un compte</CardTitle>
         <CardDescription>Aucun mot de passe requis pour l&apos;instant.</CardDescription>
@@ -70,7 +73,13 @@ export function RegisterForm() {
                 <FormItem>
                   <FormLabel>Email</FormLabel>
                   <FormControl>
-                    <IconInput icon={Mail} type="email" autoComplete="email" {...field} />
+                    <IconInput
+                      icon={Mail}
+                      type="email"
+                      autoComplete="email"
+                      placeholder="ex. amina.ngo@exemple.com"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -86,6 +95,7 @@ export function RegisterForm() {
                     <IconInput
                       icon={User}
                       autoComplete="given-name"
+                      placeholder="ex. Amina"
                       {...field}
                       value={field.value ?? ''}
                     />
@@ -104,6 +114,7 @@ export function RegisterForm() {
                     <IconInput
                       icon={User}
                       autoComplete="family-name"
+                      placeholder="ex. Ngo"
                       {...field}
                       value={field.value ?? ''}
                     />
@@ -112,9 +123,9 @@ export function RegisterForm() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={isPending}>
-              {isPending ? 'Envoi…' : "S'inscrire"}
-            </Button>
+            <PendingButton pending={isPending} pendingLabel="Envoi…">
+              S&apos;inscrire
+            </PendingButton>
           </form>
         </Form>
         <p className="mt-6 text-center text-sm text-muted-foreground">

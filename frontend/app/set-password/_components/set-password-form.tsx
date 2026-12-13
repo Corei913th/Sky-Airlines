@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock, ShieldAlert } from 'lucide-react';
 import { z } from 'zod';
 import { setPasswordSchema } from '@sky-airlines/contracts';
-import { Button } from '@/components/ui/button';
+import { PendingButton } from '@/components/pending-button';
 import { IconInput } from '@/components/icon-input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { StatusCard } from '@/components/status-card';
@@ -62,12 +62,20 @@ export function SetPasswordForm({ token }: Readonly<{ token: string }>) {
       toast.success('Mot de passe défini. Vous pouvez vous connecter.');
       router.push(ROUTES.login);
     } catch (error) {
-      toast.error(getFriendlyErrorMessage(error, 'Lien invalide ou expiré.'));
+      toast.error(
+        getFriendlyErrorMessage(
+          error,
+          'L’enregistrement n’a pas abouti. Réessayez dans un instant.',
+          {
+            400: 'Ce lien est invalide ou a expiré. Demandez-en un nouveau via « Mot de passe oublié ».',
+          },
+        ),
+      );
     }
   };
 
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle>Définir votre mot de passe</CardTitle>
         <CardDescription>Au moins 8 caractères.</CardDescription>
@@ -82,7 +90,13 @@ export function SetPasswordForm({ token }: Readonly<{ token: string }>) {
                 <FormItem>
                   <FormLabel>Mot de passe</FormLabel>
                   <FormControl>
-                    <IconInput icon={Lock} type="password" autoComplete="new-password" {...field} />
+                    <IconInput
+                      icon={Lock}
+                      type="password"
+                      autoComplete="new-password"
+                      placeholder="Au moins 8 caractères"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -95,15 +109,21 @@ export function SetPasswordForm({ token }: Readonly<{ token: string }>) {
                 <FormItem>
                   <FormLabel>Confirmer le mot de passe</FormLabel>
                   <FormControl>
-                    <IconInput icon={Lock} type="password" autoComplete="new-password" {...field} />
+                    <IconInput
+                      icon={Lock}
+                      type="password"
+                      autoComplete="new-password"
+                      placeholder="Saisissez-le à nouveau"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={isPending}>
-              {isPending ? 'Enregistrement…' : 'Définir le mot de passe'}
-            </Button>
+            <PendingButton pending={isPending} pendingLabel="Enregistrement…">
+              Définir le mot de passe
+            </PendingButton>
           </form>
         </Form>
       </CardContent>
