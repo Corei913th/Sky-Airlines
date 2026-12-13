@@ -55,3 +55,6 @@ Also: save tokens. No bulky tasks for nothing, no image hunting, short reports.
 - [ ] Flights page: header and search form are one section with the same background.
 - [ ] The bright blue is too glaring: the navy becomes the primary colour, hovers and dark mode included.
 - [ ] Buttons on photos or navy must stay clearly visible (white).
+- [x] Flight results: 10 offers per page.
+- [x] Flight results: next page button at the top, on the line with the number of flights.
+- [x] Theme button: one click switches light/dark, the icon follows the theme.
