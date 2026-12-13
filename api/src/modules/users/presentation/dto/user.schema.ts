@@ -31,20 +31,7 @@ export const updateUserSchema = z.object({
 export type UpdateUserDto = z.input<typeof updateUserSchema>;
 
 /**
- * Zod schema for formatting user responses.
+ * Zod schema for formatting user responses — shared with the frontend.
  */
-export const userResponseSchema = z.object({
-  id: z.uuid(),
-  email: z.email(),
-  emailVerified: z.boolean(),
-  firstName: z.string().nullable().optional(),
-  lastName: z.string().nullable().optional(),
-  role: z.enum(UserRole),
-  createdAt: z.date(),
-  updatedAt: z.date(),
-});
-
-/**
- * DTO type derived from userResponseSchema.
- */
-export type UserResponseDto = z.infer<typeof userResponseSchema>;
+export { userResponseSchema } from '@sky-airlines/contracts';
+export type { User as UserResponseDto } from '@sky-airlines/contracts';

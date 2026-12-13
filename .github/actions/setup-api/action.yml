@@ -1,5 +1,5 @@
 name: setup-api
-description: Reusable composite action to install Node.js, pnpm, strict dependencies, and generate Prisma Client.
+description: Reusable composite action to install Node.js, pnpm, strict dependencies, build the shared contracts package, and generate Prisma Client.
 
 runs:
   using: composite
@@ -14,12 +14,15 @@ runs:
       with:
         node-version: 22
         cache: pnpm
-        cache-dependency-path: api/pnpm-lock.yaml
+        cache-dependency-path: pnpm-lock.yaml
 
     - name: install-dependencies
-      run: pnpm install --frozen-lockfile
+      run: pnpm install --filter api... --frozen-lockfile
       shell: bash
-      working-directory: api
+
+    - name: build-contracts
+      run: pnpm --filter @sky-airlines/contracts build
+      shell: bash
 
     - name: generate-prisma
       run: pnpm exec prisma generate
