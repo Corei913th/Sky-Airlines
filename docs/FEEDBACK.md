@@ -26,3 +26,20 @@ Every reproach is a task. Add it here as soon as it is made; tick it only once s
 - [ ] Image prompts for Gemini (`docs/image-prompts.md`) instead of fetching pictures: generate and drop them in.
 
 Also: save tokens. No bulky tasks for nothing, no image hunting, short reports.
+- [ ] No "AI-made" feature boxes (FCFA / 48 h / PDF tiles, icon + sentence lists): show recognisable pictures and
+  brand logos (Mobile Money, cards) and things that look human.
+- [ ] Very fun, pleasant design; icons stay blue.
+- [ ] The landing page is white from top to bottom: vary the backgrounds between sections.
+- Propose the design and wait for approval before building it.
+- [ ] Popular destinations and categories are hardcoded: say so and propose real data.
+- [ ] "Search" shows no pending state while working.
+- [ ] Messages at the top are barely visible.
+- [ ] Dev console: hydration warning on the airport field (`components/airport-combobox.tsx`, generated id differs).
+- [x] Clouds, yellow and navy backgrounds rejected: previous landing page restored (rejected one kept in `git stash`).
+- [x] Traveller and cabin panel opens downward, readable in dark theme.
+- [ ] Flight page proposes destinations under the search (spec in `docs/specs/2026-12-flight-search-page.md`, to validate).
+- [ ] Every screen has acceptance criteria before it is built.
+- [x] Payment logos next to line icons break the visual unity: removed, original icons kept (files stay in `frontend/public/logos/`).
+- [x] Footer: the "FCFA / Mobile Money / e-mail / reminders" strip must go.
+- [x] Search fields: placeholders must look like placeholders (grey, with an example), not like values.
+- [x] Search fields: the hover colour is barely visible.

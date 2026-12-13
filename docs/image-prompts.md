@@ -56,3 +56,8 @@ gradient until the file exists.
 | `auth-login.jpg` | A Cameroonian family reuniting with a hug in a bright airport arrivals hall |
 | `auth-signup.jpg` | A young Black couple looking at a departure board, carrying backpacks |
 | `auth-sky.jpg` | Airliner climbing into a clear sky, seen from below |
+
+## Brand logos (do not generate them)
+
+Take the official files from each brand's media page and save them in `frontend/public/logos/`:
+`mtn-momo.svg`, `orange-money.svg`, `visa.svg`, `mastercard.svg` (PNG with transparent background also works).
