@@ -25,8 +25,17 @@ export interface NewFlightOrder {
   passengers: OrderPassenger[];
 }
 
+/** What the order confirms about one segment, only known once it exists. Baggage is the first passenger's: the same fare applies to everyone booked together. */
+export interface OrderSegmentExtras {
+  originTerminal: string | null;
+  destinationTerminal: string | null;
+  baggages: Array<{ type: 'checked' | 'carry_on'; quantity: number }>;
+}
+
 export interface FlightOrder {
   id: string;
   /** The airline's booking reference (PNR). */
   reference: string;
+  /** One entry per segment, in the same order as the booking's slices and their segments. */
+  segments: OrderSegmentExtras[];
 }

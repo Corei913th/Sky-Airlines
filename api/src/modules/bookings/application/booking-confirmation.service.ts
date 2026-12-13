@@ -29,7 +29,10 @@ export class BookingConfirmationService {
 
     const order = await this.placeOrder(booking);
     await this.bookings.confirm(booking.id, order);
-    this.events.emit(BookingConfirmed.name, new BookingConfirmed(booking, order.reference));
+    this.events.emit(
+      BookingConfirmed.name,
+      new BookingConfirmed(booking, order.reference, order.segments),
+    );
   }
 
   // Only a refusal that bought nothing fails the booking. Any other error leaves it CONFIRMING: the order may exist.

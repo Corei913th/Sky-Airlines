@@ -1,8 +1,16 @@
 import type { FlightSlice, Money } from '../../flights/domain/flight-offer';
 import type { Gender, PassengerTitle } from '../../passengers/domain/passenger-profile';
 
-export type BookingStatus =
-  'PENDING' | 'CONFIRMING' | 'CONFIRMED' | 'FAILED' | 'CANCELLED' | 'EXPIRED';
+export const BookingStatus = {
+  PENDING: 'PENDING',
+  CONFIRMING: 'CONFIRMING',
+  CONFIRMED: 'CONFIRMED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED',
+  EXPIRED: 'EXPIRED',
+} as const;
+
+export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus];
 
 /** One traveller of a booking, frozen as given at booking time. */
 export interface Traveller {

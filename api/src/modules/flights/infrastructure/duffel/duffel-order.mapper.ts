@@ -1,5 +1,5 @@
-import type { CreateOrder, DuffelPassengerTitle } from '@duffel/api/types';
-import type { NewFlightOrder } from '../../domain/flight-order';
+import type { CreateOrder, DuffelPassengerTitle, Order } from '@duffel/api/types';
+import type { NewFlightOrder, OrderSegmentExtras } from '../../domain/flight-order';
 import type { PassengerTitle } from '../../../passengers/domain/passenger-profile';
 
 const TITLES: Record<PassengerTitle, DuffelPassengerTitle> = {
@@ -28,4 +28,18 @@ export function toDuffelOrder(order: NewFlightOrder): CreateOrder {
     })),
     metadata: { booking_id: order.bookingId },
   };
+}
+
+// Terminals come back empty when unknown; baggage is the first passenger's on that segment.
+export function toOrderSegmentExtras(order: Order): OrderSegmentExtras[] {
+  return order.slices.flatMap((slice) =>
+    slice.segments.map((segment) => ({
+      originTerminal: segment.origin_terminal || null,
+      destinationTerminal: segment.destination_terminal || null,
+      baggages: (segment.passengers[0]?.baggages ?? []).map(({ type, quantity }) => ({
+        type,
+        quantity,
+      })),
+    })),
+  );
 }

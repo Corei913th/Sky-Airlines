@@ -1,5 +1,6 @@
+import type { Order } from '@duffel/api/types';
 import type { NewFlightOrder } from '../../domain/flight-order';
-import { toDuffelOrder } from '../duffel/duffel-order.mapper';
+import { toDuffelOrder, toOrderSegmentExtras } from '../duffel/duffel-order.mapper';
 
 const order: NewFlightOrder = {
   bookingId: 'b1',
@@ -42,5 +43,64 @@ describe('toDuffelOrder', () => {
       email: 'ada@example.com',
       phone_number: '+237677123456',
     });
+  });
+});
+
+const orderSegment = (overrides: Partial<Order['slices'][number]['segments'][number]> = {}) => ({
+  origin_terminal: '2',
+  destination_terminal: '4',
+  passengers: [
+    {
+      baggages: [
+        { type: 'carry_on', quantity: 1 },
+        { type: 'checked', quantity: 0 },
+      ],
+    },
+  ],
+  ...overrides,
+});
+
+describe('toOrderSegmentExtras', () => {
+  it('flattens every segment of every slice, in order, with its terminals and the first passenger’s baggage', () => {
+    const order = {
+      slices: [
+        { segments: [orderSegment({ origin_terminal: 'A' })] },
+        {
+          segments: [
+            orderSegment({ origin_terminal: 'B' }),
+            orderSegment({ origin_terminal: 'C' }),
+          ],
+        },
+      ],
+    } as unknown as Order;
+
+    expect(toOrderSegmentExtras(order)).toEqual([
+      {
+        originTerminal: 'A',
+        destinationTerminal: '4',
+        baggages: [
+          { type: 'carry_on', quantity: 1 },
+          { type: 'checked', quantity: 0 },
+        ],
+      },
+      expect.objectContaining({ originTerminal: 'B' }),
+      expect.objectContaining({ originTerminal: 'C' }),
+    ]);
+  });
+
+  it('gives null for a terminal Duffel does not know, and no baggage for a segment with no passenger', () => {
+    const order = {
+      slices: [
+        {
+          segments: [
+            orderSegment({ origin_terminal: '', destination_terminal: '', passengers: [] }),
+          ],
+        },
+      ],
+    } as unknown as Order;
+
+    expect(toOrderSegmentExtras(order)).toEqual([
+      { originTerminal: null, destinationTerminal: null, baggages: [] },
+    ]);
   });
 });

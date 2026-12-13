@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import { BookingStatus } from '../../domain/booking';
 import { BookingMapper } from '../persistence/prisma/mappers/booking.mapper';
 import type { BookingRow } from '../persistence/prisma/mappers/booking.mapper';
 
@@ -6,7 +7,7 @@ const row = (currency = 'EUR', total = '110'): BookingRow =>
   ({
     id: 'b1',
     userId: 'u1',
-    status: 'PENDING',
+    status: BookingStatus.PENDING,
     bookingReference: null,
     duffelOfferId: 'off_1',
     expiresAt: new Date('2030-05-01T10:00:00Z'),

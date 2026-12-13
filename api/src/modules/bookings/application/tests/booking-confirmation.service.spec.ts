@@ -28,18 +28,23 @@ describe('BookingConfirmationService', () => {
     bookings.claimForOrder.mockResolvedValue(bookingToConfirm);
   });
 
-  it('places the order, confirms the booking with it, and announces it', async () => {
-    supplier.createOrder.mockResolvedValue({ id: 'ord_1', reference: 'ABC123' });
+  it('places the order, confirms the booking with it, and announces it with the order extras', async () => {
+    const order = {
+      id: 'ord_1',
+      reference: 'ABC123',
+      segments: [{ originTerminal: '2', destinationTerminal: null, baggages: [] }],
+    };
+    supplier.createOrder.mockResolvedValue(order);
 
     await service.confirm('b1');
 
     expect(supplier.createOrder).toHaveBeenCalledWith(
       expect.objectContaining({ bookingId: 'b1', offerId: 'off_1' }),
     );
-    expect(bookings.confirm).toHaveBeenCalledWith('b1', { id: 'ord_1', reference: 'ABC123' });
+    expect(bookings.confirm).toHaveBeenCalledWith('b1', order);
     expect(events.emit).toHaveBeenCalledWith(
       BookingConfirmed.name,
-      new BookingConfirmed(bookingToConfirm, 'ABC123'),
+      new BookingConfirmed(bookingToConfirm, 'ABC123', order.segments),
     );
   });
 

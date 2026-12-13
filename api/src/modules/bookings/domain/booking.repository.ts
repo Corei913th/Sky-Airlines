@@ -1,4 +1,5 @@
 import type { FlightOrder } from '../../flights/domain/flight-order';
+import type { DueReminder, ReminderStage } from './booking-reminder';
 import type { Booking, BookingToConfirm, NewBooking } from './booking';
 
 /** Persistence of bookings. Every method that takes a user id is scoped to that owner. */
@@ -46,7 +47,7 @@ export abstract class BookingRepository {
    * @param id The booking's identifier.
    * @param order The supplier's order.
    */
-  abstract confirm(id: string, order: FlightOrder): Promise<void>;
+  abstract confirm(id: string, order: Pick<FlightOrder, 'id' | 'reference'>): Promise<void>;
 
   /**
    * Gives up a CONFIRMING booking whose supplier order was refused: it becomes FAILED. No-op for any other booking.
@@ -62,4 +63,15 @@ export abstract class BookingRepository {
    * @returns {Promise<number>} How many bookings were expired.
    */
   abstract expirePending(now: Date): Promise<number>;
+
+  /**
+   * Claims, atomically, every CONFIRMED booking's slice departing in `[from, to)` that has not yet had this
+   * stage's reminder: a slice this call returns will never be returned again for the same stage.
+   *
+   * @param stage Which reminder (`H48`, `H3`, ...).
+   * @param from Start of the departure window, inclusive.
+   * @param to End of the departure window, exclusive.
+   * @returns {Promise<DueReminder[]>} One entry per slice just claimed.
+   */
+  abstract dueForReminder(stage: ReminderStage, from: Date, to: Date): Promise<DueReminder[]>;
 }

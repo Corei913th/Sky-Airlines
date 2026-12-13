@@ -1,10 +1,11 @@
 import type { BookingToConfirm } from '../../domain/booking';
+import { BookingStatus } from '../../domain/booking';
 import { newBooking } from '../../infrastructure/tests/new-booking.fixture';
 
 // Two adults and an infant, flying on 2030-06-01.
 export const bookingToConfirm: BookingToConfirm = {
   id: 'b1',
-  status: 'CONFIRMING',
+  status: BookingStatus.CONFIRMING,
   reference: null,
   expiresAt: null,
   total: { amount: '72156', currency: 'XAF' },

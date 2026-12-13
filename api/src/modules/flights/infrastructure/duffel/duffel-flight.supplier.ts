@@ -16,7 +16,7 @@ import type { OfferDetail } from '../../domain/offer-detail';
 import type { Place } from '../../domain/place';
 import type { FlightSearchCriteria } from '../../domain/search-criteria';
 import { toFlightOffer, toOfferDetail } from './duffel-offer.mapper';
-import { toDuffelOrder } from './duffel-order.mapper';
+import { toDuffelOrder, toOrderSegmentExtras } from './duffel-order.mapper';
 
 // Bounds how long one search can take: Duffel would otherwise wait for its slowest airline.
 const SUPPLIER_TIMEOUT_MS = 10_000;
@@ -65,7 +65,7 @@ export class DuffelFlightSupplier extends FlightSupplier {
 
   async createOrder(order: NewFlightOrder): Promise<FlightOrder> {
     const { data } = await this.call(() => this.duffel.orders.create(toDuffelOrder(order)));
-    return { id: data.id, reference: data.booking_reference };
+    return { id: data.id, reference: data.booking_reference, segments: toOrderSegmentExtras(data) };
   }
 
   async suggestPlaces(query: string): Promise<Place[]> {

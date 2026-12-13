@@ -1,3 +1,9 @@
+export interface MailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType?: string;
+}
+
 export interface SendMailOptions {
   to: string;
   subject: string;
@@ -5,6 +11,7 @@ export interface SendMailOptions {
   context?: Record<string, unknown>;
   text?: string;
   html?: string;
+  attachments?: MailAttachment[];
 }
 
 /**

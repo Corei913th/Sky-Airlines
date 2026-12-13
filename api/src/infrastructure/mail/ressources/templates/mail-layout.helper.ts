@@ -36,7 +36,7 @@ export class MailLayoutHelper {
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 600px; background-color: ${COLORS.SURFACE}; border-radius: ${RADIUS.DEFAULT};">
           <tr>
             <td style="padding: 0;">
-              <img src="${frontendUrl('/logo.jpg')}" alt="Sky Airlines" width="600" style="display: block; width: 100%; height: auto; border: 0; border-radius: ${RADIUS.DEFAULT} ${RADIUS.DEFAULT} 0 0;">
+              <img src="${frontendUrl('/logo.jpg')}" alt="Sky Airlines" width="600" style="display: block; width: 100%; height: 100px; border: 0; border-radius: ${RADIUS.DEFAULT} ${RADIUS.DEFAULT} 0 0;">
             </td>
           </tr>
           <tr>

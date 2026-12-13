@@ -1,4 +1,5 @@
 import type { PrismaService } from '@/infrastructure/prisma/prisma.service';
+import { BookingStatus } from '../../domain/booking';
 import { BookingMapper } from '../persistence/prisma/mappers/booking.mapper';
 import { BookingRowsMapper } from '../persistence/prisma/mappers/booking-rows.mapper';
 import { PrismaBookingRepository } from '../persistence/prisma/prisma-booking.repository';
@@ -15,10 +16,13 @@ describe('PrismaBookingRepository', () => {
     findFirstOrThrow: jest.fn(),
     findUniqueOrThrow: jest.fn(),
     findFirst: jest.fn(),
+    findMany: jest.fn(),
     updateMany: jest.fn(),
   };
+  const bookingReminder = { createMany: jest.fn() };
   const prisma = {
     booking,
+    bookingReminder,
     $transaction: (run: (client: typeof tx) => unknown) => run(tx),
   } as unknown as PrismaService;
   const mapper = new BookingMapper();
@@ -68,7 +72,7 @@ describe('PrismaBookingRepository', () => {
       expect(tx.bookingSegment.createMany).not.toHaveBeenCalled();
       expect(booking.findFirstOrThrow).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { userId: 'u1', duffelOfferId: 'off_1', status: 'PENDING' },
+          where: { userId: 'u1', duffelOfferId: 'off_1', status: BookingStatus.PENDING },
         }),
       );
     });
@@ -90,8 +94,8 @@ describe('PrismaBookingRepository', () => {
     await expect(repository.cancel('u1', 'b1')).resolves.toBe(true);
     await expect(repository.cancel('u2', 'b1')).resolves.toBe(false);
     expect(booking.updateMany).toHaveBeenLastCalledWith({
-      where: { id: 'b1', userId: 'u2', status: 'PENDING' },
-      data: { status: 'CANCELLED', cancelledAt: expect.any(Date) },
+      where: { id: 'b1', userId: 'u2', status: BookingStatus.PENDING },
+      data: { status: BookingStatus.CANCELLED, cancelledAt: expect.any(Date) },
     });
   });
 
@@ -102,8 +106,8 @@ describe('PrismaBookingRepository', () => {
 
       await expect(repository.claimForOrder('b1')).resolves.toEqual({ id: 'to-confirm' });
       expect(booking.updateMany).toHaveBeenCalledWith({
-        where: { id: 'b1', status: 'PENDING' },
-        data: { status: 'CONFIRMING' },
+        where: { id: 'b1', status: BookingStatus.PENDING },
+        data: { status: BookingStatus.CONFIRMING },
       });
     });
 
@@ -122,9 +126,9 @@ describe('PrismaBookingRepository', () => {
     await repository.confirm('b1', { id: 'ord_1', reference: 'ABC123' });
 
     expect(booking.updateMany).toHaveBeenCalledWith({
-      where: { id: 'b1', status: 'CONFIRMING' },
+      where: { id: 'b1', status: BookingStatus.CONFIRMING },
       data: {
-        status: 'CONFIRMED',
+        status: BookingStatus.CONFIRMED,
         confirmedAt: expect.any(Date),
         duffelOrderId: 'ord_1',
         bookingReference: 'ABC123',
@@ -138,8 +142,8 @@ describe('PrismaBookingRepository', () => {
     await repository.fail('b1');
 
     expect(booking.updateMany).toHaveBeenCalledWith({
-      where: { id: 'b1', status: 'CONFIRMING' },
-      data: { status: 'FAILED' },
+      where: { id: 'b1', status: BookingStatus.CONFIRMING },
+      data: { status: BookingStatus.FAILED },
     });
   });
 
@@ -149,8 +153,78 @@ describe('PrismaBookingRepository', () => {
 
     await expect(repository.expirePending(now)).resolves.toBe(4);
     expect(booking.updateMany).toHaveBeenCalledWith({
-      where: { status: 'PENDING', expiresAt: { lt: now } },
-      data: { status: 'EXPIRED' },
+      where: { status: BookingStatus.PENDING, expiresAt: { lt: now } },
+      data: { status: BookingStatus.EXPIRED },
+    });
+  });
+
+  describe('dueForReminder', () => {
+    const from = new Date('2030-06-01T00:00:00Z');
+    const to = new Date('2030-06-01T01:00:00Z');
+    const row = {
+      id: 'b1',
+      bookingReference: 'ABC123',
+      passengers: [{ firstName: 'Ada', email: 'ada@example.com' }],
+      slices: [
+        {
+          id: 's1',
+          originCode: 'DLA',
+          originName: 'Douala',
+          destinationCode: 'CDG',
+          destinationName: 'Paris CDG',
+          departureAt: from,
+        },
+      ],
+    };
+
+    it('claims the due slice and returns what it needs to send a reminder', async () => {
+      booking.findMany.mockResolvedValue([row]);
+
+      const due = await repository.dueForReminder('H48', from, to);
+
+      expect(bookingReminder.createMany).toHaveBeenCalledWith({
+        data: [{ sliceId: 's1', stage: 'H48' }],
+        skipDuplicates: true,
+      });
+      expect(due).toEqual([
+        {
+          reference: 'ABC123',
+          email: 'ada@example.com',
+          travellerName: 'Ada',
+          origin: 'DLA',
+          originName: 'Douala',
+          destination: 'CDG',
+          destinationName: 'Paris CDG',
+          departureAt: from,
+        },
+      ]);
+    });
+
+    it('claims every due slice, across every booking, in one statement', async () => {
+      const other = {
+        ...row,
+        bookingReference: 'XYZ999',
+        slices: [{ ...row.slices[0], id: 's2' }],
+      };
+      booking.findMany.mockResolvedValue([row, other]);
+
+      await repository.dueForReminder('H48', from, to);
+
+      expect(bookingReminder.createMany).toHaveBeenCalledTimes(1);
+      expect(bookingReminder.createMany).toHaveBeenCalledWith({
+        data: [
+          { sliceId: 's1', stage: 'H48' },
+          { sliceId: 's2', stage: 'H48' },
+        ],
+        skipDuplicates: true,
+      });
+    });
+
+    it('does not write anything when nothing is due', async () => {
+      booking.findMany.mockResolvedValue([]);
+
+      await expect(repository.dueForReminder('H48', from, to)).resolves.toEqual([]);
+      expect(bookingReminder.createMany).not.toHaveBeenCalled();
     });
   });
 });

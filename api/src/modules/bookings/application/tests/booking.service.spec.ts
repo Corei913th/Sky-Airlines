@@ -10,6 +10,7 @@ import type { FlightSupplier } from '../../../flights/domain/flight-supplier';
 import type { PassengerProfileService } from '../../../passengers/application/passenger-profile.service';
 import type { PassengerProfile } from '../../../passengers/domain/passenger-profile';
 import type { Booking } from '../../domain/booking';
+import { BookingStatus } from '../../domain/booking';
 import type { BookingRepository } from '../../domain/booking.repository';
 import type { CreateBookingDto } from '../../presentation/dto/booking.schema';
 import { BookingService } from '../booking.service';
@@ -38,7 +39,7 @@ const offer: OfferDetail = {
   ],
 };
 
-const booking = { id: 'b1', status: 'PENDING' } as Booking;
+const booking = { id: 'b1', status: BookingStatus.PENDING } as Booking;
 const ada = {
   firstName: 'Ada',
   lastName: 'Lovelace',
@@ -89,6 +90,7 @@ describe('BookingService', () => {
       confirm: jest.fn(),
       fail: jest.fn(),
       expirePending: jest.fn(),
+      dueForReminder: jest.fn(),
     };
     profiles = { getMany: jest.fn().mockResolvedValue([]) };
     service = new BookingService(
@@ -227,9 +229,11 @@ describe('BookingService', () => {
   describe('cancel', () => {
     it('cancels a pending booking and returns it', async () => {
       bookings.cancel.mockResolvedValue(true);
-      bookings.findOne.mockResolvedValue({ ...booking, status: 'CANCELLED' });
+      bookings.findOne.mockResolvedValue({ ...booking, status: BookingStatus.CANCELLED });
 
-      await expect(service.cancel('u1', 'b1')).resolves.toMatchObject({ status: 'CANCELLED' });
+      await expect(service.cancel('u1', 'b1')).resolves.toMatchObject({
+        status: BookingStatus.CANCELLED,
+      });
     });
 
     it('answers 404 when it is not the caller booking', async () => {
@@ -241,7 +245,7 @@ describe('BookingService', () => {
 
     it('answers 409 when it is no longer pending', async () => {
       bookings.cancel.mockResolvedValue(false);
-      bookings.findOne.mockResolvedValue({ ...booking, status: 'CONFIRMED' });
+      bookings.findOne.mockResolvedValue({ ...booking, status: BookingStatus.CONFIRMED });
 
       await expect(service.cancel('u1', 'b1')).rejects.toThrow(ConflictException);
     });
