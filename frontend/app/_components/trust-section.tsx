@@ -34,8 +34,8 @@ export function TrustSection() {
         <div className="relative min-h-72 overflow-hidden">
           <Parallax className="absolute -inset-y-10 inset-x-0">
             <Photo
-              src="/photos/trust.jpg"
-              alt="Une terrasse face à la mer"
+              src="/photos/hero-3.jpg"
+              alt="Un village blanc au-dessus de la mer"
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="h-full"
             />

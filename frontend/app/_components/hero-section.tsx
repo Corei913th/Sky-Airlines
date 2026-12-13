@@ -6,7 +6,7 @@ const ENTRANCE = 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-i
 
 export function HeroSection() {
   return (
-    <section className="mx-auto grid max-w-7xl gap-x-12 gap-y-10 overflow-x-clip px-4 pt-6 pb-12 sm:px-6 lg:grid-cols-2 lg:gap-y-0 lg:px-8">
+    <section className="mx-auto grid max-w-7xl gap-x-12 gap-y-10 overflow-x-clip px-4 pt-6 pb-12 sm:px-6 lg:grid-cols-2 lg:px-8">
       <div className={`${ENTRANCE} self-center duration-700`}>
         <h1 className="font-heading text-4xl leading-tight font-bold text-foreground sm:text-5xl lg:text-6xl">
           Réservez vos vols en{' '}
@@ -33,7 +33,7 @@ export function HeroSection() {
         <PaperPlane className="mt-2 ml-auto hidden w-32 lg:block" />
       </div>
 
-      <div className="relative z-10 lg:col-span-2 lg:row-start-2 lg:-mt-8">
+      <div className="lg:col-span-2 lg:row-start-2">
         <HeroSearch />
       </div>
 

@@ -5,6 +5,7 @@ import { FaqSection } from './_components/faq-section';
 import { HeroSection } from './_components/hero-section';
 import { HowItWorksSection } from './_components/how-it-works-section';
 import { RecommendSection } from './_components/recommend-section';
+import { ReviewsSection } from './_components/reviews-section';
 import { SearchDestinationProvider } from './_components/search-destination-provider';
 import { TrustSection } from './_components/trust-section';
 
@@ -18,6 +19,7 @@ export default function Home() {
         <RecommendSection />
         <TrustSection />
         <HowItWorksSection />
+        <ReviewsSection />
         <FaqSection />
         <CtaSection />
       </SearchDestinationProvider>

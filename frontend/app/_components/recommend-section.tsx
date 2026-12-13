@@ -3,7 +3,11 @@ import { Photo } from './photo';
 import { Reveal } from './reveal';
 
 const COLLAGE = [
-  { src: '/photos/dest-dakar.jpg', alt: 'Dakar', className: 'col-start-1 h-52 sm:h-64' },
+  {
+    src: '/photos/hero-2.jpg',
+    alt: 'Un ponton sur un lagon',
+    className: 'col-start-1 h-52 sm:h-64',
+  },
   { src: '/photos/dest-istanbul.jpg', alt: 'Istanbul', className: 'col-start-2 mt-6 h-52 sm:h-64' },
   {
     src: '/photos/cat-plage.jpg',
@@ -39,8 +43,8 @@ export function RecommendSection() {
           Nous recommandons de partir là où l’envie vous mène
         </h2>
         <p className="mt-4 text-muted-foreground">
-          La mer à Dakar, les deux rives d’Istanbul ou quelques jours de soleil : choisissez, nous
-          cherchons les vols.
+          La mer au bout d’un ponton, les deux rives d’Istanbul ou quelques jours de soleil :
+          choisissez, nous cherchons les vols.
         </p>
         <dl className="mt-8 grid grid-cols-3 gap-3">
           {FACTS.map(({ value, label }) => (
