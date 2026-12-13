@@ -15,8 +15,12 @@ import {
 import { AirportCombobox, type AirportValue } from '@/components/airport-combobox';
 import { PassengerSelector, type PassengerSelection } from '@/components/passenger-selector';
 import { DateField } from '@/components/date-field';
+import { cn } from '@/lib/utils';
 
 const EMPTY_AIRPORT: AirportValue = { code: '', label: '' };
+// The examples are long: let them wrap instead of being truncated like a chosen city.
+const PLACEHOLDER_STYLE =
+  '[&_.truncate]:text-sm [&_.truncate]:whitespace-normal [&_.truncate]:text-gray-500';
 type TripType = 'oneway' | 'roundtrip';
 const TRIP_LABELS: Record<TripType, string> = { oneway: 'Aller simple', roundtrip: 'Aller-retour' };
 
@@ -86,11 +90,14 @@ export function FlightSearchForm({
         <div className="flex flex-col overflow-hidden rounded-xl bg-white shadow-lg sm:flex-row sm:items-stretch">
           <AirportCombobox
             label="De"
-            placeholder="Ville ou aéroport"
+            placeholder="D’où partez-vous ? (ex. Douala)"
             value={origin}
             onChange={setOrigin}
             allowGeolocation
-            className="border-b border-gray-200 sm:border-r sm:border-b-0"
+            className={cn(
+              'border-b border-gray-200 sm:border-r sm:border-b-0',
+              !origin.code && PLACEHOLDER_STYLE,
+            )}
           />
 
           <div className="relative flex items-center justify-center sm:-mx-4 sm:z-10">
@@ -106,14 +113,17 @@ export function FlightSearchForm({
 
           <AirportCombobox
             label="Vers"
-            placeholder="Ville ou aéroport"
+            placeholder="Où allez-vous ? (ex. Paris)"
             value={destination}
             onChange={setDestination}
-            className="border-b border-gray-200 sm:border-r sm:border-b-0"
+            className={cn(
+              'border-b border-gray-200 sm:border-r sm:border-b-0',
+              !destination.code && PLACEHOLDER_STYLE,
+            )}
           />
 
           <DateField
-            label="Départ"
+            label={departureDate ? 'Départ' : 'Départ (ex. 15 janv.)'}
             value={departureDate}
             onChange={setDepartureDate}
             className="border-b border-gray-200 sm:border-r sm:border-b-0"
@@ -121,7 +131,7 @@ export function FlightSearchForm({
 
           {tripType === 'roundtrip' && (
             <DateField
-              label="Retour"
+              label={returnDate ? 'Retour' : 'Retour (ex. 29 janv.)'}
               value={returnDate}
               onChange={setReturnDate}
               minDate={departureDate}

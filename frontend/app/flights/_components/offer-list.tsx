@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { SearchX } from 'lucide-react';
 import type { FlightOffer } from '@sky-airlines/contracts';
 import { EmptyState } from '@/components/empty-state';
@@ -43,8 +44,16 @@ export function OfferList({ offers }: Readonly<{ offers: FlightOffer[] }>) {
       <p className="text-sm text-muted-foreground" role="status">
         {matching.length} vol{matching.length > 1 ? 's' : ''}
       </p>
-      {sorted.slice(0, shown).map((offer) => (
-        <FlightOfferCard key={offer.id} offer={offer} highlight={highlights[offer.id]} />
+      {sorted.slice(0, shown).map((offer, index) => (
+        <motion.div
+          key={offer.id}
+          layout="position"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0, transition: { delay: (index % PAGE) * 0.03 } }}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
+        >
+          <FlightOfferCard offer={offer} highlight={highlights[offer.id]} />
+        </motion.div>
       ))}
       {sorted.length > shown && (
         <Button variant="outline" className="w-full" onClick={() => setShown(shown + PAGE)}>

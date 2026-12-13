@@ -1,4 +1,11 @@
-import type { FlightOffer, FlightSlice } from '@sky-airlines/contracts';
+import type { CabinClass, FlightOffer, FlightSlice } from '@sky-airlines/contracts';
+
+export const CABIN_LABELS: Record<CabinClass, string> = {
+  economy: 'Économique',
+  premium_economy: 'Premium économique',
+  business: 'Affaires',
+  first: 'Première',
+};
 
 export const stopsOf = (offer: FlightOffer) =>
   Math.max(...offer.slices.map((slice) => slice.segments.length - 1));
@@ -27,7 +34,10 @@ export const formatDay = (iso: string) =>
     month: 'short',
   });
 
-export function daysLater({ departingAt, arrivingAt }: FlightSlice) {
+export function daysLater({
+  departingAt,
+  arrivingAt,
+}: Pick<FlightSlice, 'departingAt' | 'arrivingAt'>) {
   const day = (iso: string) => Date.parse(iso.slice(0, 10));
   return Math.round((day(arrivingAt) - day(departingAt)) / 86_400_000);
 }

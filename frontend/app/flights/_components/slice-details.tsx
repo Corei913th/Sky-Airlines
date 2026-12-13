@@ -1,5 +1,7 @@
+import { Hourglass } from 'lucide-react';
 import type { FlightSlice } from '@sky-airlines/contracts';
-import { formatDay, formatDuration, formatTime } from '../_lib/offer-facts';
+import { formatDay, formatDuration } from '../_lib/offer-facts';
+import { SegmentTimeline } from './segment-timeline';
 
 const minutesBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 60_000;
 
@@ -12,30 +14,15 @@ export function SliceDetails({ slice }: Readonly<{ slice: FlightSlice }>) {
       {slice.segments.map((segment, index) => (
         <div key={`${segment.flightNumber}-${segment.departingAt}`} className="space-y-3">
           {index > 0 && (
-            <p className="rounded-lg bg-muted px-3 py-2 text-xs">
+            <p className="flex items-center gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs">
+              <Hourglass aria-hidden className="size-4 text-amber-600" />
               Escale à {segment.originName} ·{' '}
               {formatDuration(
                 minutesBetween(slice.segments[index - 1].arrivingAt, segment.departingAt),
               )}
             </p>
           )}
-          <div className="border-l-2 border-primary/40 pl-3 text-sm">
-            <p>
-              <strong>{formatTime(segment.departingAt)}</strong> {segment.originName} (
-              {segment.origin})
-            </p>
-            <p>
-              <strong>{formatTime(segment.arrivingAt)}</strong> {segment.destinationName} (
-              {segment.destination})
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {segment.carrier.name} {segment.flightNumber} ·{' '}
-              {formatDuration(segment.durationMinutes)}
-              {segment.aircraft && ` · ${segment.aircraft}`}
-              {segment.operatedBy.code !== segment.carrier.code &&
-                ` · opéré par ${segment.operatedBy.name}`}
-            </p>
-          </div>
+          <SegmentTimeline segment={segment} />
         </div>
       ))}
     </div>

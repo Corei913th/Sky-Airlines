@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import {
   parseAsArrayOf,
   parseAsInteger,
@@ -43,27 +44,33 @@ export function FlightSearchPage() {
     maxConnections: (criteria.maxConnections ?? undefined) as 0 | 1 | 2 | undefined,
   };
 
-  const { data: offers, isLoading, error, refetch } = useFlightSearch(dto);
+  const { data: offers, isFetching, error, refetch } = useFlightSearch(dto);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-      {searchSchema.safeParse(dto).success && !editing ? (
-        <SearchSummary criteria={dto} onEdit={() => setEditing(true)} />
-      ) : (
-        <FlightSearchForm
-          initial={dto}
-          onSubmit={(next) => {
-            setEditing(false);
-            void setCriteria(next);
-          }}
+    <MotionConfig reducedMotion="user">
+      <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+        {searchSchema.safeParse(dto).success && !editing ? (
+          <SearchSummary
+            criteria={dto}
+            onEdit={() => setEditing(true)}
+            onDates={(dates) => void setCriteria(dates)}
+          />
+        ) : (
+          <FlightSearchForm
+            initial={dto}
+            onSubmit={(next) => {
+              setEditing(false);
+              void setCriteria(next);
+            }}
+          />
+        )}
+        <FlightResults
+          offers={offers}
+          isLoading={isFetching && !offers}
+          error={error}
+          onRetry={() => void refetch()}
         />
-      )}
-      <FlightResults
-        offers={offers}
-        isLoading={isLoading}
-        error={error}
-        onRetry={() => void refetch()}
-      />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }

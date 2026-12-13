@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { LogIn, Tag, Timer, Users } from 'lucide-react';
 import type { FlightOffer } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
 import { formatMoney } from '@/lib/format-money';
@@ -18,10 +19,18 @@ export function PricePanel({ offer }: Readonly<{ offer: FlightOffer }>) {
   return (
     <aside className="space-y-4 rounded-xl border bg-card p-4 lg:sticky lg:top-24">
       <div>
-        <p className="text-sm text-muted-foreground">Total pour tous les voyageurs</p>
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Users aria-hidden className="size-4" />
+          Total pour tous les voyageurs
+        </p>
         <p className="text-3xl font-bold">{formatMoney(offer.total)}</p>
-        <p className="text-xs text-muted-foreground">
-          Frais inclus · tarif valable jusqu’à {until}
+        <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+          <Tag aria-hidden className="size-4" />
+          Frais inclus
+        </p>
+        <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+          <Timer aria-hidden className="size-4" />
+          Tarif valable jusqu’à {until}
         </p>
       </div>
       {isConnected ? (
@@ -31,6 +40,7 @@ export function PricePanel({ offer }: Readonly<{ offer: FlightOffer }>) {
         </Button>
       ) : (
         <Button className="w-full" nativeButton={false} render={<Link href={login} />}>
+          <LogIn />
           Se connecter pour continuer
         </Button>
       )}

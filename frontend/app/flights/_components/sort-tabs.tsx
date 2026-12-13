@@ -1,3 +1,4 @@
+import { Sparkles, Tag, Zap } from 'lucide-react';
 import type { FlightOffer } from '@sky-airlines/contracts';
 import { formatMoney } from '@/lib/format-money';
 import { cn } from '@/lib/utils';
@@ -10,6 +11,8 @@ const LABELS: Record<Sort, string> = {
   duration: 'Plus rapide',
 };
 
+const ICONS = { best: Sparkles, price: Tag, duration: Zap };
+
 export function SortTabs({
   offers,
   value,
@@ -19,6 +22,7 @@ export function SortTabs({
     <div className="grid grid-cols-3 gap-2">
       {SORTS.map((sort) => {
         const first = sortOffers(offers, sort)[0];
+        const Icon = ICONS[sort];
         return (
           <button
             key={sort}
@@ -30,7 +34,10 @@ export function SortTabs({
               value === sort && 'border-primary bg-primary/10',
             )}
           >
-            <p className="text-sm font-semibold">{LABELS[sort]}</p>
+            <p className="flex items-center gap-1.5 text-sm font-semibold">
+              <Icon aria-hidden className="size-4 text-primary" />
+              {LABELS[sort]}
+            </p>
             <p className="text-xs text-muted-foreground">
               {formatMoney(first.total)}
               <span className="hidden sm:inline"> · {formatDuration(durationOf(first))}</span>
