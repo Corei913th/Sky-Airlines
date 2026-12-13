@@ -4,6 +4,8 @@ import { useState, type ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { ThemeProvider } from 'next-themes';
+import { MotionConfig } from 'framer-motion';
+import { NetworkNotice } from '@/components/network-notice';
 import { Toaster } from '@/components/ui/sonner';
 import { makeQueryClient } from '@/lib/query-client';
 import { AuthProvider } from '@/providers/auth-provider';
@@ -20,12 +22,13 @@ export function Providers({ children }: Readonly<{ children: ReactNode }>) {
     <QueryClientProvider client={queryClient}>
       <NuqsAdapter>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <AuthProvider>
-            <LayoutProvider>
-              {children}
-              <Toaster />
-            </LayoutProvider>
-          </AuthProvider>
+          <MotionConfig reducedMotion="user">
+            <AuthProvider>
+              <LayoutProvider>{children}</LayoutProvider>
+            </AuthProvider>
+          </MotionConfig>
+          <Toaster richColors closeButton />
+          <NetworkNotice />
         </ThemeProvider>
       </NuqsAdapter>
     </QueryClientProvider>

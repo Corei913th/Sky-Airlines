@@ -2,6 +2,14 @@
 
 import { toast } from 'sonner';
 
+// One object for the app's life, so it is safe in effect dependencies.
+const toasts = {
+  success: toast.success,
+  info: toast.info,
+  warning: toast.warning,
+  error: toast.error,
+};
+
 /**
  * The only place components import `sonner` from. A routine, expected failure (wrong password,
  * expired link…) just shows the message — it's not a bug, so it never goes through `logger`
@@ -10,9 +18,5 @@ import { toast } from 'sonner';
  * separately from the toast.
  */
 export function useToast() {
-  return {
-    success: (message: string) => toast.success(message),
-    info: (message: string) => toast.info(message),
-    error: (message: string) => toast.error(message),
-  };
+  return toasts;
 }

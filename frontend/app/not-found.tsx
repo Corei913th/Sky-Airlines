@@ -5,14 +5,14 @@ import { ROUTES } from '@/constants/routes';
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-linear-to-b from-background to-muted/30 px-4 text-center">
+    <div className="flex min-h-[70vh] flex-col items-center justify-center bg-linear-to-b from-background to-muted/30 px-4 text-center">
       <div className="relative mx-auto max-w-md">
         <div className="absolute -top-20 -left-20 h-40 w-40 rounded-full bg-primary/10 blur-3xl" />
         <div className="absolute -bottom-20 -right-20 h-40 w-40 rounded-full bg-primary/10 blur-3xl" />
 
         <div className="relative z-10 space-y-8 rounded-xl border bg-background/50 p-8 shadow-lg backdrop-blur-sm">
           <div className="relative">
-            <h1 className="animate-gradient bg-linear-to-r from-primary to-primary/50 bg-clip-text text-[120px] leading-none font-extrabold tracking-tighter text-transparent">
+            <h1 className="bg-linear-to-r from-primary to-primary/50 bg-clip-text text-[120px] leading-none font-extrabold tracking-tighter text-transparent">
               404
             </h1>
             <div className="absolute top-1/2 left-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-primary/20 opacity-50" />

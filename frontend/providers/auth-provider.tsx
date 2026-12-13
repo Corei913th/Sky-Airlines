@@ -7,7 +7,7 @@ import { registerAuthFailureHandler, setAccessToken } from '@/lib/api-client';
 import { useSessionQuery } from '@/hooks/queries/auth/use-session';
 import { useLogout } from '@/hooks/queries/auth/use-logout';
 import { useToast } from '@/hooks/use-toast';
-import { getFriendlyErrorMessage } from '@/lib/api-error';
+import { AUTH } from '@/constants/queries';
 
 interface AuthContextType {
   user: User | null;
@@ -24,24 +24,31 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const { data: user, isLoading } = useSessionQuery();
   const { mutateAsync: callLogout } = useLogout();
 
-  useEffect(() => {
-    // A failed silent refresh means the session is gone server-side too — drop every cached
-    // query, not just the profile, so a later sign-in on the same device never shows stale data.
-    registerAuthFailureHandler(() => queryClient.clear());
+  // `clear()` would not re-render the header: the profile is set to null, everything else is dropped
+  // so a later sign-in on the same device never shows stale data.
+  const forgetSession = useCallback(() => {
+    queryClient.setQueryData(AUTH.getProfile, null);
+    queryClient.removeQueries({ predicate: (query) => query.queryKey !== AUTH.getProfile });
   }, [queryClient]);
+
+  useEffect(() => {
+    registerAuthFailureHandler(forgetSession);
+  }, [forgetSession]);
 
   const logout = useCallback(async () => {
     try {
       await callLogout();
-    } catch (error) {
-      // The server-side session may still be live (network error, etc.) — local state is cleared
-      // regardless below, but the user should know the server might not have seen the logout.
-      toast.error(getFriendlyErrorMessage(error, 'La déconnexion côté serveur a échoué.'));
+      toast.success('Vous êtes déconnecté. À bientôt !');
+    } catch {
+      // The server-side session may still be live; local state is cleared below regardless.
+      toast.warning(
+        'Vous êtes déconnecté sur cet appareil, mais le serveur ne l’a pas confirmé. Reconnectez-vous puis déconnectez-vous à nouveau pour fermer la session.',
+      );
     } finally {
       setAccessToken(null);
-      queryClient.clear();
+      forgetSession();
     }
-  }, [callLogout, queryClient, toast]);
+  }, [callLogout, forgetSession, toast]);
 
   const value = useMemo<AuthContextType>(
     () => ({

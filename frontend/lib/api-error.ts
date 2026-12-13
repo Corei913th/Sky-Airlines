@@ -2,22 +2,29 @@ import { AxiosError } from 'axios';
 import type { ApiResponse } from '@sky-airlines/contracts';
 import { logger } from './logger';
 
+export type ApiError = ApiResponse & {
+  /** HTTP status; `0` when the server was never reached, absent for anything unexpected. */
+  status?: number;
+};
+
 /**
- * Normalizes any thrown error into the backend's own `ApiResponse` failure envelope, so every
- * caller reads `.message`/`.data` the same way regardless of what actually failed (HTTP error
- * body, network error, or something unexpected).
+ * Normalizes any thrown error into the backend's `ApiResponse` failure envelope. Its `message` is
+ * for logs only: screens go through {@link getFriendlyErrorMessage}.
+ *
+ * @param error Whatever was thrown.
+ * @returns {ApiError} The failure, with the response's `data` when there is one.
  */
-export function toApiError(error: unknown): ApiResponse {
-  const timestamp = new Date().toISOString();
+export function toApiError(error: unknown): ApiError {
+  const http = error instanceof AxiosError ? error : undefined;
+  const body = http?.response?.data as Partial<ApiResponse> | undefined;
 
-  if (error instanceof AxiosError) {
-    if (error.response?.data) return error.response.data as ApiResponse;
-    if (error.code === 'ERR_NETWORK') {
-      return { success: false, message: 'Impossible de contacter le serveur.', timestamp };
-    }
-  }
-
-  return { success: false, message: 'Une erreur inattendue est survenue.', timestamp };
+  return {
+    success: false,
+    message: body?.message ?? http?.message ?? String(error),
+    data: body?.data,
+    timestamp: new Date().toISOString(),
+    status: http ? (http.response?.status ?? 0) : undefined,
+  };
 }
 
 /** Unwraps an `ApiResponse<T>` axios response into its payload, normalizing failures on the way. */
@@ -40,29 +47,37 @@ export async function unwrap<T>(request: Promise<{ data: ApiResponse<T> }>): Pro
   return (body as ApiResponse<T>).data as T;
 }
 
-// Allowlist only — the backend's own wording is for logs/support, not the UI. A message with no
-// entry here falls back to the caller's own copy instead of ever leaking server/network text.
-const KNOWN_MESSAGES: Record<string, string> = {
-  'Invalid email or password': 'Email ou mot de passe incorrect.',
-  'Invalid or expired link': 'Ce lien est invalide ou a expiré.',
-  'Flight supplier unavailable':
-    'Le fournisseur de vols est temporairement indisponible. Réessayez dans un instant.',
-  'The flight supplier refused the request':
-    'Cette recherche n’a pas pu aboutir. Vérifiez les critères et réessayez.',
+const UNAVAILABLE = 'Le service est momentanément indisponible. Réessayez dans un instant.';
+
+// The API's messages are English or technical, so only the status decides what is shown.
+const STATUS_MESSAGES: Partial<Record<number, string>> = {
+  0: 'Connexion impossible. Vérifiez votre accès à internet, puis réessayez.',
+  401: 'Votre session a expiré. Reconnectez-vous pour continuer.',
+  403: 'Cette action n’est pas disponible avec votre compte.',
+  410: 'Cette offre n’est plus disponible. Relancez une recherche.',
+  422: 'Cette demande n’a pas pu aboutir. Vérifiez les informations saisies, puis réessayez.',
+  429: 'Beaucoup de demandes en peu de temps. Patientez une minute, puis réessayez.',
+  500: UNAVAILABLE,
+  502: UNAVAILABLE,
+  503: UNAVAILABLE,
+  504: UNAVAILABLE,
 };
 
 /**
- * Reads a **user-facing** message for an error normalized by `authService` (an `ApiResponse`).
- * Never returns the raw backend/network text unless it's explicitly allowlisted above — logs the
- * real one via `logger` and returns the caller's fallback instead.
+ * Picks the French text to show for a failed request; never the server's or the network's own.
+ *
+ * @param error An {@link ApiError}, or anything else that was thrown.
+ * @param fallback Text for a failure that has no message of its own.
+ * @param overrides Texts by HTTP status, for screens where a status means something precise.
+ * @returns {string} The message to display.
  */
-export function getFriendlyErrorMessage(error: unknown, fallback: string): string {
-  const raw =
-    error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
-      ? error.message
-      : undefined;
-
-  if (raw && raw in KNOWN_MESSAGES) return KNOWN_MESSAGES[raw];
-  if (raw) logger.warn('Unmapped API error message shown as fallback', { raw });
-  return fallback;
+export function getFriendlyErrorMessage(
+  error: unknown,
+  fallback: string,
+  overrides?: Partial<Record<number, string>>,
+): string {
+  logger.warn('Request failed', error);
+  const status = (error as ApiError | null | undefined)?.status;
+  if (status === undefined) return fallback;
+  return overrides?.[status] ?? STATUS_MESSAGES[status] ?? fallback;
 }

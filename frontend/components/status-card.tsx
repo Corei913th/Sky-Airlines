@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
 const TONE_STYLES = {
@@ -12,6 +13,7 @@ type StatusCardProps = {
   title: string;
   description: string;
   tone?: keyof typeof TONE_STYLES;
+  children?: ReactNode;
 };
 
 export function StatusCard({
@@ -19,9 +21,10 @@ export function StatusCard({
   title,
   description,
   tone = 'default',
+  children,
 }: Readonly<StatusCardProps>) {
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="w-full max-w-md">
       <CardHeader className="items-center text-center">
         <div
           className={cn(
@@ -34,6 +37,7 @@ export function StatusCard({
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
+      {children && <CardContent className="flex flex-col gap-2">{children}</CardContent>}
     </Card>
   );
 }

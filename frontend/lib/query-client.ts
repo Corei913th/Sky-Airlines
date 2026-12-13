@@ -10,6 +10,8 @@ export function makeQueryClient() {
         refetchOnReconnect: false,
         refetchOnMount: false,
       },
+      // Offline, a submit must fail with a message instead of staying paused on its spinner.
+      mutations: { networkMode: 'always' },
     },
   });
 }
