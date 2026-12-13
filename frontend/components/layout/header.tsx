@@ -27,8 +27,6 @@ const navLinks: NavLinkItem[] = [
   { name: 'Vols', href: ROUTES.flights },
   { name: 'Comment ça marche', href: '#how-it-works' },
   { name: 'Destinations', href: '#destinations' },
-  { name: 'Avis', href: '#testimonials' },
-  { name: 'Contact', href: '#contact' },
 ];
 
 export function Header() {
