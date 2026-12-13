@@ -4,6 +4,6 @@
 export enum LogLevel {
   Info = 'info',
   Error = 'error',
-  Warning = 'warning',
+  Warning = 'warn',
   Debug = 'debug',
 }
