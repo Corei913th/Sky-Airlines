@@ -1,0 +1,17 @@
+[
+  { "city": "Paris", "airportName": "Charles de Gaulle", "iataCode": "CDG", "country": "France" },
+  { "city": "Paris", "airportName": "Orly", "iataCode": "ORY", "country": "France" },
+  { "city": "Lyon", "airportName": "Saint-Exupéry", "iataCode": "LYS", "country": "France" },
+  { "city": "Marseille", "airportName": "Marseille Provence", "iataCode": "MRS", "country": "France" },
+  { "city": "Toulouse", "airportName": "Blagnac", "iataCode": "TLS", "country": "France" },
+  { "city": "Nice", "airportName": "Côte d'Azur", "iataCode": "NCE", "country": "France" },
+  { "city": "London", "airportName": "Heathrow", "iataCode": "LHR", "country": "United Kingdom" },
+  { "city": "London", "airportName": "Gatwick", "iataCode": "LGW", "country": "United Kingdom" },
+  { "city": "New York", "airportName": "John F. Kennedy", "iataCode": "JFK", "country": "United States" },
+  { "city": "New York", "airportName": "LaGuardia", "iataCode": "LGA", "country": "United States" },
+  { "city": "Los Angeles", "airportName": "Los Angeles International", "iataCode": "LAX", "country": "United States" },
+  { "city": "Tokyo", "airportName": "Haneda", "iataCode": "HND", "country": "Japan" },
+  { "city": "Tokyo", "airportName": "Narita", "iataCode": "NRT", "country": "Japan" },
+  { "city": "Yaoundé", "airportName": "Nsimalen", "iataCode": "NSI", "country": "Cameroon" },
+  { "city": "Douala", "airportName": "Douala International", "iataCode": "DLA", "country": "Cameroon" }
+]
