@@ -82,10 +82,9 @@ Feature work lives under `app/<feature>/` with its own `_components/` and
 
 ## Known gaps
 
-No `app/flights/*`, `app/bookings/*`, `app/passengers/*`, no profile page yet. No
-`middleware.ts` (deferred — no protected page exists yet to guard). No Google OAuth UI (not built
-server-side either). The home page (`app/page.tsx`) is a placeholder — the marketing sections from
-the old app (`react_app_to_migrate/.../components/sections/`) aren't ported yet.
+The product target and delivery order are in `../docs/PRD.md`. Built: home, auth pages, flight results
+(`app/flights`) and offer review (`app/flights/offers/[id]`). Missing: traveller entry, payment, confirmation,
+my trips, profile. No `middleware.ts` (deferred). No Google OAuth UI (not built server-side either).
 
 ## Project tooling (`.claude/`, scoped to this directory)
 

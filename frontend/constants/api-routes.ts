@@ -11,4 +11,5 @@ export const AUTH_ROUTES = {
 export const FLIGHTS_ROUTES = {
   search: '/flights/search',
   places: '/flights/places',
+  offer: (id: string) => `/flights/offers/${encodeURIComponent(id)}`,
 } as const;

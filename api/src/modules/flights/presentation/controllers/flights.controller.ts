@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
   Post,
   Query,
   UseGuards,
@@ -13,7 +14,7 @@ import { ApiResponse } from '@/modules/shared/responses/api-response';
 import { Public } from '@/modules/shared/decorators/public.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import { FlightService } from '../../application/flight.service';
-import { placesSchema, searchSchema } from '../dto/flight.schema';
+import { offerIdSchema, placesSchema, searchSchema } from '../dto/flight.schema';
 import type { PlacesDto, SearchDto } from '../dto/flight.schema';
 
 // A search that misses the cache costs one call to the supplier.
@@ -30,6 +31,11 @@ export class FlightsController {
   @HttpCode(HttpStatus.OK)
   async search(@Body(new ZodValidationPipe(searchSchema)) dto: SearchDto) {
     return ApiResponse.success(await this.flights.search(dto));
+  }
+
+  @Get('offers/:id')
+  async offer(@Param('id', new ZodValidationPipe(offerIdSchema)) id: string) {
+    return ApiResponse.success(await this.flights.getOffer(id));
   }
 
   @Get('places')

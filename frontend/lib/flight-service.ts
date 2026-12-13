@@ -9,6 +9,10 @@ export const flightService = {
     return unwrap<FlightOffer[]>(apiClient.post(FLIGHTS_ROUTES.search, dto));
   },
 
+  getOffer(id: string) {
+    return unwrap<FlightOffer>(apiClient.get(FLIGHTS_ROUTES.offer(id)));
+  },
+
   searchPlaces(query: string) {
     return unwrap<Place[]>(apiClient.get(FLIGHTS_ROUTES.places, { params: { query } }));
   },

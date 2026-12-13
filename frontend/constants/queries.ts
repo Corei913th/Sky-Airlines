@@ -33,6 +33,10 @@ export const FLIGHTS = {
   ],
 };
 
+export const OFFERS = {
+  detail: (id: string) => ['FLIGHTS', 'OFFER', id],
+};
+
 export const PLACES = {
   search: (query: string) => ['PLACES', 'SEARCH', query],
 };

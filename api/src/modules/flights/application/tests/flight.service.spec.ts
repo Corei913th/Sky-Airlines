@@ -90,6 +90,29 @@ describe('FlightService', () => {
     });
   });
 
+  describe('getOffer', () => {
+    it('returns the customer price and nothing needed only to book', async () => {
+      supplier.getOffer.mockResolvedValue({
+        ...offer('off_1', '100.00'),
+        base: { amount: '80.00', currency: 'EUR' },
+        tax: null,
+        passengers: [{ id: 'pas_1', type: 'adult', age: null }],
+        identityDocumentsRequired: false,
+      });
+
+      const result = await service.getOffer('off_1');
+
+      expect(result).toEqual({
+        id: 'off_1',
+        owner: { code: 'BA', name: 'British Airways' },
+        expiresAt: '2030-05-01T10:00:00Z',
+        slices: [],
+        total: { amount: '72156', currency: 'XAF' },
+      });
+      expect(keys).toEqual([]);
+    });
+  });
+
   describe('suggestPlaces', () => {
     it('normalizes the query for both the cache key and the supplier', async () => {
       supplier.suggestPlaces.mockResolvedValue([]);

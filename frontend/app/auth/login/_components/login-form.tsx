@@ -22,6 +22,7 @@ import { useToast } from '@/hooks/use-toast';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
 import { APP_NAME } from '@/constants/app';
 import { ROUTES } from '@/constants/routes';
+import { returnPath } from '../_lib/return-path';
 
 export function LoginForm() {
   const router = useRouter();
@@ -36,7 +37,7 @@ export function LoginForm() {
   const onSubmit = async (values: LoginDto) => {
     try {
       await mutateAsync(values);
-      router.push(ROUTES.home);
+      router.push(returnPath() ?? ROUTES.home);
     } catch (error) {
       toast.error(getFriendlyErrorMessage(error, 'Email ou mot de passe incorrect.'));
     }

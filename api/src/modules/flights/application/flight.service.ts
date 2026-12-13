@@ -31,6 +31,18 @@ export class FlightService {
     }));
   }
 
+  // Never cached: the traveller is about to commit to this price.
+  async getOffer(id: string) {
+    const offer = await this.supplier.getOffer(id);
+    return {
+      id: offer.id,
+      owner: offer.owner,
+      expiresAt: offer.expiresAt,
+      slices: offer.slices,
+      total: customerPrice(offer.supplierTotal).total,
+    };
+  }
+
   suggestPlaces(query: string) {
     const normalized = query.trim().toLowerCase();
     return this.cache.remember(`flights:places:${normalized}`, PLACES_TTL_SECONDS, () =>

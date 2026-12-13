@@ -12,6 +12,8 @@ const iata = z
 // One day of slack: the traveller's "today" can be yesterday in UTC.
 const notBeforeYesterday = () => new Date(Date.now() - 24 * 3600_000).toISOString().slice(0, 10);
 
+export const offerIdSchema = z.string().regex(/^off_[A-Za-z0-9]{6,64}$/, 'Not an offer identifier');
+
 export const searchSchema = z
   .object({
     origin: iata,
