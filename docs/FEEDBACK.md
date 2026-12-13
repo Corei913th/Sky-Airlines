@@ -43,3 +43,6 @@ Also: save tokens. No bulky tasks for nothing, no image hunting, short reports.
 - [x] Footer: the "FCFA / Mobile Money / e-mail / reminders" strip must go.
 - [x] Search fields: placeholders must look like placeholders (grey, with an example), not like values.
 - [x] Search fields: the hover colour is barely visible.
+- [x] Hero: the search form must not cover the photos.
+- [x] The traveller reviews section of the mock-up was dropped: bring it back.
+- [ ] Replace the three sample reviews with real ones before going live.
