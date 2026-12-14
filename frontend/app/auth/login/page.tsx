@@ -6,8 +6,8 @@ export default function LoginPage() {
   return (
     <AuthLayout
       photo={{
-        src: '/photos/auth-login.webp',
-        alt: 'Une famille souriante, valises et passeport en main, devant un aéroport',
+        src: '/photos/auth-login.jpg',
+        alt: 'Une famille qui se retrouve dans un hall d’arrivée',
         position: 'object-[center_30%]',
       }}
       title="Heureux de vous revoir."

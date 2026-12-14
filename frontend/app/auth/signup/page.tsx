@@ -6,8 +6,8 @@ export default function SignupPage() {
   return (
     <AuthLayout
       photo={{
-        src: '/photos/auth-signup.webp',
-        alt: 'Un couple et leur bébé, prêts à partir, devant un aéroport',
+        src: '/photos/auth-signup.jpg',
+        alt: 'Deux voyageurs devant le tableau des départs',
         position: 'object-[center_20%]',
       }}
       title="Votre prochaine belle histoire commence ici."
