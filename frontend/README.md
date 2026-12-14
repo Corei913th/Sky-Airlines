@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sky Airlines web app
 
-## Getting Started
+Next.js 15 (App Router, Turbopack) with React 19, Tailwind CSS 4, shadcn/ui on Base UI and TanStack Query.
+Overview and architecture: [project README](../README.md).
 
-First, run the development server:
+## Run
+
+Run every command from the repository root. To run the app with the whole stack, use
+`docker compose up -d --build`, then open http://localhost.
+
+With hot reload, against an API already running:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm --filter @sky-airlines/contracts build
+cp frontend/.env.example frontend/.env.local
+pnpm --filter frontend dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app is on http://localhost:3000. `NEXT_PUBLIC_API_BASE_URL` is the API address; it is written into the
+bundle at build time.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Pages
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | Content |
+| :--- | :--- |
+| `/` | Home: search, destinations, how it works |
+| `/flights` | Search, filters, sorting and results |
+| `/flights/offers/[id]` | Offer details |
+| `/auth/signup`, `/auth/login`, `/auth/forgot-password` | Account |
+| `/set-password` | Target of the e-mailed link; the API hardcodes this path |
 
-## Learn More
+Passenger entry, payment, confirmation, my bookings and profile are not built yet.
 
-To learn more about Next.js, take a look at the following resources:
+## Layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+app/          Routes; each feature keeps its own components in _components/
+components/   Shared components; ui/ holds the shadcn primitives, added with the CLI
+hooks/        Shared hooks, and TanStack Query hooks under queries/
+lib/          API client, services and pure functions
+providers/    Session and layout providers
+constants/    Routes, query keys and editorial lists
+public/       Photos and logos
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- The access token stays in memory; the session is restored from an `httpOnly` refresh cookie.
+- Input schemas come from `@sky-airlines/contracts`, shared with the API. Rebuild it after editing it.
+- Card data never goes through this app or the API: card payment happens on NotchPay's page.
 
-## Deploy on Vercel
+## Checks
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+pnpm --filter frontend lint
+pnpm --filter frontend typecheck
+pnpm --filter frontend build
+```

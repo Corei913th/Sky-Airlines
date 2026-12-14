@@ -17,9 +17,9 @@ import { PassengerSelector, type PassengerSelection } from '@/components/passeng
 import { DateField } from '@/components/date-field';
 import { DestinationIdeas } from './destination-ideas';
 import { SearchBand } from './search-band';
+import { toAirportValue } from '@/lib/airport-search';
 import { cn } from '@/lib/utils';
 
-const EMPTY_AIRPORT: AirportValue = { code: '', label: '' };
 // The examples are long: let them wrap instead of being truncated like a chosen city.
 const PLACEHOLDER_STYLE =
   '[&_.truncate]:text-sm [&_.truncate]:whitespace-normal [&_.truncate]:text-gray-500';
@@ -35,11 +35,9 @@ export function FlightSearchForm({
   initial: Partial<SearchFlightsDto>;
   onSubmit: (dto: SearchFlightsDto) => void;
 }>) {
-  const [origin, setOrigin] = useState<AirportValue>(
-    initial.origin ? { code: initial.origin, label: initial.origin } : EMPTY_AIRPORT,
-  );
+  const [origin, setOrigin] = useState<AirportValue>(toAirportValue(initial.origin ?? ''));
   const [destination, setDestination] = useState<AirportValue>(
-    initial.destination ? { code: initial.destination, label: initial.destination } : EMPTY_AIRPORT,
+    toAirportValue(initial.destination ?? ''),
   );
   const [departureDate, setDepartureDate] = useState<string | undefined>(initial.departureDate);
   const [returnDate, setReturnDate] = useState<string | undefined>(initial.returnDate);
@@ -56,6 +54,12 @@ export function FlightSearchForm({
     setDestination({ code, label: `${city} (${code})` });
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (!departureDate) setDateOpen(true);
+  }
+
+  // A new choice makes the message about the previous one obsolete.
+  function choose(set: (next: AirportValue) => void, next: AirportValue) {
+    setError(null);
+    set(next);
   }
 
   function swap() {
@@ -104,7 +108,7 @@ export function FlightSearchForm({
               label="De"
               placeholder="ex. Douala"
               value={origin}
-              onChange={setOrigin}
+              onChange={(next) => choose(setOrigin, next)}
               allowGeolocation
               className={cn(
                 'border-b border-gray-200 sm:border-r sm:border-b-0',
@@ -127,7 +131,7 @@ export function FlightSearchForm({
               label="Vers"
               placeholder="ex. Paris"
               value={destination}
-              onChange={setDestination}
+              onChange={(next) => choose(setDestination, next)}
               className={cn(
                 'border-b border-gray-200 sm:border-r sm:border-b-0',
                 !destination.code && PLACEHOLDER_STYLE,

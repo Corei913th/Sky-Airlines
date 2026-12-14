@@ -11,7 +11,7 @@ export function DestinationIdeas({
       <p className="mt-1 text-muted-foreground">
         Choisissez une destination, ou saisissez la vôtre ci-dessus.
       </p>
-      <ul className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+      <ul className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
         {DESTINATIONS.filter(({ code }) => code !== originCode).map(
           ({ code, slug, city, country }) => (
             <li key={code}>

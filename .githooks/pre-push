@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+# Contracts and the lockfile are part of the web app's build: a change there can break it too.
+if git diff origin/main...HEAD --name-only | grep -qE '^(frontend/|packages/contracts/|pnpm-lock\.yaml)'; then
+  pnpm --filter @sky-airlines/contracts build
+  pnpm --filter frontend typecheck
+  pnpm --filter frontend lint
+  pnpm --filter frontend build
+fi

@@ -11,7 +11,7 @@ export function CtaSection() {
     <section className="mx-auto max-w-7xl px-4 pt-4 pb-16 sm:px-6 lg:px-8">
       <div className="relative overflow-hidden rounded-3xl">
         <Parallax offset={50} className="absolute -inset-y-14 inset-x-0">
-          <Photo src="/photos/hero-4.jpg" alt="" sizes="100vw" className="h-full" />
+          <Photo src="/photos/cta.jpg" alt="" sizes="100vw" className="h-full" />
         </Parallax>
         <div className="absolute inset-0 bg-slate-950/55" />
         <Reveal className="relative px-6 py-20 text-center text-white">

@@ -1,4 +1,4 @@
-# The build context is the repo root; only api/ and packages/contracts are copied into the image.
+# The build context is the repo root, shared by the api and frontend images.
 **/node_modules
 **/dist
 **/build
@@ -15,4 +15,5 @@
 .vscode
 bruno
 docs
-frontend
+**/.next
+frontend/react_app_to_migrate
