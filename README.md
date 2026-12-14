@@ -191,6 +191,13 @@ The web app is then on http://localhost:3000 and the API on http://localhost:500
 | `pnpm --filter frontend typecheck` | Web app type check |
 | `pnpm --filter frontend build` | Web app production build |
 
+Turn on the pre-push hook once per clone. When the web app or the shared contracts changed, it type-checks,
+lints and builds the app before the push (`git push --no-verify` skips it):
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Documentation
 
 - [Product requirements](docs/PRD.md)
