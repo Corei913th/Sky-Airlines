@@ -40,7 +40,8 @@ services:
       NOTCHPAY_WEBHOOK_HASH: ${NOTCHPAY_WEBHOOK_HASH:-}
       NOTCHPAY_BASE_URL: ${NOTCHPAY_BASE_URL:-https://api.notchpay.co}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      # Where the mailed links and CORS point: the web app, served by nginx.
+      FRONTEND_URL: ${APP_URL:-http://localhost}
       REFRESH_COOKIE_PATH: /api/auth
       LOG_LEVEL: ${LOG_LEVEL:-info}
       THROTTLE_TTL: ${THROTTLE_TTL:-60000}
@@ -56,6 +57,24 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  # =========================================================
+  # NEXT.JS WEB APPLICATION
+  # =========================================================
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    # Not published: nginx serves it on the same origin as the API.
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/"]
       interval: 15s
       timeout: 5s
       start_period: 20s
@@ -125,9 +144,14 @@ services:
       - "443:443"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    # nginx resolves the names once: restart it when either app is recreated.
     depends_on:
       api:
         condition: service_healthy
+        restart: true
+      frontend:
+        condition: service_healthy
+        restart: true
 
 volumes:
   postgres_data:
