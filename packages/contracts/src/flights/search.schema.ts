@@ -4,10 +4,12 @@ import { z } from 'zod';
 export const CABIN_CLASSES = ['economy', 'premium_economy', 'business', 'first'] as const;
 export type CabinClass = (typeof CABIN_CLASSES)[number];
 
-const iata = z
-  .string()
-  .regex(/^[A-Za-z]{3}$/, 'Doit être un code IATA de 3 lettres.')
-  .transform((code) => code.toUpperCase());
+// The traveller picks a place by name: the message never mentions the code behind it.
+const iata = (message: string) =>
+  z
+    .string()
+    .regex(/^[A-Za-z]{3}$/, message)
+    .transform((code) => code.toUpperCase());
 
 // One day of slack: the traveller's "today" can be yesterday in UTC.
 const notBeforeYesterday = () => new Date(Date.now() - 24 * 3600_000).toISOString().slice(0, 10);
@@ -16,8 +18,8 @@ export const offerIdSchema = z.string().regex(/^off_[A-Za-z0-9]{6,64}$/, 'Not an
 
 export const searchSchema = z
   .object({
-    origin: iata,
-    destination: iata,
+    origin: iata('Choisissez votre ville de départ.'),
+    destination: iata('Choisissez votre destination.'),
     departureDate: z.iso.date('Date de départ invalide.'),
     returnDate: z.iso.date('Date de retour invalide.').optional(),
     adults: z.number().int().min(1).max(9).default(1),

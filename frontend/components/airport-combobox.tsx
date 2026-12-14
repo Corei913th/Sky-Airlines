@@ -1,23 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { Building2, Locate, MapPin, Plane } from 'lucide-react';
-import type { Place } from '@sky-airlines/contracts';
+import { Locate, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command';
-import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { useSearchPlaces } from '@/hooks/queries/flights/use-search-places';
+import { Command, CommandEmpty, CommandInput, CommandList } from '@/components/ui/command';
+import { AirportOptions, type AirportOption } from '@/components/airport-options';
+import { suggestedOptions, useAirportOptions } from '@/hooks/use-airport-options';
+import { airportLabel } from '@/lib/airport-search';
 import { nearestAirport } from '@/lib/nearest-airport';
 import { useToast } from '@/hooks/use-toast';
-import { DESTINATIONS } from '@/constants/destinations';
 import { cn } from '@/lib/utils';
 
 export interface AirportValue {
@@ -46,24 +38,27 @@ export function AirportCombobox({
 }: Readonly<AirportComboboxProps>) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const debouncedQuery = useDebouncedValue(query, 300);
-  const { data: places, isFetching } = useSearchPlaces(debouncedQuery);
+  const { options, isFetching, isError } = useAirportOptions(query);
   const toast = useToast();
 
-  function selectPlace(place: Place) {
-    onChange({
-      code: place.iataCode,
-      label: `${place.cityName ?? place.name} (${place.iataCode})`,
-    });
+  function choose({ code, city }: Pick<AirportOption, 'code' | 'city'>) {
+    onChange({ code, label: airportLabel(city, code) });
+    setQuery('');
     setOpen(false);
+  }
+
+  // Leaving the list with a name typed keeps the best match instead of losing it.
+  function changeOpen(next: boolean) {
+    if (!next && query.trim().length >= 3 && options[0]) choose(options[0]);
+    setQuery('');
+    setOpen(next);
   }
 
   function useMyLocation() {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const airport = nearestAirport(position.coords.latitude, position.coords.longitude);
-        onChange({ code: airport.iataCode, label: `${airport.cityName} (${airport.iataCode})` });
-        setOpen(false);
+        choose({ code: airport.iataCode, city: airport.cityName });
       },
       () =>
         toast.error('Position indisponible. Autorisez la géolocalisation ou saisissez une ville.'),
@@ -71,7 +66,7 @@ export function AirportCombobox({
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={changeOpen}>
       <PopoverTrigger
         render={
           <button
@@ -96,43 +91,32 @@ export function AirportCombobox({
           </span>
         </span>
       </PopoverTrigger>
-      <PopoverContent className="w-72 p-0">
+      <PopoverContent className="w-80 p-0">
         <Command shouldFilter={false}>
-          <CommandInput placeholder={placeholder} value={query} onValueChange={setQuery} />
+          <CommandInput
+            placeholder="Ville, pays ou aéroport"
+            value={query}
+            onValueChange={setQuery}
+          />
           <CommandList>
-            {isFetching && <CommandEmpty>Recherche…</CommandEmpty>}
-            {!isFetching && places?.length === 0 && <CommandEmpty>Aucun résultat.</CommandEmpty>}
-            {!query && (
-              <CommandGroup heading="Villes proposées">
-                {[{ code: 'DLA', city: 'Douala' }, ...DESTINATIONS].map(({ code, city }) => (
-                  <CommandItem
-                    key={code}
-                    onSelect={() => {
-                      onChange({ code, label: `${city} (${code})` });
-                      setOpen(false);
-                    }}
-                  >
-                    <Plane className="h-4 w-4 text-primary" />
-                    {city} ({code})
-                  </CommandItem>
-                ))}
-              </CommandGroup>
+            {query.trim() && !options.length && (
+              <CommandEmpty>
+                {isFetching
+                  ? 'Recherche…'
+                  : isError
+                    ? 'Recherche indisponible. Essayez une grande ville proche.'
+                    : 'Aucun résultat.'}
+              </CommandEmpty>
             )}
-            <CommandGroup>
-              {places?.map((place) => (
-                <CommandItem
-                  key={`${place.type}-${place.iataCode}`}
-                  onSelect={() => selectPlace(place)}
-                >
-                  {place.type === 'city' ? (
-                    <Building2 className="h-4 w-4 text-muted-foreground" />
-                  ) : (
-                    <Plane className="h-4 w-4 text-muted-foreground" />
-                  )}
-                  {place.name} ({place.iataCode})
-                </CommandItem>
-              ))}
-            </CommandGroup>
+            {query.trim() ? (
+              <AirportOptions options={options} onSelect={choose} />
+            ) : (
+              <AirportOptions
+                heading="Villes proposées"
+                options={suggestedOptions}
+                onSelect={choose}
+              />
+            )}
           </CommandList>
           {allowGeolocation && (
             <Button
