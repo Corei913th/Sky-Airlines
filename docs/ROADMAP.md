@@ -46,19 +46,38 @@ Branch `feature/initialise-user-auth-module`; one PR per phase.
 - [ ] nginx TLS config, security headers
 
 ## M3 — Flight search
-- [ ] `FlightSupplier` port + Duffel adapter (offer requests, offers)
-- [ ] `flights` module: search endpoint, persist `FlightSearch/Offer/Slice/Segment`, Redis cache
-- [ ] Airport/city suggestions, cabin class and passenger counts validation
+Decisions in [ADR 0003](adr/0003-flight-search.md).
+- [x] `FlightSupplier` port + Duffel adapter (offer requests, offers)
+- [x] `flights` module: public search endpoint, Redis cache (5 min, single-flight), platform fee, 50 cheapest offers
+- [x] Airport/city suggestions, cabin class and passenger validation
+- [ ] Not persisted at search time (`FlightSearch/Offer/Slice/Segment` are written as a snapshot when a booking starts, M4)
+- [ ] Filters and pagination over the cached offers, search history for signed-in users
 
 ## M4 — Bookings
-- [ ] Passenger profiles CRUD
-- [ ] Offer re-validation, order creation, `Booking*` snapshots, ancillary services (seats, baggage)
-- [ ] Confirmation emails, booking list/detail endpoints
+- [x] Passenger profiles CRUD (`/passengers`, owner-only, 404 for someone else's, at most 20 per user)
+Decisions in [ADR 0004](adr/0004-bookings.md).
+- [x] Create a `PENDING` booking: offer re-read from Duffel, price checked against the one shown (409 with the new price), travellers paired
+  with the offer's passenger slots, immutable `Booking*` snapshot, one pending booking per user and offer, cancel, read, automatic expiry
+- [x] `BookingConfirmationService.confirm()`, internal: claims the booking (`CONFIRMING`), creates the Duffel order, `CONFIRMED` or `FAILED`, French confirmation mail (M5 calls it)
+- [ ] Settle a booking left `CONFIRMING` after a lost answer (look the order up by `metadata.booking_id`)
+- [x] Customers are charged in XAF: Duffel's EUR prices converted at the fixed CFA peg (`PLATFORM_CURRENCY`)
+- [ ] Ask Duffel whether the account can be billed in XAF; a live rate source if the account bills in USD or GBP
+- [ ] M5 must charge the customer in XAF and pay Duffel in the offer's own currency (`confirm()` pays the snapshot's supplier total)
+- [ ] Identity documents (passport) for the offers that require them: today they answer 422
+- [x] E-ticket PDF (QR code + barcode of the reference) joined to the confirmation mail: an HTML/CSS template (`ticket-html.template.ts`) printed by a headless Chromium (`TicketPdfGenerator`/Puppeteer); terminal and included baggage come from the order, not stored
+- [x] File storage (`StorageProvider` port, local adapter for now, Cloudflare later): the e-ticket PDF is persisted (`tickets/<reference>.pdf`) and re-servable at `GET /bookings/:id/ticket.pdf`, owner-only
+- [x] Flight reminder mails (`SendFlightRemindersJob`, hourly): a CONFIRMED booking's slice gets one mail at H-48 and one at H-3 before departure; a `BookingReminder` row per `(slice, stage)` claims it once, so a retried tick never sends it twice
+- [ ] Booking list, ancillary services (seats with a fee, baggage)
 
 ## M5 — Payments
-- [ ] `Payment` / `PaymentAttempt` with idempotency, provider abstraction (Duffel balance / Stripe / mobile money)
-- [ ] Webhook ingestion → `PaymentEvent` (signature check, dedupe by `providerEventId`)
-- [ ] Refunds
+Decisions in [ADR 0005](adr/0005-payments.md).
+- [x] `Payment` / `PaymentAttempt` with one live attempt per payment, `PaymentGateway` port, NotchPay (cards and mobile money on its hosted page)
+- [x] Webhook ingestion → `PaymentEvent` (signature check, dedupe by `providerEventId`), then `confirm()` the booking, with a catch-up job
+- [x] Direct mobile-money charge, no redirection: `POST /bookings/:id/pay` with `{ method: 'MOBILE_MONEY', operator, phone }` prompts the payer's phone; a card still goes to NotchPay's page (`{ method: 'CARD' }`)
+- [ ] Cards without a redirection: NotchPay does not offer a direct card charge; it would take a provider with a tokenising card form (Stripe Elements or similar, and a currency question for the FCFA)
+- [ ] Frontend contract: for a card, `POST /bookings/:id/pay` gives the page to send the payer to, who returns to `${FRONTEND_URL}/payment/return?trxref=<our attempt reference>&status=…` (`reference` is NotchPay's own); there the front calls `POST /bookings/:id/pay/verify`, then reads the booking until it is `CONFIRMED`; the NotchPay dashboard webhook is `https://<domain>/api/webhooks/notchpay`
+- [x] Reconciliation job: asks NotchPay about the attempts still under way after 2 minutes (a lost webhook does not lose a payment)
+- [ ] Refunds (NotchPay's refund API to check; today by hand), and a payment under way must stop a booking from being cancelled
 
 ## M6 — After-sales
 - [ ] Order changes (`BookingChange*`), cancellations (`BookingCancellation`), refund routing

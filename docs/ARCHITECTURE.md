@@ -13,11 +13,11 @@ client ──► nginx :80/:443 ──► api :3000 ──► postgres :5432   (
                                       └──► Duffel API       (flights, orders, payments, changes)
 ```
 
-- nginx proxies `/api/` → `api:3000/` (prefix stripped). Port 443 is published but has no TLS config yet. MailHog's web UI is **not**
-  exposed: it lists every mail, and password links are mails.
-- The API container gets `DATABASE_URL`, `REDIS_*`, `MAIL_*`, `DUFFEL_ACCESS_TOKEN`, `JWT_SECRET` (required), `FRONTEND_URL` and
-  `REFRESH_COOKIE_PATH=/api/auth` from compose; `LOG_LEVEL` and throttling variables are not forwarded yet (schema defaults apply).
-- Multi-stage `api/Dockerfile` (deps → build → non-root runtime), healthcheck on `GET /health`.
+- The API serves everything under `/api/v1` except `/health`. nginx maps `/api/` → `api:3000/api/v1/`, so clients call `/api/auth/login`.
+  Port 443 is published but has no TLS config yet. MailHog's web UI is **not** exposed: it lists every mail, and password links are mails.
+- The API container gets `DATABASE_URL`, `REDIS_*`, `MAIL_*`, `DUFFEL_ACCESS_TOKEN`, `JWT_SECRET` (required), `FRONTEND_URL`,
+  `PLATFORM_FEE_PERCENT`, `LOG_LEVEL`, the throttling variables and `REFRESH_COOKIE_PATH=/api/auth` (the path the browser sees) from compose.
+- Multi-stage `api/Dockerfile` (deps → build → non-root runtime), healthcheck on `GET /health`, which nginx does not proxy.
 
 ## Code layout (`api/src`)
 
