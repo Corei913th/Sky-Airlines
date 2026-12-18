@@ -1,6 +1,6 @@
 import { DuffelError } from '@duffel/api';
 import type { Duffel } from '@duffel/api';
-import { BadGatewayException, GoneException } from '@nestjs/common';
+import { BadGatewayException, GoneException, UnprocessableEntityException } from '@nestjs/common';
 import type { LoggerService } from '@/infrastructure/logger/logger';
 import type { FlightSearchCriteria } from '../../domain/search-criteria';
 import { DuffelFlightSupplier } from '../duffel/duffel-flight.supplier';
@@ -70,16 +70,16 @@ describe('DuffelFlightSupplier', () => {
       expect(logger.error).toHaveBeenCalledWith(
         'Flight supplier request failed',
         expect.any(String),
-        { cause: 'rate limited' },
+        { cause: 'rate limited', status: null, codes: [] },
       );
     });
   });
 
   describe('getOffer', () => {
-    const duffelError = (status: number) =>
+    const duffelError = (status: number, code = 'not_found') =>
       new DuffelError({
         meta: { status } as never,
-        errors: [{ code: 'not_found' }] as never,
+        errors: [{ code }] as never,
         headers: {} as never,
       });
 
@@ -87,6 +87,23 @@ describe('DuffelFlightSupplier', () => {
       get.mockRejectedValue(duffelError(404));
 
       await expect(supplier.getOffer('off_1')).rejects.toThrow(GoneException);
+    });
+
+    it('answers 410 when the supplier refuses with offer_no_longer_available', async () => {
+      get.mockRejectedValue(duffelError(422, 'offer_no_longer_available'));
+
+      await expect(supplier.getOffer('off_1')).rejects.toThrow(GoneException);
+    });
+
+    it('answers 422 and logs the status and codes when the supplier rejects the request', async () => {
+      get.mockRejectedValue(duffelError(422, 'validation_error'));
+
+      await expect(supplier.getOffer('off_1')).rejects.toThrow(UnprocessableEntityException);
+      expect(logger.error).toHaveBeenCalledWith(
+        'Flight supplier request failed',
+        expect.any(String),
+        expect.objectContaining({ status: 422, codes: ['validation_error'] }),
+      );
     });
 
     it('answers 410 when the offer has expired', async () => {
