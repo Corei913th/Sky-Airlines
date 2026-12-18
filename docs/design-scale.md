@@ -20,7 +20,7 @@ Derived from what the code already does most (`git grep -c` over `frontend/app` 
 | Control radius | `rounded-lg` (8 px) |
 | Card (surface) | `rounded-xl border bg-card shadow-sm`, padding `p-4`, `sm:p-6` for stand-alone blocks (outcome, status, form cards) |
 | Card gap between children | `gap-4` (`space-y-4`) |
-| Badge | `h-6 rounded-full px-2.5 text-xs font-semibold`, icon `size-3` (12 px, the only 12 px icon) |
+| Badge | `h-6 rounded-full px-2.5 text-sm font-semibold`, icon `size-4` |
 | Tile sm / md / lg (logo, avatar, icon tile) | `size-8` / `size-10` / `size-12` |
 | Logo tile (airline, operator) | square, `rounded-lg`, `border bg-white p-1`, `object-contain`, same size inside one row |
 | Avatar, icon tile in a circle | `rounded-full` |
@@ -29,7 +29,7 @@ Derived from what the code already does most (`git grep -c` over `frontend/app` 
 | Section title (`h2`) | `text-lg font-semibold` |
 | Price | `text-2xl font-bold` |
 | Spacing steps | 4, 8, 12, 16, 24, 32 px = `1, 2, 3, 4, 6, 8` (no `1.5`, `2.5`, `5`, `7`) |
-| Icons | 16 `size-4` (inline in text), 20 `size-5` (in a button or row), 24 `size-6` (stand-alone); 12 only in a badge |
+| Icons | 16 `size-4` (inline in text), 20 `size-5` (in a button or row), 24 `size-6` (stand-alone); no 12 px icon |
 | Active state | `bg-primary text-primary-foreground font-semibold` (tabs, pills, nav), inactive `text-foreground`, hover `bg-accent` |
 | Focus ring | `focus-visible:ring-3 focus-visible:ring-ring/50` (already in every primitive) |
 | Hero search band | A single white band with 24 px cells: a documented exception, the fields inside keep `text-lg` |
