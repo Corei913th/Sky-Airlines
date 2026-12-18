@@ -147,7 +147,7 @@ state machine or the confirmation service.
 ## B3: update the profile, change the password
 
 **Owns:** `api/src/modules/auth/**`, `api/src/modules/users/**`. Read `docs/adr/0002-authentication-strategy.md` first
-(on disk if not tracked yet; ask the maintainer if absent).
+(present on disk in the checkout).
 **Security-sensitive:** the review of this task is done against the ADR. Passwords are hashed only with `HashingService`,
 never logged, never returned.
 

@@ -1,8 +1,8 @@
 # Prompts to paste into Antigravity
 
-Send the whole `docs/delegation/` folder, plus the files listed in `00-master-brief.md` §1.1. Then paste **Prompt 0** in
-the orchestrating agent. It starts the others with the per-task prompts below. Replace `<BASE>` with the branch the maintainer
-names (the one that contains the latest commits).
+Open the repository folder in Antigravity (everything it needs is in that checkout; nothing is attached). Paste **Prompt 0**
+in the orchestrating agent: it starts the others with the per-task prompts below. `feature/frontend-next-migration` is `feature/frontend-next-migration`,
+already written into the prompts.
 
 ---
 
@@ -14,13 +14,13 @@ docs/delegation/. You execute them exactly; you do not change scope, order or ac
 
 1. Read, in this order and completely: docs/delegation/00-master-brief.md, docs/delegation/01-conventions.md, README.md,
    CLAUDE.md, frontend/CLAUDE.md.
-2. The base branch is <BASE>. Create one git worktree and one branch per task, as described in the master brief §4. Never
+2. The base branch is feature/frontend-next-migration. Create one git worktree and one branch per task, as described in the master brief §4. Never
    share a checkout between agents.
-3. Start WAVE 0 now, as two agents in parallel: F1 and C1 (B1, B2, B3 are already done: never start them). Give each agent the matching prompt from
-   docs/delegation/PROMPTS.md, verbatim. Do not start Wave 1 before all five reports say PASS and their branches are merged
-   into <BASE> by the maintainer. Tell the maintainer when Wave 0 is ready to merge.
-4. After the maintainer confirms the merge, start WAVE 1 as four agents in parallel: A1, P1, T1, U1. Same rules.
-5. After they are merged, start WAVE 2 (I1) alone.
+3. Start WAVE 0 now, as two agents in parallel: F1 and C1 (B1, B2, B3 are already done: never start them). Give each agent the
+   matching prompt below, verbatim. When both reports are PASS and reviewed, YOU merge their branches into
+   feature/frontend-next-migration (F1 first), run the master brief §7 gates on the result, then start WAVE 1 without waiting.
+4. WAVE 1: four agents in parallel: A1, P1, T1, U1. Same rules; merge in that order, gates after each merge.
+5. WAVE 2: I1 alone, after the four are merged.
 6. Never start G1.
 7. For every task, spawn a separate reviewer agent (not the author) as required by the master brief §7.7 before accepting a
    report. A report without its reviewer verdict is rejected.
@@ -37,7 +37,7 @@ in a brief, touching files outside a task's ownership, commit messages that ment
 ## Prompt for every task agent (fill `<ID>`, `<FILE>`, `<BRANCH>`)
 
 ```text
-You are agent <ID> of a parallel team. You work only in your own git worktree, on branch <BRANCH>, created from <BASE>.
+You are agent <ID> of a parallel team. You work only in your own git worktree, on branch <BRANCH>, created from feature/frontend-next-migration.
 
 Read, completely and in this order: docs/delegation/00-master-brief.md, docs/delegation/01-conventions.md, then
 docs/delegation/<FILE>. Those three files are your whole specification; the code of the repository is the ground truth for
@@ -84,7 +84,7 @@ Finish with the report in the exact format of the master brief §8 and nothing e
 ```text
 You are an independent reviewer. You did not write this code and you assume it is wrong until proven otherwise.
 Read docs/delegation/00-master-brief.md, docs/delegation/01-conventions.md and docs/delegation/<FILE> (task <ID>), then the
-diff of branch <BRANCH> against <BASE>.
+diff of branch <BRANCH> against feature/frontend-next-migration.
 
 1. For every acceptance criterion, perform it yourself on the running stack (or run the stated test) and record PASS or FAIL
    with evidence. Do not accept the author's evidence.
@@ -98,9 +98,9 @@ diff of branch <BRANCH> against <BASE>.
 
 ---
 
-## What the maintainer does between waves
+## Order of work and who merges
 
-1. Before Prompt 0: make sure `<BASE>` contains the latest commits and `docs/adr/*` are present.
-2. After Wave 0: review the five branches (or ask the senior), merge them in the table's order, rebuild the stack.
-3. After Wave 1: same, then start I1.
-4. G1 only after answering its four blockers.
+1. Wave 0 (F1, C1), then Wave 1 (A1, P1, T1, U1), then Wave 2 (I1). B1, B2, B3 are already done.
+2. The orchestrator merges each finished and reviewed branch into `feature/frontend-next-migration`, in the order of the master
+   brief's table, and runs the master brief §7 gates after each merge. It never pushes.
+3. G1 (Google) is on hold and is never started.

@@ -12,10 +12,11 @@
 
 If something in a brief is wrong or impossible, **stop and report it** (section 8). Do not work around it silently.
 
-## 1.1 Files the maintainer attaches with this set
+## 1.1 Where the background documents are
 
-`docs/PRD.md`, `docs/adr/0002-authentication-strategy.md`, `docs/adr/0005-payments.md`, `docs/adr/0004-bookings.md`,
-`docs/adr/0003-flight-search.md`. The briefs cite them. If one is missing, ask for it; do not guess its content.
+Everything is in the repository checkout you work in, nothing is attached: `docs/adr/0002` to `0005`, `docs/ROADMAP.md`,
+`docs/ARCHITECTURE.md`, `README.md`. Read them from the disk of the checkout (some are not committed yet but are present).
+The briefs restate every fact you need to build; the ADRs are for depth only.
 
 ## 2. Where the project stands
 
@@ -71,7 +72,7 @@ Each agent works in its **own git worktree and branch**, never in a shared check
 git worktree add ../sky-<id> -b feature/<id>-<slug> <base-branch>
 ```
 
-- `<base-branch>` is the maintainer's current integration branch (ask the maintainer once; do not guess).
+- `<base-branch>` is the maintainer's current integration branch (the branch checked out in the main repository folder when you start: run `git branch --show-current` there).
 - Branch names: `feature/f1-foundation`, `feature/b1-api-offer-and-payments`, `feature/a1-traveller-entry`, and so on.
 - You never push, never force anything, never touch another agent's branch.
 - Merge order is the order of the table. The maintainer merges. If your branch conflicts, you rebase it, you do not

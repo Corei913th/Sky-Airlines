@@ -17,7 +17,7 @@ than the e-ticket, saving a payment method, any card field in our pages (**card 
 ## Reading list
 
 `api/src/modules/payments/application/payment.service.ts`, `payment-verification.service.ts`, the two payment controllers,
-`api/src/modules/bookings/domain/booking.ts` (states), `docs/adr/0005-payments.md` (if absent, ask the maintainer),
+`api/src/modules/bookings/domain/booking.ts` (states), `docs/adr/0005-payments.md`,
 NotchPay's own documentation for sandbox numbers and outcomes, `frontend/hooks/queries/{payments,bookings}/*` (F1),
 `frontend/public/logos/*`, `components/flight/slice-details.tsx`.
 
