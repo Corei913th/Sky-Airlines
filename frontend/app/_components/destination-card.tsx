@@ -37,7 +37,7 @@ export function DestinationCard({ destination }: Readonly<{ destination: Destina
         </p>
         <Button
           variant="secondary"
-          className="h-11 w-full text-base font-semibold active:scale-[0.98] motion-reduce:active:scale-100"
+          className="h-12 w-full text-base font-semibold active:scale-[0.98] motion-reduce:active:scale-100"
           onClick={() => choose(code, city)}
         >
           Voir les vols

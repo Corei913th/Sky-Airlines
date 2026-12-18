@@ -56,7 +56,7 @@ export function BirthDateField<T extends FieldValues>({
                 placeholder={part.placeholder}
                 aria-label={part.label}
                 aria-invalid={Boolean(fieldState.error)}
-                className="h-11 text-center text-foreground"
+                className="text-center text-foreground"
                 value={parts[part.index] ?? ''}
                 onChange={(e) =>
                   field.onChange(replacePart(parts, part.index, e.target.value, false))

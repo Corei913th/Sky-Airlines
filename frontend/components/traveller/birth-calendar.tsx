@@ -32,7 +32,7 @@ export function BirthCalendar({ value, year, onPick }: BirthCalendarProps) {
             type="button"
             variant="outline"
             aria-label="Choisir la date de naissance dans un calendrier"
-            className="size-11 shrink-0 transition-colors"
+            className="size-12 shrink-0 transition-colors"
           />
         }
       >

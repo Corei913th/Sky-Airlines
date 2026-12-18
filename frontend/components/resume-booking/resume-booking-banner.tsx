@@ -59,14 +59,14 @@ export function ResumeBookingBanner() {
           </div>
           <div className="flex items-center gap-2">
             <Button
-              className="min-h-11 flex-1 sm:flex-none"
+              className="h-12 flex-1 sm:flex-none"
               nativeButton={false}
               render={<Link href={ROUTES.payment(booking.id)} />}
             >
               Reprendre le paiement
               <ArrowRight aria-hidden data-icon="inline-end" />
             </Button>
-            <Button variant="ghost" className="min-h-11" onClick={dismiss}>
+            <Button variant="ghost" className="h-12" onClick={dismiss}>
               <X aria-hidden data-icon="inline-start" />
               Ignorer
             </Button>

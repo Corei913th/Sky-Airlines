@@ -22,7 +22,7 @@ export function UseMyInfoButton() {
     <Button
       type="button"
       variant="outline"
-      className="h-11 justify-self-start transition-colors"
+      className="h-12 justify-self-start transition-colors"
       onClick={fill}
     >
       <UserRound aria-hidden />

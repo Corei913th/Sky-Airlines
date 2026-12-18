@@ -77,7 +77,7 @@ export function TravellerCard(props: TravellerCardProps) {
           </Label>
         </div>
       )}
-      <Button type="button" className="h-11 justify-self-end px-5" onClick={onContinue}>
+      <Button type="button" className="h-12 justify-self-end px-5" onClick={onContinue}>
         {last ? 'Valider ce voyageur' : 'Continuer'}
         {last ? <Check aria-hidden /> : <ArrowRight aria-hidden />}
       </Button>

@@ -10,7 +10,7 @@ export function DocumentsRequired({ searchHref }: Readonly<{ searchHref: string 
       title="Ce vol demande une pièce d’identité"
       description="Nous ne pouvons pas réserver ce vol en ligne pour le moment. Choisissez un autre vol."
     >
-      <Button className="h-11" nativeButton={false} render={<Link href={searchHref} />}>
+      <Button className="h-12" nativeButton={false} render={<Link href={searchHref} />}>
         Voir d’autres vols
       </Button>
     </EmptyState>

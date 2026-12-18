@@ -33,7 +33,7 @@ export function FlightResults({
         title="La recherche n'a pas abouti"
         description={getFriendlyErrorMessage(error, 'Vérifiez votre connexion puis réessayez.')}
       >
-        <Button className="h-11 font-semibold" onClick={onRetry}>
+        <Button className="h-12 font-semibold" onClick={onRetry}>
           <RefreshCw aria-hidden />
           Réessayer
         </Button>

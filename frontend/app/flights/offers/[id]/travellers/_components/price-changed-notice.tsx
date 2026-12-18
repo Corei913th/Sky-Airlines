@@ -27,12 +27,12 @@ export function PriceChangedNotice({
         Le prix a changé : {formatMoney(before)} → {formatMoney(after)}
       </p>
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Button type="button" className="h-11" disabled={disabled} onClick={onAccept}>
+        <Button type="button" className="h-12" disabled={disabled} onClick={onAccept}>
           Accepter {formatMoney(after)}
         </Button>
         <Button
           variant="outline"
-          className="h-11"
+          className="h-12"
           nativeButton={false}
           render={<Link href={resultsHref} />}
         >

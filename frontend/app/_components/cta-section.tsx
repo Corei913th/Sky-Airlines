@@ -21,7 +21,7 @@ export function CtaSection() {
           <p className="mt-3 text-white/90">Une ville, une date : les offres s’affichent.</p>
           <Button
             size="lg"
-            className="mt-6 h-14 rounded-full bg-white px-8 text-lg font-bold text-[#0b1b3a] shadow-lg hover:bg-slate-200 active:scale-[0.98] motion-reduce:active:scale-100"
+            className="mt-6 h-12 rounded-lg bg-white px-8 text-base font-bold text-[#0b1b3a] shadow-lg hover:bg-slate-200 active:scale-[0.98] motion-reduce:active:scale-100"
             nativeButton={false}
             render={<Link href={ROUTES.flights} />}
           >

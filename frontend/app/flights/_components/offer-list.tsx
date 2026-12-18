@@ -28,7 +28,7 @@ export function OfferList({ offers }: Readonly<{ offers: FlightOffer[] }>) {
         description={`${offers.length} vols correspondent à votre recherche.`}
       >
         <Button
-          className="h-11"
+          className="h-12"
           onClick={() => void setView({ maxStops: null, airlines: null, periods: null })}
         >
           Retirer les filtres

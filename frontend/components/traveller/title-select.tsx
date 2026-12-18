@@ -27,7 +27,7 @@ export function TitleSelect<T extends FieldValues>({ id, control }: TitleSelectP
           id={id}
           onBlur={field.onBlur}
           aria-invalid={Boolean(fieldState.error)}
-          className="h-11 w-full"
+          className="w-full"
         >
           <SelectValue>
             {(selected: TitleKey | null) => (selected ? TITLE_LABELS[selected] : 'Civilité')}

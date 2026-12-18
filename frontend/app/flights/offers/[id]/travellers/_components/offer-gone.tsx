@@ -10,7 +10,7 @@ export function OfferGone({ searchHref }: Readonly<{ searchHref: string }>) {
       title="Ce tarif n’est plus disponible"
       description="Les tarifs changent vite : relancez la recherche pour voir les prix actuels."
     >
-      <Button className="h-11" nativeButton={false} render={<Link href={searchHref} />}>
+      <Button className="h-12" nativeButton={false} render={<Link href={searchHref} />}>
         Relancer la recherche
       </Button>
     </EmptyState>

@@ -18,7 +18,7 @@ export function GenderField<T extends FieldValues>({ control }: GenderFieldProps
             type="button"
             variant={field.value === key ? 'default' : 'outline'}
             aria-pressed={field.value === key}
-            className="h-11 flex-1"
+            className="h-12 flex-1"
             onBlur={field.onBlur}
             onClick={() => field.onChange(key)}
           >

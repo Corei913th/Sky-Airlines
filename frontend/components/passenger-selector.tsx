@@ -84,7 +84,7 @@ export function PassengerSelector({
                   type="button"
                   variant="outline"
                   size="icon-sm"
-                  className="rounded-full"
+                  className="size-11 rounded-full"
                   onClick={() => setAdults(value.adults - 1)}
                   disabled={value.adults <= 1}
                 >
@@ -95,7 +95,7 @@ export function PassengerSelector({
                   type="button"
                   variant="outline"
                   size="icon-sm"
-                  className="rounded-full"
+                  className="size-11 rounded-full"
                   onClick={() => setAdults(value.adults + 1)}
                   disabled={value.adults >= 9}
                 >
@@ -124,13 +124,14 @@ export function PassengerSelector({
                   max={17}
                   value={age}
                   onChange={(e) => setChildAge(index, Number(e.target.value))}
-                  className="h-8 w-16 rounded-lg border border-border bg-transparent px-2 text-sm text-foreground"
+                  className="h-12 w-20 rounded-lg border border-input bg-transparent px-3 text-base text-foreground"
                 />
                 <span className="text-sm text-muted-foreground">ans</span>
                 <Button
                   type="button"
                   size="icon-sm"
                   variant="ghost"
+                  className="size-11"
                   onClick={() => removeChild(index)}
                 >
                   <X className="h-4 w-4" />

@@ -21,7 +21,7 @@ export function OfferReview({ id }: Readonly<{ id: string }>) {
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto max-w-5xl space-y-4 px-4 pt-4 pb-28 sm:px-6 sm:pt-8 lg:pb-8">
-        <Button variant="ghost" className="h-11 text-base" onClick={() => router.back()}>
+        <Button variant="ghost" className="h-12 text-base" onClick={() => router.back()}>
           <ArrowLeft />
           Retour aux résultats
         </Button>
@@ -37,7 +37,7 @@ export function OfferReview({ id }: Readonly<{ id: string }>) {
               'Les tarifs changent vite : relancez la recherche.',
             )}
           >
-            <Button className="h-11 font-semibold" onClick={() => void refetch()}>
+            <Button className="h-12 font-semibold" onClick={() => void refetch()}>
               Réessayer
             </Button>
           </EmptyState>

@@ -46,7 +46,7 @@ export function SavedTravellerSelect({
   return (
     <FieldShell label="Voyageur enregistré" htmlFor={`saved-${index}`}>
       <Select value={current ?? null} onValueChange={choose}>
-        <SelectTrigger id={`saved-${index}`} className="h-11 w-full">
+        <SelectTrigger id={`saved-${index}`}>
           <SelectValue>
             {(id: string | null) => {
               const chosen = profiles.find((p) => p.id === id);

@@ -54,7 +54,7 @@ export function PhoneField() {
                 type="button"
                 variant="outline"
                 aria-label={`Pays : ${country.name}, +${country.dial}`}
-                className="h-11 shrink-0 gap-2 px-3"
+                className="h-12 shrink-0 gap-2 px-3"
               />
             }
           >
@@ -91,7 +91,6 @@ export function PhoneField() {
           autoComplete="tel-national"
           placeholder="ex. 6 77 12 34 56"
           aria-invalid={Boolean(fieldState.error)}
-          className="h-11"
         />
       </div>
     </FieldShell>

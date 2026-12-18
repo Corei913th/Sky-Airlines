@@ -20,7 +20,7 @@ export function CopyReference({ reference }: Readonly<{ reference: string }>) {
   };
 
   return (
-    <Button type="button" variant="outline" className="min-h-11" onClick={() => void copy()}>
+    <Button type="button" variant="outline" className="h-12" onClick={() => void copy()}>
       {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
       Copier
     </Button>

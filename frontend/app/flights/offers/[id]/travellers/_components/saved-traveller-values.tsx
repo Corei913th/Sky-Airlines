@@ -29,7 +29,7 @@ export function SavedTravellerValues({
             </div>
           ))}
       </dl>
-      <Button type="button" variant="outline" className="h-11" onClick={onUnlock}>
+      <Button type="button" variant="outline" className="h-12" onClick={onUnlock}>
         Modifier
       </Button>
     </div>

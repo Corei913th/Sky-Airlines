@@ -40,7 +40,6 @@ export function ContactFields() {
             autoComplete="email"
             placeholder="ex. marie@exemple.com"
             aria-invalid={Boolean(fieldState.error)}
-            className="h-11"
           />
         </FieldShell>
         <PhoneField />

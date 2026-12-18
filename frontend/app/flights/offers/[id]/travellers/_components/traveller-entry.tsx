@@ -50,10 +50,10 @@ export function TravellerEntry({ id }: Readonly<{ id: string }>) {
           description="Les tarifs changent vite : relancez la recherche pour voir les prix actuels."
         >
           <div className="flex flex-wrap justify-center gap-2">
-            <Button className="h-11" nativeButton={false} render={<Link href={ROUTES.flights} />}>
+            <Button className="h-12" nativeButton={false} render={<Link href={ROUTES.flights} />}>
               Retour aux résultats
             </Button>
-            <Button variant="outline" className="h-11" onClick={() => void refetch()}>
+            <Button variant="outline" className="h-12" onClick={() => void refetch()}>
               Réessayer
             </Button>
           </div>

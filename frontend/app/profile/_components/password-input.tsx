@@ -14,7 +14,7 @@ export function PasswordInput(props: Readonly<Omit<ComponentProps<typeof Input>,
 
   return (
     <div className="relative">
-      <Input {...props} type={visible ? 'text' : 'password'} className="h-12 pr-12" />
+      <Input {...props} type={visible ? 'text' : 'password'} className="pr-12" />
       <Button
         type="button"
         variant="ghost"

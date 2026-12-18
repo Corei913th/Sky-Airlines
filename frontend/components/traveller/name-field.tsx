@@ -25,7 +25,6 @@ export function NameField<T extends FieldValues>(props: NameFieldProps<T>) {
         placeholder={placeholder}
         autoComplete={autoComplete}
         aria-invalid={Boolean(fieldState.error)}
-        className="h-11"
       />
     </FieldShell>
   );
