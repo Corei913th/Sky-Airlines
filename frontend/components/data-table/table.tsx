@@ -210,7 +210,7 @@ export function DataTable<T>({
               value={`${table.getState().pagination.pageSize}`}
               onValueChange={(value) => table.setPageSize(Number(value))}
             >
-              <SelectTrigger className="h-8 w-20" id="rows-per-page">
+              <SelectTrigger className="h-11 w-20 text-sm sm:h-8" id="rows-per-page">
                 <SelectValue placeholder={table.getState().pagination.pageSize} />
               </SelectTrigger>
               <SelectContent side="top">
@@ -230,7 +230,7 @@ export function DataTable<T>({
           <div className="ml-auto flex items-center gap-2 lg:ml-0">
             <Button
               variant="outline"
-              className="hidden h-8 w-8 p-0 lg:flex"
+              className="hidden size-11 p-0 sm:size-8 lg:flex"
               onClick={() => table.setPageIndex(0)}
               disabled={!table.getCanPreviousPage()}
             >
@@ -239,7 +239,7 @@ export function DataTable<T>({
             </Button>
             <Button
               variant="outline"
-              className="size-8"
+              className="size-11 sm:size-8"
               size="icon"
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
@@ -249,7 +249,7 @@ export function DataTable<T>({
             </Button>
             <Button
               variant="outline"
-              className="size-8"
+              className="size-11 sm:size-8"
               size="icon"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
@@ -259,7 +259,7 @@ export function DataTable<T>({
             </Button>
             <Button
               variant="outline"
-              className="hidden size-8 lg:flex"
+              className="hidden size-11 sm:size-8 lg:flex"
               size="icon"
               onClick={() => table.setPageIndex(table.getPageCount() - 1)}
               disabled={!table.getCanNextPage()}

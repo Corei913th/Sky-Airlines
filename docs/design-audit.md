@@ -14,7 +14,7 @@ Primitive rows fix many call sites at once. Paths are relative to `frontend/app`
 | `app/bookings/[id]/_components/confirmed-hero.tsx:20` | outcome h1 | `text-3xl` | `text-2xl sm:text-3xl` | fix |
 | `app/flights/offers/[id]/_components/offer-review.tsx:53` | page h1 | bare `h1 text-2xl` | PageHeader | fix |
 | `app/flights/offers/[id]/travellers/_components/form-header.tsx:15` | page h1 | `text-3xl` | PageHeader | deferred (maintainer edits pending) |
-| `app/flights/_components/destination-ideas.tsx:10` | page title of `/flights` before a search | `h2 font-heading text-2xl` | h1 `text-2xl sm:text-3xl` | fix |
+| `app/flights/_components/destination-ideas.tsx:10` | section title of the ideas | `h2 text-2xl` | h2; the page h1 is a permanent `sr-only` in `flight-search-page.tsx` | fix |
 | `app/auth/{login,signup,forgot-password}`, `app/set-password` (`CardTitle`) | page title | a `div`, `text-2xl font-medium` | h1, `text-2xl font-bold sm:text-3xl` | fix (`auth-layout.tsx:19`, 4 forms) |
 | `app/flights/offers/[id]/travellers/_components/section-card.tsx:24` | section h2 | `text-lg font-bold` | `text-lg font-semibold` | fix |
 | `components/layout/footer-column.tsx:11` | section h2 | `text-lg font-bold` | `text-lg font-semibold` | fix |
@@ -56,7 +56,7 @@ Primitive rows fix many call sites at once. Paths are relative to `frontend/app`
 | `components/resume-booking/resume-booking-banner.tsx:62,69` | buttons | `min-h-11` | `h-12` | fix |
 | `app/bookings/[id]/_components/copy-reference.tsx:23` | button | `min-h-11` | `h-12` | fix |
 | `app/flights/_components/{result-filters:28,52,page-stepper:23,search-summary:28,flight-offer-card:56}.tsx` | toolbar and filter buttons | `h-11` | dense row | ok (documented dense) |
-| `components/data-table/table.tsx:213,233,242,252,262` | table pager | `h-8`, `size-8` | dense table | ok (table only) |
+| `components/data-table/table.tsx:213,233,242,252,262` | table pager | `h-8`, `size-8` | dense table | fix: `size-11 sm:size-8`, trigger `h-11 sm:h-8 text-sm` |
 | `app/bookings/[id]/_components/mobile-money-form.tsx:70,74` | prefix and input | `h-12` | `h-12` | ok |
 | `app/bookings/[id]/_components/mobile-money-form.tsx:36` | operator choice | `min-h-14 p-3` | min height 56 px | deferred (maintainer edits pending) |
 | `app/bookings/[id]/_components/{pay-button,card-notice}.tsx` | button, icon | `h-12`, `size-5` | same | ok / deferred |
@@ -110,3 +110,11 @@ Primitive rows fix many call sites at once. Paths are relative to `frontend/app`
 | `components/ui/button.tsx` sizes `xs`, `sm` | 12 and 14 px icons | `size-3`, `size-3.5` | no call site outside the combobox | ok |
 | `components/icon-input.tsx:11` | icon in input | `h-4 w-4 left-2.5`, `pl-8` | `size-4 left-3`, `pl-10` | fix |
 | `app/_components/paper-plane.tsx`, `trust-section.tsx:25` | decorative | `h-8 w-8` | marketing | ok |
+
+## Review follow-ups
+
+| File:line | Role | Found | Scale | Status |
+| :-- | :-- | :-- | :-- | :-- |
+| `components/ui/command.tsx:70` | CommandInput | `text-sm`, no `h-full` | `text-base h-full` (no iOS zoom, fills the 48 px group) | fix |
+| `app/flights/_components/date-stepper.tsx:33` | icon | `size-3.5` | `size-4` | fix |
+| `app/flights/_components/offer-list.tsx:57` | toolbar row | `min-h-8` | text-only row, no control inside | ok (not a control) |

@@ -7,9 +7,7 @@ export function DestinationIdeas({
 }: Readonly<{ originCode: string; onPick: (code: string, city: string) => void }>) {
   return (
     <section className="animate-in fade-in slide-in-from-bottom-2">
-      <h1 className="font-heading text-2xl font-bold text-foreground sm:text-3xl">
-        Où partez-vous ?
-      </h1>
+      <h2 className="font-heading text-2xl font-bold text-foreground">Où partez-vous ?</h2>
       <p className="mt-1 text-muted-foreground">
         Choisissez une destination, ou saisissez la vôtre ci-dessus.
       </p>

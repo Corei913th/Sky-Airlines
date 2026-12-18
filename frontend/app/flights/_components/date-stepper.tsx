@@ -30,7 +30,7 @@ export function DateStepper({
         <ChevronLeft />
       </Button>
       <span className="flex items-center gap-1 whitespace-nowrap">
-        <Icon aria-label={label} className="size-3.5 text-primary" />
+        <Icon aria-label={label} className="size-4 text-primary" />
         {formatDay(date)}
       </span>
       <Button
