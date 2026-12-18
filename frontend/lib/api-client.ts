@@ -85,9 +85,22 @@ apiClient.interceptors.response.use(
     // refresh/logout endpoints themselves…) — retrying those on a 401 would just resubmit the
     // wrong credentials or loop. Only a real resource request (including /auth/me) should trigger
     // a silent refresh-and-retry.
-    const isAuthCall = url.includes('/auth/') && !url.includes(AUTH_ROUTES.me);
+    // Changing the password needs the session too: its 401 is an expired token unless the API says why (data.code).
+    const isAuthCall =
+      url.includes('/auth/') &&
+      !url.includes(AUTH_ROUTES.me) &&
+      !url.includes(AUTH_ROUTES.changePassword);
+    const refusedWithReason = Boolean(
+      (error.response?.data as { data?: { code?: string } } | undefined)?.data?.code,
+    );
 
-    if (error.response?.status === 401 && original && !isAuthCall && !original._retried) {
+    if (
+      error.response?.status === 401 &&
+      original &&
+      !isAuthCall &&
+      !refusedWithReason &&
+      !original._retried
+    ) {
       const newToken = await refreshAccessToken();
       if (newToken) {
         original._retried = true;
