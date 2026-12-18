@@ -200,8 +200,9 @@ git config core.hooksPath .githooks
 
 ## Continuous integration
 
-GitHub Actions checks the API on every push: secret scan (Gitleaks), lint, formatting, types, tests against
-PostgreSQL 15, then the build. The web app is not covered yet. The workflow needs three secrets:
+GitHub Actions checks every push: a secret scan (Gitleaks), then for the API lint, formatting, types, tests against
+PostgreSQL 15 and the build, and for the web app types, lint and the Next.js build. The web app has no automated
+tests yet. The workflow needs three secrets:
 `TEST_DB_USER`, `TEST_DB_PASSWORD` and `DUFFEL_TEST_TOKEN`.
 
 ## License
