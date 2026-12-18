@@ -1,15 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, CreditCard, Download, Loader2 } from 'lucide-react';
+import { CreditCard, Download, Eye, Loader2 } from 'lucide-react';
 import type { Booking, BookingStatus } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { useDownloadTicket } from '@/hooks/queries/bookings/use-download-ticket';
 import { CancelTripDialog } from './cancel-trip-dialog';
 
-const MAIN = 'h-12 w-full text-base font-bold';
-const SECOND = 'h-12 w-full px-4 text-base';
+const MAIN = 'h-12 w-full px-5 text-sm font-bold sm:text-base';
+const SECOND = 'h-12 w-full px-5 text-base';
 
 export function TripActions({
   booking,
@@ -19,7 +19,7 @@ export function TripActions({
   const hasMain = status === 'PENDING' || status === 'CONFIRMED';
 
   return (
-    <div className="flex flex-col justify-end gap-2 md:w-48 md:self-stretch">
+    <div className="flex flex-col justify-end gap-2 md:w-60 md:self-stretch">
       {status === 'PENDING' && (
         <Button
           className={MAIN}
@@ -27,7 +27,7 @@ export function TripActions({
           render={<Link href={ROUTES.payment(booking.id)} />}
         >
           Payer
-          <CreditCard aria-hidden className="size-5" />
+          <CreditCard aria-hidden className="size-4" />
         </Button>
       )}
       {status === 'CONFIRMED' && (
@@ -38,9 +38,9 @@ export function TripActions({
         >
           {download.isPending ? 'Téléchargement…' : 'Télécharger le billet'}
           {download.isPending ? (
-            <Loader2 aria-hidden className="size-5 animate-spin motion-reduce:animate-none" />
+            <Loader2 aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
           ) : (
-            <Download aria-hidden className="size-5" />
+            <Download aria-hidden className="size-4" />
           )}
         </Button>
       )}
@@ -51,7 +51,7 @@ export function TripActions({
         render={<Link href={ROUTES.booking(booking.id)} />}
       >
         Voir
-        {!hasMain && <ArrowRight aria-hidden className="size-5" />}
+        <Eye aria-hidden className="size-4" />
       </Button>
       {status === 'PENDING' && <CancelTripDialog bookingId={booking.id} />}
     </div>
