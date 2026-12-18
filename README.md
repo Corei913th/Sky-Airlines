@@ -20,15 +20,15 @@ business rules: both sit behind an interface the application owns.
 | :--- | :---: | :---: |
 | Account: sign up, log in, password set from an e-mailed link | ✅ | ✅ |
 | Flight search, filters, sorting, offer details | ✅ | ✅ |
-| Saved passenger profiles | ✅ | ⏳ |
-| Booking | ✅ | ⏳ |
-| Payment by Mobile Money or card | ✅ | ⏳ |
+| Saved passenger profiles | ✅ | 🧪 |
+| Booking | ✅ | 🧪 |
+| Payment by Mobile Money or card | ✅ | 🧪 |
 | E-ticket (PDF) and departure reminders by e-mail | ✅ | — |
-| My bookings (list of a traveller's bookings) | ⏳ | ⏳ |
-| Profile and password change | ⏳ | ⏳ |
+| My bookings (list of a traveller's bookings) | ✅ | 🧪 |
+| Profile and password change | ✅ | 🧪 |
 | Google sign-in | ⏳ | ⏳ |
 
-✅ available · ⏳ not built yet
+✅ available · 🧪 built, not yet checked end to end in a browser · ⏳ not built yet
 
 ## Architecture
 
