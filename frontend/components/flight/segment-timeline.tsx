@@ -1,6 +1,6 @@
 import { Armchair, Clock, Plane, PlaneLanding, PlaneTakeoff } from 'lucide-react';
 import type { FlightSegment } from '@sky-airlines/contracts';
-import { CABIN_LABELS, formatDuration } from '../_lib/offer-facts';
+import { CABIN_LABELS, formatDuration } from '@/app/flights/_lib/offer-facts';
 import { AirlineLogo } from './airline-logo';
 import { TimelinePoint } from './timeline-point';
 

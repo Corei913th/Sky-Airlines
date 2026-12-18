@@ -4,11 +4,11 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import type { PayDto } from '@sky-airlines/contracts';
 import type { UserRepository } from '@/modules/users/domain/repositories/user.repository';
 import type { BookingService } from '../../../bookings/application/booking.service';
 import type { Booking } from '../../../bookings/domain/booking';
 import type { PaymentGateway } from '../../domain/payment-gateway';
-import type { PayDto } from '../../presentation/dto/pay.schema';
 import { PaymentService } from '../payment.service';
 
 const booking = {

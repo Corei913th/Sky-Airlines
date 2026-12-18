@@ -1,6 +1,6 @@
 import { Clock, PlaneLanding, PlaneTakeoff, Waypoints } from 'lucide-react';
 import type { FlightSlice } from '@sky-airlines/contracts';
-import { daysLater, formatDay, formatDuration, formatTime } from '../_lib/offer-facts';
+import { daysLater, formatDay, formatDuration, formatTime } from '@/app/flights/_lib/offer-facts';
 import { AirlineLogo } from './airline-logo';
 import { RouteLine } from './route-line';
 

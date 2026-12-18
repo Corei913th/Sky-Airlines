@@ -1,4 +1,4 @@
-import { paySchema } from '../dto/pay.schema';
+import { paySchema } from '@sky-airlines/contracts';
 
 const paths = (input: unknown): string[] => {
   const result = paySchema.safeParse(input);

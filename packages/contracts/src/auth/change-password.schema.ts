@@ -11,3 +11,9 @@ export const changePasswordSchema = z
     path: ['newPassword'],
   });
 export type ChangePasswordDto = z.infer<typeof changePasswordSchema>;
+
+/** Machine-readable `error.data.code` values returned by `POST /auth/change-password`. */
+export const ACCOUNT_ERROR = {
+  WRONG_PASSWORD: 'WRONG_PASSWORD',
+  NO_PASSWORD: 'NO_PASSWORD',
+} as const;

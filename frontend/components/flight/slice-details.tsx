@@ -1,6 +1,6 @@
 import { Hourglass } from 'lucide-react';
 import type { FlightSlice } from '@sky-airlines/contracts';
-import { formatDay, formatDuration } from '../_lib/offer-facts';
+import { formatDay, formatDuration } from '@/app/flights/_lib/offer-facts';
 import { SegmentTimeline } from './segment-timeline';
 
 const minutesBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 60_000;

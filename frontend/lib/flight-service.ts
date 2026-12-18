@@ -1,4 +1,9 @@
-import type { FlightOffer, Place, SearchFlightsDto } from '@sky-airlines/contracts';
+import type {
+  FlightOffer,
+  FlightOfferDetail,
+  Place,
+  SearchFlightsDto,
+} from '@sky-airlines/contracts';
 import { apiClient } from './api-client';
 import { unwrap } from './api-error';
 import { FLIGHTS_ROUTES } from '@/constants/api-routes';
@@ -10,7 +15,7 @@ export const flightService = {
   },
 
   getOffer(id: string) {
-    return unwrap<FlightOffer>(apiClient.get(FLIGHTS_ROUTES.offer(id)));
+    return unwrap<FlightOfferDetail>(apiClient.get(FLIGHTS_ROUTES.offer(id)));
   },
 
   searchPlaces(query: string) {

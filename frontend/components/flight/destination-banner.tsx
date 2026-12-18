@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import type { FlightSlice } from '@sky-airlines/contracts';
-import { findDestination } from '../_lib/find-destination';
+import { findDestination } from './find-destination';
 
 const formatDay = (iso: string) => format(new Date(iso), 'd MMM yyyy', { locale: fr });
 

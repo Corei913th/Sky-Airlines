@@ -11,10 +11,40 @@ export { loginSchema } from './auth/login.schema';
 export type { LoginDto } from './auth/login.schema';
 export { updateProfileSchema } from './auth/update-profile.schema';
 export type { UpdateProfileDto } from './auth/update-profile.schema';
-export { changePasswordSchema } from './auth/change-password.schema';
+export { ACCOUNT_ERROR, changePasswordSchema } from './auth/change-password.schema';
 export type { ChangePasswordDto } from './auth/change-password.schema';
 export { searchSchema, offerIdSchema, CABIN_CLASSES } from './flights/search.schema';
 export type { SearchFlightsDto, CabinClass } from './flights/search.schema';
 export { placesSchema } from './flights/places.schema';
 export type { SearchPlacesDto } from './flights/places.schema';
-export type { FlightOffer, FlightSlice, FlightSegment, Airline, Place, Money } from './flights/offer';
+export type {
+  FlightOffer,
+  FlightOfferDetail,
+  OfferPassengerSlot,
+  FlightSlice,
+  FlightSegment,
+  Airline,
+  Place,
+  Money,
+} from './flights/offer';
+export {
+  GENDERS,
+  TITLES,
+  createPassengerSchema,
+  updatePassengerSchema,
+} from './passengers/passenger.schema';
+export type {
+  Gender,
+  PassengerTitle,
+  CreatePassengerDto,
+  UpdatePassengerDto,
+  PassengerProfile,
+} from './passengers/passenger.schema';
+export { PHONE_REGEX, createBookingSchema } from './bookings/booking.schema';
+export type { CreateBookingDto } from './bookings/booking.schema';
+export { BOOKING_ERROR } from './bookings/booking';
+export type { BookingStatus, BookingTraveller, Booking } from './bookings/booking';
+export { CAMEROON_MOBILE_MONEY_REGEX, paySchema } from './payments/pay.schema';
+export type { PayDto } from './payments/pay.schema';
+export { PAYMENT_ERROR } from './payments/pay';
+export type { PayStarted } from './payments/pay';

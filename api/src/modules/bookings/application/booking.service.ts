@@ -4,12 +4,12 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import type { CreateBookingDto } from '@sky-airlines/contracts';
 import { customerPrice } from '../../flights/application/customer-price';
 import { FlightSupplier } from '../../flights/domain/flight-supplier';
 import { PassengerProfileService } from '../../passengers/application/passenger-profile.service';
 import type { Booking, BookedTraveller } from '../domain/booking';
 import { BookingRepository } from '../domain/booking.repository';
-import type { CreateBookingDto } from '../presentation/dto/booking.schema';
 import { assignTravellers } from './assign-travellers';
 import { NewBookingMapper } from './mappers/new-booking.mapper';
 
