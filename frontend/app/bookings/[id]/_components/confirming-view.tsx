@@ -23,7 +23,7 @@ export function ConfirmingView({ booking }: Readonly<{ booking: Booking }>) {
         role="status"
         className="space-y-3 rounded-2xl border bg-card p-6 text-center shadow-sm"
       >
-        <h1 className="text-2xl font-bold">Nous finalisons votre billet</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">Nous finalisons votre billet</h1>
         <div aria-hidden className="flex justify-center gap-2">
           {DOTS.map((dot) => (
             <motion.span

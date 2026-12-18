@@ -53,7 +53,9 @@ export function RegisterForm() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle>Créer un compte</CardTitle>
+        <CardTitle role="heading" aria-level={1}>
+          Créer un compte
+        </CardTitle>
         <CardDescription>Aucun mot de passe requis pour l&apos;instant.</CardDescription>
       </CardHeader>
       <CardContent>

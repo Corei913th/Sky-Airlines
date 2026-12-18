@@ -51,7 +51,9 @@ export function ForgotPasswordForm() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle>Mot de passe oublié</CardTitle>
+        <CardTitle role="heading" aria-level={1}>
+          Mot de passe oublié
+        </CardTitle>
         <CardDescription>Recevez un lien pour (re)définir votre mot de passe.</CardDescription>
       </CardHeader>
       <CardContent>

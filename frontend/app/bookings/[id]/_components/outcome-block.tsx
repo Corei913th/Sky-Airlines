@@ -32,7 +32,7 @@ export function OutcomeBlock({
       >
         <Icon aria-hidden className="size-8" />
       </div>
-      <Heading className="text-2xl font-bold">{title}</Heading>
+      <Heading className="text-2xl font-bold sm:text-3xl">{title}</Heading>
       {description && <p className="text-base text-foreground">{description}</p>}
       {children && <div className="mx-auto flex max-w-sm flex-col gap-2">{children}</div>}
     </section>

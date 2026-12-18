@@ -17,7 +17,7 @@ export function ConfirmedHero({ booking }: Readonly<{ booking: Booking }>) {
       >
         <CheckCircle2 aria-hidden className="mx-auto size-16 text-green-600 dark:text-green-400" />
       </motion.div>
-      <h1 className="text-3xl font-bold text-green-900 dark:text-green-100">
+      <h1 className="text-2xl font-bold text-green-900 sm:text-3xl dark:text-green-100">
         Réservation confirmée
       </h1>
       {booking.reference && (

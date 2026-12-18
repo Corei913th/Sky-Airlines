@@ -41,7 +41,7 @@ export function SummaryBody({ offer, total }: SummaryBodyProps) {
           <Users aria-hidden className="size-4" />
           {travellersText(offer)}
         </p>
-        <p className="pt-1 text-4xl font-bold text-foreground tabular-nums">{formatMoney(total)}</p>
+        <p className="pt-1 text-2xl font-bold text-foreground tabular-nums">{formatMoney(total)}</p>
         <p className="flex items-center gap-2 text-xs">
           <Tag aria-hidden className="size-4" />
           Frais inclus

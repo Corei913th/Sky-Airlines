@@ -16,7 +16,7 @@ export function PricePanel({ offer }: Readonly<{ offer: FlightOffer }>) {
           <Users aria-hidden className="size-4" />
           Total pour tous les voyageurs
         </p>
-        <p className="text-3xl font-bold text-foreground">{formatMoney(offer.total)}</p>
+        <p className="text-2xl font-bold text-foreground">{formatMoney(offer.total)}</p>
         <p className="flex items-center gap-2 text-sm">
           <Tag aria-hidden className="size-4" />
           Frais inclus

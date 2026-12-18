@@ -21,7 +21,7 @@ export function SectionCard({ step, title, hint, children }: SectionCardProps) {
           {step}
         </span>
         <div>
-          <h2 className="text-lg leading-tight font-bold">{title}</h2>
+          <h2 className="text-lg leading-tight font-semibold">{title}</h2>
           {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
         </div>
       </header>

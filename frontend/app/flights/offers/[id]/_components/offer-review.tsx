@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { MotionConfig, motion } from 'framer-motion';
 import { ArrowLeft, TimerOff } from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
+import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { useOffer } from '@/hooks/queries/flights/use-offer';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
@@ -50,9 +51,10 @@ export function OfferReview({ id }: Readonly<{ id: string }>) {
           >
             <section className="space-y-4">
               <DestinationBanner slices={offer.slices} />
-              <h1 className="text-2xl font-bold text-foreground">
-                Votre vol avec {offer.owner.name}
-              </h1>
+              <PageHeader
+                title={`Votre vol avec ${offer.owner.name}`}
+                description="Vérifiez les horaires et le prix avant de continuer."
+              />
               {offer.slices.map((slice) => (
                 <div
                   key={`${slice.origin}-${slice.departingAt}`}

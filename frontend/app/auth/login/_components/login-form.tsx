@@ -40,7 +40,9 @@ export function LoginForm() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle>Connexion</CardTitle>
+        <CardTitle role="heading" aria-level={1}>
+          Connexion
+        </CardTitle>
         <CardDescription>Accédez à votre compte {APP_NAME}.</CardDescription>
       </CardHeader>
       <CardContent>

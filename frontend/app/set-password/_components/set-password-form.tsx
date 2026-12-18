@@ -63,7 +63,9 @@ export function SetPasswordForm({ token }: Readonly<{ token: string }>) {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle>Définir votre mot de passe</CardTitle>
+        <CardTitle role="heading" aria-level={1}>
+          Définir votre mot de passe
+        </CardTitle>
         <CardDescription>Au moins 8 caractères.</CardDescription>
       </CardHeader>
       <CardContent>

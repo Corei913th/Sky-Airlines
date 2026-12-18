@@ -39,7 +39,7 @@ export function PendingView({ booking }: Readonly<{ booking: Booking }>) {
         className="space-y-3 rounded-2xl border bg-card p-6 text-center shadow-sm"
       >
         <Hourglass aria-hidden className="mx-auto size-10 text-primary" />
-        <h1 className="text-2xl font-bold">Réservation en attente de paiement</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">Réservation en attente de paiement</h1>
         {left !== null && (
           <DeadlineBadge>
             <span aria-hidden className="tabular-nums">
@@ -47,7 +47,7 @@ export function PendingView({ booking }: Readonly<{ booking: Booking }>) {
             </span>
           </DeadlineBadge>
         )}
-        <p className="text-3xl font-bold">{formatMoney(booking.total)}</p>
+        <p className="text-2xl font-bold">{formatMoney(booking.total)}</p>
         <div className="mx-auto flex max-w-sm flex-col gap-2">
           <StickyActionBar>
             <Button

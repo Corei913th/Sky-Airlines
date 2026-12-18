@@ -47,7 +47,7 @@ export function BookingSummary({ booking }: Readonly<{ booking: Booking }>) {
     <>
       <aside className="hidden space-y-4 rounded-xl border bg-card p-4 shadow-sm lg:sticky lg:top-24 lg:block">
         <p className="text-sm text-foreground">Total pour tous les voyageurs</p>
-        <p className="text-3xl font-bold">{total}</p>
+        <p className="text-2xl font-bold">{total}</p>
         <SummaryBody booking={booking} />
       </aside>
       <details className="group rounded-xl border bg-card shadow-sm max-lg:order-first lg:hidden">

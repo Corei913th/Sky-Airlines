@@ -8,7 +8,7 @@ export function FooterColumn({
 }: Readonly<{ title: string; links: readonly FooterLink[] }>) {
   return (
     <nav aria-label={title} className="border-t border-white/15 pt-6 sm:border-t-0 sm:pt-0">
-      <h2 className="mb-2 text-lg font-bold text-white">{title}</h2>
+      <h2 className="mb-2 text-lg font-semibold text-white">{title}</h2>
       <ul>
         {links.map(({ href, label }) => (
           <li key={href}>
