@@ -28,7 +28,7 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
       >
         {!destinationPhoto && <Plane className="size-10 text-muted-foreground" />}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:p-5 md:flex-row">
+      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:p-6 md:flex-row">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <TripStatusBadge booking={booking} status={status} />
           <h2 className="text-lg font-semibold">
@@ -45,7 +45,7 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
           </h2>
           <p className="text-base font-medium">{days}</p>
           <p className="flex items-center gap-2 text-sm">
-            <AirlineLogo airline={airline} className="size-6" />
+            <AirlineLogo airline={airline} />
             {airline.name}
           </p>
           <p className="text-2xl font-bold">{formatMoney(booking.total)}</p>

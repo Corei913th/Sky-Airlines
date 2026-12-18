@@ -22,7 +22,7 @@ export function HeaderAccountMenu({ email, initial, onLogout }: Readonly<HeaderA
           <button className="flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 transition-colors hover:bg-accent active:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none" />
         }
       >
-        <Avatar className="h-8 w-8 bg-primary">
+        <Avatar className="size-8 bg-primary">
           <AvatarFallback className="bg-transparent text-sm font-semibold text-primary-foreground">
             {initial}
           </AvatarFallback>

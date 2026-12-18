@@ -9,7 +9,7 @@ export function DeadlineBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200',
+        'inline-flex h-6 items-center gap-1 rounded-full border border-amber-300 bg-amber-100 px-2.5 text-sm font-semibold text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200',
         className,
       )}
     >

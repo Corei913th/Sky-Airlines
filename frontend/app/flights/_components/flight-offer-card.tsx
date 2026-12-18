@@ -25,7 +25,7 @@ export function FlightOfferCard({
           <div className="flex items-center gap-2">
             <p className="text-base font-semibold">{offer.owner.name}</p>
             {highlight && (
-              <Badge className="h-6 px-2.5 text-xs font-semibold">
+              <Badge>
                 <Sparkles aria-hidden />
                 {highlight}
               </Badge>
@@ -39,7 +39,7 @@ export function FlightOfferCard({
           <div className="md:text-right">
             <p className="text-2xl font-bold text-foreground">{formatMoney(offer.total)}</p>
             <p className="flex items-center gap-1 text-sm text-muted-foreground md:justify-end">
-              <Tag aria-hidden className="size-3" />
+              <Tag aria-hidden className="size-4" />
               Total, frais inclus
             </p>
           </div>

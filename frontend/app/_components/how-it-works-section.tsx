@@ -32,7 +32,7 @@ export function HowItWorksSection() {
           <li key={title}>
             <Reveal delay={index * 0.08} className="h-full">
               <Card className="h-full border p-6 shadow-md">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+                <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
                   <Icon className="h-6 w-6 text-primary" />
                 </div>
                 <h3 className="text-lg font-bold text-card-foreground">

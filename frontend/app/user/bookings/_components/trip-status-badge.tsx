@@ -3,7 +3,6 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import type { Booking, BookingStatus } from '@sky-airlines/contracts';
 import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
 
 // date-fns pattern, e.g. "14 h 05"
 const HOUR_FORMAT = "H 'h' mm";
@@ -39,15 +38,12 @@ export function TripStatusBadge({
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <Badge
-        variant={variant}
-        className={cn('h-7 gap-1.5 px-3 text-sm font-semibold [&>svg]:size-4!', tone)}
-      >
+      <Badge variant={variant} className={tone}>
         <Icon aria-hidden />
         {label}
       </Badge>
       {detail && (
-        <span className="inline-flex h-7 items-center text-sm font-medium text-foreground">
+        <span className="inline-flex h-6 items-center text-sm font-medium text-foreground">
           {detail}
         </span>
       )}

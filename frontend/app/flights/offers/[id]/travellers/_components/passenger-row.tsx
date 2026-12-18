@@ -27,7 +27,7 @@ export function PassengerRow(props: PassengerRowProps) {
       >
         <span
           aria-hidden
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 font-bold text-primary"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 font-bold text-primary"
         >
           {index + 1}
         </span>

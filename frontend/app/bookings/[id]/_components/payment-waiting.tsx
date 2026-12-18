@@ -57,7 +57,7 @@ export function PaymentWaiting({
       className="space-y-4 rounded-2xl border bg-card p-6 text-center shadow-sm"
     >
       <motion.div
-        className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary"
+        className="mx-auto flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary"
         animate={reduceMotion ? undefined : { scale: [1, 1.08, 1] }}
         transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
       >

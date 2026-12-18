@@ -35,7 +35,7 @@ export function AuthLayout({ photo, title, text, benefits, children }: Readonly<
           <ul className="space-y-3">
             {benefits.map(({ icon: Icon, label }) => (
               <li key={label} className="flex items-center gap-3 text-sm font-medium">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm">
                   <Icon aria-hidden="true" className="size-4" />
                 </span>
                 {label}
