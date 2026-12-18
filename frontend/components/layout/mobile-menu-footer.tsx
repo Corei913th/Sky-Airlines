@@ -7,7 +7,7 @@ import { ROUTES } from '@/constants/routes';
 type MobileMenuFooterProps = { onGo: (href: string) => void; onLogout: () => void };
 
 export function MobileMenuFooter({ onGo, onLogout }: Readonly<MobileMenuFooterProps>) {
-  const { isConnected } = useAuthContext();
+  const { isConnected, isLoadingProfile } = useAuthContext();
 
   return (
     <div className="shrink-0 space-y-3 border-t border-border bg-muted p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
@@ -22,23 +22,25 @@ export function MobileMenuFooter({ onGo, onLogout }: Readonly<MobileMenuFooterPr
           Déconnexion
         </Button>
       ) : (
-        <>
-          <Button
-            onClick={() => onGo(ROUTES.login)}
-            className="h-12 w-full gap-2 text-base font-bold active:scale-[0.98]"
-          >
-            Connexion
-            <LogIn aria-hidden="true" className="size-5" />
-          </Button>
-          <Button
-            onClick={() => onGo(ROUTES.signup)}
-            variant="outline"
-            className="h-12 w-full gap-2 text-base font-semibold"
-          >
-            <UserPlus aria-hidden="true" className="size-5" />
-            S&apos;inscrire
-          </Button>
-        </>
+        !isLoadingProfile && (
+          <>
+            <Button
+              onClick={() => onGo(ROUTES.login)}
+              className="h-12 w-full gap-2 text-base font-bold active:scale-[0.98]"
+            >
+              Connexion
+              <LogIn aria-hidden="true" className="size-5" />
+            </Button>
+            <Button
+              onClick={() => onGo(ROUTES.signup)}
+              variant="outline"
+              className="h-12 w-full gap-2 text-base font-semibold"
+            >
+              <UserPlus aria-hidden="true" className="size-5" />
+              S&apos;inscrire
+            </Button>
+          </>
+        )
       )}
     </div>
   );
