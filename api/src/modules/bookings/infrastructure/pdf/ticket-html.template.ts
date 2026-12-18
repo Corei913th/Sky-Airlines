@@ -160,7 +160,7 @@ export function buildTicketHtml(ticket: ETicketData, qrCode: Buffer, barcode: Bu
   .pass { border-radius: 14px; overflow: hidden; margin-bottom: 20px; }
   .pass-header { display: flex; align-items: center; gap: 16px; background: linear-gradient(100deg, ${PRIMARY}, ${PRIMARY_DARK}); color: #fff; padding: 14px 20px; }
   .pass-header-brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 12px; letter-spacing: 0.02em; flex: 1; }
-  .pass-header-logo { width: 24px; height: 24px; border-radius: 7px; background: #fff; background-image: url(${TICKET_LOGO_DATA_URI}); background-size: 190%; background-position: center; background-repeat: no-repeat; flex-shrink: 0; }
+  .pass-header-logo { width: 24px; height: 24px; border-radius: 7px; background: #fff; background-image: url(${TICKET_LOGO_DATA_URI}); background-size: cover; background-position: center; background-repeat: no-repeat; flex-shrink: 0; }
   .pass-header-cell { flex: 1; }
   .pass-header-cell span { color: rgba(255,255,255,0.75); }
   .pass-header-cell strong { display: block; font-size: 13px; margin-top: 1px; }
@@ -168,7 +168,7 @@ export function buildTicketHtml(ticket: ETicketData, qrCode: Buffer, barcode: Bu
 
   .pass-body { display: flex; background: ${SURFACE}; border: 1px solid ${BORDER}; border-top: none; }
   .pass-main { flex: 1; padding: 18px 22px 16px; }
-  .pass-stub { width: 138px; padding: 16px; border-left: 2px dashed #d7ddf0; text-align: center; position: relative; }
+  .pass-stub { width: 138px; padding: 16px; border-left: 2px dashed #cbd5e1; text-align: center; position: relative; }
   .pass-stub::before, .pass-stub::after { content: ''; position: absolute; left: -9px; width: 18px; height: 18px; border-radius: 50%; background: ${PAGE_BACKGROUND}; }
   .pass-stub::before { top: 8px; }
   .pass-stub::after { bottom: -9px; }
@@ -181,8 +181,8 @@ export function buildTicketHtml(ticket: ETicketData, qrCode: Buffer, barcode: Bu
   .pass-city-name { font-size: 12px; font-weight: 600; color: ${SECONDARY}; margin-top: 6px; }
   .pass-time { font-size: 11px; color: ${TEXT_BODY}; margin-top: 2px; }
   .pass-terminal { font-size: 10px; font-weight: 700; color: ${PRIMARY}; margin-top: 3px; }
-  .pass-path { flex: none; width: 92px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #9aa8c7; }
-  .pass-path-line { width: 100%; height: 1px; background: repeating-linear-gradient(90deg, #c7d3ea 0 5px, transparent 5px 9px); }
+  .pass-path { flex: none; width: 92px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #64748b; }
+  .pass-path-line { width: 100%; height: 1px; background: repeating-linear-gradient(90deg, #cbd5e1 0 5px, transparent 5px 9px); }
   .pass-path svg { transform: rotate(45deg); margin-top: -12px; background: ${SURFACE}; padding: 0 2px; }
   .pass-path span { font-size: 9px; color: ${TEXT_BODY}; }
 

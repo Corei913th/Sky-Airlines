@@ -5,6 +5,7 @@ import { logger } from './logger';
 export type ApiError = ApiResponse & {
   /** HTTP status; `0` when the server was never reached, absent for anything unexpected. */
   status?: number;
+  code?: string;
 };
 
 /**
@@ -17,24 +18,42 @@ export type ApiError = ApiResponse & {
 export function toApiError(error: unknown): ApiError {
   const http = error instanceof AxiosError ? error : undefined;
   const body = http?.response?.data as Partial<ApiResponse> | undefined;
+  const data = body?.data;
+  const code =
+    data && typeof data === 'object' && 'code' in data && typeof data.code === 'string'
+      ? data.code
+      : undefined;
 
   return {
     success: false,
     message: body?.message ?? http?.message ?? String(error),
-    data: body?.data,
+    data,
     timestamp: new Date().toISOString(),
     status: http ? (http.response?.status ?? 0) : undefined,
+    code,
   };
 }
 
+/** Returns the typed `data` payload carried by an {@link ApiError}, if any. */
+export function errorData<T>(error: unknown): T | undefined {
+  return (error as ApiError | null | undefined)?.data as T | undefined;
+}
+
+const NO_CONTENT = 204;
+
 /** Unwraps an `ApiResponse<T>` axios response into its payload, normalizing failures on the way. */
-export async function unwrap<T>(request: Promise<{ data: ApiResponse<T> }>): Promise<T> {
-  let response: { data: ApiResponse<T> };
+export async function unwrap<T>(
+  request: Promise<{ data: ApiResponse<T>; status: number }>,
+): Promise<T> {
+  let response: { data: ApiResponse<T>; status: number };
   try {
     response = await request;
   } catch (error) {
     throw toApiError(error);
   }
+
+  // Logout, set-password, change-password and a deleted traveller answer with no body at all.
+  if (response.status === NO_CONTENT) return undefined as T;
 
   const body: unknown = response.data;
   if (!body || typeof body !== 'object' || typeof (body as ApiResponse).success !== 'boolean') {
@@ -55,7 +74,7 @@ const STATUS_MESSAGES: Partial<Record<number, string>> = {
   401: 'Votre session a expiré. Reconnectez-vous pour continuer.',
   403: 'Cette action n’est pas disponible avec votre compte.',
   410: 'Cette offre n’est plus disponible. Relancez une recherche.',
-  422: 'Cette demande n’a pas pu aboutir. Vérifiez les informations saisies, puis réessayez.',
+  422: 'Une information saisie n’est pas acceptée. Relisez chaque champ du formulaire, puis réessayez.',
   429: 'Beaucoup de demandes en peu de temps. Patientez une minute, puis réessayez.',
   500: UNAVAILABLE,
   502: UNAVAILABLE,

@@ -1,13 +1,13 @@
 'use client';
 
-import { Plane, SlidersHorizontal, TriangleAlert } from 'lucide-react';
+import { Plane, RefreshCw, TriangleAlert } from 'lucide-react';
 import type { FlightOffer } from '@sky-airlines/contracts';
 import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
-import { DestinationBanner } from './destination-banner';
+import { DestinationBanner } from '@/components/flight/destination-banner';
 import { LoadingFlights } from './loading-flights';
+import { MobileFilters } from './mobile-filters';
 import { OfferList } from './offer-list';
 import { ResultFilters } from './result-filters';
 
@@ -33,7 +33,10 @@ export function FlightResults({
         title="La recherche n'a pas abouti"
         description={getFriendlyErrorMessage(error, 'Vérifiez votre connexion puis réessayez.')}
       >
-        <Button onClick={onRetry}>Réessayer</Button>
+        <Button className="h-12 font-semibold" onClick={onRetry}>
+          <RefreshCw aria-hidden />
+          Réessayer
+        </Button>
       </EmptyState>
     );
   }
@@ -56,20 +59,11 @@ export function FlightResults({
     <div className="space-y-6">
       <DestinationBanner slices={offers[0]?.slices ?? []} />
       <div className="grid items-start gap-6 lg:grid-cols-[16rem_1fr]">
-        <aside className="hidden rounded-xl border p-4 lg:block">
+        <aside className="hidden rounded-xl border bg-card p-4 shadow-sm lg:block">
           <ResultFilters offers={offers} />
         </aside>
-        <div className="space-y-3">
-          <Dialog>
-            <DialogTrigger render={<Button variant="outline" className="w-full lg:hidden" />}>
-              <SlidersHorizontal />
-              Filtres
-            </DialogTrigger>
-            <DialogContent className="max-h-[85vh] overflow-y-auto">
-              <DialogTitle>Filtres</DialogTitle>
-              <ResultFilters offers={offers} />
-            </DialogContent>
-          </Dialog>
+        <div className="min-w-0 space-y-3">
+          <MobileFilters offers={offers} />
           <OfferList offers={offers} />
         </div>
       </div>

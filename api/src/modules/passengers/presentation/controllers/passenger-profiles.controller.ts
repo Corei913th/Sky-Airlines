@@ -9,13 +9,17 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
+import {
+  createPassengerSchema,
+  updatePassengerSchema,
+  type CreatePassengerDto,
+  type UpdatePassengerDto,
+} from '@sky-airlines/contracts';
 import type { AuthUser } from '@/modules/shared/auth-user';
 import { CurrentUser } from '@/modules/shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
 import { PassengerProfileService } from '../../application/passenger-profile.service';
-import { createPassengerSchema, updatePassengerSchema } from '../dto/passenger.schema';
-import type { CreatePassengerDto, UpdatePassengerDto } from '../dto/passenger.schema';
 
 // Any signed-in user: the JWT guard is global, and the service only ever sees the caller's own profiles.
 @Controller('passengers')

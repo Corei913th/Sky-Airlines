@@ -35,4 +35,12 @@ export abstract class SessionRepository {
    * @returns {Promise<void>} Resolves when the session is revoked.
    */
   abstract revoke(tokenHash: string): Promise<void>;
+
+  /**
+   * Revokes every session of a user except one.
+   *
+   * @param userId The user's identifier.
+   * @param keepTokenHash The session to keep, or `undefined` to revoke them all.
+   */
+  abstract revokeOthers(userId: string, keepTokenHash: string | undefined): Promise<void>;
 }

@@ -4,6 +4,7 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import type { CreateBookingDto } from '@sky-airlines/contracts';
 import { ENV } from '@/config/env';
 import type { OfferDetail } from '../../../flights/domain/offer-detail';
 import type { FlightSupplier } from '../../../flights/domain/flight-supplier';
@@ -12,7 +13,6 @@ import type { PassengerProfile } from '../../../passengers/domain/passenger-prof
 import type { Booking } from '../../domain/booking';
 import { BookingStatus } from '../../domain/booking';
 import type { BookingRepository } from '../../domain/booking.repository';
-import type { CreateBookingDto } from '../../presentation/dto/booking.schema';
 import { BookingService } from '../booking.service';
 import { NewBookingMapper } from '../mappers/new-booking.mapper';
 
@@ -85,6 +85,7 @@ describe('BookingService', () => {
     bookings = {
       create: jest.fn().mockResolvedValue(booking),
       findOne: jest.fn(),
+      findAllByUser: jest.fn(),
       cancel: jest.fn(),
       claimForOrder: jest.fn(),
       confirm: jest.fn(),
@@ -182,7 +183,7 @@ describe('BookingService', () => {
       expect(error).toBeInstanceOf(ConflictException);
       expect((error as ConflictException).getResponse()).toMatchObject({
         message: 'The price has changed',
-        data: { total: { amount: '72156', currency: 'XAF' } },
+        data: { code: 'PRICE_CHANGED', total: { amount: '72156', currency: 'XAF' } },
       });
       expect(bookings.create).not.toHaveBeenCalled();
     });
@@ -224,6 +225,13 @@ describe('BookingService', () => {
     bookings.findOne.mockResolvedValue(null);
 
     await expect(service.get('u1', 'b1')).rejects.toThrow(NotFoundException);
+  });
+
+  it('lists the caller bookings, newest first, capped', async () => {
+    bookings.findAllByUser.mockResolvedValue([booking]);
+
+    await expect(service.list('u1')).resolves.toEqual([booking]);
+    expect(bookings.findAllByUser).toHaveBeenCalledWith('u1', 50);
   });
 
   describe('cancel', () => {

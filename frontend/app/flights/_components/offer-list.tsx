@@ -27,7 +27,10 @@ export function OfferList({ offers }: Readonly<{ offers: FlightOffer[] }>) {
         title="Aucun vol avec ces filtres"
         description={`${offers.length} vols correspondent à votre recherche.`}
       >
-        <Button onClick={() => void setView({ maxStops: null, airlines: null, periods: null })}>
+        <Button
+          className="h-12"
+          onClick={() => void setView({ maxStops: null, airlines: null, periods: null })}
+        >
           Retirer les filtres
         </Button>
       </EmptyState>
@@ -52,7 +55,7 @@ export function OfferList({ offers }: Readonly<{ offers: FlightOffer[] }>) {
     <div ref={top} className="scroll-mt-44 space-y-3">
       <SortTabs offers={matching} value={view.sort} onChange={(sort) => void setView({ sort })} />
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground" role="status">
+        <p className="text-sm font-medium text-foreground" role="status">
           {matching.length} vol{matching.length > 1 ? 's' : ''}
         </p>
         {pageCount > 1 && <PageStepper page={page} count={pageCount} onChange={goTo} />}

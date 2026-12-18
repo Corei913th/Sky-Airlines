@@ -1,23 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Mail, MailCheck } from 'lucide-react';
+import { Mail, MailCheck, Send } from 'lucide-react';
 import { forgotPasswordSchema, type ForgotPasswordDto } from '@sky-airlines/contracts';
 import { PendingButton } from '@/components/pending-button';
-import { IconInput } from '@/components/icon-input';
+import { AuthField } from '../../_components/auth-field';
+import { AuthLink } from '../../_components/auth-link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { StatusCard } from '@/components/status-card';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
+import { Form } from '@/components/ui/form';
 import { useForgotPassword } from '@/hooks/queries/auth/use-forgot-password';
 import { useToast } from '@/hooks/use-toast';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
@@ -58,40 +51,31 @@ export function ForgotPasswordForm() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle>Mot de passe oublié</CardTitle>
+        <CardTitle role="heading" aria-level={1}>
+          Mot de passe oublié
+        </CardTitle>
         <CardDescription>Recevez un lien pour (re)définir votre mot de passe.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
+            <AuthField
               name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <IconInput
-                      icon={Mail}
-                      type="email"
-                      autoComplete="email"
-                      placeholder="ex. amina.ngo@exemple.com"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              label="Email"
+              icon={Mail}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder="ex. amina.ngo@exemple.com"
             />
             <PendingButton pending={isPending} pendingLabel="Envoi…">
               Envoyer le lien
+              <Send aria-hidden="true" className="size-5" />
             </PendingButton>
           </form>
         </Form>
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          <Link href={ROUTES.login} className="text-primary hover:underline">
-            Retour à la connexion
-          </Link>
+        <p className="mt-4 flex justify-center">
+          <AuthLink href={ROUTES.login}>Retour à la connexion</AuthLink>
         </p>
       </CardContent>
     </Card>

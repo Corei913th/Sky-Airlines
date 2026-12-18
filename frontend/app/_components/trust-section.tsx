@@ -24,7 +24,7 @@ export function TrustSection() {
               <Reveal delay={index * 0.1} className="flex gap-4">
                 <Icon aria-hidden className="h-8 w-8 shrink-0 text-primary" />
                 <div>
-                  <h3 className="font-bold text-foreground">{title}</h3>
+                  <h3 className="text-lg font-bold text-foreground">{title}</h3>
                   <p className="text-sm text-muted-foreground">{text}</p>
                 </div>
               </Reveal>

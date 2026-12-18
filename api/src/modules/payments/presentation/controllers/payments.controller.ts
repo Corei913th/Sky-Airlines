@@ -1,13 +1,12 @@
 import { Body, Controller, HttpCode, HttpStatus, Param, Post, UseGuards } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { paySchema, type PayDto } from '@sky-airlines/contracts';
 import type { AuthUser } from '@/modules/shared/auth-user';
 import { CurrentUser } from '@/modules/shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
 import { PaymentVerificationService } from '../../application/payment-verification.service';
 import { PaymentService } from '../../application/payment.service';
-import { paySchema } from '../dto/pay.schema';
-import type { PayDto } from '../dto/pay.schema';
 
 // Any signed-in user, for their own bookings only. Both routes cost a call to the payment provider.
 @Controller('bookings')

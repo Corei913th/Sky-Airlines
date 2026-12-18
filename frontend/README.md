@@ -28,9 +28,15 @@ bundle at build time.
 | `/flights` | Search, filters, sorting and results |
 | `/flights/offers/[id]` | Offer details |
 | `/auth/signup`, `/auth/login`, `/auth/forgot-password` | Account |
+| `/flights/offers/[id]/travellers` | Who travels: one card per passenger, contact, booking creation |
+| `/bookings/[id]/pay` | Choose Mobile Money or card and pay |
+| `/bookings/[id]` | Booking status, confirmation, e-ticket download |
+| `/payment/return/[bookingId]` | Where the card payer comes back from NotchPay |
+| `/user/bookings` | My trips: upcoming, past, cancelled |
+| `/profile`, `/profile/travellers` | My account (name, password) and saved travellers |
 | `/set-password` | Target of the e-mailed link; the API hardcodes this path |
 
-Passenger entry, payment, confirmation, my bookings and profile are not built yet.
+These screens are type-checked and linted but have not yet been walked through end to end in a browser; Google sign-in is not built.
 
 ## Layout
 

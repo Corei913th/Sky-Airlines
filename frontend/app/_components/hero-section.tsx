@@ -8,7 +8,7 @@ export function HeroSection() {
   return (
     <section className="mx-auto grid max-w-7xl gap-x-12 gap-y-10 overflow-x-clip px-4 pt-6 pb-12 sm:px-6 lg:grid-cols-2 lg:px-8">
       <div className={`${ENTRANCE} self-center duration-700`}>
-        <h1 className="font-heading text-4xl leading-tight font-bold text-foreground sm:text-5xl lg:text-6xl">
+        <h1 className="font-heading text-3xl leading-tight font-bold text-foreground sm:text-5xl lg:text-6xl">
           Réservez vos vols en{' '}
           <span className="relative inline-block text-primary">
             toute confiance

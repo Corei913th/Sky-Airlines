@@ -49,6 +49,19 @@ export interface FlightOffer {
   slices: FlightSlice[];
 }
 
+/** A traveller slot required by an offer before creating a booking. */
+export interface OfferPassengerSlot {
+  id: string;
+  type: 'adult' | 'child' | 'infant_without_seat';
+  age: number | null;
+}
+
+/** What `GET /flights/offers/:id` returns: fresh price, passenger slots and document flag. */
+export interface FlightOfferDetail extends FlightOffer {
+  passengers: OfferPassengerSlot[];
+  identityDocumentsRequired: boolean;
+}
+
 export interface Place {
   type: 'airport' | 'city';
   iataCode: string;

@@ -1,0 +1,34 @@
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
+import type { FlightSlice } from '@sky-airlines/contracts';
+import { findDestination } from './find-destination';
+
+const formatDay = (iso: string) => format(new Date(iso), 'd MMM yyyy', { locale: fr });
+
+export function DestinationBanner({ slices }: Readonly<{ slices: FlightSlice[] }>) {
+  const [outbound, inbound] = slices;
+  if (!outbound) return null;
+  const destination = findDestination(outbound.destination);
+
+  return (
+    <div className="relative flex h-44 items-end overflow-hidden rounded-xl bg-linear-to-br from-[#0b1b3a] to-slate-700 text-white sm:h-56">
+      {/* A CSS background, not an <img>: a file that does not exist yet just leaves the gradient. */}
+      {destination && (
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url(/photos/dest-${destination.photo}.jpg)` }}
+        />
+      )}
+      <div aria-hidden className="absolute inset-0 bg-linear-to-t from-black/70 to-transparent" />
+      <div className="relative p-5">
+        <p className="text-3xl font-bold">{destination?.city ?? outbound.destinationName}</p>
+        {destination && <p className="text-sm">{outbound.destinationName}</p>}
+        <p className="text-sm">
+          {formatDay(outbound.departingAt)}
+          {inbound && ` – ${formatDay(inbound.departingAt)}`}
+        </p>
+      </div>
+    </div>
+  );
+}

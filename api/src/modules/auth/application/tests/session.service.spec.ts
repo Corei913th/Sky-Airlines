@@ -29,6 +29,7 @@ describe('SessionService', () => {
       findByTokenHash: jest.fn(),
       rotate: jest.fn(),
       revoke: jest.fn(),
+      revokeOthers: jest.fn(),
     };
     users = { findById: jest.fn() } as unknown as jest.Mocked<UserRepository>;
     jwt = {

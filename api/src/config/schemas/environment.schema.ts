@@ -1,6 +1,10 @@
+import { CAMEROON_MOBILE_MONEY_REGEX } from '@sky-airlines/contracts';
 import { LogLevel } from '../../infrastructure/logger/log-level';
 import { NodeEnvironment } from '../node-environment';
 import { z } from 'zod';
+
+// NotchPay prefixes every sandbox public key with pk_test; live keys never carry it.
+const SANDBOX_KEY_PREFIX = 'pk_test';
 
 /**
  * Zod validation schema for application environment variables.
@@ -31,11 +35,20 @@ const environmentObject = z.object({
   /** Platform fee added to the supplier price of a flight, in percent (0 = none). */
   PLATFORM_FEE_PERCENT: z.coerce.number().min(0).max(50).default(5),
 
+  /** Largest total one Mobile Money payment may carry, in PLATFORM_CURRENCY units (the Cameroonian mobile-money cap; cards have none of ours). */
+  MOBILE_MONEY_MAX_AMOUNT: z.coerce.number().positive().default(500000),
+
   /** NotchPay public key (`pk_test…` outside production): authenticates our calls. Empty disables payments. */
   NOTCHPAY_PUBLIC_KEY: z.string().default(''),
 
   /** NotchPay webhook hash (`hsk_test…`): the key its webhooks are signed with. Empty rejects every webhook. */
   NOTCHPAY_WEBHOOK_HASH: z.string().default(''),
+
+  /** Optional sandbox-only MTN number sent to NotchPay instead of the payer's own (`pk_test…` keys only). */
+  NOTCHPAY_SANDBOX_MTN_PHONE: z.string().default(''),
+
+  /** Optional sandbox-only Orange number sent to NotchPay instead of the payer's own (`pk_test…` keys only). */
+  NOTCHPAY_SANDBOX_ORANGE_PHONE: z.string().default(''),
 
   NOTCHPAY_BASE_URL: z.url().default('https://api.notchpay.co'),
 
@@ -128,6 +141,25 @@ export const environmentSchema = environmentObject
     {
       message: 'NOTCHPAY_PUBLIC_KEY and NOTCHPAY_WEBHOOK_HASH are required in production',
       path: ['NOTCHPAY_PUBLIC_KEY'],
+    },
+  )
+  .refine(
+    (env) =>
+      [env.NOTCHPAY_SANDBOX_MTN_PHONE, env.NOTCHPAY_SANDBOX_ORANGE_PHONE]
+        .filter(Boolean)
+        .every((phone) => CAMEROON_MOBILE_MONEY_REGEX.test(phone)),
+    {
+      message: 'Sandbox phones must match the Cameroonian mobile-money format',
+      path: ['NOTCHPAY_SANDBOX_MTN_PHONE'],
+    },
+  )
+  .refine(
+    (env) =>
+      (!env.NOTCHPAY_SANDBOX_MTN_PHONE && !env.NOTCHPAY_SANDBOX_ORANGE_PHONE) ||
+      env.NOTCHPAY_PUBLIC_KEY.startsWith(SANDBOX_KEY_PREFIX),
+    {
+      message: 'Sandbox phones can only be used with a NotchPay sandbox key (pk_test…)',
+      path: ['NOTCHPAY_SANDBOX_MTN_PHONE'],
     },
   );
 

@@ -47,6 +47,16 @@ export class PrismaBookingRepository implements BookingRepository {
     return row ? this.bookingMapper.toDomain(row) : null;
   }
 
+  async findAllByUser(userId: string, limit: number): Promise<Booking[]> {
+    const rows = await this.prisma.booking.findMany({
+      where: { userId },
+      include: INCLUDE,
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+    });
+    return rows.map((row) => this.bookingMapper.toDomain(row));
+  }
+
   // One statement checks the owner and the status and writes: no read-then-write window.
   async cancel(userId: string, id: string): Promise<boolean> {
     const { count } = await this.prisma.booking.updateMany({

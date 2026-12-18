@@ -14,12 +14,17 @@ export function Carousel({ children }: Readonly<{ children: ReactNode }>) {
 
   return (
     <div className="mt-6">
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" size="icon" className="rounded-full" onClick={() => move(-1)}>
+      <div className="hidden justify-end gap-2 sm:flex">
+        <Button
+          variant="outline"
+          size="icon"
+          className="size-11 rounded-full"
+          onClick={() => move(-1)}
+        >
           <ChevronLeft />
           <span className="sr-only">Destinations précédentes</span>
         </Button>
-        <Button size="icon" className="rounded-full" onClick={() => move(1)}>
+        <Button size="icon" className="size-11 rounded-full" onClick={() => move(1)}>
           <ChevronRight />
           <span className="sr-only">Destinations suivantes</span>
         </Button>

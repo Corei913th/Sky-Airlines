@@ -52,8 +52,9 @@ export function FlightSearchPage() {
   return (
     <MotionConfig reducedMotion="user">
       <>
+        <h1 className="sr-only">Rechercher un vol</h1>
         {searchSchema.safeParse(dto).success && !editing ? (
-          <SearchBand className="sticky top-20 z-30 py-3">
+          <SearchBand className="py-3 md:sticky md:top-20 md:z-30">
             <SearchSummary
               criteria={dto}
               onEdit={() => setEditing(true)}

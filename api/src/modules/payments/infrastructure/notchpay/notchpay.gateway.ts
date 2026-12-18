@@ -25,6 +25,9 @@ const TIMEOUT_MS = 30_000;
 
 const CHANNELS = { MTN: 'cm.mtn', ORANGE: 'cm.orange' } as const;
 
+// NotchPay prefixes every sandbox public key with pk_test; live keys never carry it.
+const SANDBOX_KEY_PREFIX = 'pk_test';
+
 const initializeResponse = z.object({
   authorization_url: z.url(),
   transaction: z.object({ reference: z.string() }).optional(),
@@ -48,7 +51,7 @@ export class NotchPayGateway extends PaymentGateway {
       reference: payment.reference,
       email: payment.email,
       description: 'Sky Airlines flight booking',
-      callback: frontendUrl('/payment/return'),
+      callback: frontendUrl(`/payment/return/${payment.bookingId}`),
     });
 
     const parsed = initializeResponse.safeParse(body);
@@ -68,11 +71,18 @@ export class NotchPayGateway extends PaymentGateway {
     if (!ENV.NOTCHPAY_PUBLIC_KEY)
       throw new ServiceUnavailableException('Payments are not available');
 
+    const sandboxPhone =
+      payer.operator === 'MTN' ? ENV.NOTCHPAY_SANDBOX_MTN_PHONE : ENV.NOTCHPAY_SANDBOX_ORANGE_PHONE;
+    const phone =
+      sandboxPhone && ENV.NOTCHPAY_PUBLIC_KEY.startsWith(SANDBOX_KEY_PREFIX)
+        ? sandboxPhone
+        : payer.phone;
+
     // The payment is named by NotchPay's own reference here: ours is unknown to this endpoint (404).
     await this.call(() =>
       axios.post<unknown>(
         `${ENV.NOTCHPAY_BASE_URL}/payments/${encodeURIComponent(providerReference)}`,
-        { channel: CHANNELS[payer.operator], data: { phone: payer.phone } },
+        { channel: CHANNELS[payer.operator], data: { phone } },
         { headers: this.headers(), timeout: TIMEOUT_MS },
       ),
     );
@@ -135,7 +145,13 @@ export class NotchPayGateway extends PaymentGateway {
       if (status === HttpStatus.BAD_REQUEST || status === HttpStatus.UNPROCESSABLE_ENTITY) {
         const reason = (response?.data as { message?: unknown } | undefined)?.message;
         this.logger.warn('NotchPay refused the request', { status, reason });
-        throw new UnprocessableEntityException('The payment provider refused the request');
+        const fields = Object.keys(
+          (response?.data as { errors?: Record<string, unknown> } | undefined)?.errors ?? {},
+        );
+        throw new UnprocessableEntityException({
+          message: 'The payment provider refused the request',
+          data: { code: 'PROVIDER_REFUSED', fields },
+        });
       }
       this.logger.error(
         'NotchPay request failed',

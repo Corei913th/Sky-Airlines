@@ -19,7 +19,7 @@ export function SortTabs({
   onChange,
 }: Readonly<{ offers: FlightOffer[]; value: Sort; onChange: (sort: Sort) => void }>) {
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
       {SORTS.map((sort) => {
         const first = sortOffers(offers, sort)[0];
         const Icon = ICONS[sort];
@@ -30,17 +30,26 @@ export function SortTabs({
             aria-pressed={value === sort}
             onClick={() => onChange(sort)}
             className={cn(
-              'rounded-xl border p-3 text-left transition-colors hover:bg-accent',
-              value === sort && 'border-primary bg-primary/10',
+              'min-h-14 min-w-0 rounded-xl border bg-card p-2 text-left shadow-sm transition-colors hover:bg-accent active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 sm:p-3',
+              value === sort &&
+                'border-primary bg-primary text-primary-foreground hover:bg-primary/90',
             )}
           >
-            <p className="flex items-center gap-1.5 text-sm font-semibold">
-              <Icon aria-hidden className="size-4 text-primary" />
-              {LABELS[sort]}
+            <p className="flex items-center gap-1 text-xs font-semibold sm:gap-1.5 sm:text-sm">
+              <Icon
+                aria-hidden
+                className={cn('size-3.5 shrink-0 sm:size-4', value !== sort && 'text-primary')}
+              />
+              <span className="truncate">{LABELS[sort]}</span>
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p
+              className={cn(
+                'truncate text-xs sm:text-sm',
+                value === sort ? 'text-primary-foreground/90' : 'text-muted-foreground',
+              )}
+            >
               {formatMoney(first.total)}
-              <span className="hidden sm:inline"> · {formatDuration(durationOf(first))}</span>
+              <span className="hidden md:inline"> · {formatDuration(durationOf(first))}</span>
             </p>
           </button>
         );

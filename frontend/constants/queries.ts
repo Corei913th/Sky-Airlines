@@ -41,11 +41,17 @@ export const PLACES = {
   search: (query: string) => ['PLACES', 'SEARCH', query],
 };
 
+export const PASSENGERS = {
+  list: ['PASSENGERS', 'LIST'] as const,
+};
+
 export const BOOKINGS = {
   default: ['BOOKINGS'],
   createBooking: ['BOOKINGS', 'CREATE_BOOKING'],
   userBookings: ['BOOKINGS', 'USER_BOOKINGS'],
   confirmBooking: ['BOOKINGS', 'CONFIRM_BOOKING'],
+  list: ['BOOKINGS', 'LIST'] as const,
+  detail: (id: string) => ['BOOKINGS', 'DETAIL', id] as const,
 };
 
 export const PROFILE = {

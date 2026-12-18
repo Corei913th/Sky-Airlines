@@ -4,11 +4,11 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import type { PayDto } from '@sky-airlines/contracts';
 import type { UserRepository } from '@/modules/users/domain/repositories/user.repository';
 import type { BookingService } from '../../../bookings/application/booking.service';
 import type { Booking } from '../../../bookings/domain/booking';
 import type { PaymentGateway } from '../../domain/payment-gateway';
-import type { PayDto } from '../../presentation/dto/pay.schema';
 import { PaymentService } from '../payment.service';
 
 const booking = {
@@ -64,6 +64,7 @@ describe('PaymentService', () => {
       expect(payments.startAttempt).toHaveBeenCalledWith('b1', booking.total, 'CARD');
       expect(gateway.initialize).toHaveBeenCalledWith({
         reference: 'att_1',
+        bookingId: 'b1',
         amount: booking.total,
         email: 'ada@example.com',
       });
@@ -137,7 +138,12 @@ describe('PaymentService', () => {
       const refusal = new UnprocessableEntityException();
       gateway.charge.mockRejectedValue(refusal);
 
-      await expect(service.pay('u1', 'b1', mobile)).rejects.toBe(refusal);
+      const error = await service.pay('u1', 'b1', mobile).catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(UnprocessableEntityException);
+      expect((error as UnprocessableEntityException).getResponse()).toMatchObject({
+        data: { code: 'PHONE_REFUSED' },
+      });
       expect(payments.failAttempt).toHaveBeenCalledWith('a1', expect.any(String));
     });
 

@@ -22,6 +22,13 @@ export class PrismaSessionRepository implements SessionRepository {
     });
   }
 
+  async revokeOthers(userId: string, keepTokenHash: string | undefined): Promise<void> {
+    await this.prisma.userSession.updateMany({
+      where: { userId, sessionToken: { not: keepTokenHash } },
+      data: { isRevoked: true },
+    });
+  }
+
   async revoke(tokenHash: string): Promise<void> {
     await this.prisma.userSession.updateMany({
       where: { sessionToken: tokenHash },

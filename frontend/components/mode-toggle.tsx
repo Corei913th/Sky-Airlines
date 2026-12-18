@@ -3,20 +3,26 @@
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
-export function ModeToggle() {
+export function ModeToggle({ labelled = false }: Readonly<{ labelled?: boolean }>) {
   // `resolvedTheme` also answers when the theme still follows the system.
   const { resolvedTheme, setTheme } = useTheme();
 
   return (
     <Button
-      variant="ghost"
-      size="icon"
+      variant={labelled ? 'outline' : 'ghost'}
       onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+      className={cn(
+        'active:bg-muted',
+        labelled ? 'h-12 w-full justify-start gap-3 px-4 text-base font-semibold' : 'size-11',
+      )}
     >
-      <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-      <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-      <span className="sr-only">Changer de thème</span>
+      <span className="relative flex size-5 shrink-0 items-center justify-center">
+        <Sun className="size-5 rotate-0 scale-100 transition-all motion-reduce:transition-none dark:-rotate-90 dark:scale-0" />
+        <Moon className="absolute size-5 rotate-90 scale-0 transition-all motion-reduce:transition-none dark:rotate-0 dark:scale-100" />
+      </span>
+      <span className={cn(!labelled && 'sr-only')}>Changer de thème</span>
     </Button>
   );
 }

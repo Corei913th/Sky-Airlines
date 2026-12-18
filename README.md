@@ -20,14 +20,15 @@ business rules: both sit behind an interface the application owns.
 | :--- | :---: | :---: |
 | Account: sign up, log in, password set from an e-mailed link | ✅ | ✅ |
 | Flight search, filters, sorting, offer details | ✅ | ✅ |
-| Saved passenger profiles | ✅ | ⏳ |
-| Booking | ✅ | ⏳ |
-| Payment by Mobile Money or card | ✅ | ⏳ |
+| Saved passenger profiles | ✅ | 🧪 |
+| Booking | ✅ | 🧪 |
+| Payment by Mobile Money or card | ✅ | 🧪 |
 | E-ticket (PDF) and departure reminders by e-mail | ✅ | — |
-| My bookings, profile | ✅ | ⏳ |
+| My bookings (list of a traveller's bookings) | ✅ | 🧪 |
+| Profile and password change | ✅ | 🧪 |
 | Google sign-in | ⏳ | ⏳ |
 
-✅ available · ⏳ not built yet
+✅ available · 🧪 built, not yet checked end to end in a browser · ⏳ not built yet
 
 ## Architecture
 
@@ -102,8 +103,7 @@ flowchart LR
 - Only `infrastructure` handles Prisma records; mappers turn them into domain objects.
 - Modules talk to each other through exported services and in-process events such as `BookingConfirmed`.
 
-`modules/users` is the reference implementation. The reasoning is in
-[ADR 0001](docs/adr/0001-clean-architecture-modules.md), and more detail in [ARCHITECTURE](docs/ARCHITECTURE.md).
+`modules/users` is the reference implementation.
 
 ### The whole system
 
@@ -198,18 +198,11 @@ lints and builds the app before the push (`git push --no-verify` skips it):
 git config core.hooksPath .githooks
 ```
 
-## Documentation
-
-- [Product requirements](docs/PRD.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Roadmap](docs/ROADMAP.md)
-- [ADR 0001 — Clean Architecture per module](docs/adr/0001-clean-architecture-modules.md)
-- [ADR 0002 — Authentication](docs/adr/0002-authentication-strategy.md)
-
 ## Continuous integration
 
-GitHub Actions checks the API on every push: secret scan (Gitleaks), lint, formatting, types, tests against
-PostgreSQL 15, then the build. The web app is not covered yet. The workflow needs three secrets:
+GitHub Actions checks every push: a secret scan (Gitleaks), then for the API lint, formatting, types, tests against
+PostgreSQL 15 and the build, and for the web app types, lint and the Next.js build. The web app has no automated
+tests yet. The workflow needs three secrets:
 `TEST_DB_USER`, `TEST_DB_PASSWORD` and `DUFFEL_TEST_TOKEN`.
 
 ## License

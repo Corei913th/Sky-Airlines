@@ -39,6 +39,8 @@ export class FlightService {
       owner: offer.owner,
       expiresAt: offer.expiresAt,
       slices: offer.slices,
+      passengers: offer.passengers,
+      identityDocumentsRequired: offer.identityDocumentsRequired,
       total: customerPrice(offer.supplierTotal).total,
     };
   }

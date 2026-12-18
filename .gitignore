@@ -90,3 +90,10 @@ api/.agents/
 docs/FEEDBACK.md
 docs/image-prompts.md
 docs/specs/
+docs/delegation/evidence/
+
+# Old Vite + React app kept on disk as migration reference, not in the repository
+frontend/react_app_to_migrate/
+
+# Working documentation (ADRs, roadmap, delegation briefs): kept on disk, not in the repository
+docs/

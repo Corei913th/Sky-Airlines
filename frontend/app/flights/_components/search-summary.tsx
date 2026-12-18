@@ -18,49 +18,54 @@ export function SearchSummary({
   const { departureDate = '', returnDate = null } = criteria;
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border bg-card p-3 shadow-sm">
-      <div className="space-y-1">
-        <p className="font-semibold">
+    <div className="space-y-2 rounded-xl border bg-card p-3 shadow-sm">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-lg font-bold">
           {criteria.origin} {returnDate ? '⇄' : '→'} {criteria.destination}
         </p>
-        <div className="-ml-2 flex flex-wrap gap-x-3">
-          <DateStepper
-            icon={PlaneTakeoff}
-            label="Départ"
-            date={departureDate}
-            min={format(new Date(), 'yyyy-MM-dd')}
-            onChange={(next) =>
-              onDates({
-                departureDate: next,
-                returnDate: returnDate && returnDate < next ? next : returnDate,
-              })
-            }
-          />
-          {returnDate && (
-            <DateStepper
-              icon={PlaneLanding}
-              label="Retour"
-              date={returnDate}
-              min={departureDate}
-              onChange={(next) => onDates({ departureDate, returnDate: next })}
-            />
-          )}
-        </div>
-        <p className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <Users aria-hidden className="size-3.5" />
-            {travellers} voyageur{travellers > 1 ? 's' : ''}
-          </span>
-          <span className="flex items-center gap-1">
-            <Armchair aria-hidden className="size-3.5" />
-            {CABIN_LABELS[criteria.cabinClass ?? 'economy']}
-          </span>
-        </p>
+        <Button
+          variant="outline"
+          className="h-11 min-w-11 font-semibold active:scale-[0.98]"
+          aria-label="Modifier la recherche"
+          onClick={onEdit}
+        >
+          <Pencil />
+          Modifier
+        </Button>
       </div>
-      <Button variant="outline" aria-label="Modifier la recherche" onClick={onEdit}>
-        <Pencil />
-        <span className="hidden sm:inline">Modifier</span>
-      </Button>
+      <div className="-ml-2 flex flex-wrap gap-x-3">
+        <DateStepper
+          icon={PlaneTakeoff}
+          label="Départ"
+          date={departureDate}
+          min={format(new Date(), 'yyyy-MM-dd')}
+          onChange={(next) =>
+            onDates({
+              departureDate: next,
+              returnDate: returnDate && returnDate < next ? next : returnDate,
+            })
+          }
+        />
+        {returnDate && (
+          <DateStepper
+            icon={PlaneLanding}
+            label="Retour"
+            date={returnDate}
+            min={departureDate}
+            onChange={(next) => onDates({ departureDate, returnDate: next })}
+          />
+        )}
+      </div>
+      <p className="flex flex-wrap gap-x-3 text-sm font-medium">
+        <span className="flex items-center gap-1">
+          <Users aria-hidden className="size-4" />
+          {travellers} voyageur{travellers > 1 ? 's' : ''}
+        </span>
+        <span className="flex items-center gap-1">
+          <Armchair aria-hidden className="size-4" />
+          {CABIN_LABELS[criteria.cabinClass ?? 'economy']}
+        </span>
+      </p>
     </div>
   );
 }

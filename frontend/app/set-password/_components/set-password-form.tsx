@@ -3,34 +3,20 @@
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Lock, ShieldAlert } from 'lucide-react';
-import { z } from 'zod';
-import { setPasswordSchema } from '@sky-airlines/contracts';
+import { ArrowRight, Lock, ShieldAlert } from 'lucide-react';
 import { PendingButton } from '@/components/pending-button';
-import { IconInput } from '@/components/icon-input';
+import { AuthField } from '../../auth/_components/auth-field';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { StatusCard } from '@/components/status-card';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
+import { Form } from '@/components/ui/form';
 import { useSetPassword } from '@/hooks/queries/auth/use-set-password';
 import { useToast } from '@/hooks/use-toast';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
 import { ROUTES } from '@/constants/routes';
-
-const setPasswordFormSchema = setPasswordSchema
-  .extend({ confirmPassword: z.string() })
-  .refine((values) => values.password === values.confirmPassword, {
-    message: 'Les mots de passe ne correspondent pas.',
-    path: ['confirmPassword'],
-  });
-
-type SetPasswordFormValues = z.infer<typeof setPasswordFormSchema>;
+import {
+  setPasswordFormSchema,
+  type SetPasswordFormValues,
+} from '../_lib/set-password-form-schema';
 
 export function SetPasswordForm({ token }: Readonly<{ token: string }>) {
   const router = useRouter();
@@ -77,52 +63,33 @@ export function SetPasswordForm({ token }: Readonly<{ token: string }>) {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle>Définir votre mot de passe</CardTitle>
+        <CardTitle role="heading" aria-level={1}>
+          Définir votre mot de passe
+        </CardTitle>
         <CardDescription>Au moins 8 caractères.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
+            <AuthField
               name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Mot de passe</FormLabel>
-                  <FormControl>
-                    <IconInput
-                      icon={Lock}
-                      type="password"
-                      autoComplete="new-password"
-                      placeholder="Au moins 8 caractères"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              label="Mot de passe"
+              icon={Lock}
+              password
+              autoComplete="new-password"
+              placeholder="Au moins 8 caractères"
             />
-            <FormField
-              control={form.control}
+            <AuthField
               name="confirmPassword"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Confirmer le mot de passe</FormLabel>
-                  <FormControl>
-                    <IconInput
-                      icon={Lock}
-                      type="password"
-                      autoComplete="new-password"
-                      placeholder="Saisissez-le à nouveau"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              label="Confirmer le mot de passe"
+              icon={Lock}
+              password
+              autoComplete="new-password"
+              placeholder="Saisissez-le à nouveau"
             />
             <PendingButton pending={isPending} pendingLabel="Enregistrement…">
               Définir le mot de passe
+              <ArrowRight aria-hidden="true" className="size-5" />
             </PendingButton>
           </form>
         </Form>

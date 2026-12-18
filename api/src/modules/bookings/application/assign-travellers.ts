@@ -31,9 +31,10 @@ export function assignTravellers<T extends Traveller>(
   if (!fits) {
     const adults = slots.filter((s) => s.type === 'adult').length;
     const children = slots.filter((s) => s.type !== 'adult').map((s) => s.age);
-    throw new UnprocessableEntityException(
-      `Travellers do not match the offer: expected ${adults} adult(s) and children aged [${children.join(', ')}] on ${departureDate}`,
-    );
+    throw new UnprocessableEntityException({
+      message: `Travellers do not match the offer: expected ${adults} adult(s) and children aged [${children.join(', ')}] on ${departureDate}`,
+      data: { code: 'TRAVELLERS_MISMATCH' },
+    });
   }
   return ordered.map((slot, i) => ({ slot, traveller: ages[i].traveller }));
 }

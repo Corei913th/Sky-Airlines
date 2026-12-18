@@ -64,7 +64,7 @@ export function ReviewsSection() {
               <Button
                 size="icon"
                 variant="outline"
-                className="rounded-full"
+                className="size-11 rounded-full"
                 aria-label="Avis précédent"
                 onClick={() => move(-1)}
               >
@@ -72,7 +72,7 @@ export function ReviewsSection() {
               </Button>
               <Button
                 size="icon"
-                className="rounded-full"
+                className="size-11 rounded-full"
                 aria-label="Avis suivant"
                 onClick={() => move(1)}
               >

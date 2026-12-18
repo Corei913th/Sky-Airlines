@@ -10,7 +10,7 @@ export function Pagination({
     <nav aria-label="Pages de résultats" className="flex flex-wrap justify-center gap-2 pt-2">
       <Button
         variant="outline"
-        size="icon"
+        className="size-11"
         aria-label="Page précédente"
         disabled={page === 1}
         onClick={() => onChange(page - 1)}
@@ -21,7 +21,7 @@ export function Pagination({
         <Button
           key={number}
           variant={number === page ? 'default' : 'outline'}
-          size="icon"
+          className="size-11"
           aria-current={number === page ? 'page' : undefined}
           onClick={() => onChange(number)}
         >
@@ -30,7 +30,7 @@ export function Pagination({
       ))}
       <Button
         variant="outline"
-        size="icon"
+        className="size-11"
         aria-label="Page suivante"
         disabled={page === count}
         onClick={() => onChange(page + 1)}

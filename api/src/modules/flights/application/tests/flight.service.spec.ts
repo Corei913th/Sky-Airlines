@@ -107,6 +107,8 @@ describe('FlightService', () => {
         owner: { code: 'BA', name: 'British Airways' },
         expiresAt: '2030-05-01T10:00:00Z',
         slices: [],
+        passengers: [{ id: 'pas_1', type: 'adult', age: null }],
+        identityDocumentsRequired: false,
         total: { amount: '72156', currency: 'XAF' },
       });
       expect(keys).toEqual([]);
