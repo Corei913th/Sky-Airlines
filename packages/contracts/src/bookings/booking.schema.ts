@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { createPassengerSchema } from '../../../passengers/presentation/dto/passenger.schema';
+import { createPassengerSchema } from '../passengers/passenger.schema';
 
 export const PHONE_REGEX = /^\+[1-9]\d{7,14}$/;
 

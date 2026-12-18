@@ -1,4 +1,4 @@
-import { createBookingSchema } from '../dto/booking.schema';
+import { createBookingSchema } from '@sky-airlines/contracts';
 
 const ada = {
   firstName: 'Ada',

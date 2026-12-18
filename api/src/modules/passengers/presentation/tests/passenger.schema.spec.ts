@@ -1,4 +1,4 @@
-import { createPassengerSchema, updatePassengerSchema } from '../dto/passenger.schema';
+import { createPassengerSchema, updatePassengerSchema } from '@sky-airlines/contracts';
 
 const valid = { firstName: 'Ada', lastName: "O'Brien-Lovelace" };
 const accepts = (input: object) => createPassengerSchema.safeParse(input).success;

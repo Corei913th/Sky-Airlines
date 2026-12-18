@@ -11,14 +11,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { createBookingSchema, type CreateBookingDto } from '@sky-airlines/contracts';
 import type { AuthUser } from '@/modules/shared/auth-user';
 import { CurrentUser } from '@/modules/shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
 import { BookingService } from '../../application/booking.service';
 import { TicketPdfService } from '../../application/ticket-pdf.service';
-import { createBookingSchema } from '../dto/booking.schema';
-import type { CreateBookingDto } from '../dto/booking.schema';
 
 // Any signed-in user, and only ever their own bookings. Creating one costs a call to the supplier;
 // reading is cheap and the confirmation page polls it.
