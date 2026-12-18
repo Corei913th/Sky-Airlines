@@ -26,6 +26,8 @@ describe('NotchPayGateway', () => {
     jest.clearAllMocks();
     ENV.NOTCHPAY_PUBLIC_KEY = 'pk_test.key';
     ENV.NOTCHPAY_WEBHOOK_HASH = 'hsk_test.hash';
+    ENV.NOTCHPAY_SANDBOX_MTN_PHONE = '';
+    ENV.NOTCHPAY_SANDBOX_ORANGE_PHONE = '';
     ENV.NOTCHPAY_BASE_URL = 'https://api.notchpay.test';
   });
 
@@ -102,6 +104,50 @@ describe('NotchPayGateway', () => {
       await gateway.charge('trx.test_abc', { operator: 'ORANGE', phone: '+237699123456' });
 
       expect(post.mock.calls[0][1]).toMatchObject({ channel: 'cm.orange' });
+    });
+
+    it('sends the matching operator sandbox phone when running with a pk_test key', async () => {
+      post.mockResolvedValue({ data: {} });
+      ENV.NOTCHPAY_SANDBOX_MTN_PHONE = '+237670000000';
+      ENV.NOTCHPAY_SANDBOX_ORANGE_PHONE = '+237690000000';
+
+      await gateway.charge('trx.test_abc', { operator: 'MTN', phone: '+237677123456' });
+      await gateway.charge('trx.test_def', { operator: 'ORANGE', phone: '+237699123456' });
+
+      expect(post.mock.calls[0][1]).toEqual({
+        channel: 'cm.mtn',
+        data: { phone: '+237670000000' },
+      });
+      expect(post.mock.calls[1][1]).toEqual({
+        channel: 'cm.orange',
+        data: { phone: '+237690000000' },
+      });
+    });
+
+    it('falls back to payer phone on Orange when only MTN sandbox phone is configured', async () => {
+      post.mockResolvedValue({ data: {} });
+      ENV.NOTCHPAY_SANDBOX_MTN_PHONE = '+237670000000';
+
+      await gateway.charge('trx.test_def', { operator: 'ORANGE', phone: '+237699123456' });
+
+      expect(post.mock.calls[0][1]).toEqual({
+        channel: 'cm.orange',
+        data: { phone: '+237699123456' },
+      });
+    });
+
+    it('ignores sandbox phones when the public key is a live key', async () => {
+      post.mockResolvedValue({ data: {} });
+      ENV.NOTCHPAY_PUBLIC_KEY = 'pk_live.key';
+      ENV.NOTCHPAY_SANDBOX_MTN_PHONE = '+237670000000';
+      ENV.NOTCHPAY_SANDBOX_ORANGE_PHONE = '+237690000000';
+
+      await gateway.charge('trx.live_abc', { operator: 'MTN', phone: '+237677123456' });
+
+      expect(post.mock.calls[0][1]).toEqual({
+        channel: 'cm.mtn',
+        data: { phone: '+237677123456' },
+      });
     });
 
     it('is unavailable, calling nobody, without a key', async () => {

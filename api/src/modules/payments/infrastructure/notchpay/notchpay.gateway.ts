@@ -25,6 +25,9 @@ const TIMEOUT_MS = 30_000;
 
 const CHANNELS = { MTN: 'cm.mtn', ORANGE: 'cm.orange' } as const;
 
+// NotchPay prefixes every sandbox public key with pk_test; live keys never carry it.
+const SANDBOX_KEY_PREFIX = 'pk_test';
+
 const initializeResponse = z.object({
   authorization_url: z.url(),
   transaction: z.object({ reference: z.string() }).optional(),
@@ -67,6 +70,13 @@ export class NotchPayGateway extends PaymentGateway {
   async charge(providerReference: string, payer: MobileMoneyPayer): Promise<void> {
     if (!ENV.NOTCHPAY_PUBLIC_KEY)
       throw new ServiceUnavailableException('Payments are not available');
+
+    const sandboxPhone =
+      payer.operator === 'MTN' ? ENV.NOTCHPAY_SANDBOX_MTN_PHONE : ENV.NOTCHPAY_SANDBOX_ORANGE_PHONE;
+    const phone =
+      sandboxPhone && ENV.NOTCHPAY_PUBLIC_KEY.startsWith(SANDBOX_KEY_PREFIX)
+        ? sandboxPhone
+        : payer.phone;
 
     // The payment is named by NotchPay's own reference here: ours is unknown to this endpoint (404).
     await this.call(() =>

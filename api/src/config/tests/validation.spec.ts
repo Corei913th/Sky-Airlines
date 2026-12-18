@@ -40,4 +40,46 @@ describe('validate', () => {
   it('keeps the development default outside production, with no NotchPay key', () => {
     expect(() => validate({ ...base, NODE_ENV: 'development' })).not.toThrow();
   });
+
+  it('accepts sandbox phones with a pk_test key and Cameroonian numbers', () => {
+    const env = validate({
+      ...base,
+      NODE_ENV: 'development',
+      NOTCHPAY_PUBLIC_KEY: 'pk_test.key',
+      NOTCHPAY_SANDBOX_MTN_PHONE: '+237670000000',
+      NOTCHPAY_SANDBOX_ORANGE_PHONE: '+237690000000',
+    });
+
+    expect(env.NOTCHPAY_SANDBOX_MTN_PHONE).toBe('+237670000000');
+    expect(env.NOTCHPAY_SANDBOX_ORANGE_PHONE).toBe('+237690000000');
+  });
+
+  it.each([
+    ['MTN', { NOTCHPAY_SANDBOX_MTN_PHONE: '+237670000000' }],
+    ['ORANGE', { NOTCHPAY_SANDBOX_ORANGE_PHONE: '+237690000000' }],
+  ])('rejects %s sandbox phone when the public key is not a sandbox key', (_op, phoneEnv) => {
+    expect(() =>
+      validate({
+        ...base,
+        ...notchPay,
+        NODE_ENV: 'production',
+        JWT_SECRET: 'x'.repeat(32),
+        ...phoneEnv,
+      }),
+    ).toThrow(/NOTCHPAY_SANDBOX_MTN_PHONE/);
+  });
+
+  it.each([
+    ['MTN', { NOTCHPAY_SANDBOX_MTN_PHONE: '670000000' }],
+    ['ORANGE', { NOTCHPAY_SANDBOX_ORANGE_PHONE: '690000000' }],
+  ])('rejects an invalid %s sandbox phone format', (_op, phoneEnv) => {
+    expect(() =>
+      validate({
+        ...base,
+        NODE_ENV: 'development',
+        NOTCHPAY_PUBLIC_KEY: 'pk_test.key',
+        ...phoneEnv,
+      }),
+    ).toThrow(/NOTCHPAY_SANDBOX_MTN_PHONE/);
+  });
 });

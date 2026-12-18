@@ -25,6 +25,8 @@ export const ENV: EnvironmentVariables = parsedEnv.success
       NOTCHPAY_PUBLIC_KEY: String(process.env['NOTCHPAY_PUBLIC_KEY'] || ''),
       NOTCHPAY_WEBHOOK_HASH: String(process.env['NOTCHPAY_WEBHOOK_HASH'] || ''),
       NOTCHPAY_BASE_URL: String(process.env['NOTCHPAY_BASE_URL'] || 'https://api.notchpay.co'),
+      NOTCHPAY_SANDBOX_MTN_PHONE: String(process.env['NOTCHPAY_SANDBOX_MTN_PHONE'] || ''),
+      NOTCHPAY_SANDBOX_ORANGE_PHONE: String(process.env['NOTCHPAY_SANDBOX_ORANGE_PHONE'] || ''),
       JWT_SECRET: String(process.env['JWT_SECRET'] || 'your_jwt_secret_key_here'),
       JWT_EXPIRATION: String(process.env['JWT_EXPIRATION'] || '15m'),
       REFRESH_TOKEN_TTL: Number(process.env['REFRESH_TOKEN_TTL']) || 2592000,

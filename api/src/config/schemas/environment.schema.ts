@@ -1,6 +1,10 @@
+import { CAMEROON_MOBILE_MONEY_REGEX } from '@sky-airlines/contracts';
 import { LogLevel } from '../../infrastructure/logger/log-level';
 import { NodeEnvironment } from '../node-environment';
 import { z } from 'zod';
+
+// NotchPay prefixes every sandbox public key with pk_test; live keys never carry it.
+const SANDBOX_KEY_PREFIX = 'pk_test';
 
 /**
  * Zod validation schema for application environment variables.
@@ -40,6 +44,12 @@ const environmentObject = z.object({
   NOTCHPAY_BASE_URL: z.url().default('https://api.notchpay.co'),
 
   /** Secret key for JWT signature and verification. */
+  /** Optional sandbox-only MTN number sent to NotchPay instead of the payer's own (`pk_test…` keys only). */
+  NOTCHPAY_SANDBOX_MTN_PHONE: z.string().default(''),
+
+  /** Optional sandbox-only Orange number sent to NotchPay instead of the payer's own (`pk_test…` keys only). */
+  NOTCHPAY_SANDBOX_ORANGE_PHONE: z.string().default(''),
+
   JWT_SECRET: z.string().default('your_jwt_secret_key_here'),
 
   /** Access token lifetime as a duration string (e.g. 15m, 3600s, 1d). */
@@ -132,4 +142,23 @@ export const environmentSchema = environmentObject
   );
 
 /** Inferred TypeScript type derived from the environment Zod schema. */
+  )
+  .refine(
+    (env) =>
+      [env.NOTCHPAY_SANDBOX_MTN_PHONE, env.NOTCHPAY_SANDBOX_ORANGE_PHONE]
+        .filter(Boolean)
+        .every((phone) => CAMEROON_MOBILE_MONEY_REGEX.test(phone)),
+    {
+      message: 'Sandbox phones must match the Cameroonian mobile-money format',
+      path: ['NOTCHPAY_SANDBOX_MTN_PHONE'],
+    },
+  )
+  .refine(
+    (env) =>
+      (!env.NOTCHPAY_SANDBOX_MTN_PHONE && !env.NOTCHPAY_SANDBOX_ORANGE_PHONE) ||
+      env.NOTCHPAY_PUBLIC_KEY.startsWith(SANDBOX_KEY_PREFIX),
+    {
+      message: 'Sandbox phones can only be used with a NotchPay sandbox key (pk_test…)',
+      path: ['NOTCHPAY_SANDBOX_MTN_PHONE'],
+    },
 export type EnvironmentVariables = z.infer<typeof environmentSchema>;
