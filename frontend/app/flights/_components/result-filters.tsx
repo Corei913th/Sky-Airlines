@@ -20,12 +20,12 @@ export function ResultFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
   return (
     <div className="space-y-6">
       <fieldset>
-        <legend className="mb-2 text-sm font-semibold">Escales</legend>
-        <div className="flex gap-2">
+        <legend className="mb-2 text-base font-semibold">Escales</legend>
+        <div className="grid grid-cols-3 gap-2">
           {STOPS.map(({ value, label }) => (
             <Button
               key={label}
-              size="sm"
+              className="h-11 text-base"
               variant={view.maxStops === value ? 'default' : 'outline'}
               aria-pressed={view.maxStops === value}
               onClick={() => void setView({ maxStops: value })}
@@ -48,8 +48,8 @@ export function ResultFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
         onChange={(next) => void setView({ airlines: next })}
       />
       <Button
-        variant="ghost"
-        size="sm"
+        variant="outline"
+        className="h-11 w-full"
         onClick={() => void setView({ maxStops: null, airlines: null, periods: null })}
       >
         Réinitialiser les filtres

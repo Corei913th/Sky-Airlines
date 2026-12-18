@@ -13,9 +13,9 @@ export function FilterGroup({
 }>) {
   return (
     <fieldset className="space-y-2">
-      <legend className="mb-2 text-sm font-semibold">{title}</legend>
+      <legend className="mb-2 text-base font-semibold">{title}</legend>
       {options.map(({ value, label }) => (
-        <label key={value} className="flex items-center gap-2 text-sm">
+        <label key={value} className="flex min-h-11 items-center gap-3 text-base active:bg-muted">
           <Checkbox
             checked={selected.includes(value)}
             onCheckedChange={(checked) =>

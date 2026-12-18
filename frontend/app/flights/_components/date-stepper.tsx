@@ -19,10 +19,10 @@ export function DateStepper({
   const shift = (days: number) => onChange(format(addDays(parseISO(date), days), 'yyyy-MM-dd'));
 
   return (
-    <div className="flex items-center gap-1 text-sm">
+    <div className="flex items-center gap-1 text-base font-medium sm:text-sm">
       <Button
         variant="ghost"
-        size="icon-sm"
+        className="size-11 sm:size-8"
         aria-label={`${label} : jour précédent`}
         disabled={date <= min}
         onClick={() => shift(-1)}
@@ -35,7 +35,7 @@ export function DateStepper({
       </span>
       <Button
         variant="ghost"
-        size="icon-sm"
+        className="size-11 sm:size-8"
         aria-label={`${label} : jour suivant`}
         onClick={() => shift(1)}
       >

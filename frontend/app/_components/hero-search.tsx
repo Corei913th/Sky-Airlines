@@ -51,7 +51,7 @@ export function HeroSearch() {
     <form
       id="search"
       onSubmit={handleSubmit}
-      className="grid scroll-mt-24 grid-cols-2 rounded-2xl bg-white p-2 shadow-xl lg:grid-cols-[1fr_1fr_0.7fr_1.3fr_auto] lg:items-center"
+      className="grid scroll-mt-24 grid-cols-1 gap-2 rounded-2xl border bg-white p-3 shadow-xl sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.7fr_1.3fr_auto] lg:items-center lg:p-2"
     >
       <AirportCombobox
         label="De"
@@ -59,32 +59,32 @@ export function HeroSearch() {
         value={origin}
         onChange={setOrigin}
         allowGeolocation
-        className="min-w-0 rounded-xl px-3 py-3"
+        className="min-w-0 rounded-xl border border-slate-200 px-4 py-3 active:bg-slate-200 lg:border-0 lg:px-3"
       />
       <AirportCombobox
         label="Vers"
         placeholder="ex. Paris"
         value={destination}
         onChange={setDestination}
-        className="min-w-0 rounded-xl px-3 py-3"
+        className="min-w-0 rounded-xl border border-slate-200 px-4 py-3 active:bg-slate-200 lg:border-0 lg:px-3"
       />
       <DateField
         label="Départ le"
         value={departureDate}
         onChange={setDepartureDate}
-        className="rounded-xl px-3 py-3"
+        className="rounded-xl border border-slate-200 px-4 py-3 active:bg-slate-200 lg:border-0 lg:px-3"
       />
       <PassengerSelector
         value={passengers}
         onChange={setPassengers}
-        className="min-w-0 rounded-xl px-3 py-3"
+        className="min-w-0 rounded-xl border border-slate-200 px-4 py-3 active:bg-slate-200 lg:border-0 lg:px-3"
       />
       <PendingButton
         pending={pending}
         pendingLabel="Recherche…"
-        className="col-span-2 h-12 rounded-xl px-6 text-base lg:col-span-1"
+        className="col-span-full h-14 rounded-xl px-6 text-lg font-bold active:scale-[0.98] motion-reduce:active:scale-100 lg:col-span-1 lg:h-12 lg:text-base"
       >
-        <Search className="h-5 w-5" />
+        <Search aria-hidden className="size-5" />
         Rechercher
       </PendingButton>
       {error && <FormAlert className="col-span-full">{error}</FormAlert>}

@@ -49,8 +49,10 @@ export function RecommendSection() {
         <dl className="mt-8 grid grid-cols-3 gap-3">
           {FACTS.map(({ value, label }) => (
             <div key={label} className="rounded-2xl border bg-card p-3 text-center shadow-sm">
-              <dt className="font-heading text-lg font-bold text-card-foreground">{value}</dt>
-              <dd className="text-xs text-muted-foreground">{label}</dd>
+              <dt className="font-heading text-base font-bold text-card-foreground sm:text-lg">
+                {value}
+              </dt>
+              <dd className="text-sm text-muted-foreground">{label}</dd>
             </div>
           ))}
         </dl>

@@ -31,7 +31,7 @@ export function HowItWorksSection() {
         {STEPS.map(({ icon: Icon, title, description }, index) => (
           <li key={title}>
             <Reveal delay={index * 0.08} className="h-full">
-              <Card className="h-full border-0 p-6 shadow-md">
+              <Card className="h-full border p-6 shadow-md">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
                   <Icon className="h-6 w-6 text-primary" />
                 </div>

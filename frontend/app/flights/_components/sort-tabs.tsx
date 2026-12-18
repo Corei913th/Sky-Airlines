@@ -19,7 +19,7 @@ export function SortTabs({
   onChange,
 }: Readonly<{ offers: FlightOffer[]; value: Sort; onChange: (sort: Sort) => void }>) {
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
       {SORTS.map((sort) => {
         const first = sortOffers(offers, sort)[0];
         const Icon = ICONS[sort];
@@ -30,17 +30,23 @@ export function SortTabs({
             aria-pressed={value === sort}
             onClick={() => onChange(sort)}
             className={cn(
-              'rounded-xl border p-3 text-left transition-colors hover:bg-accent',
-              value === sort && 'border-primary bg-primary/10',
+              'min-h-14 min-w-36 flex-1 shrink-0 rounded-xl border bg-card p-3 text-left shadow-sm transition-colors hover:bg-accent active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100',
+              value === sort &&
+                'border-primary bg-primary text-primary-foreground hover:bg-primary/90',
             )}
           >
             <p className="flex items-center gap-1.5 text-sm font-semibold">
-              <Icon aria-hidden className="size-4 text-primary" />
+              <Icon aria-hidden className={cn('size-4', value !== sort && 'text-primary')} />
               {LABELS[sort]}
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p
+              className={cn(
+                'text-sm',
+                value === sort ? 'text-primary-foreground/90' : 'text-muted-foreground',
+              )}
+            >
               {formatMoney(first.total)}
-              <span className="hidden sm:inline"> · {formatDuration(durationOf(first))}</span>
+              <span className="hidden md:inline"> · {formatDuration(durationOf(first))}</span>
             </p>
           </button>
         );

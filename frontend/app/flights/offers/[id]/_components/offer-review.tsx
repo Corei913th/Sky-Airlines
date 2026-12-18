@@ -10,6 +10,7 @@ import { getFriendlyErrorMessage } from '@/lib/api-error';
 import { DestinationBanner } from '@/components/flight/destination-banner';
 import { LoadingFlights } from '../../../_components/loading-flights';
 import { SliceDetails } from '@/components/flight/slice-details';
+import { MobileActionBar } from './mobile-action-bar';
 import { PricePanel } from './price-panel';
 
 export function OfferReview({ id }: Readonly<{ id: string }>) {
@@ -18,8 +19,8 @@ export function OfferReview({ id }: Readonly<{ id: string }>) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mx-auto max-w-5xl space-y-4 px-4 py-8 sm:px-6">
-        <Button variant="ghost" onClick={() => router.back()}>
+      <div className="mx-auto max-w-5xl space-y-4 px-4 pt-4 pb-28 sm:px-6 sm:pt-8 lg:pb-8">
+        <Button variant="ghost" className="h-11 text-base" onClick={() => router.back()}>
           <ArrowLeft />
           Retour aux résultats
         </Button>
@@ -35,7 +36,9 @@ export function OfferReview({ id }: Readonly<{ id: string }>) {
               'Les tarifs changent vite : relancez la recherche.',
             )}
           >
-            <Button onClick={() => void refetch()}>Réessayer</Button>
+            <Button className="h-11 font-semibold" onClick={() => void refetch()}>
+              Réessayer
+            </Button>
           </EmptyState>
         )}
 
@@ -47,11 +50,13 @@ export function OfferReview({ id }: Readonly<{ id: string }>) {
           >
             <section className="space-y-4">
               <DestinationBanner slices={offer.slices} />
-              <h1 className="text-2xl font-bold">Votre vol avec {offer.owner.name}</h1>
+              <h1 className="text-2xl font-bold text-foreground">
+                Votre vol avec {offer.owner.name}
+              </h1>
               {offer.slices.map((slice) => (
                 <div
                   key={`${slice.origin}-${slice.departingAt}`}
-                  className="rounded-xl border bg-card p-4"
+                  className="rounded-xl border bg-card p-4 shadow-sm"
                 >
                   <SliceDetails slice={slice} />
                 </div>
@@ -60,6 +65,7 @@ export function OfferReview({ id }: Readonly<{ id: string }>) {
             <PricePanel offer={offer} />
           </motion.div>
         )}
+        {offer && <MobileActionBar offer={offer} />}
       </div>
     </MotionConfig>
   );
