@@ -124,3 +124,8 @@ These rules come from the maintainer. A violation is a defect, even when the fea
 - Never add `Co-Authored-By`, "Generated with" or any mention of an AI assistant, in a message or in a file.
 - Never push, never rewrite history that another agent can see, never commit `.env*`, keys, screenshots or `evidence/`.
 - The repository has a pre-push hook (`.githooks/pre-push`); never bypass it with `--no-verify`.
+
+## Regular expressions and magic values
+
+Never write a regular expression, a number or a date literal inline in a condition. Declare a named constant right above its
+user, with one short comment saying what it matches and why (`// A calendar date, year-month-day, e.g. 1990-03-07.`).
