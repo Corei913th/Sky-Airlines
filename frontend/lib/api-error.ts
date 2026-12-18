@@ -5,6 +5,7 @@ import { logger } from './logger';
 export type ApiError = ApiResponse & {
   /** HTTP status; `0` when the server was never reached, absent for anything unexpected. */
   status?: number;
+  code?: string;
 };
 
 /**
@@ -17,14 +18,25 @@ export type ApiError = ApiResponse & {
 export function toApiError(error: unknown): ApiError {
   const http = error instanceof AxiosError ? error : undefined;
   const body = http?.response?.data as Partial<ApiResponse> | undefined;
+  const data = body?.data;
+  const code =
+    data && typeof data === 'object' && 'code' in data && typeof data.code === 'string'
+      ? data.code
+      : undefined;
 
   return {
     success: false,
     message: body?.message ?? http?.message ?? String(error),
-    data: body?.data,
+    data,
     timestamp: new Date().toISOString(),
     status: http ? (http.response?.status ?? 0) : undefined,
+    code,
   };
+}
+
+/** Returns the typed `data` payload carried by an {@link ApiError}, if any. */
+export function errorData<T>(error: unknown): T | undefined {
+  return (error as ApiError | null | undefined)?.data as T | undefined;
 }
 
 /** Unwraps an `ApiResponse<T>` axios response into its payload, normalizing failures on the way. */
