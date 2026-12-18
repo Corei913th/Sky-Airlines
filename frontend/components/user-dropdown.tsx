@@ -55,10 +55,14 @@ export function UserDropdown() {
         </div>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel className="flex min-w-0 flex-col">
-          <span className="truncate text-sm font-medium text-foreground">{user?.firstName}</span>
-          <span className="truncate text-xs font-normal text-muted-foreground">{user?.email}</span>
-        </DropdownMenuLabel>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex min-w-0 flex-col">
+            <span className="truncate text-sm font-medium text-foreground">{user?.firstName}</span>
+            <span className="truncate text-xs font-normal text-muted-foreground">
+              {user?.email}
+            </span>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           {ACCOUNT_LINKS.map(({ label, href, icon: Icon }) => (

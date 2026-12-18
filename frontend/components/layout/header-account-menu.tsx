@@ -30,8 +30,8 @@ export function HeaderAccountMenu({ email, initial, onLogout }: Readonly<HeaderA
         <span className="max-w-32 truncate text-sm font-medium text-foreground">{email}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuLabel>Mon compte</DropdownMenuLabel>
         <DropdownMenuGroup>
+          <DropdownMenuLabel>Mon compte</DropdownMenuLabel>
           {MENU_ACCOUNT_LINKS.map(({ label, href, icon: Icon }) => (
             <DropdownMenuItem key={href} render={<Link href={href} />} className="min-h-10">
               <Icon aria-hidden="true" />
