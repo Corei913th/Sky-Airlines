@@ -79,7 +79,7 @@ export function TravellerDialog({ passenger, onClose }: TravellerDialogProps) {
             <PendingButton
               pending={isPending}
               pendingLabel="Enregistrement…"
-              className="h-12 text-base font-bold sm:h-11 sm:w-auto"
+              className="h-12 text-base font-bold sm:w-auto"
             >
               Enregistrer
             </PendingButton>

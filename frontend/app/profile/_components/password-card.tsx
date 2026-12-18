@@ -7,22 +7,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ACCOUNT_ERROR } from '@sky-airlines/contracts';
 import { PendingButton } from '@/components/pending-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
+import { Form } from '@/components/ui/form';
 import { useChangePassword } from '@/hooks/queries/account/use-change-password';
 import { useToast } from '@/hooks/use-toast';
 import { getFriendlyErrorMessage, type ApiError } from '@/lib/api-error';
 import { useAuthContext } from '@/providers/auth-provider';
+import { ACCOUNT_CARD } from './account-card';
+import { FORM_BUTTON, FormFooter } from './form-footer';
 import { NoPasswordNotice } from './no-password-notice';
-import { PasswordInput } from './password-input';
-import { EMPTY, FIELDS, passwordFormSchema, type PasswordForm } from './password-fields';
+import { PasswordFields } from './password-form-fields';
+import { EMPTY, passwordFormSchema, type PasswordForm } from './password-fields';
 
 export function PasswordCard() {
   const toast = useToast();
@@ -55,41 +49,23 @@ export function PasswordCard() {
   if (hasNoPassword && user) return <NoPasswordNotice email={user.email} />;
 
   return (
-    <Card className="border shadow-sm">
+    <Card className={ACCOUNT_CARD}>
       <CardHeader>
         <CardTitle className="text-lg font-semibold">Mot de passe</CardTitle>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            {FIELDS.map((item) => (
-              <FormField
-                key={item.name}
-                control={form.control}
-                name={item.name}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{item.label}</FormLabel>
-                    <FormControl>
-                      <PasswordInput
-                        {...field}
-                        placeholder={item.placeholder}
-                        autoComplete={item.autoComplete}
-                      />
-                    </FormControl>
-                    {'hint' in item && <FormDescription>{item.hint}</FormDescription>}
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            ))}
-            <PendingButton
-              pending={isPending}
-              pendingLabel="Modification…"
-              className="h-12 text-base font-bold sm:h-11 sm:w-auto"
-            >
-              Changer le mot de passe
-            </PendingButton>
+            <PasswordFields control={form.control} />
+            <FormFooter>
+              <PendingButton
+                pending={isPending}
+                pendingLabel="Modification…"
+                className={FORM_BUTTON}
+              >
+                Changer le mot de passe
+              </PendingButton>
+            </FormFooter>
           </form>
         </Form>
       </CardContent>

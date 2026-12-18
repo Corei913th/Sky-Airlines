@@ -24,7 +24,7 @@ export function TravellersPage() {
   const { data, isLoading, error, refetch } = usePassengers();
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<PassengerProfile | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const heading = useRef<HTMLParagraphElement>(null);
   const atLimit = (data?.length ?? 0) >= MAX_TRAVELLERS;
 
   const onDeleted = () => {
@@ -39,7 +39,7 @@ export function TravellersPage() {
         title="Impossible de charger vos voyageurs"
         description={getFriendlyErrorMessage(error, 'Réessayez dans un instant.')}
       >
-        <Button className="h-11" onClick={() => void refetch()}>
+        <Button className="h-12" onClick={() => void refetch()}>
           Réessayer
         </Button>
       </EmptyState>
@@ -48,18 +48,20 @@ export function TravellersPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <TravellersHeader
-        headingRef={heading}
-        showAdd={data?.length !== 0}
-        atLimit={atLimit || !data}
-        limit={MAX_TRAVELLERS}
-        onAdd={() => setEditing('new')}
-      />
+      {!!data?.length && (
+        <TravellersHeader
+          headingRef={heading}
+          count={data.length}
+          atLimit={atLimit}
+          limit={MAX_TRAVELLERS}
+          onAdd={() => setEditing('new')}
+        />
+      )}
 
       {isLoading && (
-        <div className="space-y-3" role="status" aria-label="Chargement">
+        <div className="space-y-4" role="status" aria-label="Chargement">
           {[0, 1, 2].map((key) => (
-            <Skeleton key={key} className="h-24 rounded-xl" />
+            <Skeleton key={key} className="h-28 rounded-xl" />
           ))}
         </div>
       )}

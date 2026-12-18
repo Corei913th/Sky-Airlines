@@ -12,7 +12,7 @@ export function TravellersList({ passengers, onEdit, onDelete }: TravellersListP
   const reduceMotion = useReducedMotion();
 
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-4">
       <AnimatePresence initial={false}>
         {passengers.map((passenger) => (
           <motion.li

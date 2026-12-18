@@ -31,8 +31,8 @@ export function TravellerCard({ passenger, onEdit, onDelete }: TravellerCardProp
   const fullName = `${firstName} ${lastName}`;
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-sm transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0 space-y-1">
+    <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground shadow-sm transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="min-w-0 space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <p className="truncate text-lg font-semibold">{fullName}</p>
           {incomplete && (
@@ -51,10 +51,10 @@ export function TravellerCard({ passenger, onEdit, onDelete }: TravellerCardProp
           </p>
         )}
       </div>
-      <div className="flex gap-2">
+      <div className="flex gap-2 sm:shrink-0">
         <Button
           variant="outline"
-          className="h-11 flex-1 active:scale-[0.98] sm:flex-none"
+          className="h-12 flex-1 active:scale-[0.98] sm:flex-none"
           aria-label={`Modifier ${fullName}`}
           onClick={onEdit}
         >
@@ -63,7 +63,7 @@ export function TravellerCard({ passenger, onEdit, onDelete }: TravellerCardProp
         </Button>
         <Button
           variant="destructive"
-          className="h-11 flex-1 active:scale-[0.98] sm:flex-none"
+          className="h-12 flex-1 active:scale-[0.98] sm:flex-none"
           aria-label={`Supprimer ${fullName}`}
           onClick={onDelete}
         >

@@ -14,13 +14,13 @@ export function PasswordInput(props: Readonly<Omit<ComponentProps<typeof Input>,
 
   return (
     <div className="relative">
-      <Input {...props} type={visible ? 'text' : 'password'} className="h-11 pr-12" />
+      <Input {...props} type={visible ? 'text' : 'password'} className="h-12 pr-12" />
       <Button
         type="button"
         variant="ghost"
         aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
         onClick={() => setVisible((current) => !current)}
-        className="absolute top-0 right-0 size-11 text-muted-foreground"
+        className="absolute top-0 right-0 size-12 text-muted-foreground"
       >
         {visible ? <EyeOff /> : <Eye />}
       </Button>

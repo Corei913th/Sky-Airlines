@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useForgotPassword } from '@/hooks/queries/auth/use-forgot-password';
 import { useToast } from '@/hooks/use-toast';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
+import { ACCOUNT_CARD } from './account-card';
+import { FORM_BUTTON, FormFooter } from './form-footer';
 
 export function NoPasswordNotice({ email }: Readonly<{ email: string }>) {
   const toast = useToast();
@@ -22,7 +24,7 @@ export function NoPasswordNotice({ email }: Readonly<{ email: string }>) {
   };
 
   return (
-    <Card className="border shadow-sm">
+    <Card className={ACCOUNT_CARD}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg font-semibold">
           <KeyRound aria-hidden="true" className="size-5 text-primary" />
@@ -35,13 +37,11 @@ export function NoPasswordNotice({ email }: Readonly<{ email: string }>) {
           <p className="text-sm">
             Nous pouvons vous envoyer un lien par e-mail pour en choisir un.
           </p>
-          <PendingButton
-            pending={isPending}
-            pendingLabel="Envoi…"
-            className="h-12 text-base font-bold sm:h-11 sm:w-auto"
-          >
-            Recevoir le lien
-          </PendingButton>
+          <FormFooter>
+            <PendingButton pending={isPending} pendingLabel="Envoi…" className={FORM_BUTTON}>
+              Recevoir le lien
+            </PendingButton>
+          </FormFooter>
         </form>
       </CardContent>
     </Card>

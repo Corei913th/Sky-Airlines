@@ -32,7 +32,7 @@ export function IdentityNameFields({ control }: Readonly<{ control: Control<Upda
                   value={field.value ?? ''}
                   placeholder={placeholder}
                   autoComplete={autoComplete}
-                  className="h-12 md:h-11"
+                  className="h-12"
                 />
               </FormControl>
               <FormDescription>1 à 50 caractères</FormDescription>

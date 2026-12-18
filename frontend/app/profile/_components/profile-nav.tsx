@@ -6,7 +6,7 @@ import { ROUTES } from '@/constants/routes';
 import { cn } from '@/lib/utils';
 
 const ENTRIES = [
-  { href: ROUTES.profile, label: 'Informations et sécurité' },
+  { href: ROUTES.profile, label: 'Mon profil' },
   { href: ROUTES.profileTravellers, label: 'Mes voyageurs' },
 ] as const;
 

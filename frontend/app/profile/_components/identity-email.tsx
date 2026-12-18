@@ -6,7 +6,7 @@ export function IdentityEmail({ user }: Readonly<{ user: User | null }>) {
   return (
     <div className="grid gap-2">
       <p className="text-sm font-medium">Adresse e-mail</p>
-      <div className="flex min-h-11 items-center gap-2 rounded-lg border bg-muted/50 px-3 text-base">
+      <div className="flex h-12 items-center gap-2 rounded-lg border bg-muted/50 px-3 text-base">
         <span className="truncate">{user?.email}</span>
         {user?.emailVerified && (
           <Badge variant="secondary">
