@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
-import { DestinationBanner } from './destination-banner';
+import { DestinationBanner } from '@/components/flight/destination-banner';
 import { LoadingFlights } from './loading-flights';
 import { OfferList } from './offer-list';
 import { ResultFilters } from './result-filters';

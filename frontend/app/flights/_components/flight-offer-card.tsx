@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button';
 import { formatMoney } from '@/lib/format-money';
 import { ROUTES } from '@/constants/routes';
 import { Expand } from './expand';
-import { SliceDetails } from './slice-details';
-import { SliceRow } from './slice-row';
+import { SliceDetails } from '@/components/flight/slice-details';
+import { SliceRow } from '@/components/flight/slice-row';
 
 export function FlightOfferCard({
   offer,

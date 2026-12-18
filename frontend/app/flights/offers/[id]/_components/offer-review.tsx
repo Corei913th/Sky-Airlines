@@ -7,9 +7,9 @@ import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { useOffer } from '@/hooks/queries/flights/use-offer';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
-import { DestinationBanner } from '../../../_components/destination-banner';
+import { DestinationBanner } from '@/components/flight/destination-banner';
 import { LoadingFlights } from '../../../_components/loading-flights';
-import { SliceDetails } from '../../../_components/slice-details';
+import { SliceDetails } from '@/components/flight/slice-details';
 import { PricePanel } from './price-panel';
 
 export function OfferReview({ id }: Readonly<{ id: string }>) {
