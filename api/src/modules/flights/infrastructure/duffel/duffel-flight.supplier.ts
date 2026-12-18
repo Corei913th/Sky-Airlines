@@ -21,6 +21,8 @@ import { toDuffelOrder, toOrderSegmentExtras } from './duffel-order.mapper';
 // Bounds how long one search can take: Duffel would otherwise wait for its slowest airline.
 const SUPPLIER_TIMEOUT_MS = 10_000;
 const OFFER_GONE = 'This offer is no longer available';
+// Duffel's own code for an offer that expired or was taken, sometimes sent with a 422 instead of a 404.
+const OFFER_GONE_CODE = 'offer_no_longer_available';
 
 @Injectable()
 export class DuffelFlightSupplier extends FlightSupplier {
@@ -94,13 +96,14 @@ export class DuffelFlightSupplier extends FlightSupplier {
       return await request();
     } catch (error) {
       const status = error instanceof DuffelError ? error.meta.status : null;
-      if (status === 404)
+      const codes = error instanceof DuffelError ? error.errors.map((e) => e.code) : [];
+      if (status === 404 || codes.includes(OFFER_GONE_CODE))
         throw new GoneException({ message: OFFER_GONE, data: { code: 'OFFER_GONE' } });
 
       this.logger.error(
         'Flight supplier request failed',
         error instanceof Error ? error.stack : undefined,
-        { cause: error instanceof Error ? error.message : String(error) },
+        { cause: error instanceof Error ? error.message : String(error), status, codes },
       );
       if (status === 400 || status === 422) {
         throw new UnprocessableEntityException('The flight supplier refused the request');
