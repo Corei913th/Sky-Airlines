@@ -37,7 +37,7 @@ jobs:
   # =========================================================
   secret-scan:
     name: secret-scan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -59,7 +59,7 @@ jobs:
   quality:
     name: quality
     needs: [secret-scan] # Fail-fast: Stop pipeline if secrets are detected
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     defaults:
       run:
@@ -87,7 +87,7 @@ jobs:
   web:
     name: web
     needs: [secret-scan]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
@@ -114,7 +114,7 @@ jobs:
   test:
     name: test
     needs: [quality]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     defaults:
       run:
@@ -161,7 +161,7 @@ jobs:
   build:
     name: build
     needs: [quality]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     defaults:
       run:
