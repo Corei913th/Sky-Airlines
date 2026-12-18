@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { PageHeader } from '@/components/page-header';
+import { StepIndicator } from '@/components/step-indicator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ROUTES } from '@/constants/routes';
 import { useBooking } from '@/hooks/queries/bookings/use-booking';
@@ -34,7 +36,13 @@ export function PaymentPage({ id }: Readonly<{ id: string }>) {
         <ClosedView kind="RATE_EXPIRED" booking={booking} />
       ) : (
         <>
-          <h1 className="mb-4 text-2xl font-bold">Paiement</h1>
+          <div className="mb-6 space-y-3">
+            <StepIndicator current={1} />
+            <PageHeader
+              title="Paiement sécurisé"
+              description="Choisissez votre moyen de paiement, puis validez-le pour recevoir votre billet."
+            />
+          </div>
           <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem] lg:gap-6">
             <PaymentForm booking={booking} onExpired={() => setExpired(true)} />
             <BookingSummary booking={booking} />

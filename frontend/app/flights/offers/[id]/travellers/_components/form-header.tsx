@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ROUTES } from '@/constants/routes';
-import { StepIndicator } from './step-indicator';
+import { PageHeader } from '@/components/page-header';
+import { StepIndicator } from '@/components/step-indicator';
 
 export function FormHeader({ offerId }: Readonly<{ offerId: string }>) {
   return (
@@ -11,8 +12,11 @@ export function FormHeader({ offerId }: Readonly<{ offerId: string }>) {
       >
         ← Retour au vol
       </Link>
-      <StepIndicator />
-      <h1 className="text-3xl font-bold">Qui voyage ?</h1>
+      <StepIndicator current={0} />
+      <PageHeader
+        title="Qui voyage ?"
+        description="Renseignez chaque voyageur, puis vos coordonnées de contact."
+      />
     </div>
   );
 }
