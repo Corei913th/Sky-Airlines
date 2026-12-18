@@ -3,6 +3,9 @@ import type { FieldValues, UseControllerReturn } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import { FieldShell } from './field-shell';
 
+// Everything that is not a digit is dropped as the traveller types.
+const NON_DIGITS = /\D/g;
+
 // The value is `YYYY-MM-DD`; the three boxes show it day first, as people write it.
 const PARTS = [
   { index: 2, placeholder: 'jj', maxLength: 2, label: 'Jour de naissance' },
@@ -12,7 +15,7 @@ const PARTS = [
 
 function replacePart(parts: string[], index: number, typed: string, padSingleDigit: boolean) {
   const next = [parts[0] ?? '', parts[1] ?? '', parts[2] ?? ''];
-  const digits = typed.replace(/\D/g, '');
+  const digits = typed.replace(NON_DIGITS, '');
   next[index] = padSingleDigit && index > 0 && digits.length === 1 ? `0${digits}` : digits;
   return next.every((part) => !part) ? undefined : next.join('-');
 }
