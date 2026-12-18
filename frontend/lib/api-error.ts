@@ -39,14 +39,21 @@ export function errorData<T>(error: unknown): T | undefined {
   return (error as ApiError | null | undefined)?.data as T | undefined;
 }
 
+const NO_CONTENT = 204;
+
 /** Unwraps an `ApiResponse<T>` axios response into its payload, normalizing failures on the way. */
-export async function unwrap<T>(request: Promise<{ data: ApiResponse<T> }>): Promise<T> {
-  let response: { data: ApiResponse<T> };
+export async function unwrap<T>(
+  request: Promise<{ data: ApiResponse<T>; status: number }>,
+): Promise<T> {
+  let response: { data: ApiResponse<T>; status: number };
   try {
     response = await request;
   } catch (error) {
     throw toApiError(error);
   }
+
+  // Logout, set-password, change-password and a deleted traveller answer with no body at all.
+  if (response.status === NO_CONTENT) return undefined as T;
 
   const body: unknown = response.data;
   if (!body || typeof body !== 'object' || typeof (body as ApiResponse).success !== 'boolean') {
