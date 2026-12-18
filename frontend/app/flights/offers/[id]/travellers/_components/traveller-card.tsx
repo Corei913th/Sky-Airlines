@@ -2,6 +2,8 @@
 
 import { useFormContext, useWatch } from 'react-hook-form';
 import type { OfferPassengerSlot, PassengerProfile } from '@sky-airlines/contracts';
+import { ArrowRight, Check } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { TravellerFields } from '@/components/traveller/traveller-fields';
@@ -10,16 +12,22 @@ import type { BookingFormValues } from '../_lib/booking-form';
 import { heldFields } from '../_lib/saved-profile';
 import { SavedTravellerSelect } from './saved-traveller-select';
 import { SavedTravellerValues } from './saved-traveller-values';
-import { slotLabel } from '../_lib/slot-label';
+import { UseMyInfoButton } from './use-my-info-button';
 
 type TravellerCardProps = Readonly<{
   index: number;
   slot: OfferPassengerSlot;
   profiles: PassengerProfile[];
   flightDate: string;
+  last: boolean;
+  onContinue: () => void;
 }>;
 
-export function TravellerCard({ index, slot, profiles, flightDate }: TravellerCardProps) {
+// Age the calendar assumes for an adult: it only picks the first year shown.
+const ADULT_VIEW_AGE = 30;
+
+export function TravellerCard(props: TravellerCardProps) {
+  const { index, slot, profiles, flightDate, last, onContinue } = props;
   const { control, setValue } = useFormContext<BookingFormValues>();
   const all = useWatch({ control, name: 'passengers' });
   const traveller = all[index];
@@ -27,8 +35,8 @@ export function TravellerCard({ index, slot, profiles, flightDate }: TravellerCa
   const held = profile ? heldFields(profile) : [];
 
   return (
-    <fieldset className="grid gap-4 rounded-xl border bg-card p-4 transition-shadow focus-within:shadow-md sm:p-5">
-      <legend className="px-1 text-sm font-semibold">{slotLabel(slot, index)}</legend>
+    <div className="grid gap-4">
+      {index === 0 && !profile && slot.type === 'adult' && <UseMyInfoButton />}
       {profiles.length > 0 && (
         <SavedTravellerSelect
           index={index}
@@ -54,6 +62,7 @@ export function TravellerCard({ index, slot, profiles, flightDate }: TravellerCa
           prefix={`passengers.${index}`}
           requireAll
           hide={profile && traveller.locked ? held : []}
+          birthYearHint={new Date(flightDate).getFullYear() - (slot.age ?? ADULT_VIEW_AGE)}
         />
       )}
       {!profile && (
@@ -68,6 +77,10 @@ export function TravellerCard({ index, slot, profiles, flightDate }: TravellerCa
           </Label>
         </div>
       )}
-    </fieldset>
+      <Button type="button" className="h-11 justify-self-end px-5" onClick={onContinue}>
+        {last ? 'Valider ce voyageur' : 'Continuer'}
+        {last ? <Check aria-hidden /> : <ArrowRight aria-hidden />}
+      </Button>
+    </div>
   );
 }
