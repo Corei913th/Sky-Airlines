@@ -16,7 +16,10 @@ export class TicketPdfService {
   async get(userId: string, id: string): Promise<Buffer> {
     const booking = await this.bookings.get(userId, id);
     if (booking.status !== BookingStatus.CONFIRMED || !booking.reference) {
-      throw new ConflictException('Only a confirmed booking has a ticket');
+      throw new ConflictException({
+        message: 'Only a confirmed booking has a ticket',
+        data: { code: 'NOT_CONFIRMED' },
+      });
     }
 
     const key = ticketStorageKey(booking.id);

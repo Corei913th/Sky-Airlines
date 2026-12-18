@@ -13,6 +13,8 @@ import type { CreateBookingDto } from '../presentation/dto/booking.schema';
 import { assignTravellers } from './assign-travellers';
 import { NewBookingMapper } from './mappers/new-booking.mapper';
 
+const MAX_LISTED = 50;
+
 @Injectable()
 export class BookingService {
   constructor(
@@ -28,9 +30,10 @@ export class BookingService {
 
     const offer = await this.supplier.getOffer(dto.offerId);
     if (offer.identityDocumentsRequired) {
-      throw new UnprocessableEntityException(
-        'This offer needs identity documents, which are not supported yet',
-      );
+      throw new UnprocessableEntityException({
+        message: 'This offer needs identity documents, which are not supported yet',
+        data: { code: 'IDENTITY_DOCUMENTS_REQUIRED' },
+      });
     }
 
     const price = customerPrice(offer.supplierTotal);
@@ -40,7 +43,7 @@ export class BookingService {
     ) {
       throw new ConflictException({
         message: 'The price has changed',
-        data: { total: price.total },
+        data: { code: 'PRICE_CHANGED', total: price.total },
       });
     }
 
@@ -57,11 +60,18 @@ export class BookingService {
     return orNotFound(await this.bookings.findOne(userId, id));
   }
 
+  list(userId: string): Promise<Booking[]> {
+    return this.bookings.findAllByUser(userId, MAX_LISTED);
+  }
+
   async cancel(userId: string, id: string): Promise<Booking> {
     if (!(await this.bookings.cancel(userId, id))) {
       // Either it is not the caller's (404), or it has moved past PENDING (409).
       await this.get(userId, id);
-      throw new ConflictException('Only a pending booking can be cancelled');
+      throw new ConflictException({
+        message: 'Only a pending booking can be cancelled',
+        data: { code: 'NOT_PENDING' },
+      });
     }
     return this.get(userId, id);
   }

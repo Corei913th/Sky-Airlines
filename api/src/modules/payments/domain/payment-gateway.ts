@@ -3,6 +3,8 @@ import type { Money } from '../../flights/domain/flight-offer';
 export interface NewGatewayPayment {
   /** Ours, unique per attempt: the gateway echoes it back on its webhook. */
   reference: string;
+  /** The booking being paid: the payer is sent back to its page. */
+  bookingId: string;
   amount: Money;
   /** Who pays; the gateway sends the receipt there. */
   email: string;

@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Patch,
   Post,
   Req,
   Res,
@@ -21,11 +22,24 @@ import { Public } from '@/modules/shared/decorators/public.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import type { User } from '@/modules/users/domain/entities/user.entity';
 import { UserService } from '@/modules/users/application/services/user.service';
+import { AccountService } from '../../application/services/account.service';
 import { PasswordLinkService } from '../../application/services/password-link.service';
 import { SessionService } from '../../application/services/session.service';
 import type { Tokens } from '../../application/tokens';
-import { forgotPasswordSchema, registerSchema, setPasswordSchema } from '../dto/auth.schema';
-import type { ForgotPasswordDto, RegisterDto, SetPasswordDto } from '../dto/auth.schema';
+import {
+  changePasswordSchema,
+  forgotPasswordSchema,
+  registerSchema,
+  setPasswordSchema,
+  updateProfileSchema,
+} from '../dto/auth.schema';
+import type {
+  ChangePasswordDto,
+  ForgotPasswordDto,
+  RegisterDto,
+  SetPasswordDto,
+  UpdateProfileDto,
+} from '../dto/auth.schema';
 import { LocalAuthGuard } from '../guards/local-auth.guard';
 
 const REFRESH_COOKIE = 'refresh_token';
@@ -39,6 +53,7 @@ export class AuthController {
     private readonly links: PasswordLinkService,
     private readonly sessions: SessionService,
     private readonly userService: UserService,
+    private readonly account: AccountService,
   ) {}
 
   @Public()
@@ -101,6 +116,26 @@ export class AuthController {
   @Get('me')
   async me(@CurrentUser() user: AuthUser) {
     return ApiResponse.success(await this.userService.getUserById(user.id));
+  }
+
+  @Patch('me')
+  async updateMe(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodValidationPipe(updateProfileSchema)) dto: UpdateProfileDto,
+  ) {
+    await this.account.updateProfile(user.id, dto);
+    return ApiResponse.success(await this.userService.getUserById(user.id));
+  }
+
+  @Throttle(strict)
+  @Post('change-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async changePassword(
+    @CurrentUser() user: AuthUser,
+    @Req() req: Request,
+    @Body(new ZodValidationPipe(changePasswordSchema)) dto: ChangePasswordDto,
+  ) {
+    await this.account.changePassword(user.id, dto, this.refreshCookie(req));
   }
 
   private refreshCookie(req: Request): string | undefined {

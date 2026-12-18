@@ -59,7 +59,8 @@ export class DuffelFlightSupplier extends FlightSupplier {
 
   async getOffer(id: string): Promise<OfferDetail> {
     const { data } = await this.call(() => this.duffel.offers.get(id));
-    if (new Date(data.expires_at) <= new Date()) throw new GoneException(OFFER_GONE);
+    if (new Date(data.expires_at) <= new Date())
+      throw new GoneException({ message: OFFER_GONE, data: { code: 'OFFER_GONE' } });
     return toOfferDetail(data);
   }
 
@@ -93,7 +94,8 @@ export class DuffelFlightSupplier extends FlightSupplier {
       return await request();
     } catch (error) {
       const status = error instanceof DuffelError ? error.meta.status : null;
-      if (status === 404) throw new GoneException(OFFER_GONE);
+      if (status === 404)
+        throw new GoneException({ message: OFFER_GONE, data: { code: 'OFFER_GONE' } });
 
       this.logger.error(
         'Flight supplier request failed',

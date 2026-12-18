@@ -13,4 +13,8 @@ export class PrismaAccountRepository implements AccountRepository {
     });
     return credential?.passwordHash ?? null;
   }
+
+  async setPasswordHash(userId: string, passwordHash: string): Promise<void> {
+    await this.prisma.passwordCredential.updateMany({ where: { userId }, data: { passwordHash } });
+  }
 }

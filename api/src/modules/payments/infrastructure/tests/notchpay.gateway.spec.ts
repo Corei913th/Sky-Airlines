@@ -11,6 +11,7 @@ import { NotchPayGateway } from '../notchpay/notchpay.gateway';
 
 const payment = {
   reference: 'att_1',
+  bookingId: 'bk_1',
   amount: { amount: '72156', currency: 'XAF' },
   email: 'ada@example.com',
 };
@@ -50,6 +51,7 @@ describe('NotchPayGateway', () => {
         reference: 'att_1',
         email: 'ada@example.com',
       });
+      expect((body as { callback: string }).callback).toMatch(/\/payment\/return\/bk_1$/);
       expect(config?.headers).toMatchObject({ Authorization: 'pk_test.key' });
       expect(config?.timeout).toBeGreaterThan(0);
     });

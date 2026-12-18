@@ -8,6 +8,7 @@ import { ENV } from '@/config/env';
 import { UsersModule } from '../users/users.module';
 import { AuthService } from './application/services/auth.service';
 import { PasswordLinkService } from './application/services/password-link.service';
+import { AccountService } from './application/services/account.service';
 import { SessionService } from './application/services/session.service';
 import { AccountRepository } from './domain/repositories/account.repository';
 import { PasswordLinkRepository } from './domain/repositories/password-link.repository';
@@ -41,6 +42,7 @@ import { LocalStrategy } from './presentation/strategies/local.strategy';
     AuthService,
     PasswordLinkService,
     SessionService,
+    AccountService,
     SendPasswordLinkMailListener,
     PurgeStaleLinksJob,
     LocalStrategy,

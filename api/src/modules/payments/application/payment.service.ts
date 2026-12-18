@@ -32,7 +32,7 @@ export class PaymentService {
     if (!payer) throw new NotFoundException('User not found');
 
     const attempt = await this.payments.startAttempt(booking.id, booking.total, choice.method);
-    if (!attempt) throw new ConflictException('This booking is already paid');
+    if (!attempt) throw conflict('This booking is already paid', 'ALREADY_PAID');
     if (!attempt.created) return underWay(attempt, choice);
 
     // Nothing has been asked of the payer until the payment is started, so a failure up to here ends the attempt.
@@ -40,6 +40,7 @@ export class PaymentService {
     try {
       started = await this.gateway.initialize({
         reference: attempt.reference,
+        bookingId: booking.id,
         amount: booking.total,
         email: payer.email,
       });
@@ -60,6 +61,10 @@ export class PaymentService {
       // way, so that the reconciliation sees the payment.
       if (error instanceof UnprocessableEntityException) {
         await this.payments.failAttempt(attempt.id, 'The gateway refused the charge');
+        throw new UnprocessableEntityException({
+          message: 'The payment provider refused this number',
+          data: { code: 'PHONE_REFUSED' },
+        });
       }
       throw error;
     }
@@ -70,8 +75,9 @@ export class PaymentService {
 // The same payer asking again, or a double click, gets the same answer and starts nothing.
 function underWay(attempt: StartedAttempt, choice: PayDto): PayStarted {
   if (attempt.method !== choice.method) {
-    throw new ConflictException(
+    throw conflict(
       'A payment by another method is under way: wait for it to end, or check it',
+      'OTHER_METHOD_UNDER_WAY',
     );
   }
   if (attempt.method === 'MOBILE_MONEY') {
@@ -80,14 +86,18 @@ function underWay(attempt: StartedAttempt, choice: PayDto): PayStarted {
   if (attempt.authorizationUrl) {
     return { action: 'REDIRECT', authorizationUrl: attempt.authorizationUrl };
   }
-  throw new ConflictException('A payment is being started, try again in a moment');
+  throw conflict('A payment is being started, try again in a moment', 'PAYMENT_STARTING');
+}
+
+function conflict(message: string, code: string): ConflictException {
+  return new ConflictException({ message, data: { code } });
 }
 
 function assertPayable(booking: Booking): void {
   if (booking.status !== 'PENDING') {
-    throw new ConflictException('Only a pending booking can be paid');
+    throw conflict('Only a pending booking can be paid', 'NOT_PENDING');
   }
   if (booking.expiresAt && booking.expiresAt.getTime() - Date.now() < MIN_OFFER_LIFE_MS) {
-    throw new ConflictException('The offer is about to expire: search and book again');
+    throw conflict('The offer is about to expire: search and book again', 'OFFER_EXPIRING');
   }
 }

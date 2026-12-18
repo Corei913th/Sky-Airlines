@@ -48,7 +48,7 @@ export class NotchPayGateway extends PaymentGateway {
       reference: payment.reference,
       email: payment.email,
       description: 'Sky Airlines flight booking',
-      callback: frontendUrl('/payment/return'),
+      callback: frontendUrl(`/payment/return/${payment.bookingId}`),
     });
 
     const parsed = initializeResponse.safeParse(body);

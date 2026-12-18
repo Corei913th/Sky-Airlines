@@ -24,6 +24,15 @@ export abstract class BookingRepository {
   abstract findOne(userId: string, id: string): Promise<Booking | null>;
 
   /**
+   * Lists a user's bookings, newest first.
+   *
+   * @param userId The owner.
+   * @param limit How many at most.
+   * @returns {Promise<Booking[]>} Only the owner's bookings.
+   */
+  abstract findAllByUser(userId: string, limit: number): Promise<Booking[]>;
+
+  /**
    * Cancels a booking that is still PENDING.
    *
    * @param userId The owner.

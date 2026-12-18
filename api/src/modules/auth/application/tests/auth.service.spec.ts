@@ -14,7 +14,7 @@ describe('AuthService.validateCredentials', () => {
 
   beforeEach(() => {
     users = { findByEmail: jest.fn() } as unknown as jest.Mocked<UserRepository>;
-    accounts = { getPasswordHash: jest.fn() };
+    accounts = { getPasswordHash: jest.fn(), setPasswordHash: jest.fn() };
     // The fake hash embeds its input, so tests can tell which value was hashed.
     hashing = {
       hash: jest.fn((plain: string) => Promise.resolve(`hashed:${plain}`)),
