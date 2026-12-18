@@ -82,7 +82,7 @@ export function HeroSearch() {
       <PendingButton
         pending={pending}
         pendingLabel="Recherche…"
-        className="col-span-full h-12 rounded-lg px-6 text-base font-bold active:scale-[0.98] motion-reduce:active:scale-100 lg:col-span-1"
+        className="col-span-full h-12 rounded-lg bg-[#0b1b3a] px-6 text-base font-bold text-white hover:bg-[#0b1b3a]/90 active:scale-[0.98] motion-reduce:active:scale-100 lg:col-span-1"
       >
         <Search aria-hidden className="size-5" />
         Rechercher

@@ -16,7 +16,7 @@ type AuthLayoutProps = {
 export function AuthLayout({ photo, title, text, benefits, children }: Readonly<AuthLayoutProps>) {
   return (
     <div className="grid min-h-[calc(100dvh-4rem)] xl:min-h-[calc(100dvh-5rem)] lg:grid-cols-2">
-      <div className="flex items-start justify-center bg-muted/40 px-4 py-6 sm:items-center sm:px-8 sm:py-12 [&_[data-slot=button]]:h-12 [&_[data-slot=button]]:text-base [&_[data-slot=button]]:font-bold [&_[data-slot=card-title]]:text-2xl [&_[data-slot=card-title]]:font-bold sm:[&_[data-slot=card-title]]:text-3xl [&_[data-slot=card]]:shadow-md [&_[data-slot=card]]:[--card-spacing:--spacing(6)] sm:[&_[data-slot=card]]:[--card-spacing:--spacing(7)]">
+      <div className="flex items-center justify-center bg-muted/40 px-4 py-6 sm:px-8 sm:py-12 [&_[data-slot=button]]:h-12 [&_[data-slot=button]]:text-base [&_[data-slot=button]]:font-bold [&_[data-slot=card-title]]:text-2xl [&_[data-slot=card-title]]:font-bold sm:[&_[data-slot=card-title]]:text-3xl [&_[data-slot=card]]:shadow-md [&_[data-slot=card]]:[--card-spacing:--spacing(6)] sm:[&_[data-slot=card]]:[--card-spacing:--spacing(7)]">
         {children}
       </div>
       {/* A phone gets the form only: no photo to download on a slow connection. */}
