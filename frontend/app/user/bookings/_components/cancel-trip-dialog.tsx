@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { useCancelBooking } from '@/hooks/queries/bookings/use-cancel-booking';
 import { useToast } from '@/hooks/use-toast';
+import type { ApiError } from '@/lib/api-error';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
 
 const CONFLICT = 409;
@@ -30,12 +31,15 @@ export function CancelTripDialog({ bookingId }: Readonly<{ bookingId: string }>)
         toast.success('Réservation annulée');
         setOpen(false);
       },
-      onError: (error) =>
+      onError: (error) => {
         toast.error(
           getFriendlyErrorMessage(error, 'L’annulation a échoué. Réessayez dans un instant.', {
             [CONFLICT]: 'Cette réservation ne peut plus être annulée.',
           }),
-        ),
+        );
+        // The list is refreshing: the card will show the real state.
+        if ((error as ApiError).status === CONFLICT) setOpen(false);
+      },
     });
 
   return (
