@@ -24,7 +24,8 @@ business rules: both sit behind an interface the application owns.
 | Booking | ✅ | ⏳ |
 | Payment by Mobile Money or card | ✅ | ⏳ |
 | E-ticket (PDF) and departure reminders by e-mail | ✅ | — |
-| My bookings, profile | ✅ | ⏳ |
+| My bookings (list of a traveller's bookings) | ⏳ | ⏳ |
+| Profile and password change | ⏳ | ⏳ |
 | Google sign-in | ⏳ | ⏳ |
 
 ✅ available · ⏳ not built yet
