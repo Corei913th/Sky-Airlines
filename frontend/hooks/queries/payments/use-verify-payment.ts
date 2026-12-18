@@ -11,6 +11,7 @@ export function useVerifyPayment() {
     mutationFn: (bookingId: string) => paymentService.verify(bookingId),
     onSuccess: (booking, bookingId) => {
       queryClient.setQueryData(BOOKINGS.detail(bookingId), booking);
+      void queryClient.invalidateQueries({ queryKey: BOOKINGS.list });
     },
   });
 }
