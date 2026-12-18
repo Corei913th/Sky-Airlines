@@ -49,7 +49,7 @@ export function Header() {
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between xl:h-20">
-            <HeaderBrand />
+            <HeaderBrand onBrand={onBrand} />
 
             <div className="hidden items-center gap-1 whitespace-nowrap xl:flex">
               <NavLinksList
