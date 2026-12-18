@@ -28,11 +28,13 @@ export function NoPasswordNotice({ email }: Readonly<{ email: string }>) {
           <KeyRound aria-hidden="true" className="size-5 text-primary" />
           Mot de passe
         </CardTitle>
-        <CardDescription>Vous n’avez pas défini de mot de passe.</CardDescription>
+        <CardDescription>Aucun mot de passe n’est défini sur ce compte.</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={sendLink} className="space-y-4">
-          <p className="text-sm">Nous vous envoyons un lien par e-mail pour en choisir un.</p>
+          <p className="text-sm">
+            Nous pouvons vous envoyer un lien par e-mail pour en choisir un.
+          </p>
           <PendingButton pending={isPending} pendingLabel="Envoi…" className="h-11 sm:w-auto">
             Recevoir le lien
           </PendingButton>

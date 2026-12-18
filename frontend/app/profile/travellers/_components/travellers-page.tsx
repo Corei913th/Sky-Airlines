@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { CircleAlert, Plus } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
+import { CircleAlert } from 'lucide-react';
 import type { PassengerProfile } from '@sky-airlines/contracts';
 import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import { DeleteTravellerDialog } from './delete-traveller-dialog';
 import { TravellerCard } from './traveller-card';
 import { TravellerDialog } from './traveller-dialog';
 import { TravellersEmpty } from './travellers-empty';
+import { TravellersHeader } from './travellers-header';
 
 // The API refuses a 21st saved traveller.
 const MAX_TRAVELLERS = 20;
@@ -23,7 +24,14 @@ export function TravellersPage() {
   const { data, isLoading, error, refetch } = usePassengers();
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<PassengerProfile | null>(null);
+  const reduceMotion = useReducedMotion();
+  const heading = useRef<HTMLHeadingElement>(null);
   const atLimit = (data?.length ?? 0) >= MAX_TRAVELLERS;
+
+  const onDeleted = () => {
+    setDeleting(null);
+    requestAnimationFrame(() => heading.current?.focus());
+  };
 
   if (error && !data) {
     return (
@@ -40,26 +48,14 @@ export function TravellersPage() {
   }
 
   return (
-    <>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h2 className="text-xl font-semibold">Mes voyageurs</h2>
-          <p className="text-sm text-muted-foreground">
-            Gagnez du temps à la réservation : ces personnes seront proposées à l’étape Voyageurs.
-          </p>
-        </div>
-        <div className="space-y-1 sm:text-right">
-          <Button className="h-11" disabled={atLimit || !data} onClick={() => setEditing('new')}>
-            <Plus />
-            Ajouter un voyageur
-          </Button>
-          {atLimit && (
-            <p className="text-sm text-muted-foreground">
-              Vous avez atteint la limite de {MAX_TRAVELLERS} voyageurs.
-            </p>
-          )}
-        </div>
-      </div>
+    <MotionConfig reducedMotion="user">
+      <TravellersHeader
+        headingRef={heading}
+        showAdd={data?.length !== 0}
+        atLimit={atLimit || !data}
+        limit={MAX_TRAVELLERS}
+        onAdd={() => setEditing('new')}
+      />
 
       {isLoading && (
         <div className="space-y-3" role="status" aria-label="Chargement">
@@ -76,7 +72,7 @@ export function TravellersPage() {
           {data?.map((passenger) => (
             <motion.li
               key={passenger.id}
-              layout
+              layout={!reduceMotion}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.98 }}
@@ -98,7 +94,13 @@ export function TravellersPage() {
           onClose={() => setEditing(null)}
         />
       )}
-      {deleting && <DeleteTravellerDialog passenger={deleting} onClose={() => setDeleting(null)} />}
-    </>
+      {deleting && (
+        <DeleteTravellerDialog
+          passenger={deleting}
+          onClose={() => setDeleting(null)}
+          onDeleted={onDeleted}
+        />
+      )}
+    </MotionConfig>
   );
 }

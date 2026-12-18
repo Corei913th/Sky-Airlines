@@ -16,9 +16,17 @@ import { useDeletePassenger } from '@/hooks/queries/passengers/use-delete-passen
 import { useToast } from '@/hooks/use-toast';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
 
-type DeleteTravellerDialogProps = Readonly<{ passenger: PassengerProfile; onClose: () => void }>;
+type DeleteTravellerDialogProps = Readonly<{
+  passenger: PassengerProfile;
+  onClose: () => void;
+  onDeleted: () => void;
+}>;
 
-export function DeleteTravellerDialog({ passenger, onClose }: DeleteTravellerDialogProps) {
+export function DeleteTravellerDialog({
+  passenger,
+  onClose,
+  onDeleted,
+}: DeleteTravellerDialogProps) {
   const toast = useToast();
   const { mutateAsync, isPending } = useDeletePassenger();
 
@@ -26,7 +34,7 @@ export function DeleteTravellerDialog({ passenger, onClose }: DeleteTravellerDia
     try {
       await mutateAsync(passenger.id);
       toast.success('Voyageur supprimé');
-      onClose();
+      onDeleted();
     } catch (error) {
       toast.error(
         getFriendlyErrorMessage(error, 'Le voyageur n’a pas pu être supprimé. Réessayez.'),

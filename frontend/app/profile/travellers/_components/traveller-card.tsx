@@ -9,7 +9,8 @@ type TravellerCardProps = Readonly<{
   onDelete: () => void;
 }>;
 
-const TITLES: Record<string, string | undefined> = TITLE_LABELS;
+// MS is not offered any more but old profiles may hold it.
+const TITLES: Record<string, string | undefined> = { ...TITLE_LABELS, MS: 'Madame' };
 
 const formatBirthDate = (date: string) =>
   new Date(`${date}T12:00:00`).toLocaleDateString('fr-FR', {
@@ -45,7 +46,12 @@ export function TravellerCard({ passenger, onEdit, onDelete }: TravellerCardProp
         )}
       </div>
       <div className="flex gap-2">
-        <Button variant="outline" className="h-11 flex-1 sm:flex-none" onClick={onEdit}>
+        <Button
+          variant="outline"
+          className="h-11 flex-1 sm:flex-none"
+          aria-label={`Modifier ${fullName}`}
+          onClick={onEdit}
+        >
           Modifier
         </Button>
         <Button

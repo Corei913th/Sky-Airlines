@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { ACCOUNT_ERROR, changePasswordSchema } from '@sky-airlines/contracts';
+
+import { ACCOUNT_ERROR } from '@sky-airlines/contracts';
 import { PendingButton } from '@/components/pending-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -22,38 +22,7 @@ import { getFriendlyErrorMessage, type ApiError } from '@/lib/api-error';
 import { useAuthContext } from '@/providers/auth-provider';
 import { NoPasswordNotice } from './no-password-notice';
 import { PasswordInput } from './password-input';
-
-const passwordFormSchema = changePasswordSchema
-  .and(z.object({ confirmPassword: z.string() }))
-  .refine((value) => value.newPassword === value.confirmPassword, {
-    message: 'Les mots de passe ne correspondent pas.',
-    path: ['confirmPassword'],
-  });
-type PasswordForm = z.infer<typeof passwordFormSchema>;
-
-const EMPTY: PasswordForm = { currentPassword: '', newPassword: '', confirmPassword: '' };
-
-const FIELDS = [
-  {
-    name: 'currentPassword',
-    label: 'Mot de passe actuel',
-    placeholder: 'Votre mot de passe actuel',
-    autoComplete: 'current-password',
-  },
-  {
-    name: 'newPassword',
-    label: 'Nouveau mot de passe',
-    placeholder: 'Au moins 8 caractères',
-    autoComplete: 'new-password',
-    hint: '8 caractères minimum',
-  },
-  {
-    name: 'confirmPassword',
-    label: 'Confirmer le nouveau mot de passe',
-    placeholder: 'Retapez le nouveau mot de passe',
-    autoComplete: 'new-password',
-  },
-] as const;
+import { EMPTY, FIELDS, passwordFormSchema, type PasswordForm } from './password-fields';
 
 export function PasswordCard() {
   const toast = useToast();

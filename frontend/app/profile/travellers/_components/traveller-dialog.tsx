@@ -18,6 +18,10 @@ import { useCreatePassenger } from '@/hooks/queries/passengers/use-create-passen
 import { useUpdatePassenger } from '@/hooks/queries/passengers/use-update-passenger';
 import { useToast } from '@/hooks/use-toast';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
+import { MISSING } from '@/components/traveller/traveller-messages';
+
+// A value the profile already holds cannot be cleared by an edit: the API has no way to unset it.
+const KEPT_FIELDS = ['title', 'dateOfBirth', 'gender'] as const;
 
 type TravellerDialogProps = Readonly<{ passenger: PassengerProfile | null; onClose: () => void }>;
 
@@ -37,6 +41,9 @@ export function TravellerDialog({ passenger, onClose }: TravellerDialogProps) {
   });
 
   const onSubmit = async (dto: CreatePassengerDto) => {
+    const cleared = KEPT_FIELDS.filter((key) => passenger?.[key] && !dto[key]);
+    cleared.forEach((key) => form.setError(key, { message: MISSING[key] }));
+    if (cleared.length > 0) return;
     try {
       if (passenger) await update.mutateAsync({ id: passenger.id, dto });
       else await create.mutateAsync(dto);

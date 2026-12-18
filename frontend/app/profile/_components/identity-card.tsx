@@ -2,9 +2,8 @@
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BadgeCheck, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { updateProfileSchema, type UpdateProfileDto } from '@sky-airlines/contracts';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -21,6 +20,7 @@ import { useUpdateProfile } from '@/hooks/queries/account/use-update-profile';
 import { useToast } from '@/hooks/use-toast';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
 import { useAuthContext } from '@/providers/auth-provider';
+import { IdentityEmail } from './identity-email';
 
 const NAME_FIELDS = [
   { name: 'firstName', label: 'Prénom', placeholder: 'ex. Marie', autoComplete: 'given-name' },
@@ -88,21 +88,7 @@ export function IdentityCard() {
                 />
               ))}
             </div>
-            <div className="grid gap-2">
-              <p className="text-sm font-medium">Adresse e-mail</p>
-              <div className="flex min-h-11 items-center gap-2 rounded-lg bg-muted/50 px-3 text-sm">
-                <span className="truncate">{user?.email}</span>
-                {user?.emailVerified && (
-                  <Badge variant="secondary">
-                    <BadgeCheck aria-hidden="true" />
-                    Vérifiée
-                  </Badge>
-                )}
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Votre adresse e-mail ne peut pas être modifiée.
-              </p>
-            </div>
+            <IdentityEmail user={user} />
             <Button type="submit" className="h-11 sm:w-auto" disabled={!isDirty || isPending}>
               {isPending && <Loader2 aria-hidden="true" className="animate-spin" />}
               {isPending ? 'Enregistrement…' : 'Enregistrer'}
