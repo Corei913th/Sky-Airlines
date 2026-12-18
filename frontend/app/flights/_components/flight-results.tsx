@@ -62,7 +62,7 @@ export function FlightResults({
         <aside className="hidden rounded-xl border bg-card p-4 shadow-sm lg:block">
           <ResultFilters offers={offers} />
         </aside>
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           <MobileFilters offers={offers} />
           <OfferList offers={offers} />
         </div>

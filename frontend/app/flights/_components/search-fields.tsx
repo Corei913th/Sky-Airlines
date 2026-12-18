@@ -49,7 +49,7 @@ export function SearchFields({
           className={FIELD_DIVIDER}
         />
       )}
-      <PassengerSelector value={fields.passengers} onChange={fields.setPassengers} />
+      <PassengerSelector value={fields.passengers} onChange={fields.setPassengers} side="bottom" />
     </div>
   );
 }

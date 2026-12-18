@@ -19,10 +19,10 @@ export function FlightOfferCard({
   const [open, setOpen] = useState(false);
 
   return (
-    <article className="rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md">
+    <article className="overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md">
       <div className="grid gap-4 p-4 md:grid-cols-[1fr_12rem]">
-        <div className="space-y-4">
-          <div className="flex items-center gap-2">
+        <div className="min-w-0 space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
             <p className="text-base font-semibold">{offer.owner.name}</p>
             {highlight && (
               <Badge>

@@ -24,10 +24,12 @@ export interface PassengerSelection {
 export function PassengerSelector({
   value,
   onChange,
+  side = 'top',
   className,
 }: Readonly<{
   value: PassengerSelection;
   onChange: (next: PassengerSelection) => void;
+  side?: 'top' | 'bottom';
   className?: string;
 }>) {
   const [open, setOpen] = useState(false);
@@ -69,7 +71,8 @@ export function PassengerSelector({
         </span>
       </PopoverTrigger>
       <PopoverContent
-        className="max-h-(--available-height) w-96 overflow-y-auto p-5"
+        className="max-h-(--available-height) w-[min(24rem,calc(100vw-2rem))] overflow-y-auto p-5"
+        side={side}
         align="end"
         collisionAvoidance={{ side: 'none' }}
       >

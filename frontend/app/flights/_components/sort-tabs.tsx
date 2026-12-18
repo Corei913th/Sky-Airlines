@@ -19,7 +19,7 @@ export function SortTabs({
   onChange,
 }: Readonly<{ offers: FlightOffer[]; value: Sort; onChange: (sort: Sort) => void }>) {
   return (
-    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+    <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
       {SORTS.map((sort) => {
         const first = sortOffers(offers, sort)[0];
         const Icon = ICONS[sort];
@@ -30,18 +30,21 @@ export function SortTabs({
             aria-pressed={value === sort}
             onClick={() => onChange(sort)}
             className={cn(
-              'min-h-14 min-w-36 flex-1 shrink-0 rounded-xl border bg-card p-3 text-left shadow-sm transition-colors hover:bg-accent active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100',
+              'min-h-14 min-w-0 rounded-xl border bg-card p-2 text-left shadow-sm transition-colors hover:bg-accent active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 sm:p-3',
               value === sort &&
                 'border-primary bg-primary text-primary-foreground hover:bg-primary/90',
             )}
           >
-            <p className="flex items-center gap-1.5 text-sm font-semibold">
-              <Icon aria-hidden className={cn('size-4', value !== sort && 'text-primary')} />
-              {LABELS[sort]}
+            <p className="flex items-center gap-1 text-xs font-semibold sm:gap-1.5 sm:text-sm">
+              <Icon
+                aria-hidden
+                className={cn('size-3.5 shrink-0 sm:size-4', value !== sort && 'text-primary')}
+              />
+              <span className="truncate">{LABELS[sort]}</span>
             </p>
             <p
               className={cn(
-                'text-sm',
+                'truncate text-xs sm:text-sm',
                 value === sort ? 'text-primary-foreground/90' : 'text-muted-foreground',
               )}
             >
