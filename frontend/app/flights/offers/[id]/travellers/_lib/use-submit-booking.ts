@@ -9,14 +9,15 @@ import { useCreatePassenger } from '@/hooks/queries/passengers/use-create-passen
 import { useToast } from '@/hooks/use-toast';
 import { ROUTES } from '@/constants/routes';
 import { ageProblem } from './age-on';
+import { flightDateOf } from './flight-date';
 import { toBookingDto, travellersToSave, type BookingFormValues } from './booking-form';
 import { outcomeOf, type Outcome } from './booking-outcome';
 import { sortSlots } from './slot-label';
 
 // The API refuses a 21st saved traveller.
 const MAX_SAVED_TRAVELLERS = 20;
-// A booking created this long before we sent the request is one the traveller already held.
-const CLOCK_SKEW_MS = 5000;
+// Client and server clocks differ: only a booking this much older than now was held before.
+const ALREADY_HELD_AFTER_MS = 60_000;
 
 export function useSubmitBooking(
   offer: FlightOfferDetail,
@@ -31,7 +32,7 @@ export function useSubmitBooking(
   const [total, setTotal] = useState(offer.total);
   const [outcome, setOutcome] = useState<Outcome>();
   const slots = sortSlots(offer.passengers);
-  const flightDate = offer.slices.at(-1)?.departingAt.slice(0, 10) ?? '';
+  const flightDate = flightDateOf(offer);
 
   function agesFit(values: BookingFormValues) {
     const wrong = slots.flatMap((slot, i) => {
@@ -42,7 +43,10 @@ export function useSubmitBooking(
     wrong.forEach(({ i, message }, n) =>
       form.setError(`passengers.${i}.dateOfBirth`, { message }, { shouldFocus: n === 0 }),
     );
-    if (wrong.length) toast.error('Certains champs sont à corriger');
+    if (wrong.length) {
+      toast.error('Certains champs sont à corriger');
+      scrollToFocus();
+    }
     return wrong.length === 0;
   }
 
@@ -50,10 +54,9 @@ export function useSubmitBooking(
     if (busy.current) return;
     busy.current = true;
     setOutcome(undefined);
-    const startedAt = Date.now();
     try {
       const booking = await createBooking.mutateAsync(toBookingDto(values, offer.id, expected));
-      if (Date.parse(booking.createdAt) < startedAt - CLOCK_SKEW_MS) {
+      if (Date.now() - Date.parse(booking.createdAt) > ALREADY_HELD_AFTER_MS) {
         toast.info('Vous aviez déjà commencé cette réservation : la voici.');
       }
       const room = Math.max(0, MAX_SAVED_TRAVELLERS - savedCount);
@@ -73,9 +76,7 @@ export function useSubmitBooking(
     (values) => (agesFit(values) ? send(values, total) : undefined),
     () => {
       toast.error('Certains champs sont à corriger');
-      requestAnimationFrame(() =>
-        document.activeElement?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
-      );
+      scrollToFocus();
     },
   );
 
@@ -92,3 +93,8 @@ export function useSubmitBooking(
     pending: createBooking.isPending || createBooking.isSuccess,
   };
 }
+
+const scrollToFocus = () =>
+  requestAnimationFrame(() =>
+    document.activeElement?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+  );

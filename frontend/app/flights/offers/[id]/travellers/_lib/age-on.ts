@@ -25,3 +25,8 @@ export function ageProblem(slot: OfferPassengerSlot, dateOfBirth: string, flight
   });
   return `Cette personne doit avoir ${ageText(slot.age ?? 0)} le jour du vol (le ${day}) : vérifiez la date de naissance.`;
 }
+
+export function ageHint(slot: OfferPassengerSlot) {
+  if (slot.type === 'adult') return '18 ans ou plus le jour du vol';
+  return `Âge attendu le jour du vol : ${ageText(slot.age ?? 0).replace('exactement ', '')}`;
+}

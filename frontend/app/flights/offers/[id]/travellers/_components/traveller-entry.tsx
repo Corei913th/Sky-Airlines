@@ -39,22 +39,24 @@ export function TravellerEntry({ id }: Readonly<{ id: string }>) {
   }, [isLoadingProfile, isConnected, id, router]);
 
   let content = <TravellersSkeleton />;
-  if (isConnected && error && !isFetching) {
+  if (isConnected && error && !offer && !isFetching) {
     content = (
-      <EmptyState
-        icon={TimerOff}
-        title="Cette offre n’est plus disponible"
-        description="Les tarifs changent vite : relancez la recherche pour voir les prix actuels."
-      >
-        <div className="flex flex-wrap justify-center gap-2">
-          <Button className="h-11" nativeButton={false} render={<Link href={ROUTES.flights} />}>
-            Retour aux résultats
-          </Button>
-          <Button variant="outline" className="h-11" onClick={() => void refetch()}>
-            Réessayer
-          </Button>
-        </div>
-      </EmptyState>
+      <div role="status">
+        <EmptyState
+          icon={TimerOff}
+          title="Cette offre n’est plus disponible"
+          description="Les tarifs changent vite : relancez la recherche pour voir les prix actuels."
+        >
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button className="h-11" nativeButton={false} render={<Link href={ROUTES.flights} />}>
+              Retour aux résultats
+            </Button>
+            <Button variant="outline" className="h-11" onClick={() => void refetch()}>
+              Réessayer
+            </Button>
+          </div>
+        </EmptyState>
+      </div>
     );
   } else if (isConnected && offer?.identityDocumentsRequired) {
     content = <DocumentsRequired searchHref={searchUrl(offer)} />;

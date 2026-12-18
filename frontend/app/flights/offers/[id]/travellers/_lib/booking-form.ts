@@ -3,7 +3,6 @@ import type {
   CreatePassengerDto,
   Gender,
   Money,
-  PassengerProfile,
   PassengerTitle,
 } from '@sky-airlines/contracts';
 import { countryOf } from './countries';
@@ -11,8 +10,10 @@ import { countryOf } from './countries';
 export interface TravellerValues {
   /** Saved profile this card was filled from. */
   profileId?: string;
-  /** True while the profile's values are shown read-only, so the profile itself is sent. */
+  /** True while the profile's values are shown read-only. */
   locked: boolean;
+  /** The profile holds every field a booking needs, so it can be sent as is. */
+  complete: boolean;
   title?: PassengerTitle;
   firstName: string;
   lastName: string;
@@ -35,7 +36,12 @@ const PHONE_SEPARATORS = /[\s.-]/g;
 const TRUNK_ZERO = /^0/;
 
 export const emptyTraveller = (): TravellerValues => ({
+  profileId: undefined,
   locked: false,
+  complete: false,
+  title: undefined,
+  dateOfBirth: undefined,
+  gender: undefined,
   firstName: '',
   lastName: '',
   save: false,
@@ -43,28 +49,6 @@ export const emptyTraveller = (): TravellerValues => ({
 
 export const toE164 = (countryIso: string, national: string) =>
   `+${countryOf(countryIso).dial}${national.replace(PHONE_SEPARATORS, '').replace(TRUNK_ZERO, '')}`;
-
-export function fromProfile(profile: PassengerProfile): TravellerValues {
-  const { id, title, firstName, lastName, dateOfBirth, gender } = profile;
-  const complete = Boolean(title && dateOfBirth && gender);
-  return {
-    profileId: id,
-    locked: complete,
-    title: title ?? undefined,
-    firstName,
-    lastName,
-    dateOfBirth: dateOfBirth ?? undefined,
-    gender: gender ?? undefined,
-    save: false,
-  };
-}
-
-export const missingFields = ({ title, dateOfBirth, gender }: PassengerProfile) =>
-  [
-    title ? null : 'civilité',
-    dateOfBirth ? null : 'date de naissance',
-    gender ? null : 'sexe',
-  ].filter((name) => name !== null);
 
 export function toBookingDto(
   values: BookingFormValues,
@@ -76,7 +60,7 @@ export function toBookingDto(
     expectedTotal,
     contact: { email: values.email.trim(), phone: toE164(values.countryIso, values.phone) },
     passengers: values.passengers.map((p) =>
-      p.profileId && p.locked
+      p.profileId && p.locked && p.complete
         ? { profileId: p.profileId }
         : {
             title: p.title,
