@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 type TravellersHeaderProps = Readonly<{
-  headingRef: Ref<HTMLParagraphElement>;
+  headingRef: Ref<HTMLHeadingElement>;
   count: number;
   atLimit: boolean;
   limit: number;
@@ -20,12 +20,9 @@ export function TravellersHeader({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
+        <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
           {count} {count === 1 ? 'voyageur enregistré' : 'voyageurs enregistrés'}
-        </p>
-        <p className="text-sm text-foreground">
-          Ces personnes seront proposées à l’étape Voyageurs de la réservation.
-        </p>
+        </h2>
       </div>
       <div className="space-y-2 sm:text-right">
         <Button

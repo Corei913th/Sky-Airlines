@@ -24,12 +24,13 @@ export function TravellersPage() {
   const { data, isLoading, error, refetch } = usePassengers();
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<PassengerProfile | null>(null);
-  const heading = useRef<HTMLParagraphElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const empty = useRef<HTMLDivElement>(null);
   const atLimit = (data?.length ?? 0) >= MAX_TRAVELLERS;
 
   const onDeleted = () => {
     setDeleting(null);
-    requestAnimationFrame(() => heading.current?.focus());
+    requestAnimationFrame(() => (heading.current ?? empty.current)?.focus());
   };
 
   if (error && !data) {
@@ -66,7 +67,11 @@ export function TravellersPage() {
         </div>
       )}
 
-      {data?.length === 0 && <TravellersEmpty onAdd={() => setEditing('new')} />}
+      {data?.length === 0 && (
+        <div ref={empty} tabIndex={-1} className="outline-none">
+          <TravellersEmpty onAdd={() => setEditing('new')} />
+        </div>
+      )}
 
       {data && <TravellersList passengers={data} onEdit={setEditing} onDelete={setDeleting} />}
 
