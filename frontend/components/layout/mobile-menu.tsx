@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { ACCOUNT_LINKS } from '@/components/account-links';
+import { activeAccountHref } from '@/components/layout/active-account-href';
 import { isActiveLink } from '@/components/nav-link-list';
 import { MobileMenuTop } from '@/components/layout/mobile-menu-top';
 import { MobileMenuFooter } from '@/components/layout/mobile-menu-footer';
@@ -66,7 +67,7 @@ export function MobileMenu({ open, onClose, onNavigate, onLogout }: Readonly<Mob
                   key={href}
                   label={label}
                   icon={icon}
-                  active={pathname.startsWith(href)}
+                  active={href === activeAccountHref(pathname)}
                   onClick={() => goTo(href)}
                 />
               ))}

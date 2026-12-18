@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ACCOUNT_LINKS } from '@/components/account-links';
+import { MENU_ACCOUNT_LINKS } from '@/components/layout/header-account-links';
 
 type HeaderAccountMenuProps = { email: string; initial: string; onLogout: () => void };
 
@@ -32,7 +32,7 @@ export function HeaderAccountMenu({ email, initial, onLogout }: Readonly<HeaderA
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuLabel>Mon compte</DropdownMenuLabel>
         <DropdownMenuGroup>
-          {ACCOUNT_LINKS.map(({ label, href, icon: Icon }) => (
+          {MENU_ACCOUNT_LINKS.map(({ label, href, icon: Icon }) => (
             <DropdownMenuItem key={href} render={<Link href={href} />} className="min-h-10">
               <Icon aria-hidden="true" />
               <span>{label}</span>

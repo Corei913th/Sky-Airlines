@@ -38,7 +38,7 @@ export function TripStatusBadge({
   const detail = detailOf(booking, status);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <Badge
         variant={variant}
         className={cn('h-7 gap-1.5 px-3 text-sm font-semibold [&>svg]:size-4!', tone)}
@@ -46,7 +46,11 @@ export function TripStatusBadge({
         <Icon aria-hidden />
         {label}
       </Badge>
-      {detail && <span className="text-sm font-medium text-foreground">{detail}</span>}
+      {detail && (
+        <span className="inline-flex h-7 items-center text-sm font-medium text-foreground">
+          {detail}
+        </span>
+      )}
     </div>
   );
 }

@@ -9,7 +9,7 @@ import { useDownloadTicket } from '@/hooks/queries/bookings/use-download-ticket'
 import { CancelTripDialog } from './cancel-trip-dialog';
 
 const MAIN = 'h-12 w-full text-base font-bold';
-const SECOND = 'h-11 w-full px-4';
+const SECOND = 'h-12 w-full px-4 text-base';
 
 export function TripActions({
   booking,
@@ -19,7 +19,7 @@ export function TripActions({
   const hasMain = status === 'PENDING' || status === 'CONFIRMED';
 
   return (
-    <div className="flex flex-col gap-2 sm:w-48">
+    <div className="flex flex-col justify-end gap-2 md:w-48 md:self-stretch">
       {status === 'PENDING' && (
         <Button
           className={MAIN}

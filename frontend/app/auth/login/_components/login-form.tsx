@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight, Lock, Mail } from 'lucide-react';
@@ -15,10 +14,8 @@ import { useToast } from '@/hooks/use-toast';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
 import { APP_NAME } from '@/constants/app';
 import { ROUTES } from '@/constants/routes';
-import { returnPath } from '../_lib/return-path';
 
 export function LoginForm() {
-  const router = useRouter();
   const toast = useToast();
   const { mutateAsync, isPending } = useLogin();
 
@@ -31,7 +28,6 @@ export function LoginForm() {
     try {
       await mutateAsync(values);
       toast.success('Vous êtes connecté.');
-      router.push(returnPath() ?? ROUTES.home);
     } catch (error) {
       toast.error(
         getFriendlyErrorMessage(error, 'La connexion n’a pas abouti. Réessayez dans un instant.', {

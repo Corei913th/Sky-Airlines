@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { PageHeader } from '@/components/page-header';
 import { ROUTES } from '@/constants/routes';
 import { useAuthContext } from '@/providers/auth-provider';
 import { TripsSkeleton } from './trips-skeleton';
@@ -18,8 +19,11 @@ export function TripsPage() {
   }, [isLoadingProfile, isConnected, router]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6 sm:py-8">
-      <h1 className="text-2xl font-bold">Mes voyages</h1>
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <PageHeader
+        title="Mes voyages"
+        description="Retrouvez vos réservations, payez-les avant l’expiration du tarif et téléchargez vos billets."
+      />
       {isConnected ? <TripsTabs /> : <TripsSkeleton />}
     </div>
   );
