@@ -7,8 +7,8 @@ import { cn } from '@/lib/utils';
 export type Operator = 'MTN' | 'ORANGE';
 
 const OPERATORS = [
-  { value: 'MTN', label: 'MTN MoMo', logo: '/logos/mtn-momo.webp' },
-  { value: 'ORANGE', label: 'Orange Money', logo: '/logos/orange-money.webp' },
+  { value: 'MTN', label: 'MTN MoMo', logo: '/logos/mtn-momo.webp', tile: 'bg-yellow-400' },
+  { value: 'ORANGE', label: 'Orange Money', logo: '/logos/orange-money.webp', tile: 'bg-black' },
 ] as const;
 
 type MobileMoneyFormProps = {
@@ -29,7 +29,7 @@ export function MobileMoneyForm(props: Readonly<MobileMoneyFormProps>) {
       <fieldset className="space-y-2">
         <legend className="mb-2 text-base font-semibold">Votre opérateur</legend>
         <div className="grid grid-cols-2 gap-3">
-          {OPERATORS.map(({ value, label, logo }, index) => (
+          {OPERATORS.map(({ value, label, logo, tile }, index) => (
             <label
               key={value}
               className={cn(
@@ -46,13 +46,15 @@ export function MobileMoneyForm(props: Readonly<MobileMoneyFormProps>) {
                 checked={operator === value}
                 onChange={() => props.onOperator(value)}
               />
-              <Image
-                src={logo}
-                alt=""
-                width={32}
-                height={32}
-                className="size-8 rounded object-contain"
-              />
+              <span className={cn('size-10 shrink-0 overflow-hidden rounded-lg', tile)}>
+                <Image
+                  src={logo}
+                  alt=""
+                  width={40}
+                  height={40}
+                  className="size-full object-contain"
+                />
+              </span>
               {label}
             </label>
           ))}
@@ -76,8 +78,10 @@ export function MobileMoneyForm(props: Readonly<MobileMoneyFormProps>) {
             ref={props.phoneRef}
             type="tel"
             inputMode="numeric"
+            maxLength={9}
+            pattern="[0-9]*"
             autoComplete="tel-national"
-            placeholder="ex. 6 70 00 00 00"
+            placeholder="6XXXXXXXX"
             value={phone}
             aria-invalid={phoneError !== null}
             aria-describedby="momo-phone-help"

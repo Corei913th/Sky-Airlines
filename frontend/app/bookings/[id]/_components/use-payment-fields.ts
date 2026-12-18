@@ -8,6 +8,8 @@ import type { PaymentMethod } from './payment-method-picker';
 // A Cameroonian mobile number once the +237 prefix is set aside.
 const LOCAL_PHONE = /^6[5-9]\d{7}$/;
 const NON_DIGITS = /\D/g;
+// Nine digits is the whole national number: nothing more can be typed.
+const LOCAL_PHONE_LENGTH = 9;
 const PHONE_RULE = 'Saisissez 9 chiffres, commençant par 65 à 69.';
 const PHONE_REFUSED = 'Ce numéro n’a pas pu être débité. Vérifiez-le ou essayez l’autre opérateur.';
 
@@ -46,7 +48,7 @@ export function usePaymentFields() {
     },
     phone,
     typePhone: (next: string) => {
-      setPhone(next);
+      setPhone(next.replace(NON_DIGITS, '').slice(0, LOCAL_PHONE_LENGTH));
       setPhoneError(null);
     },
     digits,

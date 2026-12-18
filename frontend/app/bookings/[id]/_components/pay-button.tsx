@@ -11,7 +11,7 @@ export function PayButton({ total, pending, redirecting }: Readonly<PayButtonPro
     <StickyActionBar>
       <PendingButton
         pending={pending}
-        pendingLabel={redirecting ? 'Redirection vers NotchPay…' : 'Paiement en cours…'}
+        pendingLabel={redirecting ? 'Redirection vers la page de paiement…' : 'Paiement en cours…'}
         className="h-12 text-base font-bold"
       >
         Payer {formatMoney(total)}

@@ -74,7 +74,7 @@ const STATUS_MESSAGES: Partial<Record<number, string>> = {
   401: 'Votre session a expiré. Reconnectez-vous pour continuer.',
   403: 'Cette action n’est pas disponible avec votre compte.',
   410: 'Cette offre n’est plus disponible. Relancez une recherche.',
-  422: 'Cette demande n’a pas pu aboutir. Vérifiez les informations saisies, puis réessayez.',
+  422: 'Une information saisie n’est pas acceptée. Relisez chaque champ du formulaire, puis réessayez.',
   429: 'Beaucoup de demandes en peu de temps. Patientez une minute, puis réessayez.',
   500: UNAVAILABLE,
   502: UNAVAILABLE,
