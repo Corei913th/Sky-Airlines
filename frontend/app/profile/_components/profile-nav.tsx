@@ -16,7 +16,7 @@ export function ProfileNav() {
   return (
     <nav
       aria-label="Mon compte"
-      className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 md:grid-cols-1 md:bg-transparent md:p-0"
+      className="grid grid-cols-2 gap-1 rounded-xl border bg-muted p-1 md:grid-cols-1 md:border-0 md:bg-transparent md:p-0"
     >
       {ENTRIES.map(({ href, label }) => {
         const active = pathname === href;
@@ -26,10 +26,10 @@ export function ProfileNav() {
             href={href}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'flex min-h-11 items-center justify-center rounded-lg px-3 text-center text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:justify-start md:text-left',
+              'flex min-h-11 items-center justify-center rounded-lg px-3 text-center text-sm font-medium transition-all outline-none active:scale-[0.98] focus-visible:ring-3 focus-visible:ring-ring/50 md:justify-start md:text-left',
               active
-                ? 'bg-background text-primary shadow-sm md:bg-primary/10 md:shadow-none'
-                : 'text-muted-foreground hover:bg-background/60 hover:text-foreground md:hover:bg-muted',
+                ? 'bg-background font-semibold text-primary shadow-sm md:bg-primary/10 md:shadow-none'
+                : 'text-foreground hover:bg-background/60 md:hover:bg-muted',
             )}
           >
             {label}

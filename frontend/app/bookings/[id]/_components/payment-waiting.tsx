@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Loader2, Smartphone } from 'lucide-react';
+import { Loader2, RefreshCw, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatClock } from '../_lib/format-clock';
 import { formatPhone } from '../_lib/format-phone';
@@ -33,6 +33,7 @@ export function PaymentWaiting({
 }: Readonly<PaymentWaitingProps>) {
   const reduceMotion = useReducedMotion();
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const Heading = phone ? 'h2' : 'h1';
   const timeout = phone ? PHONE_TIMEOUT_SECONDS : RETURN_TIMEOUT_SECONDS;
   const { seconds, timedOut, verifyNow, isPending } = usePaymentPolling(bookingId, timeout);
 
@@ -51,7 +52,10 @@ export function PaymentWaiting({
   }
 
   return (
-    <section role="status" className="space-y-4 rounded-xl border bg-card p-6 text-center">
+    <section
+      role="status"
+      className="space-y-4 rounded-2xl border bg-card p-6 text-center shadow-sm"
+    >
       <motion.div
         className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary"
         animate={reduceMotion ? undefined : { scale: [1, 1.08, 1] }}
@@ -63,27 +67,27 @@ export function PaymentWaiting({
           <Loader2 aria-hidden className="size-7 animate-spin motion-reduce:animate-none" />
         )}
       </motion.div>
-      <h2 ref={titleRef} tabIndex={-1} className="text-xl font-bold outline-none">
+      <Heading ref={titleRef} tabIndex={-1} className="text-2xl font-bold outline-none">
         {title}
-      </h2>
+      </Heading>
       {phone && (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-foreground">
           Une demande a été envoyée au +237 {formatPhone(phone)}. Validez-la pour finir. Cette page
           se met à jour toute seule.
         </p>
       )}
-      {notice && <p className="text-sm text-muted-foreground">{notice}</p>}
+      {notice && <p className="text-base text-foreground">{notice}</p>}
       <p aria-hidden className="text-sm tabular-nums text-muted-foreground">
         En attente depuis {formatClock(seconds)}
       </p>
       {phone && (
         <Button
-          variant="outline"
-          className="min-h-11 w-full"
+          className="h-12 w-full text-base font-bold"
           onClick={verifyNow}
           disabled={isPending}
         >
           J’ai validé : vérifier maintenant
+          <RefreshCw aria-hidden className="size-5" />
         </Button>
       )}
     </section>

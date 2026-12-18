@@ -1,3 +1,4 @@
+import { Pencil, Trash2 } from 'lucide-react';
 import type { PassengerProfile } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -30,15 +31,20 @@ export function TravellerCard({ passenger, onEdit, onDelete }: TravellerCardProp
   const fullName = `${firstName} ${lastName}`;
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10 transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-sm transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="truncate font-semibold">{fullName}</p>
-          {incomplete && <Badge variant="outline">À compléter</Badge>}
+          <p className="truncate text-lg font-semibold">{fullName}</p>
+          {incomplete && (
+            <Badge
+              variant="outline"
+              className="h-6 border-amber-300 bg-amber-100 text-sm font-semibold text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200"
+            >
+              À compléter
+            </Badge>
+          )}
         </div>
-        {details.length > 0 && (
-          <p className="text-sm text-muted-foreground">{details.join(' · ')}</p>
-        )}
+        {details.length > 0 && <p className="text-base text-foreground">{details.join(' · ')}</p>}
         {incomplete && (
           <p className="text-sm text-muted-foreground">
             Ces informations sont demandées à la réservation.
@@ -48,18 +54,20 @@ export function TravellerCard({ passenger, onEdit, onDelete }: TravellerCardProp
       <div className="flex gap-2">
         <Button
           variant="outline"
-          className="h-11 flex-1 sm:flex-none"
+          className="h-11 flex-1 active:scale-[0.98] sm:flex-none"
           aria-label={`Modifier ${fullName}`}
           onClick={onEdit}
         >
+          <Pencil aria-hidden />
           Modifier
         </Button>
         <Button
           variant="destructive"
-          className="h-11 flex-1 sm:flex-none"
+          className="h-11 flex-1 active:scale-[0.98] sm:flex-none"
           aria-label={`Supprimer ${fullName}`}
           onClick={onDelete}
         >
+          <Trash2 aria-hidden />
           Supprimer
         </Button>
       </div>

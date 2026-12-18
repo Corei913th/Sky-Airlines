@@ -55,9 +55,9 @@ export function PasswordCard() {
   if (hasNoPassword && user) return <NoPasswordNotice email={user.email} />;
 
   return (
-    <Card>
+    <Card className="border shadow-sm">
       <CardHeader>
-        <CardTitle>Mot de passe</CardTitle>
+        <CardTitle className="text-lg font-semibold">Mot de passe</CardTitle>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -86,7 +86,7 @@ export function PasswordCard() {
             <PendingButton
               pending={isPending}
               pendingLabel="Modification…"
-              className="h-11 sm:w-auto"
+              className="h-12 text-base font-bold sm:h-11 sm:w-auto"
             >
               Changer le mot de passe
             </PendingButton>

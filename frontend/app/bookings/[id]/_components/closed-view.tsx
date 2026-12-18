@@ -1,11 +1,13 @@
 import Link from 'next/link';
-import { Ban, SearchX, TimerOff } from 'lucide-react';
+import { ArrowRight, Ban, Search, SearchX, TimerOff } from 'lucide-react';
 import type { Booking } from '@sky-airlines/contracts';
-import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import type { ApiError } from '@/lib/api-error';
 import { expiredSearchUrl } from '../_lib/expired-search-url';
+import { OutcomeBlock } from './outcome-block';
+
+const MAIN = 'h-12 text-base font-bold';
 
 type ClosedViewProps = {
   kind: 'NOT_FOUND' | 'EXPIRED' | 'RATE_EXPIRED' | 'CANCELLED';
@@ -29,7 +31,8 @@ export function ClosedView({ kind, booking, error, onRetry }: Readonly<ClosedVie
   if (kind === 'NOT_FOUND') {
     const missing = (error as ApiError | undefined)?.status === NOT_FOUND;
     return (
-      <EmptyState
+      <OutcomeBlock
+        tone="red"
         icon={SearchX}
         title={
           missing
@@ -43,50 +46,54 @@ export function ClosedView({ kind, booking, error, onRetry }: Readonly<ClosedVie
         }
       >
         {!missing && (
-          <Button className="min-h-11" onClick={onRetry}>
+          <Button className={MAIN} onClick={onRetry}>
             Réessayer
           </Button>
         )}
         <Button
-          className="min-h-11"
+          className={MAIN}
           variant={missing ? 'default' : 'outline'}
           nativeButton={false}
           render={<Link href={ROUTES.bookings} />}
         >
           Voir mes voyages
+          <ArrowRight aria-hidden className="size-5" />
         </Button>
-      </EmptyState>
+      </OutcomeBlock>
     );
   }
 
   if (kind === 'CANCELLED') {
     return (
-      <EmptyState
+      <OutcomeBlock
         icon={Ban}
         title={cancelledOn(booking)}
         description="Aucun paiement ne sera demandé."
       >
-        <Button className="min-h-11" nativeButton={false} render={<Link href={ROUTES.flights} />}>
+        <Button className={MAIN} nativeButton={false} render={<Link href={ROUTES.flights} />}>
           Rechercher un vol
+          <Search aria-hidden className="size-5" />
         </Button>
-      </EmptyState>
+      </OutcomeBlock>
     );
   }
 
   const rate = kind === 'RATE_EXPIRED';
   return (
-    <EmptyState
+    <OutcomeBlock
+      tone="amber"
       icon={TimerOff}
       title={rate ? 'Ce tarif a expiré' : 'Cette réservation a expiré'}
       description="Les tarifs changent vite. Relancez la recherche."
     >
       <Button
-        className="min-h-11"
+        className={MAIN}
         nativeButton={false}
         render={<Link href={booking ? expiredSearchUrl(booking) : ROUTES.flights} />}
       >
         Rechercher à nouveau
+        <Search aria-hidden className="size-5" />
       </Button>
-    </EmptyState>
+    </OutcomeBlock>
   );
 }

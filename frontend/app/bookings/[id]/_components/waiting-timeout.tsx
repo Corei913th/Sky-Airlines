@@ -1,8 +1,11 @@
 import Link from 'next/link';
-import { Clock } from 'lucide-react';
-import { EmptyState } from '@/components/empty-state';
+import { ArrowRight, Clock, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
+import { OutcomeBlock } from './outcome-block';
+
+const MAIN = 'h-12 text-base font-bold';
+const SECOND = 'h-12 text-base';
 
 type WaitingTimeoutProps = {
   bookingId: string;
@@ -21,51 +24,56 @@ export function WaitingTimeout({
 }: Readonly<WaitingTimeoutProps>) {
   if (!onRetry) {
     return (
-      <EmptyState
+      <OutcomeBlock
         icon={Clock}
+        tone="amber"
         title="Votre paiement est en cours de traitement"
         description="Retrouvez cette réservation à tout moment dans Mes voyages."
       >
-        <div className="flex flex-wrap justify-center gap-2">
-          <Button
-            className="min-h-11"
-            nativeButton={false}
-            render={<Link href={ROUTES.booking(bookingId)} />}
-          >
-            Voir ma réservation
-          </Button>
-          <Button
-            variant="outline"
-            className="min-h-11"
-            nativeButton={false}
-            render={<Link href={ROUTES.bookings} />}
-          >
-            Mes voyages
-          </Button>
-        </div>
-      </EmptyState>
+        <Button
+          className={MAIN}
+          nativeButton={false}
+          render={<Link href={ROUTES.booking(bookingId)} />}
+        >
+          Voir ma réservation
+          <ArrowRight aria-hidden className="size-5" />
+        </Button>
+        <Button
+          variant="outline"
+          className={SECOND}
+          nativeButton={false}
+          render={<Link href={ROUTES.bookings} />}
+        >
+          Mes voyages
+        </Button>
+      </OutcomeBlock>
     );
   }
 
   return (
-    <section role="status" className="space-y-4 rounded-xl border bg-card p-6 text-center">
-      <h2 className="text-xl font-bold">Nous n’avons pas reçu de confirmation.</h2>
-      <div className="flex flex-col gap-2">
-        <Button className="min-h-11" onClick={onRetry} disabled={retrying}>
+    <div role="status">
+      <OutcomeBlock
+        heading="h2"
+        icon={Clock}
+        tone="amber"
+        title="Nous n’avons pas reçu de confirmation."
+      >
+        <Button className={MAIN} onClick={onRetry} disabled={retrying}>
           Réessayer le paiement
+          <RefreshCw aria-hidden className="size-5" />
         </Button>
-        <Button variant="outline" className="min-h-11" onClick={onVerify} disabled={verifying}>
+        <Button variant="outline" className={SECOND} onClick={onVerify} disabled={verifying}>
           Vérifier maintenant
         </Button>
         <Button
-          variant="link"
-          className="min-h-11"
+          variant="ghost"
+          className={SECOND}
           nativeButton={false}
           render={<Link href={ROUTES.booking(bookingId)} />}
         >
           Voir ma réservation
         </Button>
-      </div>
-    </section>
+      </OutcomeBlock>
+    </div>
   );
 }

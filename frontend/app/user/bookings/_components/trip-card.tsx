@@ -16,7 +16,7 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
   const count = booking.travellers.length;
 
   return (
-    <article className="flex flex-col gap-4 rounded-xl border bg-card p-4 transition-shadow duration-200 hover:shadow-md sm:flex-row sm:items-center">
+    <article className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm transition-shadow duration-200 hover:shadow-md sm:flex-row sm:items-center">
       <div
         aria-hidden
         className="h-32 w-full shrink-0 rounded-lg bg-muted bg-cover bg-center sm:size-28"
@@ -38,14 +38,14 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
             {destination}
           </Link>
         </h2>
-        <p className="text-sm text-muted-foreground">{days}</p>
+        <p className="text-base font-medium">{days}</p>
         <p className="flex items-center gap-2 text-sm">
           <AirlineLogo airline={airline} className="size-6" />
           {airline.name}
         </p>
-        <p className="text-sm text-muted-foreground">
-          {count} {plural.select(count) === 'one' ? 'voyageur' : 'voyageurs'} ·{' '}
-          <span className="font-semibold text-foreground">{formatMoney(booking.total)}</span>
+        <p className="text-2xl font-bold">{formatMoney(booking.total)}</p>
+        <p className="text-sm">
+          {count} {plural.select(count) === 'one' ? 'voyageur' : 'voyageurs'}
         </p>
       </div>
       <TripActions booking={booking} status={status} />

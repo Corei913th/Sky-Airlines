@@ -17,22 +17,22 @@ export function TravellersLinkCard() {
   const { data, isLoading } = usePassengers();
 
   return (
-    <Card>
+    <Card className="border shadow-sm">
       <CardHeader>
-        <CardTitle>Mes voyageurs</CardTitle>
+        <CardTitle className="text-lg font-semibold">Mes voyageurs</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {isLoading ? (
           <Skeleton className="h-5 w-48" />
         ) : (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <p className="flex items-center gap-2 text-base text-foreground">
             <Users aria-hidden="true" className="size-4" />
             {data ? countLabel(data.length) : 'Vos voyageurs enregistrés'}
           </p>
         )}
         <Button
           variant="outline"
-          className="h-11"
+          className="h-11 w-full sm:w-auto"
           nativeButton={false}
           render={<Link href={ROUTES.profileTravellers} />}
         >

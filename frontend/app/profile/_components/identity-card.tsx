@@ -4,28 +4,16 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import { updateProfileSchema, type UpdateProfileDto } from '@sky-airlines/contracts';
+import { StickyActionBar } from '@/components/sticky-action-bar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { Form } from '@/components/ui/form';
 import { useUpdateProfile } from '@/hooks/queries/account/use-update-profile';
 import { useToast } from '@/hooks/use-toast';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
 import { useAuthContext } from '@/providers/auth-provider';
 import { IdentityEmail } from './identity-email';
-
-const NAME_FIELDS = [
-  { name: 'firstName', label: 'Prénom', placeholder: 'ex. Marie', autoComplete: 'given-name' },
-  { name: 'lastName', label: 'Nom', placeholder: 'ex. Ndongo', autoComplete: 'family-name' },
-] as const;
+import { IdentityNameFields } from './identity-name-fields';
 
 export function IdentityCard() {
   const toast = useToast();
@@ -56,43 +44,25 @@ export function IdentityCard() {
   };
 
   return (
-    <Card>
+    <Card className="border shadow-sm">
       <CardHeader>
-        <CardTitle>Informations</CardTitle>
+        <CardTitle className="text-lg font-semibold">Informations</CardTitle>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              {NAME_FIELDS.map(({ name, label, placeholder, autoComplete }) => (
-                <FormField
-                  key={name}
-                  control={form.control}
-                  name={name}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{label}</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          value={field.value ?? ''}
-                          placeholder={placeholder}
-                          autoComplete={autoComplete}
-                          className="h-11"
-                        />
-                      </FormControl>
-                      <FormDescription>1 à 50 caractères</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              ))}
-            </div>
+            <IdentityNameFields control={form.control} />
             <IdentityEmail user={user} />
-            <Button type="submit" className="h-11 sm:w-auto" disabled={!isDirty || isPending}>
-              {isPending && <Loader2 aria-hidden="true" className="animate-spin" />}
-              {isPending ? 'Enregistrement…' : 'Enregistrer'}
-            </Button>
+            <StickyActionBar active={isDirty}>
+              <Button
+                type="submit"
+                className="h-12 w-full text-base font-bold sm:h-11 sm:w-auto"
+                disabled={!isDirty || isPending}
+              >
+                {isPending && <Loader2 aria-hidden="true" className="animate-spin" />}
+                {isPending ? 'Enregistrement…' : 'Enregistrer'}
+              </Button>
+            </StickyActionBar>
           </form>
         </Form>
       </CardContent>

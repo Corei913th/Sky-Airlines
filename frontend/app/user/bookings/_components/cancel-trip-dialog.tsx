@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { SHEET_CONTENT, SHEET_FOOTER } from '@/components/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -44,23 +45,25 @@ export function CancelTripDialog({ bookingId }: Readonly<{ bookingId: string }>)
 
   return (
     <Dialog open={open} onOpenChange={(next) => !cancel.isPending && setOpen(next)}>
-      <DialogTrigger render={<Button variant="ghost" className="h-11 px-4" />}>
+      <DialogTrigger render={<Button variant="ghost" className="h-11 w-full px-4" />}>
         Annuler
       </DialogTrigger>
-      <DialogContent showCloseButton={false}>
+      <DialogContent showCloseButton={false} className={SHEET_CONTENT}>
         <DialogHeader>
           <DialogTitle>Annuler cette réservation ?</DialogTitle>
           <DialogDescription>Cette action est définitive.</DialogDescription>
         </DialogHeader>
-        <DialogFooter>
+        <DialogFooter className={SHEET_FOOTER}>
           <DialogClose
-            render={<Button variant="outline" className="h-11" disabled={cancel.isPending} />}
+            render={
+              <Button variant="outline" className="h-12 text-base" disabled={cancel.isPending} />
+            }
           >
             Garder la réservation
           </DialogClose>
           <Button
             variant="destructive"
-            className="h-11"
+            className="h-12 text-base font-semibold"
             disabled={cancel.isPending}
             onClick={confirm}
           >

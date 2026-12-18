@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Ban, History, Plane } from 'lucide-react';
+import { Ban, History, Plane, Search } from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
@@ -27,8 +27,13 @@ export function TripsEmpty({ tab }: Readonly<{ tab: TripTab }>) {
   return (
     <EmptyState {...EMPTY[tab]}>
       {tab === 'a-venir' && (
-        <Button className="h-11 px-4" nativeButton={false} render={<Link href={ROUTES.flights} />}>
+        <Button
+          className="h-12 w-full px-4 text-base font-bold sm:w-auto"
+          nativeButton={false}
+          render={<Link href={ROUTES.flights} />}
+        >
           Rechercher un vol
+          <Search aria-hidden className="size-5" />
         </Button>
       )}
     </EmptyState>

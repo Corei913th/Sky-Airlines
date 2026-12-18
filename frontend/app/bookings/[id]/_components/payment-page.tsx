@@ -33,12 +33,15 @@ export function PaymentPage({ id }: Readonly<{ id: string }>) {
       expired || isExpired(booking.expiresAt) ? (
         <ClosedView kind="RATE_EXPIRED" booking={booking} />
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
-          <PaymentForm booking={booking} onExpired={() => setExpired(true)} />
-          <BookingSummary booking={booking} />
-        </div>
+        <>
+          <h1 className="mb-4 text-2xl font-bold">Paiement</h1>
+          <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem] lg:gap-6">
+            <PaymentForm booking={booking} onExpired={() => setExpired(true)} />
+            <BookingSummary booking={booking} />
+          </div>
+        </>
       );
   }
 
-  return <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">{content}</div>;
+  return <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:py-8">{content}</div>;
 }
