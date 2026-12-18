@@ -4,10 +4,10 @@ import { AirlineLogo } from '@/components/flight/airline-logo';
 import { formatDay, formatTime } from '@/app/flights/_lib/offer-facts';
 import { formatMoney } from '@/lib/format-money';
 
-const formatHour = (iso: string) =>
-  new Date(iso)
-    .toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-    .replace(':', ' h ');
+// The clock part of an ISO date-time (hh:mm), as given, without any timezone shift.
+const CLOCK_START = 11;
+const CLOCK_END = 16;
+const formatHour = (iso: string) => iso.slice(CLOCK_START, CLOCK_END).replace(':', ' h ');
 
 function SummaryBody({ booking }: Readonly<{ booking: Booking }>) {
   return (

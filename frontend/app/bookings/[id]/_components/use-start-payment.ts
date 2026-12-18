@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { PAYMENT_ERROR, type PayDto } from '@sky-airlines/contracts';
 import { ROUTES } from '@/constants/routes';
@@ -27,6 +27,13 @@ export function useStartPayment(bookingId: string) {
   const toast = useToast();
   const { mutate, isPending } = usePay();
   const [redirecting, setRedirecting] = useState(false);
+
+  // Coming back from NotchPay with the browser's back button restores this page as it was.
+  useEffect(() => {
+    const reset = () => setRedirecting(false);
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
 
   function start(dto: PayDto, onOutcome: (outcome: PayOutcome) => void) {
     const onError = (raw: unknown) => {

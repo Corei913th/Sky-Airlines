@@ -21,12 +21,18 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
   const [alert, setAlert] = useState<string | null>(null);
   const [otherMethod, setOtherMethod] = useState(false);
   const [waiting, setWaiting] = useState<{ notice?: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const lastDto = useRef<PayDto | null>(null);
   const { start, pending, redirecting } = useStartPayment(booking.id);
 
   const onOutcome = (outcome: PayOutcome) => {
-    if (outcome.kind === 'waiting') setWaiting({ notice: outcome.notice });
-    else if (outcome.kind === 'expired') onExpired();
+    if (outcome.kind === 'waiting') {
+      setAttempt((count) => count + 1);
+      setWaiting({ notice: outcome.notice });
+      return;
+    }
+    setWaiting(null);
+    if (outcome.kind === 'expired') onExpired();
     else if (outcome.kind === 'other-method') setOtherMethod(true);
     else if (outcome.kind === 'phone-refused') fields.refusePhone();
     else setAlert(outcome.message);
@@ -45,6 +51,7 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
   if (waiting) {
     return (
       <PaymentWaiting
+        key={attempt}
         bookingId={booking.id}
         title="Validez le paiement sur votre téléphone"
         phone={fields.digits}

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -17,7 +18,10 @@ import { useCancelBooking } from '@/hooks/queries/bookings/use-cancel-booking';
 import { useToast } from '@/hooks/use-toast';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
 
-export function CancelBookingDialog({ bookingId }: Readonly<{ bookingId: string }>) {
+export function CancelBookingDialog({
+  bookingId,
+  label = 'Annuler cette réservation',
+}: Readonly<{ bookingId: string; label?: string }>) {
   const router = useRouter();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -44,7 +48,7 @@ export function CancelBookingDialog({ bookingId }: Readonly<{ bookingId: string 
           <Button type="button" variant="ghost" className="min-h-11 w-full text-muted-foreground" />
         }
       >
-        Annuler cette réservation
+        {label}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -67,6 +71,9 @@ export function CancelBookingDialog({ bookingId }: Readonly<{ bookingId: string 
             onClick={cancel}
             disabled={isPending}
           >
+            {isPending && (
+              <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none" />
+            )}
             Annuler la réservation
           </Button>
         </DialogFooter>

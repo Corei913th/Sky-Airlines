@@ -36,8 +36,8 @@ export function PendingView({ booking }: Readonly<{ booking: Booking }>) {
         <Hourglass aria-hidden className="mx-auto size-8 text-primary" />
         <h1 className="text-2xl font-bold">Réservation en attente de paiement</h1>
         {left !== null && (
-          <p className="text-sm tabular-nums text-muted-foreground">
-            Tarif garanti encore {formatClock(left)}
+          <p aria-hidden className="text-sm tabular-nums text-muted-foreground">
+            Tarif valable encore {formatClock(left)}
           </p>
         )}
         <div className="mx-auto flex max-w-sm flex-col gap-2">
@@ -48,7 +48,7 @@ export function PendingView({ booking }: Readonly<{ booking: Booking }>) {
           >
             Payer {formatMoney(booking.total)}
           </Button>
-          <CancelBookingDialog bookingId={booking.id} />
+          <CancelBookingDialog bookingId={booking.id} label="Annuler la réservation" />
         </div>
       </section>
       <BookingTrip booking={booking} />

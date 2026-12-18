@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import type { Booking } from '@sky-airlines/contracts';
 import { BookingTrip } from './booking-trip';
 
@@ -9,6 +9,7 @@ const SLOW_AFTER_MS = 180_000;
 const DOTS = [0, 1, 2];
 
 export function ConfirmingView({ booking }: Readonly<{ booking: Booking }>) {
+  const reduceMotion = useReducedMotion();
   const [slow, setSlow] = useState(false);
 
   useEffect(() => {
@@ -25,7 +26,7 @@ export function ConfirmingView({ booking }: Readonly<{ booking: Booking }>) {
             <motion.span
               key={dot}
               className="size-2.5 rounded-full bg-primary"
-              animate={{ opacity: [0.25, 1, 0.25] }}
+              animate={reduceMotion ? undefined : { opacity: [0.25, 1, 0.25] }}
               transition={{ duration: 1.2, repeat: Infinity, delay: dot * 0.2 }}
             />
           ))}

@@ -42,8 +42,13 @@ export function ClosedView({ kind, booking, error, onRetry }: Readonly<ClosedVie
             : 'Vérifiez votre connexion, puis réessayez.'
         }
       >
-        {!missing && <Button onClick={onRetry}>Réessayer</Button>}
+        {!missing && (
+          <Button className="min-h-11" onClick={onRetry}>
+            Réessayer
+          </Button>
+        )}
         <Button
+          className="min-h-11"
           variant={missing ? 'default' : 'outline'}
           nativeButton={false}
           render={<Link href={ROUTES.bookings} />}
@@ -61,7 +66,7 @@ export function ClosedView({ kind, booking, error, onRetry }: Readonly<ClosedVie
         title={cancelledOn(booking)}
         description="Aucun paiement ne sera demandé."
       >
-        <Button nativeButton={false} render={<Link href={ROUTES.flights} />}>
+        <Button className="min-h-11" nativeButton={false} render={<Link href={ROUTES.flights} />}>
           Rechercher un vol
         </Button>
       </EmptyState>
@@ -76,6 +81,7 @@ export function ClosedView({ kind, booking, error, onRetry }: Readonly<ClosedVie
       description="Les tarifs changent vite. Relancez la recherche."
     >
       <Button
+        className="min-h-11"
         nativeButton={false}
         render={<Link href={booking ? expiredSearchUrl(booking) : ROUTES.flights} />}
       >

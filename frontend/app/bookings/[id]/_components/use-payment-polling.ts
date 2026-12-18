@@ -7,24 +7,30 @@ import { useVerifyPayment } from '@/hooks/queries/payments/use-verify-payment';
 import { useToast } from '@/hooks/use-toast';
 
 const VERIFY_EVERY_MS = 4000;
+// A tick that fires a little late must not make the next one skip.
+const TICK_TOLERANCE_MS = 500;
+// Consecutive failed checks after which the page stops promising a result.
+const MAX_FAILURES = 3;
 const CLOCK_TICK_MS = 1000;
 
 export function usePaymentPolling(bookingId: string, timeoutSeconds: number) {
   const router = useRouter();
   const toast = useToast();
   const { mutate, isPending } = useVerifyPayment();
-  const lastAuto = useRef(0);
-  const lastManual = useRef(0);
+  const lastCall = useRef(0);
+  const [failures, setFailures] = useState(0);
   const [seconds, setSeconds] = useState(0);
 
   const verify = useCallback(
     (manual: boolean) => {
-      const last = manual ? lastManual : lastAuto;
       const now = Date.now();
-      if (now - last.current < VERIFY_EVERY_MS) return;
-      last.current = now;
+      const minGap = manual ? VERIFY_EVERY_MS : VERIFY_EVERY_MS - TICK_TOLERANCE_MS;
+      if (now - lastCall.current < minGap) return;
+      lastCall.current = now;
       mutate(bookingId, {
+        onError: () => setFailures((count) => count + 1),
         onSuccess: ({ status }) => {
+          setFailures(0);
           if (status === 'PENDING') return;
           if (status === 'CONFIRMING' || status === 'CONFIRMED') toast.success('Paiement reçu');
           router.replace(ROUTES.booking(bookingId));
@@ -49,5 +55,10 @@ export function usePaymentPolling(bookingId: string, timeoutSeconds: number) {
     };
   }, [verify]);
 
-  return { seconds, timedOut: seconds >= timeoutSeconds, verifyNow, isPending };
+  return {
+    seconds,
+    timedOut: seconds >= timeoutSeconds || failures >= MAX_FAILURES,
+    verifyNow,
+    isPending,
+  };
 }

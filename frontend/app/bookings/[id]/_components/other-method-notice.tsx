@@ -17,7 +17,8 @@ export function OtherMethodNotice({ bookingId, underWay }: Readonly<OtherMethodN
   const verify = () =>
     mutate(bookingId, {
       onSuccess: ({ status }) => {
-        if (status === 'PENDING') toast.info('Votre paiement n’est pas encore confirmé.');
+        if (status === 'PENDING')
+          toast.info('Votre paiement est toujours en attente de confirmation.');
         else router.replace(ROUTES.booking(bookingId));
       },
       onError: () => toast.error('Vérification impossible pour le moment. Réessayez.'),

@@ -13,7 +13,7 @@ export function FailedView({ bookingId }: Readonly<{ bookingId: string }>) {
         title="Nous n’avons pas pu émettre votre billet"
         description={`Votre paiement a bien été reçu. Conservez cette référence : ${shortReference(bookingId)}.`}
       >
-        <Button nativeButton={false} render={<Link href={ROUTES.bookings} />}>
+        <Button className="min-h-11" nativeButton={false} render={<Link href={ROUTES.bookings} />}>
           Voir mes voyages
         </Button>
       </EmptyState>

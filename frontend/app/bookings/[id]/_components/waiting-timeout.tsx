@@ -27,10 +27,19 @@ export function WaitingTimeout({
         description="Retrouvez cette réservation à tout moment dans Mes voyages."
       >
         <div className="flex flex-wrap justify-center gap-2">
-          <Button nativeButton={false} render={<Link href={ROUTES.booking(bookingId)} />}>
+          <Button
+            className="min-h-11"
+            nativeButton={false}
+            render={<Link href={ROUTES.booking(bookingId)} />}
+          >
             Voir ma réservation
           </Button>
-          <Button variant="outline" nativeButton={false} render={<Link href={ROUTES.bookings} />}>
+          <Button
+            variant="outline"
+            className="min-h-11"
+            nativeButton={false}
+            render={<Link href={ROUTES.bookings} />}
+          >
             Mes voyages
           </Button>
         </div>
@@ -50,6 +59,7 @@ export function WaitingTimeout({
         </Button>
         <Button
           variant="link"
+          className="min-h-11"
           nativeButton={false}
           render={<Link href={ROUTES.booking(bookingId)} />}
         >
