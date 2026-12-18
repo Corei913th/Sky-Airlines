@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ACCOUNT_LINKS } from '@/components/account-links';
+import { activeAccountHref } from '@/components/layout/active-account-href';
 import { cn } from '@/lib/utils';
 
 // The first two entries are always visible in the header; the avatar menu holds the others.
@@ -13,12 +14,12 @@ const LINK =
 const ACTIVE = 'bg-primary/10 font-semibold text-primary hover:bg-primary/15';
 
 export function HeaderAccountLinks() {
-  const pathname = usePathname();
+  const activeHref = activeAccountHref(usePathname());
 
   return (
     <nav aria-label="Mon espace" className="flex items-center gap-1">
       {VISIBLE_ACCOUNT_LINKS.map(({ label, href, icon: Icon }) => {
-        const active = pathname === href || pathname.startsWith(`${href}/`);
+        const active = href === activeHref;
         return (
           <Link
             key={href}

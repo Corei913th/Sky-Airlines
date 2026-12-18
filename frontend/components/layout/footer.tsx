@@ -41,7 +41,7 @@ export function Footer() {
           <p className="font-heading text-2xl font-bold text-white">{APP_NAME}</p>
           <FooterColumn title="Voyager" links={TRAVEL_LINKS} />
           <FooterColumn title="Aide" links={helpLinks} />
-          <FooterColumn title="Mon compte" links={accountLinks} />
+          {accountLinks.length > 0 && <FooterColumn title="Mon compte" links={accountLinks} />}
         </div>
         <p className="mt-8 border-t border-white/15 pt-6 text-sm text-slate-300">
           © {new Date().getFullYear()} {APP_NAME}
