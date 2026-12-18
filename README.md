@@ -103,8 +103,7 @@ flowchart LR
 - Only `infrastructure` handles Prisma records; mappers turn them into domain objects.
 - Modules talk to each other through exported services and in-process events such as `BookingConfirmed`.
 
-`modules/users` is the reference implementation. The reasoning is in
-[ADR 0001](docs/adr/0001-clean-architecture-modules.md), and more detail in [ARCHITECTURE](docs/ARCHITECTURE.md).
+`modules/users` is the reference implementation.
 
 ### The whole system
 
@@ -198,14 +197,6 @@ lints and builds the app before the push (`git push --no-verify` skips it):
 ```bash
 git config core.hooksPath .githooks
 ```
-
-## Documentation
-
-- [Product requirements](docs/PRD.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Roadmap](docs/ROADMAP.md)
-- [ADR 0001 — Clean Architecture per module](docs/adr/0001-clean-architecture-modules.md)
-- [ADR 0002 — Authentication](docs/adr/0002-authentication-strategy.md)
 
 ## Continuous integration
 
