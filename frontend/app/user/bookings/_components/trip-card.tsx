@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Plane } from 'lucide-react';
 import type { Booking } from '@sky-airlines/contracts';
 import { AirlineLogo } from '@/components/flight/airline-logo';
 import { ROUTES } from '@/constants/routes';
@@ -7,6 +8,9 @@ import { effectiveStatus } from '../_lib/bucket';
 import { tripRoute } from '../_lib/trip-route';
 import { TripActions } from './trip-actions';
 import { TripStatusBadge } from './trip-status-badge';
+
+const photoStyle = (photo?: string) =>
+  photo ? { backgroundImage: `url(/photos/dest-${photo}.jpg)` } : undefined;
 
 const plural = new Intl.PluralRules('fr');
 
@@ -19,12 +23,12 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
     <article className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow duration-200 hover:shadow-md sm:flex-row">
       <div
         aria-hidden
-        className="h-40 w-full shrink-0 bg-muted bg-cover bg-center sm:h-auto sm:w-48 sm:self-stretch"
-        style={
-          destinationPhoto ? { backgroundImage: `url(/photos/dest-${destinationPhoto}.jpg)` } : {}
-        }
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:flex-row sm:p-5">
+        className="flex h-40 w-full shrink-0 items-center justify-center bg-muted bg-cover bg-center sm:h-auto sm:w-40 sm:self-stretch md:w-48"
+        style={photoStyle(destinationPhoto)}
+      >
+        {!destinationPhoto && <Plane className="size-10 text-muted-foreground" />}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:p-5 md:flex-row">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <TripStatusBadge booking={booking} status={status} />
           <h2 className="text-lg font-semibold">

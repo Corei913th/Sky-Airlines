@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { CircleAlert } from 'lucide-react';
 import { parseAsStringEnum, useQueryState } from 'nuqs';
@@ -19,6 +20,9 @@ const LABELS: Record<TripTab, string> = {
   annules: 'Annulés et expirés',
 };
 
+// the active tab carries this attribute (Base UI)
+const ACTIVE_TAB = '[data-active]';
+
 const tabParser = parseAsStringEnum<TripTab>([...TABS]);
 
 export function TripsTabs() {
@@ -28,6 +32,12 @@ export function TripsTabs() {
     tabParser.withDefault('a-venir').withOptions({ history: 'push' }),
   );
   useRefetchOnFocus(query);
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    listRef.current
+      ?.querySelector(ACTIVE_TAB)
+      ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }, [tab, query.isSuccess]);
 
   const now = Date.now();
   const { data } = query;
@@ -51,12 +61,15 @@ export function TripsTabs() {
   return (
     <MotionConfig reducedMotion="user">
       <Tabs value={tab} onValueChange={(value) => void setTab(tabParser.parse(String(value)))}>
-        <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto border p-1 group-data-horizontal/tabs:h-auto [scrollbar-width:none]">
+        <TabsList
+          ref={listRef}
+          className="h-auto w-full snap-x justify-start gap-1 overflow-x-auto border px-1.5 py-1.5 group-data-horizontal/tabs:h-auto [scrollbar-width:none]"
+        >
           {TABS.map((id) => (
             <TabsTrigger
               key={id}
               value={id}
-              className="min-h-11 flex-none px-4 py-1.5 text-base whitespace-nowrap active:scale-[0.98]"
+              className="min-h-11 flex-none snap-center px-4 py-1.5 text-base whitespace-nowrap active:scale-[0.98]"
             >
               {LABELS[id]} ({groups[id].length})
             </TabsTrigger>

@@ -19,7 +19,7 @@ export function TripActions({
   const hasMain = status === 'PENDING' || status === 'CONFIRMED';
 
   return (
-    <div className="flex flex-col justify-end gap-2 sm:w-48 sm:self-stretch">
+    <div className="flex flex-col justify-end gap-2 md:w-48 md:self-stretch">
       {status === 'PENDING' && (
         <Button
           className={MAIN}
