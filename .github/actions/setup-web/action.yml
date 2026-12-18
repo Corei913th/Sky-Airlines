@@ -1,0 +1,23 @@
+name: setup-web
+description: Reusable composite action to install Node.js, pnpm, strict dependencies for the web app, and build the shared contracts package.
+
+runs:
+  using: composite
+  steps:
+    - name: setup-pnpm
+      uses: pnpm/action-setup@v4
+
+    - name: setup-node
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: pnpm
+        cache-dependency-path: pnpm-lock.yaml
+
+    - name: install-dependencies
+      run: pnpm install --filter frontend... --frozen-lockfile
+      shell: bash
+
+    - name: build-contracts
+      run: pnpm --filter @sky-airlines/contracts build
+      shell: bash
