@@ -1,0 +1,43 @@
+'use client';
+
+import { KeyRound } from 'lucide-react';
+import { PendingButton } from '@/components/pending-button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { useForgotPassword } from '@/hooks/queries/auth/use-forgot-password';
+import { useToast } from '@/hooks/use-toast';
+import { getFriendlyErrorMessage } from '@/lib/api-error';
+
+export function NoPasswordNotice({ email }: Readonly<{ email: string }>) {
+  const toast = useToast();
+  const { mutateAsync, isPending } = useForgotPassword();
+
+  const sendLink = async (event: React.FormEvent) => {
+    event.preventDefault();
+    try {
+      await mutateAsync({ email });
+      toast.success(`Lien envoyé à ${email}`);
+    } catch (error) {
+      toast.error(getFriendlyErrorMessage(error, 'Le lien n’a pas pu être envoyé. Réessayez.'));
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <KeyRound aria-hidden="true" className="size-5 text-primary" />
+          Mot de passe
+        </CardTitle>
+        <CardDescription>Vous n’avez pas défini de mot de passe.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={sendLink} className="space-y-4">
+          <p className="text-sm">Nous vous envoyons un lien par e-mail pour en choisir un.</p>
+          <PendingButton pending={isPending} pendingLabel="Envoi…" className="h-11 sm:w-auto">
+            Recevoir le lien
+          </PendingButton>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
