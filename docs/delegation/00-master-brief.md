@@ -85,7 +85,7 @@ own, **stop and report**: do not edit it.
 
 | Task | Owns |
 | :--- | :--- |
-| F1 | `packages/contracts/**`, `frontend/lib/*-service.ts`, `frontend/hooks/queries/**`, `frontend/constants/**`, `frontend/components/traveller-fields.tsx`, `frontend/components/flight/**` (moved files), and the API files that currently define the schemas moved to contracts (`api/src/modules/{passengers,bookings,payments}/presentation/dto/**` only) |
+| F1 | `packages/contracts/**`, `frontend/lib/*-service.ts`, `frontend/hooks/queries/**`, `frontend/constants/**`, `frontend/components/traveller/traveller-fields.tsx`, `frontend/components/flight/**` (moved files), and the API files that currently define the schemas moved to contracts (`api/src/modules/{passengers,bookings,payments}/presentation/dto/**` only) |
 | B1 | `api/src/modules/flights/**`, `api/src/modules/payments/**` |
 | B2 | `api/src/modules/bookings/**`, `api/prisma/**` if a migration is unavoidable |
 | B3 | `api/src/modules/auth/**`, `api/src/modules/users/**` (the schemas it uses are created by F1) |

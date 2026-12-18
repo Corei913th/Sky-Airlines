@@ -16,7 +16,7 @@ account, promo codes, editing a booking afterwards, saving the contact phone. A 
 ## Reading list
 
 `app/flights/offers/[id]/_components/offer-review.tsx` and `price-panel.tsx` (you modify the second),
-`components/flight/*` (moved by F1), `components/traveller-fields.tsx` (F1), `hooks/queries/bookings/use-create-booking.ts`
+`components/flight/*` (moved by F1), `components/traveller/traveller-fields.tsx` (F1), `hooks/queries/bookings/use-create-booking.ts`
 and `passengers/use-passengers.ts` (F1), `docs/delegation/11-api-additions.md` (the error codes), `app/auth/login/_lib/return-path.ts`.
 
 ## User stories
@@ -49,7 +49,7 @@ sticky at `top-24`), one column below.
    - a `Select` "Voyageur enregistré" (placeholder "Choisir un voyageur enregistré"), shown only if the user has saved
      profiles. Options: each profile as "Prénom Nom", plus "Nouveau voyageur". A profile already used in another card is
      not offered. A profile whose age does not fit this slot is disabled with the text "Âge incompatible";
-   - `TravellerFields` (F1). With a saved profile chosen: fields it already holds are shown as read-only text with a "Modifier"
+   - `TravellerFields` (`components/traveller/`; it validates itself in French, never add a resolver for its fields). With a saved profile chosen: fields it already holds are shown as read-only text with a "Modifier"
      button that unlocks them for this booking only; fields it lacks are editable and marked "À compléter";
    - for a new person: a checkbox "Enregistrer ce voyageur pour mes prochaines réservations", **unchecked** by default.
 4. Card "Contact" (the airline and we write here): e-mail (prefilled with the account's, editable, placeholder

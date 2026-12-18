@@ -20,7 +20,7 @@ Changing the e-mail, deleting the account, avatars, two-factor authentication, n
 
 ## Reading list
 
-`components/traveller-fields.tsx` (F1), `hooks/queries/passengers/*`, `hooks/queries/account/*` (F1),
+`components/traveller/traveller-fields.tsx` (F1), `hooks/queries/passengers/*`, `hooks/queries/account/*` (F1),
 `providers/auth-provider.tsx`, `app/auth/forgot-password/_components/*` (U5 reuses `use-forgot-password`),
 `packages/contracts/src/auth/{update-profile,change-password}.schema.ts`, `api/src/modules/passengers/**`.
 
