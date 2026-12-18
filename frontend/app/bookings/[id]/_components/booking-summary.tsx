@@ -1,8 +1,9 @@
-import { ChevronUp } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import type { Booking } from '@sky-airlines/contracts';
 import { AirlineLogo } from '@/components/flight/airline-logo';
 import { formatDay, formatTime } from '@/app/flights/_lib/offer-facts';
 import { formatMoney } from '@/lib/format-money';
+import { DeadlineBadge } from './deadline-badge';
 
 // The clock part of an ISO date-time (hh:mm), as given, without any timezone shift.
 const CLOCK_START = 11;
@@ -19,7 +20,7 @@ function SummaryBody({ booking }: Readonly<{ booking: Booking }>) {
             <p className="font-semibold">
               {slice.originName} → {slice.destinationName}
             </p>
-            <p className="text-muted-foreground">
+            <p className="text-foreground">
               {formatDay(slice.departingAt)}, {formatTime(slice.departingAt)} –{' '}
               {formatTime(slice.arrivingAt)}
             </p>
@@ -34,9 +35,7 @@ function SummaryBody({ booking }: Readonly<{ booking: Booking }>) {
         ))}
       </ul>
       {booking.expiresAt && (
-        <p className="text-xs text-muted-foreground">
-          Tarif valable jusqu’à {formatHour(booking.expiresAt)}
-        </p>
+        <DeadlineBadge>Tarif valable jusqu’à {formatHour(booking.expiresAt)}</DeadlineBadge>
       )}
     </div>
   );
@@ -46,20 +45,21 @@ export function BookingSummary({ booking }: Readonly<{ booking: Booking }>) {
   const total = formatMoney(booking.total);
   return (
     <>
-      <aside className="hidden space-y-4 rounded-xl border bg-card p-4 lg:sticky lg:top-24 lg:block">
-        <p className="text-sm text-muted-foreground">Total pour tous les voyageurs</p>
+      <aside className="hidden space-y-4 rounded-xl border bg-card p-4 shadow-sm lg:sticky lg:top-24 lg:block">
+        <p className="text-sm text-foreground">Total pour tous les voyageurs</p>
         <p className="text-3xl font-bold">{total}</p>
         <SummaryBody booking={booking} />
       </aside>
-      <details className="group sticky bottom-0 z-10 -mx-4 border-t bg-card shadow-lg sm:-mx-6 lg:hidden">
-        <summary className="flex min-h-14 cursor-pointer items-center justify-between px-4 font-semibold transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
-          <span>Total {total}</span>
-          <ChevronUp
+      <details className="group rounded-xl border bg-card shadow-sm max-lg:order-first lg:hidden">
+        <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-2 transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring active:bg-accent">
+          <span className="text-sm font-semibold">Total</span>
+          <span className="ml-auto text-2xl font-bold">{total}</span>
+          <ChevronDown
             aria-hidden
             className="size-5 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
           />
         </summary>
-        <div className="max-h-[60vh] overflow-y-auto p-4">
+        <div className="border-t p-4">
           <SummaryBody booking={booking} />
         </div>
       </details>

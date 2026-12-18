@@ -22,9 +22,9 @@ export function NoPasswordNotice({ email }: Readonly<{ email: string }>) {
   };
 
   return (
-    <Card>
+    <Card className="border shadow-sm">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+        <CardTitle className="flex items-center gap-2 text-lg font-semibold">
           <KeyRound aria-hidden="true" className="size-5 text-primary" />
           Mot de passe
         </CardTitle>
@@ -35,7 +35,11 @@ export function NoPasswordNotice({ email }: Readonly<{ email: string }>) {
           <p className="text-sm">
             Nous pouvons vous envoyer un lien par e-mail pour en choisir un.
           </p>
-          <PendingButton pending={isPending} pendingLabel="Envoi…" className="h-11 sm:w-auto">
+          <PendingButton
+            pending={isPending}
+            pendingLabel="Envoi…"
+            className="h-12 text-base font-bold sm:h-11 sm:w-auto"
+          >
             Recevoir le lien
           </PendingButton>
         </form>

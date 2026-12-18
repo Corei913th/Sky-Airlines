@@ -18,7 +18,7 @@ export function TripsPage() {
   }, [isLoadingProfile, isConnected, router]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6 sm:py-8">
       <h1 className="text-2xl font-bold">Mes voyages</h1>
       {isConnected ? <TripsTabs /> : <TripsSkeleton />}
     </div>

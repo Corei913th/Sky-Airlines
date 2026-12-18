@@ -2,6 +2,7 @@
 
 import { Loader2 } from 'lucide-react';
 import type { PassengerProfile } from '@sky-airlines/contracts';
+import { SHEET_CONTENT, SHEET_FOOTER } from '@/components/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -44,7 +45,7 @@ export function DeleteTravellerDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
+      <DialogContent showCloseButton={false} className={SHEET_CONTENT}>
         <DialogHeader>
           <DialogTitle>
             Supprimer {passenger.firstName} {passenger.lastName} ?
@@ -54,9 +55,16 @@ export function DeleteTravellerDialog({
             changent pas.
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter>
-          <DialogClose render={<Button variant="outline" className="h-11" />}>Annuler</DialogClose>
-          <Button variant="destructive" className="h-11" disabled={isPending} onClick={confirm}>
+        <DialogFooter className={SHEET_FOOTER}>
+          <DialogClose render={<Button variant="outline" className="h-12 text-base" />}>
+            Annuler
+          </DialogClose>
+          <Button
+            variant="destructive"
+            className="h-12 text-base font-semibold"
+            disabled={isPending}
+            onClick={confirm}
+          >
             {isPending && <Loader2 aria-hidden="true" className="animate-spin" />}
             {isPending ? 'Suppression…' : 'Supprimer'}
           </Button>

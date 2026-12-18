@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
+import { MotionConfig } from 'framer-motion';
 import { CircleAlert } from 'lucide-react';
 import type { PassengerProfile } from '@sky-airlines/contracts';
 import { EmptyState } from '@/components/empty-state';
@@ -10,10 +10,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { usePassengers } from '@/hooks/queries/passengers/use-passengers';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
 import { DeleteTravellerDialog } from './delete-traveller-dialog';
-import { TravellerCard } from './traveller-card';
 import { TravellerDialog } from './traveller-dialog';
 import { TravellersEmpty } from './travellers-empty';
 import { TravellersHeader } from './travellers-header';
+import { TravellersList } from './travellers-list';
 
 // The API refuses a 21st saved traveller.
 const MAX_TRAVELLERS = 20;
@@ -24,7 +24,6 @@ export function TravellersPage() {
   const { data, isLoading, error, refetch } = usePassengers();
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<PassengerProfile | null>(null);
-  const reduceMotion = useReducedMotion();
   const heading = useRef<HTMLHeadingElement>(null);
   const atLimit = (data?.length ?? 0) >= MAX_TRAVELLERS;
 
@@ -67,26 +66,7 @@ export function TravellersPage() {
 
       {data?.length === 0 && <TravellersEmpty onAdd={() => setEditing('new')} />}
 
-      <ul className="space-y-3">
-        <AnimatePresence initial={false}>
-          {data?.map((passenger) => (
-            <motion.li
-              key={passenger.id}
-              layout={!reduceMotion}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-            >
-              <TravellerCard
-                passenger={passenger}
-                onEdit={() => setEditing(passenger)}
-                onDelete={() => setDeleting(passenger)}
-              />
-            </motion.li>
-          ))}
-        </AnimatePresence>
-      </ul>
+      {data && <TravellersList passengers={data} onEdit={setEditing} onDelete={setDeleting} />}
 
       {editing && (
         <TravellerDialog

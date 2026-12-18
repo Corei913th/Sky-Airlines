@@ -20,7 +20,7 @@ export function PaymentReturn({ bookingId }: Readonly<{ bookingId: string }>) {
   if (!isConnected) return null;
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-12">
+    <div className="mx-auto max-w-lg px-4 py-8">
       <PaymentWaiting bookingId={bookingId} title="Nous vérifions votre paiement" />
     </div>
   );

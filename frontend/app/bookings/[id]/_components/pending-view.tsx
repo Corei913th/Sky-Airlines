@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Hourglass } from 'lucide-react';
+import { CreditCard, Hourglass } from 'lucide-react';
 import type { Booking } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
+import { StickyActionBar } from '@/components/sticky-action-bar';
 import { ROUTES } from '@/constants/routes';
 import { formatMoney } from '@/lib/format-money';
 import { formatClock } from '../_lib/format-clock';
@@ -12,6 +13,7 @@ import { isExpired } from '../_lib/is-expired';
 import { BookingTrip } from './booking-trip';
 import { CancelBookingDialog } from './cancel-booking-dialog';
 import { ClosedView } from './closed-view';
+import { DeadlineBadge } from './deadline-badge';
 
 const CLOCK_TICK_MS = 1000;
 
@@ -31,23 +33,32 @@ export function PendingView({ booking }: Readonly<{ booking: Booking }>) {
     : null;
 
   return (
-    <div className="space-y-6">
-      <section role="status" className="space-y-3 rounded-xl border bg-card p-6 text-center">
-        <Hourglass aria-hidden className="mx-auto size-8 text-primary" />
+    <div className="space-y-4 pb-28 lg:space-y-6 lg:pb-0">
+      <section
+        role="status"
+        className="space-y-3 rounded-2xl border bg-card p-6 text-center shadow-sm"
+      >
+        <Hourglass aria-hidden className="mx-auto size-10 text-primary" />
         <h1 className="text-2xl font-bold">Réservation en attente de paiement</h1>
         {left !== null && (
-          <p aria-hidden className="text-sm tabular-nums text-muted-foreground">
-            Tarif valable encore {formatClock(left)}
-          </p>
+          <DeadlineBadge>
+            <span aria-hidden className="tabular-nums">
+              Tarif valable encore {formatClock(left)}
+            </span>
+          </DeadlineBadge>
         )}
+        <p className="text-3xl font-bold">{formatMoney(booking.total)}</p>
         <div className="mx-auto flex max-w-sm flex-col gap-2">
-          <Button
-            className="min-h-11"
-            nativeButton={false}
-            render={<Link href={ROUTES.payment(booking.id)} />}
-          >
-            Payer {formatMoney(booking.total)}
-          </Button>
+          <StickyActionBar>
+            <Button
+              className="h-12 w-full text-base font-bold"
+              nativeButton={false}
+              render={<Link href={ROUTES.payment(booking.id)} />}
+            >
+              Payer {formatMoney(booking.total)}
+              <CreditCard aria-hidden className="size-5" />
+            </Button>
+          </StickyActionBar>
           <CancelBookingDialog bookingId={booking.id} label="Annuler la réservation" />
         </div>
       </section>

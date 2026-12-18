@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import type { CreatePassengerDto, PassengerProfile } from '@sky-airlines/contracts';
 import { TravellerFields } from '@/components/traveller/traveller-fields';
 import { PendingButton } from '@/components/pending-button';
+import { SHEET_CONTENT, SHEET_FOOTER } from '@/components/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -18,6 +19,7 @@ import { useCreatePassenger } from '@/hooks/queries/passengers/use-create-passen
 import { useUpdatePassenger } from '@/hooks/queries/passengers/use-update-passenger';
 import { useToast } from '@/hooks/use-toast';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
+import { cn } from '@/lib/utils';
 import { MISSING } from '@/components/traveller/traveller-messages';
 
 // A value the profile already holds cannot be cleared by an edit: the API has no way to unset it.
@@ -60,21 +62,24 @@ export function TravellerDialog({ passenger, onClose }: TravellerDialogProps) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
+      <DialogContent
+        showCloseButton={false}
+        className={cn(SHEET_CONTENT, 'max-h-[90dvh] overflow-y-auto sm:max-w-md')}
+      >
         <DialogHeader>
           <DialogTitle>{passenger ? 'Modifier le voyageur' : 'Ajouter un voyageur'}</DialogTitle>
           <DialogDescription>Seuls le prénom et le nom sont obligatoires.</DialogDescription>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
           <TravellerFields control={form.control} requireAll={false} />
-          <DialogFooter>
-            <DialogClose render={<Button variant="outline" className="h-11" />}>
+          <DialogFooter className={SHEET_FOOTER}>
+            <DialogClose render={<Button variant="outline" className="h-12 text-base" />}>
               Annuler
             </DialogClose>
             <PendingButton
               pending={isPending}
               pendingLabel="Enregistrement…"
-              className="h-11 sm:w-auto"
+              className="h-12 text-base font-bold sm:h-11 sm:w-auto"
             >
               Enregistrer
             </PendingButton>

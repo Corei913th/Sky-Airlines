@@ -25,12 +25,15 @@ export function OtherMethodNotice({ bookingId, underWay }: Readonly<OtherMethodN
     });
 
   return (
-    <div role="status" className="space-y-3 rounded-xl border bg-primary/5 p-4 text-sm">
+    <div
+      role="status"
+      className="space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm shadow-sm"
+    >
       <p className="flex items-center gap-2 font-medium">
         <Info aria-hidden className="size-5 shrink-0 text-primary" />
         Un paiement par {underWay} est déjà en cours.
       </p>
-      <Button className="min-h-11 w-full" onClick={verify} disabled={isPending}>
+      <Button className="h-12 w-full text-base font-semibold" onClick={verify} disabled={isPending}>
         Vérifier mon paiement
       </Button>
     </div>

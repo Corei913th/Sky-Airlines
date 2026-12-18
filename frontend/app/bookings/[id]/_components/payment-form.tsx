@@ -3,12 +3,11 @@
 import { useRef, useState, type FormEvent } from 'react';
 import type { Booking, PayDto } from '@sky-airlines/contracts';
 import { FormAlert } from '@/components/form-alert';
-import { PendingButton } from '@/components/pending-button';
-import { formatMoney } from '@/lib/format-money';
 import { CancelBookingDialog } from './cancel-booking-dialog';
 import { CardNotice } from './card-notice';
 import { MobileMoneyForm } from './mobile-money-form';
 import { OtherMethodNotice } from './other-method-notice';
+import { PayButton } from './pay-button';
 import { PaymentMethodPicker } from './payment-method-picker';
 import { PaymentWaiting } from './payment-waiting';
 import { usePaymentFields } from './use-payment-fields';
@@ -63,7 +62,7 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
   }
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-4">
+    <form onSubmit={submit} noValidate className="space-y-4 pb-28 lg:pb-0">
       <PaymentMethodPicker
         value={fields.method}
         onChange={fields.setMethod}
@@ -90,14 +89,8 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
         />
       )}
       {alert && <FormAlert>{alert}</FormAlert>}
-      <PendingButton
-        pending={pending}
-        pendingLabel={redirecting ? 'Redirection vers NotchPay…' : 'Paiement en cours…'}
-        className="min-h-11"
-      >
-        Payer {formatMoney(booking.total)}
-      </PendingButton>
       <CancelBookingDialog bookingId={booking.id} />
+      <PayButton total={booking.total} pending={pending} redirecting={redirecting} />
     </form>
   );
 }

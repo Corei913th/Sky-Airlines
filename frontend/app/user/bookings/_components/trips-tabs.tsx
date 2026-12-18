@@ -40,7 +40,7 @@ export function TripsTabs() {
         title="Impossible de charger vos réservations"
         description="Vérifiez votre connexion puis réessayez."
       >
-        <Button className="h-11 px-4" onClick={() => void query.refetch()}>
+        <Button className="h-12 px-4 text-base font-bold" onClick={() => void query.refetch()}>
           Réessayer
         </Button>
       </EmptyState>
@@ -51,9 +51,13 @@ export function TripsTabs() {
   return (
     <MotionConfig reducedMotion="user">
       <Tabs value={tab} onValueChange={(value) => void setTab(tabParser.parse(String(value)))}>
-        <TabsList className="h-auto w-full group-data-horizontal/tabs:h-auto">
+        <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto border p-1 group-data-horizontal/tabs:h-auto [scrollbar-width:none]">
           {TABS.map((id) => (
-            <TabsTrigger key={id} value={id} className="min-h-11 whitespace-normal px-2 py-1.5">
+            <TabsTrigger
+              key={id}
+              value={id}
+              className="min-h-11 flex-none px-4 py-1.5 text-base whitespace-nowrap text-foreground active:scale-[0.98]"
+            >
               {LABELS[id]} ({groups[id].length})
             </TabsTrigger>
           ))}

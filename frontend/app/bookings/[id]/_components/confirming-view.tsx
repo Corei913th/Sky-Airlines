@@ -18,8 +18,11 @@ export function ConfirmingView({ booking }: Readonly<{ booking: Booking }>) {
   }, []);
 
   return (
-    <div className="space-y-6">
-      <section role="status" className="space-y-3 rounded-xl border bg-card p-6 text-center">
+    <div className="space-y-4 lg:space-y-6">
+      <section
+        role="status"
+        className="space-y-3 rounded-2xl border bg-card p-6 text-center shadow-sm"
+      >
         <h1 className="text-2xl font-bold">Nous finalisons votre billet</h1>
         <div aria-hidden className="flex justify-center gap-2">
           {DOTS.map((dot) => (
@@ -31,9 +34,9 @@ export function ConfirmingView({ booking }: Readonly<{ booking: Booking }>) {
             />
           ))}
         </div>
-        <p className="text-sm text-muted-foreground">Cette page se met à jour toute seule.</p>
+        <p className="text-base text-foreground">Cette page se met à jour toute seule.</p>
         {slow && (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base font-medium text-foreground">
             Cela prend plus de temps que prévu. Vous pouvez quitter cette page : retrouvez cette
             réservation dans Mes voyages.
           </p>

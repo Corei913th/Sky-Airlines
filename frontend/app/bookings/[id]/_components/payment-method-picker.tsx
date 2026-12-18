@@ -22,16 +22,18 @@ export function PaymentMethodPicker({
 }: Readonly<PaymentMethodPickerProps>) {
   return (
     <fieldset className="space-y-3">
-      <legend className="mb-3 text-xl font-bold">Comment souhaitez-vous payer ?</legend>
+      <legend className="mb-3 text-lg font-semibold">Comment souhaitez-vous payer ?</legend>
       {OPTIONS.map(({ value: option, label, icon: Icon }) => (
         <div
           key={option}
           className={cn(
-            'rounded-xl border bg-card p-4 transition-colors duration-200',
-            value === option ? 'border-primary ring-2 ring-primary/30' : 'hover:bg-accent',
+            'rounded-xl border bg-card shadow-sm transition-all duration-200 active:scale-[0.98] motion-reduce:transition-none',
+            value === option
+              ? 'border-primary bg-primary/5 ring-2 ring-primary/40'
+              : 'hover:bg-accent',
           )}
         >
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
+          <label className="flex min-h-14 cursor-pointer items-center gap-3 p-4 text-base font-bold">
             <input
               type="radio"
               name="method"
@@ -40,13 +42,13 @@ export function PaymentMethodPicker({
               onChange={() => onChange(option)}
               className="peer sr-only"
             />
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-checked:[&>span]:scale-100">
-              <span className="size-2.5 scale-0 rounded-full bg-primary transition-transform duration-200 motion-reduce:transition-none" />
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-checked:[&>span]:scale-100">
+              <span className="size-3 scale-0 rounded-full bg-primary transition-transform duration-200 motion-reduce:transition-none" />
             </span>
-            <Icon aria-hidden className="size-5 text-primary" />
+            <Icon aria-hidden className="size-6 text-primary" />
             {label}
           </label>
-          {value === option && <div className="mt-3">{content[option]}</div>}
+          {value === option && <div className="px-4 pb-4">{content[option]}</div>}
         </div>
       ))}
     </fieldset>

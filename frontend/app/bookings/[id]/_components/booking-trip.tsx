@@ -7,7 +7,10 @@ export function BookingTrip({ booking }: Readonly<{ booking: Booking }>) {
     <div className="space-y-4 text-left">
       <DestinationBanner slices={booking.slices} />
       {booking.slices.map((slice) => (
-        <div key={`${slice.origin}-${slice.departingAt}`} className="rounded-xl border bg-card p-4">
+        <div
+          key={`${slice.origin}-${slice.departingAt}`}
+          className="rounded-xl border bg-card p-4 shadow-sm"
+        >
           <SliceDetails slice={slice} />
         </div>
       ))}

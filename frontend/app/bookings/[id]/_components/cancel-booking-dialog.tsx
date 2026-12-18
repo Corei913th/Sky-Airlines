@@ -13,6 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { SHEET_CONTENT, SHEET_FOOTER } from '@/components/bottom-sheet';
 import { ROUTES } from '@/constants/routes';
 import { useCancelBooking } from '@/hooks/queries/bookings/use-cancel-booking';
 import { useToast } from '@/hooks/use-toast';
@@ -45,21 +46,25 @@ export function CancelBookingDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button type="button" variant="ghost" className="min-h-11 w-full text-muted-foreground" />
+          <Button
+            type="button"
+            variant="ghost"
+            className="min-h-11 w-full text-foreground underline underline-offset-4"
+          />
         }
       >
         {label}
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent showCloseButton={false} className={SHEET_CONTENT}>
         <DialogHeader>
           <DialogTitle>Annuler cette réservation ?</DialogTitle>
           <DialogDescription>Cette action est définitive.</DialogDescription>
         </DialogHeader>
-        <DialogFooter>
+        <DialogFooter className={SHEET_FOOTER}>
           <Button
             type="button"
             variant="outline"
-            className="min-h-11"
+            className="h-12 text-base"
             onClick={() => setOpen(false)}
           >
             Garder la réservation
@@ -67,7 +72,7 @@ export function CancelBookingDialog({
           <Button
             type="button"
             variant="destructive"
-            className="min-h-11"
+            className="h-12 text-base font-semibold"
             onClick={cancel}
             disabled={isPending}
           >
