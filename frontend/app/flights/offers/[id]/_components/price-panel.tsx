@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { LogIn, Tag, Timer, Users } from 'lucide-react';
+import { ArrowRight, LogIn, Tag, Timer, Users } from 'lucide-react';
 import type { FlightOffer } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
 import { formatMoney } from '@/lib/format-money';
@@ -14,7 +14,8 @@ export function PricePanel({ offer }: Readonly<{ offer: FlightOffer }>) {
     hour: '2-digit',
     minute: '2-digit',
   });
-  const login = `${ROUTES.login}?next=${encodeURIComponent(ROUTES.offer(offer.id))}`;
+  const travellers = ROUTES.travellers(offer.id);
+  const login = `${ROUTES.login}?next=${encodeURIComponent(travellers)}`;
 
   return (
     <aside className="space-y-4 rounded-xl border bg-card p-4 lg:sticky lg:top-24">
@@ -34,12 +35,12 @@ export function PricePanel({ offer }: Readonly<{ offer: FlightOffer }>) {
         </p>
       </div>
       {isConnected ? (
-        // Traveller entry is the next slice: say so rather than lead to a missing page.
-        <Button className="w-full" disabled>
-          Saisie des voyageurs bientôt disponible
+        <Button className="h-11 w-full" nativeButton={false} render={<Link href={travellers} />}>
+          Continuer
+          <ArrowRight />
         </Button>
       ) : (
-        <Button className="w-full" nativeButton={false} render={<Link href={login} />}>
+        <Button className="h-11 w-full" nativeButton={false} render={<Link href={login} />}>
           <LogIn />
           Se connecter pour continuer
         </Button>

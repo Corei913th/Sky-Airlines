@@ -1,0 +1,18 @@
+import Link from 'next/link';
+import { IdCard } from 'lucide-react';
+import { EmptyState } from '@/components/empty-state';
+import { Button } from '@/components/ui/button';
+
+export function DocumentsRequired({ searchHref }: Readonly<{ searchHref: string }>) {
+  return (
+    <EmptyState
+      icon={IdCard}
+      title="Ce vol demande une pièce d’identité"
+      description="Nous ne pouvons pas encore le réserver en ligne. Choisissez un autre vol."
+    >
+      <Button className="h-11" nativeButton={false} render={<Link href={searchHref} />}>
+        Voir d’autres vols
+      </Button>
+    </EmptyState>
+  );
+}
