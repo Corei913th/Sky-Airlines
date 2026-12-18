@@ -82,6 +82,33 @@ jobs:
         run: pnpm exec tsc --noEmit
 
   # =========================================================
+  # WEB APP (TYPECHECK, LINT & BUILD)
+  # =========================================================
+  web:
+    name: web
+    needs: [secret-scan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: checkout-repository
+        uses: actions/checkout@v4
+
+      - name: setup-web-environment
+        uses: ./.github/actions/setup-web
+
+      - name: typecheck-typescript
+        run: pnpm --filter frontend typecheck
+
+      - name: run-eslint
+        run: pnpm --filter frontend lint
+
+      - name: build-nextjs-app
+        run: pnpm --filter frontend build
+        env:
+          NEXT_PUBLIC_API_BASE_URL: /api
+
+  # =========================================================
   # AUTOMATED TESTS (JEST & POSTGRESQL)
   # =========================================================
   test:
