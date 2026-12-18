@@ -1,7 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { LogOut, Settings } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAuthContext } from '@/providers/auth-provider';
+import { ACCOUNT_LINKS } from '@/components/account-links';
 import { ROUTES } from '@/constants/routes';
 
 function getInitials(name: string | null | undefined): string {
@@ -59,10 +61,12 @@ export function UserDropdown() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <Settings aria-hidden="true" />
-            <span>Mettre à jour le profil</span>
-          </DropdownMenuItem>
+          {ACCOUNT_LINKS.map(({ label, href, icon: Icon }) => (
+            <DropdownMenuItem key={href} render={<Link href={href} />}>
+              <Icon aria-hidden="true" />
+              <span>{label}</span>
+            </DropdownMenuItem>
+          ))}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout}>

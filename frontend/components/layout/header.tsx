@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Logo } from '@/components/layout/logo';
+import { ACCOUNT_LINKS } from '@/components/account-links';
 import { ModeToggle } from '@/components/mode-toggle';
 import { useAuthContext } from '@/providers/auth-provider';
 import { APP_NAME } from '@/constants/app';
@@ -254,6 +255,24 @@ export function Header() {
                 </button>
               ))}
             </div>
+            {isConnected && (
+              <div className="mt-4 space-y-1 border-t border-border pt-4">
+                {ACCOUNT_LINKS.map(({ label, href, icon: Icon }) => (
+                  <button
+                    key={href}
+                    onClick={() => handleNavigation(href)}
+                    className={`flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-base font-medium transition-all ${
+                      pathname.startsWith(href)
+                        ? 'bg-primary/10 text-primary'
+                        : 'text-foreground hover:bg-accent'
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="border-t border-border bg-muted p-6">
