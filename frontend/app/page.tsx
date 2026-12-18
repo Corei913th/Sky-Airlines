@@ -1,3 +1,4 @@
+import { ResumeBookingBanner } from '@/components/resume-booking/resume-booking-banner';
 import { CategoriesSection } from './_components/categories-section';
 import { CtaSection } from './_components/cta-section';
 import { DestinationsSection } from './_components/destinations-section';
@@ -12,6 +13,7 @@ import { TrustSection } from './_components/trust-section';
 export default function Home() {
   return (
     <div className="bg-slate-50 dark:bg-background">
+      <ResumeBookingBanner />
       <SearchDestinationProvider>
         <HeroSection />
         <CategoriesSection />
