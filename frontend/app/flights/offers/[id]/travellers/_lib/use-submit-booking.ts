@@ -9,6 +9,7 @@ import { useCreatePassenger } from '@/hooks/queries/passengers/use-create-passen
 import { useToast } from '@/hooks/use-toast';
 import { ROUTES } from '@/constants/routes';
 import { ageProblem } from './age-on';
+import { clearDraft } from './booking-draft';
 import { flightDateOf } from './flight-date';
 import { toBookingDto, travellersToSave, type BookingFormValues } from './booking-form';
 import { outcomeOf, type Outcome } from './booking-outcome';
@@ -65,6 +66,7 @@ export function useSubmitBooking(
           .slice(0, room)
           .map((dto) => createPassenger.mutateAsync(dto)),
       );
+      clearDraft(offer.id);
       router.push(ROUTES.payment(booking.id));
     } catch (error) {
       setOutcome(outcomeOf(error, toast.error) ?? undefined);

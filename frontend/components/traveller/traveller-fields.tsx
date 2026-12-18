@@ -10,6 +10,9 @@ import { TitleSelect } from './title-select';
 import { isPossibleBirthDate } from './is-possible-birth-date';
 import { MISSING, NAME_PATTERN, NAME_RULE } from './traveller-messages';
 
+// Age assumed for the calendar's first view when the caller knows nothing about the traveller.
+const DEFAULT_AGE = 30;
+
 export type TravellerField = 'title' | 'firstName' | 'lastName' | 'dateOfBirth' | 'gender';
 
 type TravellerFieldsProps<T extends FieldValues> = Readonly<{
@@ -20,11 +23,13 @@ type TravellerFieldsProps<T extends FieldValues> = Readonly<{
   requireAll: boolean;
   /** Fields the traveller already has (a saved profile): not drawn, but still validated and submitted. */
   hide?: readonly TravellerField[];
+  /** Year the birth-date calendar opens on; defaults to thirty years ago. */
+  birthYearHint?: number;
 }>;
 
 /** The five fields of a traveller. Validation is built in (French messages): do not add a resolver for them. */
 export function TravellerFields<T extends FieldValues>(props: TravellerFieldsProps<T>) {
-  const { control, prefix = '', requireAll, hide = [] } = props;
+  const { control, prefix = '', requireAll, hide = [], birthYearHint } = props;
   const shown = (field: TravellerField) => !hide.includes(field);
   const id = useId();
   const path = (key: string) => (prefix ? `${prefix}.${key}` : key) as FieldPath<T>;
@@ -62,7 +67,10 @@ export function TravellerFields<T extends FieldValues>(props: TravellerFieldsPro
 
   return (
     <div className="grid gap-4">
-      {shown('title') && <TitleSelect id={`${id}-title`} control={title} />}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {shown('title') && <TitleSelect id={`${id}-title`} control={title} />}
+        {shown('gender') && <GenderField control={gender} />}
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {shown('firstName') && (
           <NameField
@@ -83,8 +91,13 @@ export function TravellerFields<T extends FieldValues>(props: TravellerFieldsPro
           />
         )}
       </div>
-      {shown('dateOfBirth') && <BirthDateField id={`${id}-birth`} control={birthDate} />}
-      {shown('gender') && <GenderField control={gender} />}
+      {shown('dateOfBirth') && (
+        <BirthDateField
+          id={`${id}-birth`}
+          control={birthDate}
+          yearHint={birthYearHint ?? new Date().getFullYear() - DEFAULT_AGE}
+        />
+      )}
     </div>
   );
 }

@@ -11,13 +11,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useOffer } from '@/hooks/queries/flights/use-offer';
 import { ROUTES } from '@/constants/routes';
 import { useAuthContext } from '@/providers/auth-provider';
+import { clearAllDrafts } from '../_lib/booking-draft';
 import { searchUrl } from '../_lib/search-url';
 import { DocumentsRequired } from './documents-required';
 import { TravellerForm } from './traveller-form';
 
 function TravellersSkeleton() {
   return (
-    <div aria-busy="true" className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+    <div aria-busy="true" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <div className="space-y-4">
         <Skeleton className="h-8 w-48 motion-reduce:animate-none" />
         <Skeleton className="h-72 w-full rounded-xl motion-reduce:animate-none" />
@@ -35,6 +36,7 @@ export function TravellerEntry({ id }: Readonly<{ id: string }>) {
 
   useEffect(() => {
     if (isLoadingProfile || isConnected) return;
+    clearAllDrafts();
     router.replace(`${ROUTES.login}?next=${encodeURIComponent(ROUTES.travellers(id))}`);
   }, [isLoadingProfile, isConnected, id, router]);
 
@@ -66,14 +68,16 @@ export function TravellerEntry({ id }: Readonly<{ id: string }>) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2, ease: 'easeOut' }}
-        className="mx-auto max-w-5xl px-4 py-6 sm:px-6"
-      >
-        {content}
-      </motion.div>
+      <div className="min-h-[70vh] bg-muted/40">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+          className="mx-auto max-w-7xl px-4 py-6 sm:px-6"
+        >
+          {content}
+        </motion.div>
+      </div>
     </MotionConfig>
   );
 }
