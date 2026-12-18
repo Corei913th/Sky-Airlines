@@ -82,7 +82,7 @@ export class NotchPayGateway extends PaymentGateway {
     await this.call(() =>
       axios.post<unknown>(
         `${ENV.NOTCHPAY_BASE_URL}/payments/${encodeURIComponent(providerReference)}`,
-        { channel: CHANNELS[payer.operator], data: { phone: payer.phone } },
+        { channel: CHANNELS[payer.operator], data: { phone } },
         { headers: this.headers(), timeout: TIMEOUT_MS },
       ),
     );
@@ -145,7 +145,13 @@ export class NotchPayGateway extends PaymentGateway {
       if (status === HttpStatus.BAD_REQUEST || status === HttpStatus.UNPROCESSABLE_ENTITY) {
         const reason = (response?.data as { message?: unknown } | undefined)?.message;
         this.logger.warn('NotchPay refused the request', { status, reason });
-        throw new UnprocessableEntityException('The payment provider refused the request');
+        const fields = Object.keys(
+          (response?.data as { errors?: Record<string, unknown> } | undefined)?.errors ?? {},
+        );
+        throw new UnprocessableEntityException({
+          message: 'The payment provider refused the request',
+          data: { code: 'PROVIDER_REFUSED', fields },
+        });
       }
       this.logger.error(
         'NotchPay request failed',

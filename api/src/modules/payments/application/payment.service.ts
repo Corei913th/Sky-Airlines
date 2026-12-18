@@ -12,6 +12,7 @@ import type { PayStarted, StartedAttempt } from '../domain/payment-attempt';
 import { PaymentGateway } from '../domain/payment-gateway';
 import type { GatewayPayment } from '../domain/payment-gateway';
 import { PaymentRepository } from '../domain/payment.repository';
+import { assertWithinLimit } from './assert-within-limit';
 
 // Paying takes a few minutes (a mobile-money prompt); the supplier's offer must outlive it.
 const MIN_OFFER_LIFE_MS = 10 * 60_000;
@@ -28,6 +29,7 @@ export class PaymentService {
   async pay(userId: string, bookingId: string, choice: PayDto): Promise<PayStarted> {
     const booking = await this.bookings.get(userId, bookingId);
     assertPayable(booking);
+    assertWithinLimit(booking.total, choice.method);
     const payer = await this.users.findById(userId);
     if (!payer) throw new NotFoundException('User not found');
 
