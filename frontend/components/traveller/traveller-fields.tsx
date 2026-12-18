@@ -10,17 +10,22 @@ import { TitleSelect } from './title-select';
 import { isPossibleBirthDate } from './is-possible-birth-date';
 import { MISSING, NAME_PATTERN, NAME_RULE } from './traveller-messages';
 
+export type TravellerField = 'title' | 'firstName' | 'lastName' | 'dateOfBirth' | 'gender';
+
 type TravellerFieldsProps<T extends FieldValues> = Readonly<{
   control: Control<T>;
   /** Path of the traveller inside the form, e.g. `passengers.0`; empty when the form is the traveller. */
   prefix?: string;
   /** A booking needs title, birth date and sex; a saved profile may leave them out. */
   requireAll: boolean;
+  /** Fields the traveller already has (a saved profile): not drawn, but still validated and submitted. */
+  hide?: readonly TravellerField[];
 }>;
 
 /** The five fields of a traveller. Validation is built in (French messages): do not add a resolver for them. */
 export function TravellerFields<T extends FieldValues>(props: TravellerFieldsProps<T>) {
-  const { control, prefix = '', requireAll } = props;
+  const { control, prefix = '', requireAll, hide = [] } = props;
+  const shown = (field: TravellerField) => !hide.includes(field);
   const id = useId();
   const path = (key: string) => (prefix ? `${prefix}.${key}` : key) as FieldPath<T>;
   const required = (key: keyof typeof MISSING, needed: boolean) => (needed ? MISSING[key] : false);
@@ -57,25 +62,29 @@ export function TravellerFields<T extends FieldValues>(props: TravellerFieldsPro
 
   return (
     <div className="grid gap-4">
-      <TitleSelect id={`${id}-title`} control={title} />
+      {shown('title') && <TitleSelect id={`${id}-title`} control={title} />}
       <div className="grid gap-4 sm:grid-cols-2">
-        <NameField
-          id={`${id}-first`}
-          label="Prénom"
-          placeholder="ex. Marie"
-          autoComplete="given-name"
-          control={firstName}
-        />
-        <NameField
-          id={`${id}-last`}
-          label="Nom"
-          placeholder="ex. Ndongo"
-          autoComplete="family-name"
-          control={lastName}
-        />
+        {shown('firstName') && (
+          <NameField
+            id={`${id}-first`}
+            label="Prénom"
+            placeholder="ex. Marie"
+            autoComplete="given-name"
+            control={firstName}
+          />
+        )}
+        {shown('lastName') && (
+          <NameField
+            id={`${id}-last`}
+            label="Nom"
+            placeholder="ex. Ndongo"
+            autoComplete="family-name"
+            control={lastName}
+          />
+        )}
       </div>
-      <BirthDateField id={`${id}-birth`} control={birthDate} />
-      <GenderField control={gender} />
+      {shown('dateOfBirth') && <BirthDateField id={`${id}-birth`} control={birthDate} />}
+      {shown('gender') && <GenderField control={gender} />}
     </div>
   );
 }
