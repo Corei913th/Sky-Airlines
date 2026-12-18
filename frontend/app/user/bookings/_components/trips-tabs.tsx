@@ -56,7 +56,7 @@ export function TripsTabs() {
             <TabsTrigger
               key={id}
               value={id}
-              className="min-h-11 flex-none px-4 py-1.5 text-base whitespace-nowrap text-foreground active:scale-[0.98]"
+              className="min-h-11 flex-none px-4 py-1.5 text-base whitespace-nowrap active:scale-[0.98]"
             >
               {LABELS[id]} ({groups[id].length})
             </TabsTrigger>

@@ -16,39 +16,41 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
   const count = booking.travellers.length;
 
   return (
-    <article className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm transition-shadow duration-200 hover:shadow-md sm:flex-row sm:items-center">
+    <article className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow duration-200 hover:shadow-md sm:flex-row">
       <div
         aria-hidden
-        className="h-32 w-full shrink-0 rounded-lg bg-muted bg-cover bg-center sm:size-28"
+        className="h-40 w-full shrink-0 bg-muted bg-cover bg-center sm:h-auto sm:w-48 sm:self-stretch"
         style={
           destinationPhoto ? { backgroundImage: `url(/photos/dest-${destinationPhoto}.jpg)` } : {}
         }
       />
-      <div className="min-w-0 flex-1 space-y-2">
-        <TripStatusBadge booking={booking} status={status} />
-        <h2 className="text-lg font-semibold">
-          <Link
-            href={ROUTES.booking(booking.id)}
-            className="rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            {origin}{' '}
-            <span role="img" aria-label={roundTrip ? 'aller-retour' : 'vers'}>
-              {roundTrip ? '⇄' : '→'}
-            </span>{' '}
-            {destination}
-          </Link>
-        </h2>
-        <p className="text-base font-medium">{days}</p>
-        <p className="flex items-center gap-2 text-sm">
-          <AirlineLogo airline={airline} className="size-6" />
-          {airline.name}
-        </p>
-        <p className="text-2xl font-bold">{formatMoney(booking.total)}</p>
-        <p className="text-sm">
-          {count} {plural.select(count) === 'one' ? 'voyageur' : 'voyageurs'}
-        </p>
+      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:flex-row sm:p-5">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <TripStatusBadge booking={booking} status={status} />
+          <h2 className="text-lg font-semibold">
+            <Link
+              href={ROUTES.booking(booking.id)}
+              className="rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {origin}{' '}
+              <span role="img" aria-label={roundTrip ? 'aller-retour' : 'vers'}>
+                {roundTrip ? '⇄' : '→'}
+              </span>{' '}
+              {destination}
+            </Link>
+          </h2>
+          <p className="text-base font-medium">{days}</p>
+          <p className="flex items-center gap-2 text-sm">
+            <AirlineLogo airline={airline} className="size-6" />
+            {airline.name}
+          </p>
+          <p className="text-2xl font-bold">{formatMoney(booking.total)}</p>
+          <p className="text-sm">
+            {count} {plural.select(count) === 'one' ? 'voyageur' : 'voyageurs'}
+          </p>
+        </div>
+        <TripActions booking={booking} status={status} />
       </div>
-      <TripActions booking={booking} status={status} />
     </article>
   );
 }

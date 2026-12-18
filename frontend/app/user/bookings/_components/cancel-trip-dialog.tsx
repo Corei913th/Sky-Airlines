@@ -45,7 +45,7 @@ export function CancelTripDialog({ bookingId }: Readonly<{ bookingId: string }>)
 
   return (
     <Dialog open={open} onOpenChange={(next) => !cancel.isPending && setOpen(next)}>
-      <DialogTrigger render={<Button variant="ghost" className="h-11 w-full px-4" />}>
+      <DialogTrigger render={<Button variant="ghost" className="h-12 w-full px-4 text-base" />}>
         Annuler
       </DialogTrigger>
       <DialogContent showCloseButton={false} className={SHEET_CONTENT}>
