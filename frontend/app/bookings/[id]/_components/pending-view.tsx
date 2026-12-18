@@ -36,7 +36,7 @@ export function PendingView({ booking }: Readonly<{ booking: Booking }>) {
     <div className="space-y-4 pb-28 lg:space-y-6 lg:pb-0">
       <section
         role="status"
-        className="space-y-3 rounded-2xl border bg-card p-6 text-center shadow-sm"
+        className="space-y-3 rounded-xl border bg-card p-4 text-center shadow-sm sm:p-6"
       >
         <Hourglass aria-hidden className="mx-auto size-10 text-primary" />
         <h1 className="text-2xl font-bold sm:text-3xl">Réservation en attente de paiement</h1>

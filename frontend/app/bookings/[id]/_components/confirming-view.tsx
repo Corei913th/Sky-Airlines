@@ -21,7 +21,7 @@ export function ConfirmingView({ booking }: Readonly<{ booking: Booking }>) {
     <div className="space-y-4 lg:space-y-6">
       <section
         role="status"
-        className="space-y-3 rounded-2xl border bg-card p-6 text-center shadow-sm"
+        className="space-y-3 rounded-xl border bg-card p-4 text-center shadow-sm sm:p-6"
       >
         <h1 className="text-2xl font-bold sm:text-3xl">Nous finalisons votre billet</h1>
         <div aria-hidden className="flex justify-center gap-2">

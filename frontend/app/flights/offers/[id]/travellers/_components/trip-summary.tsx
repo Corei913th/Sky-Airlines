@@ -33,7 +33,7 @@ export function TripSummary(props: TripSummaryProps) {
           </div>
         )}
       </div>
-      <aside className="hidden rounded-2xl border bg-card p-5 shadow-sm lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:block">
+      <aside className="hidden rounded-xl border bg-card p-4 shadow-sm lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:block">
         <SummaryBody {...props} />
       </aside>
     </>

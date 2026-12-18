@@ -20,7 +20,7 @@ export function DestinationIdeas({
               <button
                 type="button"
                 onClick={() => onPick(code, city)}
-                className="group w-full cursor-pointer overflow-hidden rounded-2xl border bg-card text-left shadow-sm transition-all hover:-translate-y-1 hover:border-primary hover:shadow-xl active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
+                className="group w-full cursor-pointer overflow-hidden rounded-xl border bg-card text-left shadow-sm transition-all hover:-translate-y-1 hover:border-primary hover:shadow-xl active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
               >
                 <span className="relative block aspect-4/3 overflow-hidden bg-muted">
                   <Image

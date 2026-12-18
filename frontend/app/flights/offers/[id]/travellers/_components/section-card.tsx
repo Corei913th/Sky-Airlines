@@ -11,7 +11,7 @@ export function SectionCard({ step, title, hint, children }: SectionCardProps) {
   return (
     <section
       aria-label={title}
-      className="rounded-2xl border bg-card shadow-sm transition-shadow focus-within:shadow-md"
+      className="rounded-xl border bg-card shadow-sm transition-shadow focus-within:shadow-md"
     >
       <header className="flex items-center gap-3 border-b px-4 py-4 sm:px-6">
         <span

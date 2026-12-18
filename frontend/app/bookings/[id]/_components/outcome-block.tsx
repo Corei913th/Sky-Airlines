@@ -26,7 +26,7 @@ export function OutcomeBlock({
   children,
 }: Readonly<OutcomeBlockProps>) {
   return (
-    <section className="space-y-4 rounded-2xl border bg-card p-6 text-center shadow-sm">
+    <section className="space-y-4 rounded-xl border bg-card p-4 text-center shadow-sm sm:p-6">
       <div
         className={cn('mx-auto flex size-16 items-center justify-center rounded-full', TONES[tone])}
       >

@@ -11,7 +11,7 @@ export function DestinationBanner({ slices }: Readonly<{ slices: FlightSlice[] }
   const destination = findDestination(outbound.destination);
 
   return (
-    <div className="relative flex h-44 items-end overflow-hidden rounded-2xl bg-linear-to-br from-[#0b1b3a] to-slate-700 text-white sm:h-56">
+    <div className="relative flex h-44 items-end overflow-hidden rounded-xl bg-linear-to-br from-[#0b1b3a] to-slate-700 text-white sm:h-56">
       {/* A CSS background, not an <img>: a file that does not exist yet just leaves the gradient. */}
       {destination && (
         <div

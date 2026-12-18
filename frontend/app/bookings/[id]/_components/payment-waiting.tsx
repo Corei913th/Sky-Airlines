@@ -54,7 +54,7 @@ export function PaymentWaiting({
   return (
     <section
       role="status"
-      className="space-y-4 rounded-2xl border bg-card p-6 text-center shadow-sm"
+      className="space-y-4 rounded-xl border bg-card p-4 text-center shadow-sm sm:p-6"
     >
       <motion.div
         className="mx-auto flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary"
@@ -62,9 +62,9 @@ export function PaymentWaiting({
         transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
       >
         {phone ? (
-          <Smartphone aria-hidden className="size-7" />
+          <Smartphone aria-hidden className="size-8" />
         ) : (
-          <Loader2 aria-hidden className="size-7 animate-spin motion-reduce:animate-none" />
+          <Loader2 aria-hidden className="size-8 animate-spin motion-reduce:animate-none" />
         )}
       </motion.div>
       <Heading ref={titleRef} tabIndex={-1} className="text-2xl font-bold outline-none">

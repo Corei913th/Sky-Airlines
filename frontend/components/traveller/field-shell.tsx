@@ -11,7 +11,7 @@ type FieldShellProps = Readonly<{
 
 export function FieldShell({ label, htmlFor, hint, error, children }: FieldShellProps) {
   return (
-    <div className="grid gap-1.5">
+    <div className="grid gap-2">
       <Label htmlFor={htmlFor} className={error ? 'text-destructive' : undefined}>
         {label}
       </Label>

@@ -8,7 +8,7 @@ export function ConfirmedHero({ booking }: Readonly<{ booking: Booking }>) {
   return (
     <section
       role="status"
-      className="space-y-4 rounded-2xl border border-green-600/30 bg-green-50 p-6 text-center shadow-sm dark:border-green-500/30 dark:bg-green-500/10"
+      className="space-y-4 rounded-xl border border-green-600/30 bg-green-50 p-4 text-center shadow-sm sm:p-6 dark:border-green-500/30 dark:bg-green-500/10"
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
