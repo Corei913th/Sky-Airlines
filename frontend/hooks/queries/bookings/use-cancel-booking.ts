@@ -9,7 +9,8 @@ export function useCancelBooking() {
 
   return useMutation({
     mutationFn: (id: string) => bookingService.cancel(id),
-    onSuccess: (_booking, id) => {
+    // Also after a refusal: a booking that can no longer be cancelled has changed, the list must show it.
+    onSettled: (_booking, _error, id) => {
       void queryClient.invalidateQueries({ queryKey: BOOKINGS.list });
       void queryClient.invalidateQueries({ queryKey: BOOKINGS.detail(id) });
     },
