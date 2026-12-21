@@ -1,9 +1,10 @@
+import { EUR_TO_XAF_PEG } from '@sky-airlines/contracts';
 import { currencyDigits } from './currency-digits';
 import { fromMinor, toMinor } from './minor-units';
 import type { Money } from './money';
 
 // The CFA franc is pegged to the euro by treaty: 1 EUR = 655.957 XAF, exactly. Other pairs need a live rate, which we do not have.
-const RATES: Record<string, Record<string, string>> = { EUR: { XAF: '655.957' } };
+const RATES: Record<string, Record<string, string>> = { EUR: { XAF: EUR_TO_XAF_PEG } };
 
 /**
  * Converts an amount at a fixed rate, exactly, rounded half up to the smallest unit of the target currency.
