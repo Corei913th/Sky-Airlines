@@ -2,7 +2,8 @@ import type { AirportOption } from '@/components/airport-options';
 import { AIRPORTS, type Airport } from '@/constants/airports';
 import { useSearchPlaces } from '@/hooks/queries/flights/use-search-places';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { countryName, searchAirports } from '@/lib/airport-search';
+import { searchAirports } from '@/lib/airport-search';
+import { countryName } from '@/lib/i18n/country-name';
 
 const SUGGESTED = ['DLA', 'NSI', 'CDG', 'BRU', 'IST', 'DXB', 'ABJ', 'DSS', 'CMN'];
 
@@ -13,9 +14,10 @@ const toOption = ({ iataCode, cityName, countryCode, name }: Airport): AirportOp
   detail: `${name} · ${iataCode}`,
 });
 
-export const suggestedOptions = SUGGESTED.flatMap((code) =>
-  AIRPORTS.filter((airport) => airport.iataCode === code),
-).map(toOption);
+export const suggestedOptions = () =>
+  SUGGESTED.flatMap((code) => AIRPORTS.filter((airport) => airport.iataCode === code)).map(
+    toOption,
+  );
 
 // Known hubs answer at once; the place search adds everything else a moment later.
 export function useAirportOptions(query: string) {

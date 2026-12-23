@@ -1,3 +1,4 @@
+import { countryName } from '@/lib/i18n/country-name';
 import {
   AE,
   BE,
@@ -42,12 +43,14 @@ export interface Country {
   Flag: FlagComponent;
 }
 
-const names = new Intl.DisplayNames('fr', { type: 'region' });
 const country = (iso: string, dial: string, Flag: Country['Flag']): Country => ({
   iso,
   dial,
   Flag,
-  name: names.of(iso) ?? iso,
+  // Read at display time: the language can change without reloading this module.
+  get name() {
+    return countryName(iso);
+  },
 });
 
 /** Cameroon first (the default), then the countries travellers most often pay from. */

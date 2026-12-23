@@ -106,7 +106,7 @@ export function AirportCombobox({
             ) : (
               <AirportOptions
                 heading={t('suggested')}
-                options={suggestedOptions}
+                options={suggestedOptions()}
                 onSelect={choose}
               />
             )}

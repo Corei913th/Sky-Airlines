@@ -1,8 +1,5 @@
 import { AIRPORTS, type Airport } from '@/constants/airports';
-
-const countries = new Intl.DisplayNames(['fr'], { type: 'region' });
-
-export const countryName = (countryCode: string) => countries.of(countryCode) ?? countryCode;
+import { countryName } from '@/lib/i18n/country-name';
 
 export const airportLabel = (city: string, code: string) => `${city} (${code})`;
 
