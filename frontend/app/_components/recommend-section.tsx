@@ -17,7 +17,7 @@ const COLLAGE = [
 ] as const;
 
 const FACTS = [
-  { value: 'FCFA', label: 'Prix frais inclus' },
+  { value: 'FCFA · EUR', label: 'Prix frais inclus' },
   { value: '48 h · 3 h', label: 'Rappels avant le départ' },
   { value: 'PDF', label: 'Billet électronique' },
 ] as const;

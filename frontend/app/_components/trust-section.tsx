@@ -4,7 +4,11 @@ import { Photo } from './photo';
 import { Reveal } from './reveal';
 
 const POINTS = [
-  { icon: Wallet, title: 'Prix en FCFA', text: 'Les frais de service sont déjà inclus.' },
+  {
+    icon: Wallet,
+    title: 'Prix en FCFA ou en euros',
+    text: 'Les frais de service sont déjà inclus.',
+  },
   {
     icon: Smartphone,
     title: 'Mobile Money ou carte',

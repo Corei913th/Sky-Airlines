@@ -6,7 +6,8 @@ import { SectionHeading } from './section-heading';
 const QUESTIONS = [
   {
     question: 'Les prix affichés comprennent-ils les frais ?',
-    answer: 'Oui. Ils sont en FCFA, frais de service inclus.',
+    answer:
+      'Oui. Ils sont affichés en FCFA ou en euros, frais de service inclus. Le paiement se fait en FCFA.',
   },
   {
     question: 'Le prix peut-il changer ?',

@@ -11,7 +11,7 @@ import { SectionHeading } from './section-heading';
 const REVIEWS = [
   {
     name: 'Sophie M.',
-    text: 'Recherche claire et prix en FCFA dès le départ. J’ai trouvé mon vol en quelques minutes.',
+    text: 'Recherche claire et prix clairs dès le départ. J’ai trouvé mon vol en quelques minutes.',
   },
   {
     name: 'Arnaud T.',

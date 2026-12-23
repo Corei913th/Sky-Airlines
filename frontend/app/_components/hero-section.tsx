@@ -28,7 +28,7 @@ export function HeroSection() {
           </span>
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-muted-foreground lg:text-xl">
-          Comparez les offres de vols, avec des prix en FCFA et frais de service inclus.
+          Comparez les offres de vols, avec des prix en FCFA ou en euros, frais de service inclus.
         </p>
         <PaperPlane className="mt-2 ml-auto hidden w-32 lg:block" />
       </div>
