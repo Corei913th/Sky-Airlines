@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
+import { startThemeTransition } from '@/lib/theme-transition';
 import { cn } from '@/lib/utils';
 
 export function ModeToggle({ labelled = false }: Readonly<{ labelled?: boolean }>) {
@@ -14,7 +15,9 @@ export function ModeToggle({ labelled = false }: Readonly<{ labelled?: boolean }
   return (
     <Button
       variant={labelled ? 'outline' : 'ghost'}
-      onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+      onClick={(event) =>
+        startThemeTransition(() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark'), event)
+      }
       className={cn(
         'active:bg-muted',
         labelled ? 'h-12 w-full justify-start gap-3 px-4 text-base font-semibold' : 'size-11',
