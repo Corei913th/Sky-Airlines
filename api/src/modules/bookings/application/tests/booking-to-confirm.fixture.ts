@@ -11,6 +11,7 @@ export const bookingToConfirm: BookingToConfirm = {
   total: { amount: '72156', currency: 'XAF' },
   supplierTotal: { amount: '100.00', currency: 'EUR' },
   offerId: 'off_1',
+  serviceIds: ['ase_1'],
   contact: { email: 'ada@example.com', phone: '+237677123456' },
   travellers: [
     {

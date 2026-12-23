@@ -85,7 +85,9 @@ export class DuffelFlightSupplier extends FlightSupplier {
   }
 
   async createOrder(order: NewFlightOrder): Promise<FlightOrder> {
-    const { data } = await this.call(() => this.duffel.orders.create(toDuffelOrder(order)));
+    const { data } = await this.call(() => this.duffel.orders.create(toDuffelOrder(order)), {
+      bookingId: order.bookingId,
+    });
     return { id: data.id, reference: data.booking_reference, segments: toOrderSegmentExtras(data) };
   }
 
@@ -109,7 +111,7 @@ export class DuffelFlightSupplier extends FlightSupplier {
 
   // An unknown offer is a 410 and a request the supplier rejects as invalid (400, 422) a 422: nothing happened either way.
   // Whatever else goes wrong (401, 429, 5xx, timeout) is one 502, and the log keeps the cause.
-  private async call<T>(request: () => Promise<T>): Promise<T> {
+  private async call<T>(request: () => Promise<T>, context?: { bookingId: string }): Promise<T> {
     try {
       return await request();
     } catch (error) {
@@ -121,7 +123,12 @@ export class DuffelFlightSupplier extends FlightSupplier {
       this.logger.error(
         'Flight supplier request failed',
         error instanceof Error ? error.stack : undefined,
-        { cause: error instanceof Error ? error.message : String(error), status, codes },
+        {
+          cause: error instanceof Error ? error.message : String(error),
+          status,
+          codes,
+          ...context,
+        },
       );
       if (status === 400 || status === 422) {
         throw new UnprocessableEntityException('The flight supplier refused the request');

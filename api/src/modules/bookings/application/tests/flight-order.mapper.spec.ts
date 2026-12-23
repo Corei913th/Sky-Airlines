@@ -12,6 +12,10 @@ describe('FlightOrderMapper', () => {
     });
   });
 
+  it('asks for the seats of the booking', () => {
+    expect(order.serviceIds).toEqual(['ase_1']);
+  });
+
   it('puts the infant on the first adult, and nobody else', () => {
     expect(order.passengers.map((p) => [p.offerPassengerId, p.infantOfferPassengerId])).toEqual([
       ['pas_1', 'pas_3'],

@@ -118,10 +118,14 @@ describe('BookingMapper', () => {
 
   describe('toBookingToConfirm', () => {
     it("adds what the supplier order needs: the offer, the supplier's price in its own currency, the contact and the slots", () => {
-      const booking = mapper.toBookingToConfirm(row('XAF', '72156'));
+      const booking = mapper.toBookingToConfirm({
+        ...row('XAF', '72156'),
+        services: [{ duffelServiceId: 'ase_1' }],
+      });
 
       expect(booking).toMatchObject({
         offerId: 'off_1',
+        serviceIds: ['ase_1'],
         supplierTotal: { amount: '100.00', currency: 'EUR' },
         contact: { email: 'secret@example.com', phone: '+33600000000' },
         travellers: [{ firstName: 'Ada', offerPassengerId: 'pas_1' }],
@@ -130,7 +134,11 @@ describe('BookingMapper', () => {
     });
 
     it('reads a supplier currency left empty as the booking currency', () => {
-      const withoutSupplierCurrency = { ...row('XAF', '72156'), supplierCurrency: null };
+      const withoutSupplierCurrency = {
+        ...row('XAF', '72156'),
+        supplierCurrency: null,
+        services: [],
+      };
 
       expect(mapper.toBookingToConfirm(withoutSupplierCurrency).supplierTotal.currency).toBe('XAF');
     });

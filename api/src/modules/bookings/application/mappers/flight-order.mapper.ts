@@ -24,6 +24,7 @@ export class FlightOrderMapper {
       bookingId: booking.id,
       offerId: booking.offerId,
       total: booking.supplierTotal,
+      serviceIds: booking.serviceIds,
       passengers: booking.travellers.map((t) => ({
         ...t,
         infantOfferPassengerId: ages(t.dateOfBirth) >= 18 ? infants.shift() : undefined,

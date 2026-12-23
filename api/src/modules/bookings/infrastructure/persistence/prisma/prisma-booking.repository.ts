@@ -105,7 +105,10 @@ export class PrismaBookingRepository implements BookingRepository {
     });
     if (count === 0) return null;
 
-    const row = await this.prisma.booking.findUniqueOrThrow({ where: { id }, include: INCLUDE });
+    const row = await this.prisma.booking.findUniqueOrThrow({
+      where: { id },
+      include: { ...INCLUDE, services: true },
+    });
     return this.bookingMapper.toBookingToConfirm(row);
   }
 

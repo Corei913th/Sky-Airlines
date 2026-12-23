@@ -27,6 +27,9 @@ export function toDuffelOrder(order: NewFlightOrder): CreateOrder {
       phone_number: p.phone,
     })),
     metadata: { booking_id: order.bookingId },
+    ...(order.serviceIds.length > 0 && {
+      services: order.serviceIds.map((id) => ({ id, quantity: 1 })),
+    }),
   };
 }
 

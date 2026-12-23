@@ -49,10 +49,12 @@ export class BookingMapper {
   /**
    * Builds the booking with what its supplier order needs: the offer, the supplier's price, the contact and each traveller's slot.
    *
-   * @param row The Prisma booking with `passengers` and `slices.segments`.
+   * @param row The Prisma booking with `passengers`, `slices.segments` and `services`.
    * @returns {BookingToConfirm} The booking to place an order for.
    */
-  toBookingToConfirm(row: BookingRow): BookingToConfirm {
+  toBookingToConfirm(
+    row: BookingRow & { services: Array<{ duffelServiceId: string | null }> },
+  ): BookingToConfirm {
     const booking = this.toDomain(row);
     const { currency, supplierCurrency } = row;
     const supplier = supplierCurrency ?? currency;
@@ -60,6 +62,7 @@ export class BookingMapper {
     return {
       ...booking,
       offerId: row.duffelOfferId ?? '',
+      serviceIds: row.services.flatMap((s) => (s.duffelServiceId ? [s.duffelServiceId] : [])),
       supplierTotal: {
         amount: row.supplierTotalAmount.toFixed(currencyDigits(supplier)),
         currency: supplier,

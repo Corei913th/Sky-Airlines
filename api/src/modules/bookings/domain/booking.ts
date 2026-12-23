@@ -81,6 +81,8 @@ export interface BookingToConfirm extends Booking {
   offerId: string;
   /** What the supplier is paid, in the supplier's currency. */
   supplierTotal: Money;
+  /** The supplier's services bought with it (seats). */
+  serviceIds: string[];
   contact: BookingContact;
   travellers: Array<Traveller & { offerPassengerId: string }>;
 }
