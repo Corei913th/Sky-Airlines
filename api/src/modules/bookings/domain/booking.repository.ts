@@ -6,12 +6,11 @@ import type { Booking, BookingToConfirm, NewBooking } from './booking';
 export abstract class BookingRepository {
   /**
    * Stores a PENDING booking with its travellers and itinerary, in one transaction. A user holds at most one PENDING
-   * booking per offer: asking again returns the existing one and stores nothing, unless its seats or total differ and
-   * nothing is paid or being paid: it is then cancelled and replaced.
+   * booking per offer: an unpaid one is cancelled and replaced; one that is paid or being paid is returned instead.
    *
    * @param userId The owner.
    * @param data The snapshot to store.
-   * @returns {Promise<Booking>} The new booking, or the existing PENDING one for the same offer.
+   * @returns {Promise<Booking>} The new booking, or the PENDING one of this offer that is paid or being paid.
    */
   abstract create(userId: string, data: NewBooking): Promise<Booking>;
 

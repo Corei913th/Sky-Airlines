@@ -82,10 +82,10 @@ describe('A traveller books a flight with a seat and pays', () => {
     expect(JSON.stringify(maps.body)).toContain('"total":{"currency":"XAF","amount":"14431"}');
   });
 
-  it('books the seat for the flight total plus the seat', async () => {
+  const book = async (total: string, seats: object[]) => {
     const booking = await post('/bookings', {
       offerId: OFFER_ID,
-      expectedTotal: { amount: '86587', currency: 'XAF' },
+      expectedTotal: { amount: total, currency: 'XAF' },
       contact: { email, phone: '+237677123456' },
       passengers: [
         {
@@ -96,11 +96,18 @@ describe('A traveller books a flight with a seat and pays', () => {
           gender: 'FEMALE',
         },
       ],
-      seats: [{ passenger: 0, serviceId: SEAT_ID }],
+      seats,
     }).expect(201);
+    expect(booking.body).toMatchObject({ data: { status: 'PENDING', total: { amount: total } } });
+    return (booking.body as { data: { id: string } }).data.id;
+  };
 
-    expect(booking.body).toMatchObject({ data: { status: 'PENDING' } });
-    bookingId = (booking.body as { data: { id: string } }).data.id;
+  it('books without a seat, changes their mind, and only the booking with the seat stays', async () => {
+    const first = await book('72156', []);
+    bookingId = await book('86587', [{ passenger: 0, serviceId: SEAT_ID }]);
+
+    const replaced = await get(`/bookings/${first}`).expect(200);
+    expect(replaced.body).toMatchObject({ data: { status: 'CANCELLED' } });
   });
 
   it('pays, and the flight is ordered with the seat and confirmed', async () => {

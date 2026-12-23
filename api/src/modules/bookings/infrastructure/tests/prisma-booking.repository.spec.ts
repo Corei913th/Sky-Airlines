@@ -36,7 +36,7 @@ describe('PrismaBookingRepository', () => {
   beforeEach(() => jest.clearAllMocks());
 
   describe('create', () => {
-    it('first gives up an unpaid pending booking of this offer with other seats or another price', async () => {
+    it('first gives up an unpaid pending booking of this offer', async () => {
       tx.booking.createMany.mockResolvedValue({ count: 1 });
       booking.findFirstOrThrow.mockResolvedValue({});
 
@@ -60,11 +60,6 @@ describe('PrismaBookingRepository', () => {
               ],
             },
           },
-          OR: [
-            { customerTotalAmount: { not: '72156' } },
-            { services: { some: { duffelServiceId: { notIn: ['ase_1'] } } } },
-            { services: { none: { duffelServiceId: 'ase_1' } } },
-          ],
         },
         data: { status: BookingStatus.CANCELLED, cancelledAt: expect.any(Date) as Date },
       });

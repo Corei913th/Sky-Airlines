@@ -35,19 +35,13 @@ export class PrismaBookingRepository implements BookingRepository {
     const rows = this.bookingRowsMapper.toRows(userId, data);
 
     const created = await this.prisma.$transaction(async (tx) => {
-      // A pending booking with other seats or an old price is not what the traveller asked for now.
-      const seatIds = data.seats.map((seat) => seat.serviceId);
+      // What is sent now wins: travellers, contact, seats or price may differ from the unpaid booking.
       await tx.booking.updateMany({
         where: {
           userId,
           duffelOfferId: data.offerId,
           status: BookingStatus.PENDING,
           ...UNPAID,
-          OR: [
-            { customerTotalAmount: { not: data.customerTotal.amount } },
-            { services: { some: { duffelServiceId: { notIn: seatIds } } } },
-            ...seatIds.map((id) => ({ services: { none: { duffelServiceId: id } } })),
-          ],
         },
         data: { status: BookingStatus.CANCELLED, cancelledAt: new Date() },
       });
