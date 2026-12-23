@@ -31,6 +31,15 @@ const savedTravellersAreDistinct = (travellers: Array<object>): boolean => {
   return new Set(ids).size === ids.length;
 };
 
+// A Duffel service identifier.
+const SERVICE_ID_REGEX = /^ase_[A-Za-z0-9_]{1,64}$/;
+
+/** One seat for one traveller on one flight; `passenger` is the traveller's position in `passengers`. */
+const seat = z.object({
+  passenger: z.number().int().min(0),
+  serviceId: z.string().regex(SERVICE_ID_REGEX, 'Not a seat identifier'),
+});
+
 export const createBookingSchema = z.object({
   offerId: z.string().regex(/^off_[A-Za-z0-9]{6,64}$/, 'Not an offer identifier'),
   /** The price the customer was shown, platform fee included. */
@@ -44,5 +53,6 @@ export const createBookingSchema = z.object({
     .min(1)
     .max(17)
     .refine(savedTravellersAreDistinct, 'A saved traveller cannot be booked twice'),
+  seats: z.array(seat).max(150).optional(),
 });
 export type CreateBookingDto = z.infer<typeof createBookingSchema>;

@@ -13,6 +13,7 @@ import { clearDraft } from './booking-draft';
 import { flightDateOf } from './flight-date';
 import { toBookingDto, travellersToSave, type BookingFormValues } from './booking-form';
 import { outcomeOf, type Outcome } from './booking-outcome';
+import { useChosenSeats } from './use-chosen-seats';
 import { sortSlots } from './slot-label';
 
 // The API refuses a 21st saved traveller.
@@ -30,7 +31,7 @@ export function useSubmitBooking(
   const createBooking = useCreateBooking();
   const createPassenger = useCreatePassenger();
   const busy = useRef(false);
-  const [total, setTotal] = useState(offer.total);
+  const chosen = useChosenSeats(offer, form);
   const [outcome, setOutcome] = useState<Outcome>();
   const slots = sortSlots(offer.passengers);
   const flightDate = flightDateOf(offer);
@@ -56,7 +57,10 @@ export function useSubmitBooking(
     busy.current = true;
     setOutcome(undefined);
     try {
-      const booking = await createBooking.mutateAsync(toBookingDto(values, offer.id, expected));
+      const booking = await createBooking.mutateAsync({
+        ...toBookingDto(values, offer.id, expected),
+        seats: chosen.seats,
+      });
       if (Date.now() - Date.parse(booking.createdAt) > ALREADY_HELD_AFTER_MS) {
         toast.info('Vous aviez déjà commencé cette réservation : la voici.');
       }
@@ -69,13 +73,15 @@ export function useSubmitBooking(
       clearDraft(offer.id);
       router.push(ROUTES.payment(booking.id));
     } catch (error) {
-      setOutcome(outcomeOf(error, toast.error) ?? undefined);
+      const next = outcomeOf(error, toast.error) ?? undefined;
+      if (next?.kind === 'seat') chosen.reset();
+      setOutcome(next);
       busy.current = false;
     }
   }
 
   const submit = form.handleSubmit(
-    (values) => (agesFit(values) ? send(values, total) : undefined),
+    (values) => (agesFit(values) ? send(values, chosen.total) : undefined),
     () => {
       toast.error('Certains champs sont à corriger');
       scrollToFocus();
@@ -83,14 +89,13 @@ export function useSubmitBooking(
   );
 
   function accept(newTotal: Money) {
-    setTotal(newTotal);
     return form.handleSubmit((values) => send(values, newTotal))();
   }
 
   return {
     submit,
     accept,
-    total,
+    total: chosen.total,
     outcome,
     pending: createBooking.isPending || createBooking.isSuccess,
   };

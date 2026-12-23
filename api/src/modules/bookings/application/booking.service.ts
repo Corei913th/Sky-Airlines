@@ -5,13 +5,15 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import type { CreateBookingDto } from '@sky-airlines/contracts';
-import { customerPrice } from '../../flights/application/customer-price';
 import { FlightSupplier } from '../../flights/domain/flight-supplier';
+import type { OfferDetail } from '../../flights/domain/offer-detail';
 import { PassengerProfileService } from '../../passengers/application/passenger-profile.service';
 import type { Booking, BookedTraveller } from '../domain/booking';
 import { BookingRepository } from '../domain/booking.repository';
 import { assignTravellers } from './assign-travellers';
+import { bookingPrice } from './booking-price';
 import { NewBookingMapper } from './mappers/new-booking.mapper';
+import { pickSeats } from './pick-seats';
 
 const MAX_LISTED = 50;
 
@@ -24,7 +26,7 @@ export class BookingService {
     private readonly bookingMapper: NewBookingMapper,
   ) {}
 
-  // Cheap checks come first (the caller's own data), then one supplier call, then one transaction.
+  // Cheap checks come first (the caller's own data), then the supplier is read, then one transaction.
   async create(userId: string, dto: CreateBookingDto): Promise<Booking> {
     const travellers = await this.travellers(userId, dto.passengers);
 
@@ -36,7 +38,12 @@ export class BookingService {
       });
     }
 
-    const price = customerPrice(offer.supplierTotal);
+    const lastDeparture = offer.slices[offer.slices.length - 1].departingAt.slice(0, 10);
+    const assigned = assignTravellers(offer.passengers, travellers, lastDeparture);
+    const seats = await this.seats(offer, dto.seats ?? [], travellers, assigned);
+
+    // Priced here from what the supplier answers now: nothing the browser sends is trusted.
+    const price = bookingPrice(offer.supplierTotal, seats);
     if (
       price.total.amount !== dto.expectedTotal.amount ||
       price.total.currency !== dto.expectedTotal.currency
@@ -47,12 +54,28 @@ export class BookingService {
       });
     }
 
-    const lastDeparture = offer.slices[offer.slices.length - 1].departingAt.slice(0, 10);
-    const assigned = assignTravellers(offer.passengers, travellers, lastDeparture);
-
     return this.bookings.create(
       userId,
-      this.bookingMapper.toNewBooking(offer, price, dto.contact, assigned),
+      this.bookingMapper.toNewBooking(offer, price, dto.contact, assigned, seats),
+    );
+  }
+
+  private async seats(
+    offer: OfferDetail,
+    requested: NonNullable<CreateBookingDto['seats']>,
+    travellers: BookedTraveller[],
+    assigned: ReturnType<typeof assignTravellers<BookedTraveller>>,
+  ) {
+    if (requested.length === 0) return [];
+    const bySlot = requested.map(({ passenger, serviceId }) => ({
+      serviceId,
+      // A position outside the travellers finds no slot, so no seat matches it.
+      offerPassengerId: assigned.find((a) => a.traveller === travellers[passenger])?.slot.id ?? '',
+    }));
+    return pickSeats(
+      await this.supplier.getSeatMaps(offer.id),
+      bySlot,
+      offer.supplierTotal.currency,
     );
   }
 

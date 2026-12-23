@@ -37,6 +37,13 @@ export function BookingAlerts({
       </FormAlert>
     );
   }
+  if (outcome?.kind === 'seat') {
+    return (
+      <FormAlert>
+        Un siège choisi n’est plus disponible. Choisissez-en un autre, ou continuez sans siège.
+      </FormAlert>
+    );
+  }
   if (outcome?.kind === 'failed') {
     return (
       <FormAlert>

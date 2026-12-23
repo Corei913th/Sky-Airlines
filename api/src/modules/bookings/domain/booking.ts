@@ -31,6 +31,18 @@ export interface BookingContact {
   phone: string;
 }
 
+/** A seat bought with a booking, for one traveller on one flight. */
+export interface BookedSeat {
+  serviceId: string;
+  /** The supplier's segment and passenger slot. */
+  segmentId: string;
+  offerPassengerId: string;
+  designator: string;
+  supplierPrice: Money;
+  /** What the customer pays for it, platform fee included. */
+  price: Money;
+}
+
 /** What a booking is created from: everything is a snapshot, so nothing depends on the supplier afterwards. */
 export interface NewBooking {
   offerId: string;
@@ -38,6 +50,8 @@ export interface NewBooking {
   expiresAt: Date;
   supplierBase: Money;
   supplierTax: Money | null;
+  /** The seats' part of `supplierTotal`. */
+  supplierServices: Money;
   /** The supplier's amounts are in the supplier's currency, the platform's fee and the customer's total in the platform's. */
   supplierTotal: Money;
   platformFee: Money;
@@ -45,6 +59,7 @@ export interface NewBooking {
   contact: BookingContact;
   travellers: Array<Traveller & { profileId?: string; offerPassengerId: string }>;
   slices: FlightSlice[];
+  seats: BookedSeat[];
 }
 
 export interface Booking {

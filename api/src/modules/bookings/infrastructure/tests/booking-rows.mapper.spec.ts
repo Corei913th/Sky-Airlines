@@ -14,7 +14,7 @@ describe('BookingRowsMapper', () => {
       supplierTotalAmount: '100.00',
       customerTotalAmount: '72156',
       supplierTaxAmount: '0',
-      supplierServiceAmount: '0',
+      supplierServiceAmount: '20.00',
     });
   });
 
@@ -43,6 +43,22 @@ describe('BookingRowsMapper', () => {
   it('stores flight times as the airport local time, and the cabin as the database value', () => {
     expect(rows.slices[0].departureAt).toEqual(new Date('2030-06-01T10:05:00Z'));
     expect(rows.segments[0]).toMatchObject({ cabinClass: 'BUSINESS', flightNumber: 'AF947' });
+  });
+
+  it('stores each seat on its traveller and flight, at the customer price', () => {
+    expect(rows.services).toEqual([
+      {
+        bookingId: rows.booking.id,
+        passengerId: rows.passengers[0].id,
+        segmentId: rows.segments[0].id,
+        type: 'SEAT',
+        seatDesignator: '12A',
+        duffelServiceId: 'ase_1',
+        unitAmount: '14431',
+        totalAmount: '14431',
+        currency: 'XAF',
+      },
+    ]);
   });
 
   it('gives every booking its own ids', () => {

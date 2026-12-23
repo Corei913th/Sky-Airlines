@@ -11,6 +11,7 @@ describe('PrismaBookingRepository', () => {
     bookingPassenger: { createMany: jest.fn() },
     bookingSlice: { createMany: jest.fn() },
     bookingSegment: { createMany: jest.fn() },
+    bookingService: { createMany: jest.fn() },
   };
   const booking = {
     findFirstOrThrow: jest.fn(),
@@ -48,6 +49,7 @@ describe('PrismaBookingRepository', () => {
       expect(tx.bookingPassenger.createMany).toHaveBeenCalledTimes(1);
       expect(tx.bookingSlice.createMany).toHaveBeenCalledTimes(1);
       expect(tx.bookingSegment.createMany).toHaveBeenCalledTimes(1);
+      expect(tx.bookingService.createMany).toHaveBeenCalledTimes(1);
     });
 
     it('reads back the booking it has just stored', async () => {

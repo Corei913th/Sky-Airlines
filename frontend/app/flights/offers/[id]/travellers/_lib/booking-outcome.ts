@@ -7,6 +7,7 @@ export type Outcome =
   | { kind: 'gone' }
   | { kind: 'documents' }
   | { kind: 'mismatch' }
+  | { kind: 'seat' }
   | { kind: 'failed' };
 
 /** What the screen must show for a failed booking request; null when a toast already said it. */
@@ -21,6 +22,7 @@ export function outcomeOf(error: unknown, notify: (message: string) => unknown):
     return { kind: 'documents' };
   }
   if (data?.code === BOOKING_ERROR.TRAVELLERS_MISMATCH) return { kind: 'mismatch' };
+  if (data?.code === BOOKING_ERROR.SEAT_UNAVAILABLE) return { kind: 'seat' };
   if (status === 429) {
     notify('Trop de tentatives. Réessayez dans une minute.');
     return null;

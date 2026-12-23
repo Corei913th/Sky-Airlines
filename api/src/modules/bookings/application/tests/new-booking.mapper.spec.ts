@@ -27,10 +27,16 @@ describe('NewBookingMapper', () => {
   const price = {
     total: { amount: '72156', currency: 'XAF' },
     fee: { amount: '6560', currency: 'XAF' },
+    supplierTotal: { amount: '100.00', currency: 'EUR' },
+    supplierServices: { amount: '0.00', currency: 'EUR' },
   };
-  const booking = mapper.toNewBooking(offer, price, contact, [
-    { slot: offer.passengers[0], traveller },
-  ]);
+  const booking = mapper.toNewBooking(
+    offer,
+    price,
+    contact,
+    [{ slot: offer.passengers[0], traveller }],
+    [],
+  );
 
   it('freezes the offer: identifier, expiry, itinerary and the supplier amounts', () => {
     expect(booking).toMatchObject({

@@ -118,6 +118,91 @@ describe('BookingService', () => {
         contact,
         travellers: [{ ...ada, offerPassengerId: 'pas_1' }],
         slices: offer.slices,
+        supplierServices: { amount: '0.00', currency: 'EUR' },
+        seats: [],
+      });
+    });
+
+    describe('seats', () => {
+      const seat = (designator: string, serviceId: string, passengerId: string) => ({
+        type: 'seat' as const,
+        designator,
+        options: [{ serviceId, passengerId, price: { amount: '20.00', currency: 'EUR' } }],
+      });
+      const maps = [
+        {
+          segmentId: 'seg_1',
+          sliceId: 'sli_1',
+          cabins: [
+            {
+              deck: 0,
+              aisles: 1,
+              rows: [
+                {
+                  sections: [[seat('12A', 'ase_1', 'pas_1'), seat('12B', 'ase_other', 'pas_2')]],
+                },
+              ],
+            },
+          ],
+        },
+      ];
+      const withSeats = (serviceIds: string[], total = '86587') =>
+        dto({
+          expectedTotal: { amount: total, currency: 'XAF' },
+          seats: serviceIds.map((serviceId) => ({ passenger: 0, serviceId })),
+        });
+      const codeOf = async (request: CreateBookingDto) => {
+        const error = await service.create('u1', request).catch((e: ConflictException) => e);
+        return (error as ConflictException).getResponse();
+      };
+
+      beforeEach(() => supplier.getSeatMaps.mockResolvedValue(maps));
+
+      it('adds each seat to the customer total and to the supplier total, to the franc', async () => {
+        await service.create('u1', withSeats(['ase_1']));
+
+        expect(bookings.create).toHaveBeenCalledWith(
+          'u1',
+          expect.objectContaining({
+            customerTotal: { amount: '86587', currency: 'XAF' },
+            platformFee: { amount: '7872', currency: 'XAF' },
+            supplierTotal: { amount: '120.00', currency: 'EUR' },
+            supplierServices: { amount: '20.00', currency: 'EUR' },
+            seats: [
+              {
+                serviceId: 'ase_1',
+                segmentId: 'seg_1',
+                offerPassengerId: 'pas_1',
+                designator: '12A',
+                supplierPrice: { amount: '20.00', currency: 'EUR' },
+                price: { amount: '14431', currency: 'XAF' },
+              },
+            ],
+          }),
+        );
+      });
+
+      it('compares the price the browser shows with the total including seats', async () => {
+        await expect(codeOf(withSeats(['ase_1'], '72156'))).resolves.toMatchObject({
+          data: { code: 'PRICE_CHANGED', total: { amount: '86587', currency: 'XAF' } },
+        });
+      });
+
+      it.each([
+        ['that does not exist, or was taken meanwhile', ['ase_gone']],
+        ['of another passenger', ['ase_other']],
+        ['chosen twice on one flight', ['ase_1', 'ase_1']],
+      ])('refuses a seat %s', async (_name, serviceIds) => {
+        await expect(codeOf(withSeats(serviceIds))).resolves.toMatchObject({
+          data: { code: 'SEAT_UNAVAILABLE' },
+        });
+        expect(bookings.create).not.toHaveBeenCalled();
+      });
+
+      it('does not read the seat maps of a booking without seats', async () => {
+        await service.create('u1', dto());
+
+        expect(supplier.getSeatMaps).not.toHaveBeenCalled();
       });
     });
 

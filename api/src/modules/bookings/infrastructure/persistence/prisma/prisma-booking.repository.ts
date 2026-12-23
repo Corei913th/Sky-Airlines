@@ -30,6 +30,7 @@ export class PrismaBookingRepository implements BookingRepository {
       await tx.bookingPassenger.createMany({ data: rows.passengers });
       await tx.bookingSlice.createMany({ data: rows.slices });
       await tx.bookingSegment.createMany({ data: rows.segments });
+      await tx.bookingService.createMany({ data: rows.services });
       return true;
     });
 

@@ -14,7 +14,6 @@ import { searchUrl } from '../_lib/search-url';
 import { sortSlots } from '../_lib/slot-label';
 import { useDraftWriter } from '../_lib/use-draft-writer';
 import { useSubmitBooking } from '../_lib/use-submit-booking';
-import { useTotalWithSeats } from '../_lib/use-total-with-seats';
 import { DocumentsRequired } from './documents-required';
 import { OfferGone } from './offer-gone';
 import { ContactFields } from './contact-fields';
@@ -46,7 +45,6 @@ export function TravellerForm({ offer, email }: TravellerFormProps) {
     form,
     profiles.length,
   );
-  const shownTotal = useTotalWithSeats(offer.id, form.control, total);
   const search = searchUrl(offer);
 
   function clear() {
@@ -62,7 +60,7 @@ export function TravellerForm({ offer, email }: TravellerFormProps) {
     <div className="space-y-6">
       <FormHeader offerId={offer.id} />
       <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
-        <TripSummary offer={offer} total={shownTotal} />
+        <TripSummary offer={offer} total={total} />
         <FormProvider {...form}>
           <form
             noValidate
