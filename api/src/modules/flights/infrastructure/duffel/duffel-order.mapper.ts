@@ -1,5 +1,5 @@
 import type { CreateOrder, DuffelPassengerTitle, Order } from '@duffel/api/types';
-import type { NewFlightOrder, OrderSegmentExtras } from '../../domain/flight-order';
+import type { FlightOrder, NewFlightOrder, OrderSegmentExtras } from '../../domain/flight-order';
 import type { PassengerTitle } from '../../../passengers/domain/passenger-profile';
 
 const TITLES: Record<PassengerTitle, DuffelPassengerTitle> = {
@@ -30,6 +30,14 @@ export function toDuffelOrder(order: NewFlightOrder): CreateOrder {
     ...(order.serviceIds.length > 0 && {
       services: order.serviceIds.map((id) => ({ id, quantity: 1 })),
     }),
+  };
+}
+
+export function toFlightOrder(order: Order): FlightOrder {
+  return {
+    id: order.id,
+    reference: order.booking_reference,
+    segments: toOrderSegmentExtras(order),
   };
 }
 

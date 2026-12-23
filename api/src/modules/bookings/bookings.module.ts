@@ -6,6 +6,7 @@ import { PassengersModule } from '../passengers/passengers.module';
 import { BookingConfirmationService } from './application/booking-confirmation.service';
 import { BookingReminderService } from './application/booking-reminder.service';
 import { BookingService } from './application/booking.service';
+import { OrderRecoveryService } from './application/order-recovery.service';
 import { FlightOrderMapper } from './application/mappers/flight-order.mapper';
 import { NewBookingMapper } from './application/mappers/new-booking.mapper';
 import { TicketPdfService } from './application/ticket-pdf.service';
@@ -17,6 +18,7 @@ import { BookingRowsMapper } from './infrastructure/persistence/prisma/mappers/b
 import { PrismaBookingRepository } from './infrastructure/persistence/prisma/prisma-booking.repository';
 import { BookingsController } from './presentation/controllers/bookings.controller';
 import { ExpirePendingBookingsJob } from './presentation/jobs/expire-pending-bookings.job';
+import { RecoverOrdersJob } from './presentation/jobs/recover-orders.job';
 import { SendFlightRemindersJob } from './presentation/jobs/send-flight-reminders.job';
 import { SendBookingConfirmationMailListener } from './presentation/listeners/send-booking-confirmation-mail.listener';
 
@@ -37,6 +39,8 @@ import { SendBookingConfirmationMailListener } from './presentation/listeners/se
     TicketPdfService,
     BookingConfirmationService,
     BookingReminderService,
+    OrderRecoveryService,
+    RecoverOrdersJob,
     ExpirePendingBookingsJob,
     SendFlightRemindersJob,
     SendBookingConfirmationMailListener,

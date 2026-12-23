@@ -10,6 +10,7 @@ describe('DuffelFlightSupplier', () => {
   const list = jest.fn();
   const get = jest.fn();
   const seatMaps = jest.fn();
+  const listOrders = jest.fn();
   const logger = { error: jest.fn() };
   const supplier = new DuffelFlightSupplier(
     {
@@ -17,6 +18,7 @@ describe('DuffelFlightSupplier', () => {
       suggestions: { list },
       offers: { get },
       seatMaps: { get: seatMaps },
+      orders: { listWithGenerator: listOrders },
     } as unknown as Duffel,
     logger as unknown as LoggerService,
   );
@@ -34,6 +36,59 @@ describe('DuffelFlightSupplier', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     create.mockResolvedValue({ data: { offers: [] } });
+  });
+
+  describe('findOrder', () => {
+    const order = (id: string, bookingId: string | null, cancelledAt: string | null = null) => ({
+      id,
+      booking_reference: `REF_${id}`,
+      metadata: bookingId ? { booking_id: bookingId } : null,
+      cancelled_at: cancelledAt,
+      slices: [],
+    });
+    const answer = (...orders: ReturnType<typeof order>[]) =>
+      listOrders.mockReturnValue(
+        (async function* () {
+          for (const data of orders) yield await Promise.resolve({ data });
+        })(),
+      );
+
+    /**
+     * What: namesakes, an untagged order, then ours.
+     * Objective: a traveller never receives someone else's ticket.
+     */
+    it('picks the order tagged with our booking id among those of the same name', async () => {
+      answer(order('ord_1', 'b2'), order('ord_2', null), order('ord_3', 'b1'));
+
+      await expect(supplier.findOrder('b1', 'Lovelace')).resolves.toEqual({
+        id: 'ord_3',
+        reference: 'REF_ord_3',
+        segments: [],
+      });
+      expect(listOrders).toHaveBeenCalledWith({ 'passenger_name[]': ['Lovelace'] });
+    });
+
+    /**
+     * What: only other bookings' orders, and a cancelled one of ours.
+     * Objective: never confirm a booking with a ticket that is not valid for it.
+     */
+    it('finds nothing among other bookings and cancelled orders', async () => {
+      answer(order('ord_1', 'b2'), order('ord_2', 'b1', '2030-01-01T00:00:00Z'));
+
+      await expect(supplier.findOrder('b1', 'Lovelace')).resolves.toBeNull();
+    });
+
+    /**
+     * What: the supplier fails while listing.
+     * Objective: an outage is an error, never read as "no order".
+     */
+    it('throws instead of answering null when the supplier fails', async () => {
+      listOrders.mockImplementation(() => {
+        throw new Error('timeout');
+      });
+
+      await expect(supplier.findOrder('b1', 'Lovelace')).rejects.toThrow(BadGatewayException);
+    });
   });
 
   describe('getSeatMaps', () => {

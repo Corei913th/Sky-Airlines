@@ -28,7 +28,8 @@ export class BookingConfirmationService {
     if (!booking) throw new ConflictException('Only a pending booking can be confirmed');
 
     const order = await this.placeOrder(booking);
-    await this.bookings.confirm(booking.id, order);
+    // The recovery job may have confirmed it first: only one of the two announces it.
+    if (!(await this.bookings.confirm(booking.id, order))) return;
     this.events.emit(
       BookingConfirmed.name,
       new BookingConfirmed(booking, order.reference, order.segments),

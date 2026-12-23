@@ -61,6 +61,7 @@ export const supplier: jest.Mocked<FlightSupplier> = {
       cabins: [{ rows: [{ sections: [[seat]] }] }],
     },
   ]),
+  findOrder: jest.fn().mockResolvedValue(null),
   createOrder: jest.fn().mockResolvedValue({ id: `ord_${run}`, reference: 'JRNY01', segments: [] }),
   suggestPlaces: jest.fn(),
 };

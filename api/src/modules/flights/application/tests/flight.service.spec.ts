@@ -32,6 +32,7 @@ describe('FlightService', () => {
       search: jest.fn(),
       getOffer: jest.fn(),
       createOrder: jest.fn(),
+      findOrder: jest.fn(),
       getSeatMaps: jest.fn(),
       suggestPlaces: jest.fn(),
     };

@@ -45,6 +45,16 @@ export abstract class FlightSupplier {
   abstract createOrder(order: NewFlightOrder): Promise<FlightOrder>;
 
   /**
+   * Looks for the order already bought for a booking, after {@link createOrder} ended with an unknown outcome. Buys nothing.
+   *
+   * @param bookingId Ours, as sent with the order.
+   * @param lastName One traveller's last name, to narrow the search.
+   * @returns {Promise<FlightOrder | null>} The order, or `null` when the supplier shows none: it may still appear later.
+   * @throws {BadGatewayException} When the supplier cannot be asked.
+   */
+  abstract findOrder(bookingId: string, lastName: string): Promise<FlightOrder | null>;
+
+  /**
    * Looks up airports and cities by name or code.
    *
    * @param query Free text typed by the traveller.

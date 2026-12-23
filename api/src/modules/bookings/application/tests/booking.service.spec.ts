@@ -80,6 +80,7 @@ describe('BookingService', () => {
       search: jest.fn(),
       getOffer: jest.fn().mockResolvedValue(offer),
       createOrder: jest.fn(),
+      findOrder: jest.fn(),
       getSeatMaps: jest.fn(),
       suggestPlaces: jest.fn(),
     };
@@ -89,6 +90,7 @@ describe('BookingService', () => {
       findAllByUser: jest.fn(),
       cancel: jest.fn(),
       claimForOrder: jest.fn(),
+      findConfirming: jest.fn(),
       confirm: jest.fn(),
       fail: jest.fn(),
       expirePending: jest.fn(),

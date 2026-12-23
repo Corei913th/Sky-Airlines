@@ -26,6 +26,7 @@ describe('BookingConfirmationService', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     bookings.claimForOrder.mockResolvedValue(bookingToConfirm);
+    bookings.confirm.mockResolvedValue(true);
   });
 
   it('places the order, confirms the booking with it, and announces it with the order extras', async () => {
@@ -46,6 +47,19 @@ describe('BookingConfirmationService', () => {
       BookingConfirmed.name,
       new BookingConfirmed(bookingToConfirm, 'ABC123', order.segments),
     );
+  });
+
+  /**
+   * What: the recovery job confirmed the booking while the order was still answering.
+   * Objective: the traveller never gets two confirmation mails.
+   */
+  it('announces nothing when the booking was already confirmed', async () => {
+    supplier.createOrder.mockResolvedValue({ id: 'ord_1', reference: 'ABC123', segments: [] });
+    bookings.confirm.mockResolvedValue(false);
+
+    await service.confirm('b1');
+
+    expect(events.emit).not.toHaveBeenCalled();
   });
 
   it('buys nothing when the booking cannot be claimed', async () => {

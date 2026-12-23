@@ -1,6 +1,6 @@
 import type { FlightOrder } from '../../flights/domain/flight-order';
 import type { DueReminder, ReminderStage } from './booking-reminder';
-import type { Booking, BookingToConfirm, NewBooking } from './booking';
+import type { Booking, BookingToConfirm, ConfirmingBooking, NewBooking } from './booking';
 
 /** Persistence of bookings. Every method that takes a user id is scoped to that owner. */
 export abstract class BookingRepository {
@@ -51,12 +51,21 @@ export abstract class BookingRepository {
   abstract claimForOrder(id: string): Promise<BookingToConfirm | null>;
 
   /**
+   * Lists the bookings left CONFIRMING: their order's outcome is not known.
+   *
+   * @param before Only those taken before this time.
+   * @returns {Promise<ConfirmingBooking[]>} Every one of them, whoever owns it.
+   */
+  abstract findConfirming(before: Date): Promise<ConfirmingBooking[]>;
+
+  /**
    * Records the supplier's order: the CONFIRMING booking becomes CONFIRMED. No-op for any other booking.
    *
    * @param id The booking's identifier.
    * @param order The supplier's order.
+   * @returns {Promise<boolean>} `true` only for the call that confirmed it: that caller announces it.
    */
-  abstract confirm(id: string, order: Pick<FlightOrder, 'id' | 'reference'>): Promise<void>;
+  abstract confirm(id: string, order: Pick<FlightOrder, 'id' | 'reference'>): Promise<boolean>;
 
   /**
    * Gives up a CONFIRMING booking whose supplier order was refused: it becomes FAILED. No-op for any other booking.

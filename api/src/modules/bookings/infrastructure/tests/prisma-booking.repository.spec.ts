@@ -35,6 +35,45 @@ describe('PrismaBookingRepository', () => {
 
   beforeEach(() => jest.clearAllMocks());
 
+  describe('findConfirming', () => {
+    /**
+     * What: the query for bookings whose order outcome is unknown.
+     * Objective: never pick a booking in another state, or one just claimed.
+     */
+    it('asks only for CONFIRMING bookings older than the limit', async () => {
+      const updatedAt = new Date('2030-01-01T00:00:00Z');
+      const before = new Date('2030-01-02T00:00:00Z');
+      booking.findMany.mockResolvedValue([{ updatedAt }]);
+
+      await expect(repository.findConfirming(before)).resolves.toEqual([
+        { booking: { id: 'to-confirm' }, since: updatedAt },
+      ]);
+      expect(booking.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { status: BookingStatus.CONFIRMING, updatedAt: { lt: before } },
+        }),
+      );
+      expect(toBookingToConfirm).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('confirm', () => {
+    /**
+     * What: the answer when the row was, or was not, still CONFIRMING.
+     * Objective: only one caller announces a confirmation.
+     */
+    it.each([
+      [1, true],
+      [0, false],
+    ])('with %i row written answers %s', async (count, expected) => {
+      booking.updateMany.mockResolvedValue({ count });
+
+      await expect(repository.confirm('b1', { id: 'ord_1', reference: 'ABC' })).resolves.toBe(
+        expected,
+      );
+    });
+  });
+
   describe('create', () => {
     it('first gives up an unpaid pending booking of this offer', async () => {
       tx.booking.createMany.mockResolvedValue({ count: 1 });

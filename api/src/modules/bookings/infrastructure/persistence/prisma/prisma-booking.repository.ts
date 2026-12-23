@@ -3,7 +3,12 @@ import type { Prisma } from '@prisma/client';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import type { FlightOrder } from '../../../../flights/domain/flight-order';
 import type { DueReminder, ReminderStage } from '../../../domain/booking-reminder';
-import type { Booking, BookingToConfirm, NewBooking } from '../../../domain/booking';
+import type {
+  Booking,
+  BookingToConfirm,
+  ConfirmingBooking,
+  NewBooking,
+} from '../../../domain/booking';
 import { BookingStatus } from '../../../domain/booking';
 import { BookingRepository } from '../../../domain/booking.repository';
 import { BookingMapper } from './mappers/booking.mapper';
@@ -107,8 +112,20 @@ export class PrismaBookingRepository implements BookingRepository {
     return this.bookingMapper.toBookingToConfirm(row);
   }
 
-  async confirm(id: string, order: Pick<FlightOrder, 'id' | 'reference'>): Promise<void> {
-    await this.prisma.booking.updateMany({
+  // Nothing else writes to a CONFIRMING booking: its last update is the claim.
+  async findConfirming(before: Date): Promise<ConfirmingBooking[]> {
+    const rows = await this.prisma.booking.findMany({
+      where: { status: BookingStatus.CONFIRMING, updatedAt: { lt: before } },
+      include: INCLUDE,
+    });
+    return rows.map((row) => ({
+      booking: this.bookingMapper.toBookingToConfirm(row),
+      since: row.updatedAt,
+    }));
+  }
+
+  async confirm(id: string, order: Pick<FlightOrder, 'id' | 'reference'>): Promise<boolean> {
+    const { count } = await this.prisma.booking.updateMany({
       where: { id, status: BookingStatus.CONFIRMING },
       data: {
         status: BookingStatus.CONFIRMED,
@@ -117,6 +134,7 @@ export class PrismaBookingRepository implements BookingRepository {
         bookingReference: order.reference,
       },
     });
+    return count > 0;
   }
 
   async fail(id: string): Promise<void> {

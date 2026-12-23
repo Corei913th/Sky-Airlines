@@ -18,7 +18,7 @@ import type { Place } from '../../domain/place';
 import type { FlightSearchCriteria } from '../../domain/search-criteria';
 import type { SeatMap } from '../../domain/seat-map';
 import { toFlightOffer, toOfferDetail } from './duffel-offer.mapper';
-import { toDuffelOrder, toOrderSegmentExtras } from './duffel-order.mapper';
+import { toDuffelOrder, toFlightOrder } from './duffel-order.mapper';
 import { toSeatMap } from './duffel-seat-map.mapper';
 
 // Bounds how long one search can take: Duffel would otherwise wait for its slowest airline.
@@ -89,7 +89,22 @@ export class DuffelFlightSupplier extends FlightSupplier {
     const { data } = await this.call(() => this.duffel.orders.create(toDuffelOrder(order)), {
       bookingId: order.bookingId,
     });
-    return { id: data.id, reference: data.booking_reference, segments: toOrderSegmentExtras(data) };
+    return toFlightOrder(data);
+  }
+
+  // Duffel cannot filter on metadata: it narrows by name, and our booking id, sent with the order, picks the one.
+  async findOrder(bookingId: string, lastName: string): Promise<FlightOrder | null> {
+    return this.call(
+      async () => {
+        const orders = this.duffel.orders.listWithGenerator({ 'passenger_name[]': [lastName] });
+        for await (const { data } of orders) {
+          if (data.metadata?.booking_id === bookingId && !data.cancelled_at)
+            return toFlightOrder(data);
+        }
+        return null;
+      },
+      { bookingId },
+    );
   }
 
   async suggestPlaces(query: string): Promise<Place[]> {

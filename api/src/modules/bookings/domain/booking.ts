@@ -76,6 +76,13 @@ export interface Booking {
   cancelledAt: Date | null;
 }
 
+/** A booking still waiting for its supplier order's outcome. */
+export interface ConfirmingBooking {
+  booking: BookingToConfirm;
+  /** When it was taken to be ordered. */
+  since: Date;
+}
+
 /** A booking being confirmed: what the supplier order needs, on top of what the customer sees. */
 export interface BookingToConfirm extends Booking {
   offerId: string;
