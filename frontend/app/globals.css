@@ -222,3 +222,10 @@ html {
     opacity: 1;
   }
 }
+
+/* Action bars stuck to the bottom of a phone sit above the bottom navigation when there is one. */
+@media (width < 80rem) {
+  body:has([data-bottom-nav]) {
+    --bottom-nav: calc(4rem + env(safe-area-inset-bottom));
+  }
+}

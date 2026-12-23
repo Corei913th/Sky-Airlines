@@ -8,6 +8,7 @@ import '../globals.css';
 import { cn } from '@/lib/utils';
 import { Providers } from '../providers';
 import { Header } from '@/components/layout/header';
+import { BottomNav } from '@/components/layout/bottom-nav';
 import { Footer } from '@/components/layout/footer';
 import { NavigationProgress } from '@/components/navigation-progress';
 import { Suspense } from 'react';
@@ -67,6 +68,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
               <Header />
               <main className="w-full flex-1">{children}</main>
               <Footer />
+              <BottomNav />
             </div>
           </Providers>
         </NextIntlClientProvider>

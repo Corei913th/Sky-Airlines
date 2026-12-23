@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Booking } from '@sky-airlines/contracts';
 import { AirlineLogo } from '@/components/flight/airline-logo';
+import { SliceRow } from '@/components/flight/slice-row';
 import { ROUTES } from '@/constants/routes';
 import { formatMoney } from '@/lib/format-money';
 import { useDisplayAmount } from '@/hooks/use-display-amount';
@@ -20,7 +21,7 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
   const t = useTranslations('trips');
   const common = useTranslations('common');
   const status = effectiveStatus(booking, now);
-  const { origin, destination, roundTrip, days, airline, destinationPhoto } = tripRoute(booking);
+  const { origin, destination, roundTrip, airline, destinationPhoto } = tripRoute(booking);
   const count = booking.travellers.length;
   const seats = booking.slices.flatMap((slice) =>
     slice.segments.flatMap((segment) => segment.seats ?? []),
@@ -54,8 +55,7 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
             </Link>
           </h2>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <span className="font-medium">{days}</span>
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-1.5 font-medium">
               <AirlineLogo airline={airline} className="size-6 rounded-md text-[10px]" />
               {airline.name}
             </span>
@@ -69,9 +69,20 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
               </span>
             )}
           </p>
-          <p className="text-lg font-bold">{formatMoney(show(booking.total))}</p>
         </div>
-        <TripActions booking={booking} status={status} />
+        {booking.slices.map((slice) => (
+          <div key={slice.departingAt} className="space-y-1 rounded-lg bg-muted/50 p-3">
+            <SliceRow slice={slice} />
+            <p className="flex justify-between gap-4 text-sm">
+              <span>{slice.originName}</span>
+              <span className="text-right">{slice.destinationName}</span>
+            </p>
+          </div>
+        ))}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xl font-bold">{formatMoney(show(booking.total))}</p>
+          <TripActions booking={booking} status={status} />
+        </div>
       </div>
     </article>
   );

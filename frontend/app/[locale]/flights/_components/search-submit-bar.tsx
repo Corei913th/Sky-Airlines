@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 export function SearchSubmitBar() {
   const t = useTranslations('search');
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:pb-0 lg:backdrop-blur-none">
+    <div className="fixed inset-x-0 bottom-[var(--bottom-nav,0px)] z-40 border-t bg-background/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:pb-0 lg:backdrop-blur-none">
       <Button
         type="submit"
         className="h-12 w-full rounded-lg text-base font-bold shadow-md active:scale-[0.98] motion-reduce:active:scale-100 lg:bg-white lg:text-[#0b1b3a] lg:hover:bg-slate-200"
