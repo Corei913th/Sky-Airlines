@@ -11,7 +11,7 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_2fr] lg:px-8"
+      className="scroll-mt-20 mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_2fr] lg:px-8"
     >
       <div>
         <SectionHeading title={t('title')} text={t('text')} />

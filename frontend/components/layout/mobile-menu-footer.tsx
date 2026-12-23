@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { LogIn, LogOut, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ModeToggle } from '@/components/mode-toggle';
@@ -7,7 +8,7 @@ import { LanguageSwitch } from '@/components/language-switch';
 import { useAuthContext } from '@/providers/auth-provider';
 import { ROUTES } from '@/constants/routes';
 
-type MobileMenuFooterProps = { onGo: (href: string) => void; onLogout: () => void };
+type MobileMenuFooterProps = { onGo: () => void; onLogout: () => void };
 
 export function MobileMenuFooter({ onGo, onLogout }: Readonly<MobileMenuFooterProps>) {
   const t = useTranslations('header');
@@ -31,14 +32,18 @@ export function MobileMenuFooter({ onGo, onLogout }: Readonly<MobileMenuFooterPr
         !isLoadingProfile && (
           <>
             <Button
-              onClick={() => onGo(ROUTES.login)}
+              onClick={onGo}
+              nativeButton={false}
+              render={<Link href={ROUTES.login} />}
               className="h-12 w-full gap-2 text-base font-bold active:scale-[0.98]"
             >
               {t('login')}
               <LogIn aria-hidden="true" className="size-5" />
             </Button>
             <Button
-              onClick={() => onGo(ROUTES.signup)}
+              onClick={onGo}
+              nativeButton={false}
+              render={<Link href={ROUTES.signup} />}
               variant="outline"
               className="h-12 w-full gap-2 text-base font-semibold"
             >

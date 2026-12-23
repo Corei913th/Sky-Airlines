@@ -1,4 +1,6 @@
-import { useTranslations } from 'next-intl';
+import { useTranslations, type Locale } from 'next-intl';
+import { setRequestLocale } from 'next-intl/server';
+import { use } from 'react';
 import { Clock, MailCheck, ShieldCheck } from 'lucide-react';
 import { AuthLayout, type AuthBenefit } from '../_components/auth-layout';
 import { ForgotPasswordForm } from './_components/forgot-password-form';
@@ -9,7 +11,11 @@ const BENEFITS: AuthBenefit[] = [
   { icon: ShieldCheck, label: 'safe' },
 ];
 
-export default function ForgotPasswordPage() {
+export default function ForgotPasswordPage({
+  params,
+}: Readonly<{ params: Promise<{ locale: Locale }> }>) {
+  // Lets the page be built ahead for each language.
+  setRequestLocale(use(params).locale);
   const t = useTranslations('auth.forgot');
   return (
     <AuthLayout

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { usePathname, useRouter } from '@/i18n/navigation';
+import { usePathname } from '@/i18n/navigation';
 import { ACCOUNT_LINKS } from '@/components/account-links';
 import { activeAccountHref } from '@/components/layout/active-account-href';
 import { isActiveLink } from '@/components/nav-link-list';
@@ -18,25 +18,18 @@ import { cn } from '@/lib/utils';
 type MobileMenuProps = {
   open: boolean;
   onClose: () => void;
-  onNavigate: (href: string) => void;
   onLogout: () => void;
 };
 
 const SECTION_TITLE = 'px-4 pb-1 text-sm font-semibold text-muted-foreground';
 
-export function MobileMenu({ open, onClose, onNavigate, onLogout }: Readonly<MobileMenuProps>) {
+export function MobileMenu({ open, onClose, onLogout }: Readonly<MobileMenuProps>) {
   const t = useTranslations('header');
   const nav = useTranslations('nav');
-  const router = useRouter();
   const pathname = usePathname();
   const { isConnected, user } = useAuthContext();
   const activeSection = useActiveSection(NAV_LINKS);
   useMenuDismiss(open, onClose);
-
-  const goTo = (href: string) => {
-    router.push(href);
-    onClose();
-  };
 
   return (
     <>
@@ -71,7 +64,8 @@ export function MobileMenu({ open, onClose, onNavigate, onLogout }: Readonly<Mob
                   label={nav(label)}
                   icon={icon}
                   active={href === activeAccountHref(pathname)}
-                  onClick={() => goTo(href)}
+                  href={href}
+                  onClick={onClose}
                 />
               ))}
             </section>
@@ -84,13 +78,14 @@ export function MobileMenu({ open, onClose, onNavigate, onLogout }: Readonly<Mob
                 label={nav(name)}
                 icon={icon}
                 active={isActiveLink(href, pathname, activeSection)}
-                onClick={() => onNavigate(href)}
+                href={href}
+                onClick={onClose}
               />
             ))}
           </section>
         </div>
 
-        <MobileMenuFooter onGo={goTo} onLogout={onLogout} />
+        <MobileMenuFooter onGo={onClose} onLogout={onLogout} />
       </div>
     </>
   );

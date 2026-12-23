@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 
 export interface NavLinkItem {
   name: string;
-  href: string; // "#section"
+  href: string;
 }
 
 export function useActiveSection(navLinks: readonly NavLinkItem[]) {
@@ -12,7 +12,7 @@ export function useActiveSection(navLinks: readonly NavLinkItem[]) {
 
   useEffect(() => {
     const handleScroll = () => {
-      const sections = navLinks.map((link) => link.href.replace('#', ''));
+      const sections = navLinks.map((link) => link.href.split('#')[1] ?? '');
       const current = sections.find((section) => {
         if (section === '') return window.scrollY < 100;
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useRouter } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { MotionConfig, motion } from 'framer-motion';
 import { ArrowLeft, TimerOff } from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
@@ -14,17 +14,23 @@ import { LoadingFlights } from '../../../_components/loading-flights';
 import { SliceDetails } from '@/components/flight/slice-details';
 import { MobileActionBar } from './mobile-action-bar';
 import { PricePanel } from './price-panel';
+import { useResultsHref } from './use-results-href';
 
 export function OfferReview({ id }: Readonly<{ id: string }>) {
-  const router = useRouter();
   const t = useTranslations('offer');
   const common = useTranslations('common');
   const { data: offer, isFetching, error, refetch } = useOffer(id);
+  const resultsHref = useResultsHref(offer);
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto max-w-5xl space-y-4 px-4 pt-4 pb-28 sm:px-6 sm:pt-8 lg:pb-8">
-        <Button variant="ghost" className="h-12 text-base" onClick={() => router.back()}>
+        <Button
+          variant="ghost"
+          className="h-12 text-base"
+          nativeButton={false}
+          render={<Link href={resultsHref} />}
+        >
           <ArrowLeft />
           {common('backToResults')}
         </Button>

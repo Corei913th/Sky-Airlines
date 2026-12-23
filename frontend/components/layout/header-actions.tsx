@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { useRouter } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { HeaderAccountLinks } from '@/components/layout/header-account-links';
 import { HeaderAccountMenu } from '@/components/layout/header-account-menu';
@@ -14,7 +14,6 @@ type HeaderActionsProps = { onBrand: boolean; onLogout: () => void };
 
 export function HeaderActions({ onBrand, onLogout }: Readonly<HeaderActionsProps>) {
   const t = useTranslations('header');
-  const router = useRouter();
   const { isConnected, isLoadingProfile, user } = useAuthContext();
   const email = user?.email ?? '';
 
@@ -32,13 +31,19 @@ export function HeaderActions({ onBrand, onLogout }: Readonly<HeaderActionsProps
       ) : (
         !isLoadingProfile && (
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={() => router.push(ROUTES.signup)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              nativeButton={false}
+              render={<Link href={ROUTES.signup} />}
+            >
               {t('signup')}
             </Button>
             <Button
               size="sm"
               className={cn(onBrand && 'bg-white text-[#0b1b3a] hover:bg-slate-100')}
-              onClick={() => router.push(ROUTES.login)}
+              nativeButton={false}
+              render={<Link href={ROUTES.login} />}
             >
               {t('login')}
             </Button>

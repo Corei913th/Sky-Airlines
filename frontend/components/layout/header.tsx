@@ -11,7 +11,6 @@ import { HeaderBrand } from '@/components/layout/header-brand';
 import { HeaderActions } from '@/components/layout/header-actions';
 import { MobileMenu } from '@/components/layout/mobile-menu';
 import { NAV_LINKS } from '@/components/layout/nav-links';
-import { useHeaderNavigation } from '@/components/layout/use-header-navigation';
 import { useNavbarShadow } from '@/components/layout/use-navbar-shadow';
 import { useAuthContext } from '@/providers/auth-provider';
 import { ROUTES } from '@/constants/routes';
@@ -26,7 +25,6 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { logout } = useAuthContext();
   const activeSection = useActiveSection(NAV_LINKS);
-  const navigate = useHeaderNavigation(() => setMenuOpen(false));
   const navbarRef = useRef<HTMLDivElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   useNavbarShadow(navbarRef, sentinelRef);
@@ -57,7 +55,6 @@ export function Header() {
               <NavLinksList
                 navLinks={NAV_LINKS}
                 activeSection={activeSection}
-                onNavigate={navigate}
                 className="flex gap-1"
                 linkClassName="relative px-3 py-2 rounded-lg text-sm font-medium text-foreground hover:text-primary"
                 activeLinkClassName="bg-primary/10 text-primary"
@@ -84,12 +81,7 @@ export function Header() {
         className={cn('h-px w-full', onBrand && 'bg-[#0b1b3a]')}
       />
 
-      <MobileMenu
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        onNavigate={navigate}
-        onLogout={handleLogout}
-      />
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} onLogout={handleLogout} />
     </>
   );
 }

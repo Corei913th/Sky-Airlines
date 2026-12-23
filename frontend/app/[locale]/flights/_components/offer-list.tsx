@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { SearchX } from 'lucide-react';
 import type { FlightOffer } from '@sky-airlines/contracts';
@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { filterOffers, sortOffers } from '../_lib/sort-and-filter';
 import { useResultView } from '../_lib/use-result-view';
+import { rememberResults } from '../_lib/last-results';
 import { FlightOfferCard } from './flight-offer-card';
 import { Pagination } from './pagination';
 import { PageStepper } from './page-stepper';
@@ -21,6 +22,7 @@ export function OfferList({ offers }: Readonly<{ offers: FlightOffer[] }>) {
   const top = useRef<HTMLDivElement>(null);
   const t = useTranslations('results');
   const matching = filterOffers(offers, view);
+  useEffect(rememberResults);
 
   if (matching.length === 0) {
     return (
@@ -51,7 +53,8 @@ export function OfferList({ offers }: Readonly<{ offers: FlightOffer[] }>) {
   const page = Math.min(Math.max(view.page, 1), pageCount);
 
   function goTo(next: number) {
-    void setView({ page: next });
+    // Each page is a step of the history: Back returns to the previous one.
+    void setView({ page: next }, { history: 'push' });
     top.current?.scrollIntoView({ behavior: 'smooth' });
   }
 

@@ -9,6 +9,8 @@ import { cn } from '@/lib/utils';
 import { Providers } from '../providers';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
+import { NavigationProgress } from '@/components/navigation-progress';
+import { Suspense } from 'react';
 import { APP_NAME } from '@/constants/app';
 
 // The font files are part of the project (fonts/), not downloaded at build time: a build
@@ -49,10 +51,18 @@ export default async function RootLayout({ children, params }: LayoutProps) {
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className={cn(inter.variable, archivo.variable)} suppressHydrationWarning>
+    <html
+      lang={locale}
+      data-scroll-behavior="smooth"
+      className={cn(inter.variable, archivo.variable)}
+      suppressHydrationWarning
+    >
       <body className="antialiased">
         <NextIntlClientProvider>
           <Providers>
+            <Suspense>
+              <NavigationProgress />
+            </Suspense>
             <div className="flex min-h-screen w-full flex-col">
               <Header />
               <main className="w-full flex-1">{children}</main>

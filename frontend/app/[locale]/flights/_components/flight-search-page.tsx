@@ -1,13 +1,14 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import {
   parseAsArrayOf,
+  parseAsBoolean,
   parseAsInteger,
   parseAsString,
   parseAsStringEnum,
+  useQueryState,
   useQueryStates,
 } from 'nuqs';
 import {
@@ -38,9 +39,12 @@ const searchParamParsers = {
 
 export function FlightSearchPage() {
   const t = useTranslations('search');
-  const [criteria, setCriteria] = useQueryStates(searchParamParsers);
+  const [criteria, setCriteria] = useQueryStates(searchParamParsers, { history: 'push' });
 
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useQueryState(
+    'edit',
+    parseAsBoolean.withDefault(false).withOptions({ history: 'push' }),
+  );
   const [, setView] = useResultView();
 
   const dto: Partial<SearchFlightsDto> = {
@@ -59,7 +63,7 @@ export function FlightSearchPage() {
           <SearchBand className="py-3 md:sticky md:top-20 md:z-30">
             <SearchSummary
               criteria={dto}
-              onEdit={() => setEditing(true)}
+              onEdit={() => void setEditing(true)}
               onDates={(dates) => {
                 void setView({});
                 void setCriteria(dates);
@@ -71,7 +75,7 @@ export function FlightSearchPage() {
             initial={dto}
             showIdeas={!searchSchema.safeParse(dto).success}
             onSubmit={(next) => {
-              setEditing(false);
+              void setEditing(false);
               void setView({});
               void setCriteria(next);
             }}

@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
+import { parseAsStringEnum, useQueryState } from 'nuqs';
 import type { PayDto } from '@sky-airlines/contracts';
 import type { Operator } from './mobile-money-form';
 import type { PaymentMethod } from './payment-method-picker';
@@ -13,7 +14,10 @@ const NON_DIGITS = /\D/g;
 const LOCAL_PHONE_LENGTH = 9;
 
 export function usePaymentFields() {
-  const [method, setMethod] = useState<PaymentMethod>('MOBILE_MONEY');
+  const [method, setMethod] = useQueryState(
+    'method',
+    parseAsStringEnum<PaymentMethod>(['MOBILE_MONEY', 'CARD']).withDefault('MOBILE_MONEY'),
+  );
   const t = useTranslations('pay');
   const [operator, setOperator] = useState<Operator | null>(null);
   const [phone, setPhone] = useState('');

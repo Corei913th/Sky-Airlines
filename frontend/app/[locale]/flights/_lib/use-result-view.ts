@@ -24,7 +24,8 @@ export function useResultView() {
   });
 
   // Any change of sort or filters goes back to the first page.
-  const setView = (values: Parameters<typeof setState>[0]) => setState({ page: null, ...values });
+  const setView = (...[values, options]: Parameters<typeof setState>) =>
+    setState({ page: null, ...values }, options);
 
   return [view, setView] as const;
 }

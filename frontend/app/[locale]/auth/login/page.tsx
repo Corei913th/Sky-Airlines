@@ -1,9 +1,13 @@
-import { useTranslations } from 'next-intl';
+import { useTranslations, type Locale } from 'next-intl';
+import { setRequestLocale } from 'next-intl/server';
+import { use } from 'react';
 import { ACCOUNT_BENEFITS } from '../_components/account-benefits';
 import { AuthLayout } from '../_components/auth-layout';
 import { LoginForm } from './_components/login-form';
 
-export default function LoginPage() {
+export default function LoginPage({ params }: Readonly<{ params: Promise<{ locale: Locale }> }>) {
+  // Lets the page be built ahead for each language.
+  setRequestLocale(use(params).locale);
   const t = useTranslations('auth.login');
   return (
     <AuthLayout

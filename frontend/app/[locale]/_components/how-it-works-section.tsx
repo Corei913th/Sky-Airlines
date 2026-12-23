@@ -12,7 +12,10 @@ const STEPS = [
 export function HowItWorksSection() {
   const t = useTranslations('home.how');
   return (
-    <section id="how-it-works" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <section
+      id="how-it-works"
+      className="scroll-mt-20 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
+    >
       <Reveal className="mb-8">
         <h2 className="font-heading text-3xl font-bold text-foreground">{t('title')}</h2>
       </Reveal>

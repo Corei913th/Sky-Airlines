@@ -172,3 +172,24 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Fast at first, then slower: it never claims to be done. */
+.nav-progress {
+  animation: nav-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+}
+
+@keyframes nav-progress {
+  from {
+    transform: scaleX(0.05);
+  }
+  to {
+    transform: scaleX(0.95);
+  }
+}
+
+/* Jumping to a section of the page glides; Next turns it off between pages. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
