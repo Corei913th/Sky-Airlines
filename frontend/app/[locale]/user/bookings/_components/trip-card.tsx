@@ -30,16 +30,16 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
     <article className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow duration-200 hover:shadow-md sm:flex-row">
       <div
         aria-hidden
-        className="flex h-40 w-full shrink-0 items-center justify-center bg-muted bg-cover bg-center sm:h-auto sm:w-40 sm:self-stretch md:w-48"
+        className="flex h-24 w-full shrink-0 items-center justify-center bg-muted bg-cover bg-center sm:h-auto sm:w-32 sm:self-stretch md:w-36"
         style={photoStyle(destinationPhoto)}
       >
         {/* No photo of this city: the airline flying there stands in. */}
         {!destinationPhoto && (
-          <AirlineLogo airline={airline} className="size-24 rounded-2xl p-3 text-2xl" />
+          <AirlineLogo airline={airline} className="size-16 rounded-xl p-2 text-lg" />
         )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:p-6 md:flex-row">
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
+        <div className="flex min-w-0 flex-col gap-1">
           <TripStatusBadge booking={booking} status={status} />
           <h2 className="text-lg font-semibold">
             <Link
@@ -53,21 +53,23 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
               {destination}
             </Link>
           </h2>
-          <p className="text-base font-medium">{days}</p>
-          <p className="flex items-center gap-2 text-sm">
-            <AirlineLogo airline={airline} />
-            {airline.name}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <span className="font-medium">{days}</span>
+            <span className="flex items-center gap-1.5">
+              <AirlineLogo airline={airline} className="size-6 rounded-md text-[10px]" />
+              {airline.name}
+            </span>
+            <span>{common('travellers', { count })}</span>
+            {seats.length > 0 && (
+              <span>
+                {common('seats', {
+                  count: seats.length,
+                  list: seats.map((s) => s.designator).join(', '),
+                })}
+              </span>
+            )}
           </p>
-          <p className="text-2xl font-bold">{formatMoney(show(booking.total))}</p>
-          <p className="text-sm">{common('travellers', { count })}</p>
-          {seats.length > 0 && (
-            <p className="text-sm">
-              {common('seats', {
-                count: seats.length,
-                list: seats.map((s) => s.designator).join(', '),
-              })}
-            </p>
-          )}
+          <p className="text-lg font-bold">{formatMoney(show(booking.total))}</p>
         </div>
         <TripActions booking={booking} status={status} />
       </div>

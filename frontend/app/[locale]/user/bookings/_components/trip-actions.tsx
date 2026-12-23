@@ -11,8 +11,8 @@ import { canPay } from '@/lib/can-pay';
 import { useDownloadTicket } from '@/hooks/queries/bookings/use-download-ticket';
 import { CancelTripDialog } from './cancel-trip-dialog';
 
-const MAIN = 'h-12 w-full px-5 text-sm font-bold sm:text-base';
-const SECOND = 'h-12 w-full px-5 text-base';
+const MAIN = 'h-11 grow px-4 text-sm font-bold sm:grow-0';
+const SECOND = 'h-11 grow px-4 text-sm sm:grow-0';
 
 export function TripActions({
   booking,
@@ -24,7 +24,7 @@ export function TripActions({
   const hasMain = payable || status === 'CONFIRMED';
 
   return (
-    <div className="flex flex-col justify-end gap-2 md:w-60 md:self-stretch">
+    <div className="flex flex-wrap gap-2">
       {payable && (
         <Button
           className={MAIN}

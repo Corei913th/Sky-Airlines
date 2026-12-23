@@ -10,7 +10,7 @@ export function TripsSkeleton() {
   return (
     <div role="status" aria-label={t('loading')} className="space-y-4">
       {PLACEHOLDERS.map((key) => (
-        <Skeleton key={key} className="h-72 rounded-xl sm:h-56 md:h-44" />
+        <Skeleton key={key} className="h-64 rounded-xl sm:h-40" />
       ))}
     </div>
   );
