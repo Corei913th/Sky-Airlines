@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRef, useState, type FormEvent } from 'react';
 import type { Booking, PayDto } from '@sky-airlines/contracts';
 import { FormAlert } from '@/components/form-alert';
@@ -17,6 +18,7 @@ type PaymentFormProps = { booking: Booking; onExpired: () => void };
 
 export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) {
   const fields = usePaymentFields();
+  const t = useTranslations('pay');
   const [alert, setAlert] = useState<string | null>(null);
   const [otherMethod, setOtherMethod] = useState(false);
   const [waiting, setWaiting] = useState<{ notice?: string } | null>(null);
@@ -52,7 +54,7 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
       <PaymentWaiting
         key={attempt}
         bookingId={booking.id}
-        title="Validez le paiement sur votre téléphone"
+        title={t('confirmPhone')}
         phone={fields.digits}
         notice={waiting.notice}
         onRetry={() => lastDto.current && start(lastDto.current, onOutcome)}
@@ -85,7 +87,7 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
       {otherMethod && (
         <OtherMethodNotice
           bookingId={booking.id}
-          underWay={fields.method === 'CARD' ? 'Mobile Money' : 'carte'}
+          underWay={fields.method === 'CARD' ? 'MOBILE_MONEY' : 'CARD'}
         />
       )}
       {alert && <FormAlert>{alert}</FormAlert>}

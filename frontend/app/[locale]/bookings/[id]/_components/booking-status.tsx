@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import type { BookingStatus as Status } from '@sky-airlines/contracts';
@@ -17,6 +18,7 @@ import { PendingView } from './pending-view';
 export function BookingStatus({ id }: Readonly<{ id: string }>) {
   const router = useRouter();
   const toast = useToast();
+  const t = useTranslations('booking');
   const { isConnected, isLoadingProfile } = useAuthContext();
   const { data: booking, error, refetch } = useBooking(id, { poll: true });
   const previous = useRef<Status>(undefined);
@@ -30,10 +32,10 @@ export function BookingStatus({ id }: Readonly<{ id: string }>) {
 
   useEffect(() => {
     if (status === 'CONFIRMED' && previous.current && previous.current !== 'CONFIRMED') {
-      toast.success('Votre billet est prêt');
+      toast.success(t('ready'));
     }
     previous.current = status;
-  }, [status, toast]);
+  }, [status, toast, t]);
 
   let content = (
     <Skeleton className="h-96 w-full rounded-xl motion-reduce:animate-none" aria-busy />

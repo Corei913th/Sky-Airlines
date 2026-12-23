@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { PageHeader } from '@/components/page-header';
@@ -15,6 +16,7 @@ import { PaymentForm } from './payment-form';
 
 export function PaymentPage({ id }: Readonly<{ id: string }>) {
   const router = useRouter();
+  const t = useTranslations('pay');
   const { isConnected, isLoadingProfile } = useAuthContext();
   const { data: booking, error, refetch } = useBooking(id);
   const [expired, setExpired] = useState(false);
@@ -38,10 +40,7 @@ export function PaymentPage({ id }: Readonly<{ id: string }>) {
         <>
           <div className="mb-6 space-y-3">
             <StepIndicator current={1} />
-            <PageHeader
-              title="Paiement sécurisé"
-              description="Choisissez votre moyen de paiement, puis validez-le pour recevoir votre billet."
-            />
+            <PageHeader title={t('title')} description={t('text')} />
           </div>
           <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem] lg:gap-6">
             <PaymentForm booking={booking} onExpired={() => setExpired(true)} />

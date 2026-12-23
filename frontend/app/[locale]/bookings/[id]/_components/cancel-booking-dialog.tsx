@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { Loader2 } from 'lucide-react';
@@ -21,17 +22,18 @@ import { getFriendlyErrorMessage } from '@/lib/api-error';
 
 export function CancelBookingDialog({
   bookingId,
-  label = 'Annuler cette réservation',
+  label,
 }: Readonly<{ bookingId: string; label?: string }>) {
   const router = useRouter();
   const toast = useToast();
+  const t = useTranslations('booking');
   const [open, setOpen] = useState(false);
   const { mutate, isPending } = useCancelBooking();
 
   const cancel = () =>
     mutate(bookingId, {
       onSuccess: () => {
-        toast.success('Réservation annulée');
+        toast.success(t('cancelled'));
         router.push(ROUTES.bookings);
       },
       onError: (error) => {
@@ -51,12 +53,12 @@ export function CancelBookingDialog({
           />
         }
       >
-        {label}
+        {label ?? t('cancelThis')}
       </DialogTrigger>
       <DialogContent showCloseButton={false} className={SHEET_CONTENT}>
         <DialogHeader>
-          <DialogTitle>Annuler cette réservation ?</DialogTitle>
-          <DialogDescription>Cette action est définitive.</DialogDescription>
+          <DialogTitle>{t('cancelTitle')}</DialogTitle>
+          <DialogDescription>{t('cancelText')}</DialogDescription>
         </DialogHeader>
         <DialogFooter className={SHEET_FOOTER}>
           <Button
@@ -65,7 +67,7 @@ export function CancelBookingDialog({
             className="h-12 text-base"
             onClick={() => setOpen(false)}
           >
-            Garder la réservation
+            {t('keep')}
           </Button>
           <Button
             type="button"
@@ -77,7 +79,7 @@ export function CancelBookingDialog({
             {isPending && (
               <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none" />
             )}
-            Annuler la réservation
+            {t('cancel')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
 import type { Booking } from '@sky-airlines/contracts';
@@ -5,6 +6,7 @@ import { CopyReference } from './copy-reference';
 import { TicketButton } from './ticket-button';
 
 export function ConfirmedHero({ booking }: Readonly<{ booking: Booking }>) {
+  const t = useTranslations('booking');
   return (
     <section
       role="status"
@@ -18,7 +20,7 @@ export function ConfirmedHero({ booking }: Readonly<{ booking: Booking }>) {
         <CheckCircle2 aria-hidden className="mx-auto size-16 text-green-600 dark:text-green-400" />
       </motion.div>
       <h1 className="text-2xl font-bold text-green-900 sm:text-3xl dark:text-green-100">
-        Réservation confirmée
+        {t('confirmed')}
       </h1>
       {booking.reference && (
         <div className="space-y-2 rounded-xl border bg-card p-4">
@@ -28,7 +30,7 @@ export function ConfirmedHero({ booking }: Readonly<{ booking: Booking }>) {
           <CopyReference reference={booking.reference} />
         </div>
       )}
-      <p className="text-base text-foreground">Votre billet vous est envoyé par e-mail.</p>
+      <p className="text-base text-foreground">{t('sentByEmail')}</p>
       <div className="mx-auto hidden max-w-sm lg:block">
         <TicketButton bookingId={booking.id} />
       </div>

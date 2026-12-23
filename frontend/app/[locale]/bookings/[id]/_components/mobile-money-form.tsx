@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { Ref } from 'react';
 import Image from 'next/image';
 import { Input } from '@/components/ui/input';
@@ -24,10 +25,11 @@ type MobileMoneyFormProps = {
 
 export function MobileMoneyForm(props: Readonly<MobileMoneyFormProps>) {
   const { operator, phone, phoneError } = props;
+  const t = useTranslations('pay');
   return (
     <div className="space-y-4">
       <fieldset className="space-y-2">
-        <legend className="mb-2 text-base font-semibold">Votre opérateur</legend>
+        <legend className="mb-2 text-base font-semibold">{t('operator')}</legend>
         <div className="grid grid-cols-2 gap-3">
           {OPERATORS.map(({ value, label, logo, tile }, index) => (
             <label
@@ -61,13 +63,13 @@ export function MobileMoneyForm(props: Readonly<MobileMoneyFormProps>) {
         </div>
         {props.operatorError && (
           <p role="alert" className="text-sm font-semibold text-destructive">
-            Choisissez votre opérateur.
+            {t('chooseOperator')}
           </p>
         )}
       </fieldset>
 
       <div className="space-y-2">
-        <Label htmlFor="momo-phone">Numéro de téléphone</Label>
+        <Label htmlFor="momo-phone">{t('phone')}</Label>
         <div className="flex gap-2">
           <span className="flex h-12 items-center rounded-lg border bg-muted px-3 text-base font-medium">
             +237
@@ -95,8 +97,7 @@ export function MobileMoneyForm(props: Readonly<MobileMoneyFormProps>) {
             phoneError ? 'font-semibold text-destructive' : 'text-muted-foreground',
           )}
         >
-          {phoneError ??
-            '9 chiffres, commençant par 65 à 69. Vous recevrez une demande de validation sur ce numéro.'}
+          {phoneError ?? t('phoneHelp')}
         </p>
       </div>
     </div>

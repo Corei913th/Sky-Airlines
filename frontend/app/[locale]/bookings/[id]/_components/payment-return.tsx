@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { ROUTES } from '@/constants/routes';
@@ -8,6 +9,7 @@ import { PaymentWaiting } from './payment-waiting';
 
 export function PaymentReturn({ bookingId }: Readonly<{ bookingId: string }>) {
   const router = useRouter();
+  const t = useTranslations('pay');
   const { isConnected, isLoadingProfile } = useAuthContext();
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export function PaymentReturn({ bookingId }: Readonly<{ bookingId: string }>) {
 
   return (
     <div className="mx-auto max-w-lg px-4 py-8">
-      <PaymentWaiting bookingId={bookingId} title="Nous vérifions votre paiement" />
+      <PaymentWaiting bookingId={bookingId} title={t('checking')} />
     </div>
   );
 }

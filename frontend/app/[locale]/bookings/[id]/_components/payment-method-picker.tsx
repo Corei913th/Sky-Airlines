@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { CreditCard, Smartphone } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -6,7 +7,7 @@ export type PaymentMethod = 'MOBILE_MONEY' | 'CARD';
 
 const OPTIONS = [
   { value: 'MOBILE_MONEY', label: 'Mobile Money', icon: Smartphone },
-  { value: 'CARD', label: 'Carte bancaire', icon: CreditCard },
+  { value: 'CARD', label: 'card', icon: CreditCard },
 ] as const;
 
 type PaymentMethodPickerProps = {
@@ -20,9 +21,10 @@ export function PaymentMethodPicker({
   onChange,
   content,
 }: Readonly<PaymentMethodPickerProps>) {
+  const t = useTranslations('pay');
   return (
     <fieldset className="space-y-3">
-      <legend className="mb-3 text-lg font-semibold">Comment souhaitez-vous payer ?</legend>
+      <legend className="mb-3 text-lg font-semibold">{t('how')}</legend>
       {OPTIONS.map(({ value: option, label, icon: Icon }) => (
         <div
           key={option}
@@ -46,7 +48,7 @@ export function PaymentMethodPicker({
               <span className="size-3 scale-0 rounded-full bg-primary transition-transform duration-200 motion-reduce:transition-none" />
             </span>
             <Icon aria-hidden className="size-6 text-primary" />
-            {label}
+            {label === 'card' ? t('card') : label}
           </label>
           {value === option && <div className="px-4 pb-4">{content[option]}</div>}
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { ROUTES } from '@/constants/routes';
@@ -16,6 +17,7 @@ const CLOCK_TICK_MS = 1000;
 export function usePaymentPolling(bookingId: string, timeoutSeconds: number) {
   const router = useRouter();
   const toast = useToast();
+  const t = useTranslations('pay');
   const { mutate, isPending } = useVerifyPayment();
   const lastCall = useRef(0);
   const [failures, setFailures] = useState(0);
@@ -32,12 +34,12 @@ export function usePaymentPolling(bookingId: string, timeoutSeconds: number) {
         onSuccess: ({ status }) => {
           setFailures(0);
           if (status === 'PENDING') return;
-          if (status === 'CONFIRMING' || status === 'CONFIRMED') toast.success('Paiement reçu');
+          if (status === 'CONFIRMING' || status === 'CONFIRMED') toast.success(t('received'));
           router.replace(ROUTES.booking(bookingId));
         },
       });
     },
-    [bookingId, mutate, router, toast],
+    [bookingId, mutate, router, toast, t],
   );
   const verifyNow = useCallback(() => verify(true), [verify]);
 

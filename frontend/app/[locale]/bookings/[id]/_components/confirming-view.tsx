@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import type { Booking } from '@sky-airlines/contracts';
@@ -10,6 +11,7 @@ const DOTS = [0, 1, 2];
 
 export function ConfirmingView({ booking }: Readonly<{ booking: Booking }>) {
   const reduceMotion = useReducedMotion();
+  const t = useTranslations('booking');
   const [slow, setSlow] = useState(false);
 
   useEffect(() => {
@@ -23,7 +25,7 @@ export function ConfirmingView({ booking }: Readonly<{ booking: Booking }>) {
         role="status"
         className="space-y-3 rounded-xl border bg-card p-4 text-center shadow-sm sm:p-6"
       >
-        <h1 className="text-2xl font-bold sm:text-3xl">Nous finalisons votre billet</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">{t('finalising')}</h1>
         <div aria-hidden className="flex justify-center gap-2">
           {DOTS.map((dot) => (
             <motion.span
@@ -34,13 +36,8 @@ export function ConfirmingView({ booking }: Readonly<{ booking: Booking }>) {
             />
           ))}
         </div>
-        <p className="text-base text-foreground">Cette page se met à jour toute seule.</p>
-        {slow && (
-          <p className="text-base font-medium text-foreground">
-            Cela prend plus de temps que prévu. Vous pouvez quitter cette page : retrouvez cette
-            réservation dans Mes voyages.
-          </p>
-        )}
+        <p className="text-base text-foreground">{t('updates')}</p>
+        {slow && <p className="text-base font-medium text-foreground">{t('slow')}</p>}
       </section>
       <BookingTrip booking={booking} />
     </div>

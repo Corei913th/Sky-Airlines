@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Loader2, RefreshCw, Smartphone } from 'lucide-react';
@@ -32,6 +33,7 @@ export function PaymentWaiting({
   retrying = false,
 }: Readonly<PaymentWaitingProps>) {
   const reduceMotion = useReducedMotion();
+  const t = useTranslations('pay');
   const titleRef = useRef<HTMLHeadingElement>(null);
   const Heading = phone ? 'h2' : 'h1';
   const timeout = phone ? PHONE_TIMEOUT_SECONDS : RETURN_TIMEOUT_SECONDS;
@@ -71,14 +73,11 @@ export function PaymentWaiting({
         {title}
       </Heading>
       {phone && (
-        <p className="text-base text-foreground">
-          Une demande a été envoyée au +237 {formatPhone(phone)}. Validez-la pour finir. Cette page
-          se met à jour toute seule.
-        </p>
+        <p className="text-base text-foreground">{t('sentTo', { phone: formatPhone(phone) })}</p>
       )}
       {notice && <p className="text-base text-foreground">{notice}</p>}
       <p aria-hidden className="text-sm tabular-nums text-muted-foreground">
-        En attente depuis {formatClock(seconds)}
+        {t('waitingFor', { time: formatClock(seconds) })}
       </p>
       {phone && (
         <Button
@@ -86,7 +85,7 @@ export function PaymentWaiting({
           onClick={verifyNow}
           disabled={isPending}
         >
-          J’ai validé : vérifier maintenant
+          {t('validated')}
           <RefreshCw aria-hidden className="size-5" />
         </Button>
       )}

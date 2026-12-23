@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { INTL_LOCALES, pageLocale } from '@/lib/i18n/page-locale';
 import { Link } from '@/i18n/navigation';
 import { ArrowRight, Ban, Search, SearchX, TimerOff } from 'lucide-react';
 import type { Booking } from '@sky-airlines/contracts';
@@ -18,36 +20,21 @@ type ClosedViewProps = {
 
 const NOT_FOUND = 404;
 
-function cancelledOn(booking?: Booking) {
-  if (!booking?.cancelledAt) return 'Réservation annulée';
-  const day = new Date(booking.cancelledAt).toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'long',
-  });
-  return `Réservation annulée le ${day}`;
-}
-
 export function ClosedView({ kind, booking, error, onRetry }: Readonly<ClosedViewProps>) {
+  const t = useTranslations('booking');
+  const common = useTranslations('common');
   if (kind === 'NOT_FOUND') {
     const missing = (error as ApiError | undefined)?.status === NOT_FOUND;
     return (
       <OutcomeBlock
         tone="red"
         icon={SearchX}
-        title={
-          missing
-            ? 'Cette réservation est introuvable'
-            : 'Nous n’avons pas pu charger cette réservation'
-        }
-        description={
-          missing
-            ? 'Elle n’existe pas ou n’est pas dans votre compte.'
-            : 'Vérifiez votre connexion, puis réessayez.'
-        }
+        title={missing ? t('missing') : t('loadFailed')}
+        description={missing ? t('missingText') : t('loadText')}
       >
         {!missing && (
           <Button className={MAIN} onClick={onRetry}>
-            Réessayer
+            {common('retry')}
           </Button>
         )}
         <Button
@@ -56,7 +43,7 @@ export function ClosedView({ kind, booking, error, onRetry }: Readonly<ClosedVie
           nativeButton={false}
           render={<Link href={ROUTES.bookings} />}
         >
-          Voir mes voyages
+          {common('seeTrips')}
           <ArrowRight aria-hidden className="size-5" />
         </Button>
       </OutcomeBlock>
@@ -67,11 +54,20 @@ export function ClosedView({ kind, booking, error, onRetry }: Readonly<ClosedVie
     return (
       <OutcomeBlock
         icon={Ban}
-        title={cancelledOn(booking)}
-        description="Aucun paiement ne sera demandé."
+        title={
+          booking?.cancelledAt
+            ? t('cancelledOn', {
+                day: new Date(booking.cancelledAt).toLocaleDateString(INTL_LOCALES[pageLocale()], {
+                  day: 'numeric',
+                  month: 'long',
+                }),
+              })
+            : t('cancelled')
+        }
+        description={t('noCharge')}
       >
         <Button className={MAIN} nativeButton={false} render={<Link href={ROUTES.flights} />}>
-          Rechercher un vol
+          {common('searchFlight')}
           <Search aria-hidden className="size-5" />
         </Button>
       </OutcomeBlock>
@@ -83,15 +79,15 @@ export function ClosedView({ kind, booking, error, onRetry }: Readonly<ClosedVie
     <OutcomeBlock
       tone="amber"
       icon={TimerOff}
-      title={rate ? 'Ce tarif a expiré' : 'Cette réservation a expiré'}
-      description="Les tarifs changent vite. Relancez la recherche."
+      title={t(rate ? 'rateExpired' : 'expired')}
+      description={t('expiredText')}
     >
       <Button
         className={MAIN}
         nativeButton={false}
         render={<Link href={booking ? expiredSearchUrl(booking) : ROUTES.flights} />}
       >
-        Rechercher à nouveau
+        {t('searchAgain')}
         <Search aria-hidden className="size-5" />
       </Button>
     </OutcomeBlock>

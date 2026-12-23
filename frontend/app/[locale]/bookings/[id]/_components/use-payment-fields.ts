@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import type { PayDto } from '@sky-airlines/contracts';
 import type { Operator } from './mobile-money-form';
@@ -10,11 +11,10 @@ const LOCAL_PHONE = /^6[5-9]\d{7}$/;
 const NON_DIGITS = /\D/g;
 // Nine digits is the whole national number: nothing more can be typed.
 const LOCAL_PHONE_LENGTH = 9;
-const PHONE_RULE = 'Saisissez 9 chiffres, commençant par 65 à 69.';
-const PHONE_REFUSED = 'Ce numéro n’a pas pu être débité. Vérifiez-le ou essayez l’autre opérateur.';
 
 export function usePaymentFields() {
   const [method, setMethod] = useState<PaymentMethod>('MOBILE_MONEY');
+  const t = useTranslations('pay');
   const [operator, setOperator] = useState<Operator | null>(null);
   const [phone, setPhone] = useState('');
   const [phoneError, setPhoneError] = useState<string | null>(null);
@@ -27,14 +27,14 @@ export function usePaymentFields() {
     if (method === 'CARD') return { method };
     const phoneValid = LOCAL_PHONE.test(digits);
     setOperatorError(operator === null);
-    setPhoneError(phoneValid ? null : PHONE_RULE);
+    setPhoneError(phoneValid ? null : t('phoneRule'));
     if (operator === null) operatorRef.current?.focus();
     else if (!phoneValid) phoneRef.current?.focus();
     return operator && phoneValid ? { method, operator, phone: `+237${digits}` } : null;
   }
 
   function refusePhone() {
-    setPhoneError(PHONE_REFUSED);
+    setPhoneError(t('phoneRefused'));
     phoneRef.current?.focus();
   }
 

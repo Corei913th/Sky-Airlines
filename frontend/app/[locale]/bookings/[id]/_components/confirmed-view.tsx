@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { StickyActionBar } from '@/components/sticky-action-bar';
@@ -14,6 +15,8 @@ import { TicketButton } from './ticket-button';
 
 export function ConfirmedView({ booking }: Readonly<{ booking: Booking }>) {
   const show = useDisplayAmount();
+  const t = useTranslations('booking');
+  const common = useTranslations('common');
   return (
     <div className="space-y-4 pb-24 lg:space-y-6 lg:pb-0">
       <ConfirmedHero booking={booking} />
@@ -24,7 +27,7 @@ export function ConfirmedView({ booking }: Readonly<{ booking: Booking }>) {
           nativeButton={false}
           render={<Link href={ROUTES.bookings} />}
         >
-          Mes voyages
+          {common('myTrips')}
         </Button>
         <Button
           variant="outline"
@@ -32,12 +35,12 @@ export function ConfirmedView({ booking }: Readonly<{ booking: Booking }>) {
           nativeButton={false}
           render={<Link href={ROUTES.flights} />}
         >
-          Nouvelle recherche
+          {common('newSearch')}
         </Button>
       </div>
       <BookingTrip booking={booking} />
       <section className="space-y-2 rounded-xl border bg-card p-4 text-sm shadow-sm">
-        <h2 className="text-lg font-semibold">Voyageurs</h2>
+        <h2 className="text-lg font-semibold">{t('travellers')}</h2>
         <ul className="space-y-1 text-base">
           {booking.travellers.map((traveller) => (
             <li key={`${traveller.firstName}-${traveller.lastName}-${traveller.dateOfBirth}`}>
@@ -46,7 +49,7 @@ export function ConfirmedView({ booking }: Readonly<{ booking: Booking }>) {
           ))}
         </ul>
         <p className="border-t pt-2 text-2xl font-bold">
-          Total : {formatMoney(show(booking.total))}
+          {t('total', { amount: formatMoney(show(booking.total)) })}
         </p>
         <DebitNotice total={booking.total} />
       </section>

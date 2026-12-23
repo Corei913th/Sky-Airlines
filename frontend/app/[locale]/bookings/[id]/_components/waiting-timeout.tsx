@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { ArrowRight, Clock, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -22,20 +23,22 @@ export function WaitingTimeout({
   onRetry,
   retrying,
 }: Readonly<WaitingTimeoutProps>) {
+  const t = useTranslations('pay');
+  const common = useTranslations('common');
   if (!onRetry) {
     return (
       <OutcomeBlock
         icon={Clock}
         tone="amber"
-        title="Votre paiement est en cours de traitement"
-        description="Retrouvez cette réservation à tout moment dans Mes voyages."
+        title={t('processing')}
+        description={t('processingText')}
       >
         <Button
           className={MAIN}
           nativeButton={false}
           render={<Link href={ROUTES.booking(bookingId)} />}
         >
-          Voir ma réservation
+          {common('seeBooking')}
           <ArrowRight aria-hidden className="size-5" />
         </Button>
         <Button
@@ -44,7 +47,7 @@ export function WaitingTimeout({
           nativeButton={false}
           render={<Link href={ROUTES.bookings} />}
         >
-          Mes voyages
+          {common('myTrips')}
         </Button>
       </OutcomeBlock>
     );
@@ -52,18 +55,13 @@ export function WaitingTimeout({
 
   return (
     <div role="status">
-      <OutcomeBlock
-        heading="h2"
-        icon={Clock}
-        tone="amber"
-        title="Nous n’avons pas reçu de confirmation."
-      >
+      <OutcomeBlock heading="h2" icon={Clock} tone="amber" title={t('noAnswer')}>
         <Button className={MAIN} onClick={onRetry} disabled={retrying}>
-          Réessayer le paiement
+          {t('retry')}
           <RefreshCw aria-hidden className="size-5" />
         </Button>
         <Button variant="outline" className={SECOND} onClick={onVerify} disabled={verifying}>
-          Vérifier maintenant
+          {t('verifyNow')}
         </Button>
         <Button
           variant="ghost"
@@ -71,7 +69,7 @@ export function WaitingTimeout({
           nativeButton={false}
           render={<Link href={ROUTES.booking(bookingId)} />}
         >
-          Voir ma réservation
+          {common('seeBooking')}
         </Button>
       </OutcomeBlock>
     </div>

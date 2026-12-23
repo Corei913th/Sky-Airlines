@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { CreditCard, Hourglass } from 'lucide-react';
@@ -21,6 +22,8 @@ const CLOCK_TICK_MS = 1000;
 
 export function PendingView({ booking }: Readonly<{ booking: Booking }>) {
   const show = useDisplayAmount();
+  const t = useTranslations('booking');
+  const common = useTranslations('common');
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -42,11 +45,11 @@ export function PendingView({ booking }: Readonly<{ booking: Booking }>) {
         className="space-y-3 rounded-xl border bg-card p-4 text-center shadow-sm sm:p-6"
       >
         <Hourglass aria-hidden className="mx-auto size-10 text-primary" />
-        <h1 className="text-2xl font-bold sm:text-3xl">Réservation en attente de paiement</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">{t('pending')}</h1>
         {left !== null && (
           <DeadlineBadge>
             <span aria-hidden className="tabular-nums">
-              Tarif valable encore {formatClock(left)}
+              {t('timeLeft', { time: formatClock(left) })}
             </span>
           </DeadlineBadge>
         )}
@@ -59,11 +62,11 @@ export function PendingView({ booking }: Readonly<{ booking: Booking }>) {
               nativeButton={false}
               render={<Link href={ROUTES.payment(booking.id)} />}
             >
-              Payer {formatMoney(booking.total)}
+              {common('pay', { amount: formatMoney(booking.total) })}
               <CreditCard aria-hidden className="size-5" />
             </Button>
           </StickyActionBar>
-          <CancelBookingDialog bookingId={booking.id} label="Annuler la réservation" />
+          <CancelBookingDialog bookingId={booking.id} label={t('cancel')} />
         </div>
       </section>
       <BookingTrip booking={booking} />
