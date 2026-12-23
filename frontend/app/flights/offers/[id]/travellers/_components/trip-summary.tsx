@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { FlightOfferDetail, Money } from '@sky-airlines/contracts';
 import { formatMoney } from '@/lib/format-money';
+import { useDisplayAmount } from '@/hooks/use-display-amount';
 import { cn } from '@/lib/utils';
 import { SummaryBody } from './summary-body';
 
@@ -11,6 +12,7 @@ type TripSummaryProps = Readonly<{ offer: FlightOfferDetail; total: Money }>;
 
 export function TripSummary(props: TripSummaryProps) {
   const [open, setOpen] = useState(false);
+  const show = useDisplayAmount();
 
   return (
     <>
@@ -21,7 +23,7 @@ export function TripSummary(props: TripSummaryProps) {
           onClick={() => setOpen(!open)}
           className="flex min-h-11 w-full items-center justify-between px-4 text-sm font-semibold transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
-          Votre voyage · {formatMoney(props.total)}
+          Votre voyage · {formatMoney(show(props.total))}
           <ChevronDown
             aria-hidden
             className={cn('size-4 transition-transform duration-200', open && 'rotate-180')}

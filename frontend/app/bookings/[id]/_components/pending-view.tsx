@@ -8,16 +8,19 @@ import { Button } from '@/components/ui/button';
 import { StickyActionBar } from '@/components/sticky-action-bar';
 import { ROUTES } from '@/constants/routes';
 import { formatMoney } from '@/lib/format-money';
+import { useDisplayAmount } from '@/hooks/use-display-amount';
 import { formatClock } from '../_lib/format-clock';
 import { isExpired } from '../_lib/is-expired';
 import { BookingTrip } from './booking-trip';
 import { CancelBookingDialog } from './cancel-booking-dialog';
 import { ClosedView } from './closed-view';
 import { DeadlineBadge } from './deadline-badge';
+import { DebitNotice } from './debit-notice';
 
 const CLOCK_TICK_MS = 1000;
 
 export function PendingView({ booking }: Readonly<{ booking: Booking }>) {
+  const show = useDisplayAmount();
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -47,7 +50,8 @@ export function PendingView({ booking }: Readonly<{ booking: Booking }>) {
             </span>
           </DeadlineBadge>
         )}
-        <p className="text-2xl font-bold">{formatMoney(booking.total)}</p>
+        <p className="text-2xl font-bold">{formatMoney(show(booking.total))}</p>
+        <DebitNotice total={booking.total} />
         <div className="mx-auto flex max-w-sm flex-col gap-2">
           <StickyActionBar>
             <Button

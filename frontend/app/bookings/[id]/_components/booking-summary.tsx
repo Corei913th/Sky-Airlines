@@ -3,6 +3,7 @@ import type { Booking } from '@sky-airlines/contracts';
 import { AirlineLogo } from '@/components/flight/airline-logo';
 import { formatDay, formatTime } from '@/app/flights/_lib/offer-facts';
 import { formatMoney } from '@/lib/format-money';
+import { useDisplayAmount } from '@/hooks/use-display-amount';
 import { DeadlineBadge } from './deadline-badge';
 
 // The clock part of an ISO date-time (hh:mm), as given, without any timezone shift.
@@ -42,7 +43,8 @@ function SummaryBody({ booking }: Readonly<{ booking: Booking }>) {
 }
 
 export function BookingSummary({ booking }: Readonly<{ booking: Booking }>) {
-  const total = formatMoney(booking.total);
+  const show = useDisplayAmount();
+  const total = formatMoney(show(booking.total));
   return (
     <>
       <aside className="hidden space-y-4 rounded-xl border bg-card p-4 shadow-sm lg:sticky lg:top-24 lg:block">

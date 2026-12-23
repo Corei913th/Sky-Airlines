@@ -1,4 +1,5 @@
 import type { SeatMap } from '@sky-airlines/contracts';
+import { useDisplayAmount } from '@/hooks/use-display-amount';
 import { holderOf, toggleSeat } from '../_lib/seat-choice';
 import { CabinPlan } from './cabin-plan';
 import { SeatButton } from './seat-button';
@@ -16,6 +17,7 @@ type FlightSeatsProps = Readonly<{
 
 export function FlightSeats(props: FlightSeatsProps) {
   const { map, label, chosen, onChange, passengers, activeId, onSelect } = props;
+  const show = useDisplayAmount();
   return (
     <div className="space-y-3">
       <SeatPassengers
@@ -30,10 +32,11 @@ export function FlightSeats(props: FlightSeatsProps) {
         label={`Plan de la cabine ${label}`}
         renderSeat={(seat) => {
           const holder = holderOf(seat, chosen);
+          const price = seat.options.find((o) => o.passengerId === activeId)?.total;
           return (
             <SeatButton
               seat={seat}
-              price={seat.options.find((o) => o.passengerId === activeId)?.total}
+              price={price && show(price)}
               holder={passengers.find((p) => p.id === holder)?.number}
               mine={holder === activeId}
               onPick={() => onChange(toggleSeat(chosen, map, activeId, seat))}

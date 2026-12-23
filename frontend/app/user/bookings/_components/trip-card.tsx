@@ -4,6 +4,7 @@ import type { Booking } from '@sky-airlines/contracts';
 import { AirlineLogo } from '@/components/flight/airline-logo';
 import { ROUTES } from '@/constants/routes';
 import { formatMoney } from '@/lib/format-money';
+import { useDisplayAmount } from '@/hooks/use-display-amount';
 import { effectiveStatus } from '../_lib/bucket';
 import { tripRoute } from '../_lib/trip-route';
 import { TripActions } from './trip-actions';
@@ -15,6 +16,7 @@ const photoStyle = (photo?: string) =>
 const plural = new Intl.PluralRules('fr');
 
 export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: number }>) {
+  const show = useDisplayAmount();
   const status = effectiveStatus(booking, now);
   const { origin, destination, roundTrip, days, airline, destinationPhoto } = tripRoute(booking);
   const count = booking.travellers.length;
@@ -51,7 +53,7 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
             <AirlineLogo airline={airline} />
             {airline.name}
           </p>
-          <p className="text-2xl font-bold">{formatMoney(booking.total)}</p>
+          <p className="text-2xl font-bold">{formatMoney(show(booking.total))}</p>
           <p className="text-sm">
             {count} {plural.select(count) === 'one' ? 'voyageur' : 'voyageurs'}
           </p>

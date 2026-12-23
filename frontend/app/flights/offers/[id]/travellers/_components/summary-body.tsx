@@ -3,6 +3,7 @@ import type { FlightOfferDetail, Money } from '@sky-airlines/contracts';
 import { AirlineLogo } from '@/components/flight/airline-logo';
 import { DestinationBanner } from '@/components/flight/destination-banner';
 import { formatMoney } from '@/lib/format-money';
+import { useDisplayAmount } from '@/hooks/use-display-amount';
 import { SummarySlice } from './summary-slice';
 
 type SummaryBodyProps = Readonly<{ offer: FlightOfferDetail; total: Money }>;
@@ -24,6 +25,7 @@ function validUntil(iso: string) {
 }
 
 export function SummaryBody({ offer, total }: SummaryBodyProps) {
+  const show = useDisplayAmount();
   return (
     <div className="space-y-4">
       <div className="[&>div]:h-52 lg:[&>div]:h-64">
@@ -41,7 +43,9 @@ export function SummaryBody({ offer, total }: SummaryBodyProps) {
           <Users aria-hidden className="size-4" />
           {travellersText(offer)}
         </p>
-        <p className="pt-1 text-2xl font-bold text-foreground tabular-nums">{formatMoney(total)}</p>
+        <p className="pt-1 text-2xl font-bold text-foreground tabular-nums">
+          {formatMoney(show(total))}
+        </p>
         <p className="flex items-center gap-2 text-xs">
           <Tag aria-hidden className="size-4" />
           Frais inclus

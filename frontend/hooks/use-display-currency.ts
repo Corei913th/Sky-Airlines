@@ -20,7 +20,7 @@ function readStoredChoice(): DisplayCurrency | null {
     const stored = getItem(STORAGE_KEY);
     return isDisplayCurrency(stored) ? stored : null;
   } catch {
-    return memoryChoice;
+    return null;
   }
 }
 
@@ -34,7 +34,7 @@ function detectCurrency(): DisplayCurrency {
 }
 
 function getSnapshot(): DisplayCurrency {
-  return readStoredChoice() ?? memoryChoice ?? detectCurrency();
+  return memoryChoice ?? readStoredChoice() ?? detectCurrency();
 }
 
 function getServerSnapshot(): DisplayCurrency {

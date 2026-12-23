@@ -1,6 +1,7 @@
 import { LogIn, LogOut, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ModeToggle } from '@/components/mode-toggle';
+import { CurrencySwitch } from '@/components/currency-switch';
 import { useAuthContext } from '@/providers/auth-provider';
 import { ROUTES } from '@/constants/routes';
 
@@ -11,6 +12,7 @@ export function MobileMenuFooter({ onGo, onLogout }: Readonly<MobileMenuFooterPr
 
   return (
     <div className="shrink-0 space-y-3 border-t border-border bg-muted p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <CurrencySwitch />
       <ModeToggle labelled />
       {isConnected ? (
         <Button

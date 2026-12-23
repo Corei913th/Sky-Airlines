@@ -6,11 +6,14 @@ import { StickyActionBar } from '@/components/sticky-action-bar';
 import { ROUTES } from '@/constants/routes';
 import type { Booking } from '@sky-airlines/contracts';
 import { formatMoney } from '@/lib/format-money';
+import { useDisplayAmount } from '@/hooks/use-display-amount';
 import { BookingTrip } from './booking-trip';
 import { ConfirmedHero } from './confirmed-hero';
+import { DebitNotice } from './debit-notice';
 import { TicketButton } from './ticket-button';
 
 export function ConfirmedView({ booking }: Readonly<{ booking: Booking }>) {
+  const show = useDisplayAmount();
   return (
     <div className="space-y-4 pb-24 lg:space-y-6 lg:pb-0">
       <ConfirmedHero booking={booking} />
@@ -42,7 +45,10 @@ export function ConfirmedView({ booking }: Readonly<{ booking: Booking }>) {
             </li>
           ))}
         </ul>
-        <p className="border-t pt-2 text-2xl font-bold">Total : {formatMoney(booking.total)}</p>
+        <p className="border-t pt-2 text-2xl font-bold">
+          Total : {formatMoney(show(booking.total))}
+        </p>
+        <DebitNotice total={booking.total} />
       </section>
       <StickyActionBar className="lg:hidden">
         <TicketButton bookingId={booking.id} />

@@ -1,5 +1,6 @@
 import type { SeatMap } from '@sky-airlines/contracts';
 import { formatMoney } from '@/lib/format-money';
+import { useDisplayAmount } from '@/hooks/use-display-amount';
 import { cn } from '@/lib/utils';
 import { seatOf } from '../_lib/seat-choice';
 
@@ -20,6 +21,7 @@ export function SeatPassengers({
   activeId,
   onSelect,
 }: SeatPassengersProps) {
+  const show = useDisplayAmount();
   return (
     <ul aria-label="Siège à choisir pour" className="grid gap-2 sm:grid-cols-2">
       {passengers.map(({ id, number, name }) => {
@@ -39,7 +41,7 @@ export function SeatPassengers({
                 {number}. {name}
               </span>
               <span className="block text-muted-foreground tabular-nums">
-                {seat ? `${seat.designator} · ${formatMoney(seat.total)}` : 'Aucun siège'}
+                {seat ? `${seat.designator} · ${formatMoney(show(seat.total))}` : 'Aucun siège'}
               </span>
             </button>
           </li>

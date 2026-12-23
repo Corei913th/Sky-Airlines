@@ -1,6 +1,7 @@
 import { Sparkles, Tag, Zap } from 'lucide-react';
 import type { FlightOffer } from '@sky-airlines/contracts';
 import { formatMoney } from '@/lib/format-money';
+import { useDisplayAmount } from '@/hooks/use-display-amount';
 import { cn } from '@/lib/utils';
 import { durationOf, formatDuration } from '../_lib/offer-facts';
 import { SORTS, sortOffers, type Sort } from '../_lib/sort-and-filter';
@@ -18,6 +19,7 @@ export function SortTabs({
   value,
   onChange,
 }: Readonly<{ offers: FlightOffer[]; value: Sort; onChange: (sort: Sort) => void }>) {
+  const show = useDisplayAmount();
   return (
     <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
       {SORTS.map((sort) => {
@@ -48,7 +50,7 @@ export function SortTabs({
                 value === sort ? 'text-primary-foreground/90' : 'text-muted-foreground',
               )}
             >
-              {formatMoney(first.total)}
+              {formatMoney(show(first.total))}
               <span className="hidden md:inline"> · {formatDuration(durationOf(first))}</span>
             </p>
           </button>

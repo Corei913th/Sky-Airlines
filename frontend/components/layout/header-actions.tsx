@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { HeaderAccountLinks } from '@/components/layout/header-account-links';
 import { HeaderAccountMenu } from '@/components/layout/header-account-menu';
 import { ModeToggle } from '@/components/mode-toggle';
+import { CurrencySwitch } from '@/components/currency-switch';
 import { useAuthContext } from '@/providers/auth-provider';
 import { cn } from '@/lib/utils';
 import { ROUTES } from '@/constants/routes';
@@ -41,6 +42,7 @@ export function HeaderActions({ onBrand, onLogout }: Readonly<HeaderActionsProps
           </div>
         )
       )}
+      <CurrencySwitch />
       <ModeToggle />
     </div>
   );

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useBookings } from '@/hooks/queries/bookings/use-bookings';
 import { useAuthContext } from '@/providers/auth-provider';
 import { formatMoney } from '@/lib/format-money';
+import { useDisplayAmount } from '@/hooks/use-display-amount';
 import { ROUTES } from '@/constants/routes';
 import { formatTimeLeft } from './format-time-left';
 import { pickResumableBooking } from './pick-resumable-booking';
@@ -19,6 +20,7 @@ export function ResumeBookingBanner() {
   const now = useNow();
   const booking = isConnected && data ? pickResumableBooking(data, now) : null;
   const { dismissed, dismiss } = useDismissedBooking(booking?.id);
+  const show = useDisplayAmount();
   const first = booking?.slices[0];
   if (!booking || !first || dismissed) return null;
 
@@ -48,7 +50,9 @@ export function ResumeBookingBanner() {
             </p>
             <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
               <span className="capitalize">{date}</span>
-              <span className="font-medium text-foreground">{formatMoney(booking.total)}</span>
+              <span className="font-medium text-foreground">
+                {formatMoney(show(booking.total))}
+              </span>
               {booking.expiresAt && (
                 <span className="flex items-center gap-1 tabular-nums">
                   <Clock aria-hidden className="size-3.5" />
