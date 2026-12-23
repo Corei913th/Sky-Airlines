@@ -1,8 +1,8 @@
 import { Inject, Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { AbstractRedisService } from './abstracts/redis-service';
-import { REDIS_CLIENT } from './constants';
-import { LoggerService as Logger } from '@/infrastructure/logger/logger';
+import { REDIS_CLIENT } from './redis-client.token';
+import { LoggerService } from '@/infrastructure/logger/logger';
 
 /**
  * Concrete implementation of the AbstractRedisService port wrapping ioredis client.
@@ -14,7 +14,7 @@ export class RedisService extends AbstractRedisService implements OnModuleInit, 
   constructor(
     @Inject(REDIS_CLIENT)
     private readonly client: Redis,
-    private readonly logger: Logger,
+    private readonly logger: LoggerService,
   ) {
     super();
   }

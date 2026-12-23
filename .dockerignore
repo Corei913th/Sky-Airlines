@@ -1,0 +1,19 @@
+# The build context is the repo root, shared by the api and frontend images.
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+**/*.md
+.git
+.agents
+.claude
+.codex
+.vscode
+bruno
+docs
+**/.next
+frontend/react_app_to_migrate

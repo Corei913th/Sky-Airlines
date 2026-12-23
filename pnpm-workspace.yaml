@@ -1,0 +1,20 @@
+packages:
+  - 'api'
+  - 'frontend'
+  - 'packages/*'
+
+allowBuilds:
+  "@firebase/util": true
+  "@parcel/watcher": true
+  "@prisma/engines": true
+  "@scarf/scarf": true
+  '@swc/core': false
+  "bcrypt": true
+  "esbuild": true
+  "prisma": true
+  "protobufjs": true
+  puppeteer: true
+  "unrs-resolver": true
+
+onlyBuiltDependencies:
+  - unrs-resolver

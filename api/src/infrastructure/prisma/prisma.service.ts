@@ -2,7 +2,7 @@ import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
-import { CustomLogger as Logger } from '@/infrastructure/logger/logger';
+import { LoggerService } from '@/infrastructure/logger/logger';
 import { ENV } from '@/config/env';
 
 /**
@@ -11,7 +11,7 @@ import { ENV } from '@/config/env';
  */
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
-  private readonly logger = new Logger(PrismaService.name);
+  private readonly logger = new LoggerService(PrismaService.name);
 
   constructor() {
     const pool = new Pool({ connectionString: ENV.DATABASE_URL });

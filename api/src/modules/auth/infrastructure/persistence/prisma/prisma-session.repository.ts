@@ -1,0 +1,38 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '@/infrastructure/prisma/prisma.service';
+import type { NewSession, Session } from '../../../domain/entities/session.entity';
+import { SessionRepository } from '../../../domain/repositories/session.repository';
+
+@Injectable()
+export class PrismaSessionRepository implements SessionRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create({ tokenHash, ...data }: NewSession): Promise<void> {
+    await this.prisma.userSession.create({ data: { ...data, sessionToken: tokenHash } });
+  }
+
+  findByTokenHash(tokenHash: string): Promise<Session | null> {
+    return this.prisma.userSession.findUnique({ where: { sessionToken: tokenHash } });
+  }
+
+  async rotate(id: string, tokenHash: string, expiresAt: Date): Promise<void> {
+    await this.prisma.userSession.update({
+      where: { id },
+      data: { sessionToken: tokenHash, expiresAt, lastActiveAt: new Date() },
+    });
+  }
+
+  async revokeOthers(userId: string, keepTokenHash: string | undefined): Promise<void> {
+    await this.prisma.userSession.updateMany({
+      where: { userId, sessionToken: { not: keepTokenHash } },
+      data: { isRevoked: true },
+    });
+  }
+
+  async revoke(tokenHash: string): Promise<void> {
+    await this.prisma.userSession.updateMany({
+      where: { sessionToken: tokenHash },
+      data: { isRevoked: true },
+    });
+  }
+}

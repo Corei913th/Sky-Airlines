@@ -1,0 +1,77 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import Image from 'next/image';
+import { ChevronLeft, ChevronRight, Quote, Star } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { PaperPlane } from './paper-plane';
+import { SectionHeading } from './section-heading';
+
+// Sample data for development: replace with real reviews before going live.
+const REVIEWS = [
+  { name: 'Sophie M.', id: 'sophie' },
+  { name: 'Arnaud T.', id: 'arnaud' },
+  { name: 'Mireille K.', id: 'mireille' },
+] as const;
+
+export function ReviewsSection() {
+  const [index, setIndex] = useState(0);
+  const t = useTranslations('home.reviews');
+  const { name, id } = REVIEWS[index] ?? REVIEWS[0];
+  const move = (step: number) => setIndex((index + step + REVIEWS.length) % REVIEWS.length);
+
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <SectionHeading title={t('title')} text={t('text')} />
+      <div className="mt-8 grid items-center gap-8 md:grid-cols-[1fr_2fr]">
+        <div className="relative mx-auto">
+          <Image
+            src="/photos/auth-signup.webp"
+            alt=""
+            width={192}
+            height={192}
+            className="size-48 rounded-full object-cover shadow-xl"
+          />
+          <PaperPlane className="absolute -top-4 -right-16 w-24" />
+        </div>
+        <figure
+          key={name}
+          className="rounded-3xl border bg-card p-6 shadow-lg motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 sm:p-8"
+        >
+          <Quote aria-hidden className="size-10 fill-primary text-primary" />
+          <blockquote className="mt-3 text-lg text-card-foreground">{t(id)}</blockquote>
+          <figcaption className="mt-4 flex flex-wrap items-end justify-between gap-4">
+            <span>
+              <span className="block font-bold text-card-foreground">{name}</span>
+              <span className="flex gap-1" aria-label={t('stars')}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star key={star} aria-hidden className="size-4 fill-amber-500 text-amber-500" />
+                ))}
+              </span>
+            </span>
+            <span className="flex gap-2">
+              <Button
+                size="icon"
+                variant="outline"
+                className="size-11 rounded-full"
+                aria-label={t('previous')}
+                onClick={() => move(-1)}
+              >
+                <ChevronLeft />
+              </Button>
+              <Button
+                size="icon"
+                className="size-11 rounded-full"
+                aria-label={t('next')}
+                onClick={() => move(1)}
+              >
+                <ChevronRight />
+              </Button>
+            </span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  );
+}

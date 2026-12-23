@@ -13,3 +13,5 @@ services:
   mailhog:
     ports:
       - "${MAIL_PORT:-1025}:1025"
+      # Dev only: this UI lists every mail, including password links.
+      - "127.0.0.1:${MAILHOG_UI_PORT:-8025}:8025"

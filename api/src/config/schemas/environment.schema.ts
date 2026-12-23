@@ -1,11 +1,16 @@
-import { NodeEnvironment, LogLevel } from '../../infrastructure/types';
+import { CAMEROON_MOBILE_MONEY_REGEX } from '@sky-airlines/contracts';
+import { LogLevel } from '../../infrastructure/logger/log-level';
+import { NodeEnvironment } from '../node-environment';
 import { z } from 'zod';
+
+// NotchPay prefixes every sandbox public key with pk_test; live keys never carry it.
+const SANDBOX_KEY_PREFIX = 'pk_test';
 
 /**
  * Zod validation schema for application environment variables.
  * Enforces strong typing and default fallback values for runtime configuration.
  */
-export const environmentSchema = z.object({
+const environmentObject = z.object({
   /** Current runtime environment execution mode. */
   NODE_ENV: z.enum(Object.values(NodeEnvironment)).default(NodeEnvironment.Development),
 
@@ -13,7 +18,7 @@ export const environmentSchema = z.object({
   LOG_LEVEL: z.enum(Object.values(LogLevel)).default(LogLevel.Info),
 
   /** HTTP server port number. */
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  PORT: z.coerce.number().int().min(1).max(65535).default(5000),
 
   /** Database connection string URL. */
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
@@ -21,11 +26,46 @@ export const environmentSchema = z.object({
   /** Duffel Flights API bearer access token. */
   DUFFEL_ACCESS_TOKEN: z.string().min(1, 'DUFFEL_ACCESS_TOKEN is required'),
 
+  /** Currency customers are charged in (ISO 4217). Supplier prices are converted into it; XAF is the FCFA. */
+  PLATFORM_CURRENCY: z
+    .string()
+    .regex(/^[A-Z]{3}$/)
+    .default('XAF'),
+
+  /** Platform fee added to the supplier price of a flight, in percent (0 = none). */
+  PLATFORM_FEE_PERCENT: z.coerce.number().min(0).max(50).default(5),
+
+  /** Largest total one Mobile Money payment may carry, in PLATFORM_CURRENCY units (the Cameroonian mobile-money cap; cards have none of ours). */
+  MOBILE_MONEY_MAX_AMOUNT: z.coerce.number().positive().default(500000),
+
+  /** NotchPay public key (`pk_test…` outside production): authenticates our calls. Empty disables payments. */
+  NOTCHPAY_PUBLIC_KEY: z.string().default(''),
+
+  /** NotchPay webhook hash (`hsk_test…`): the key its webhooks are signed with. Empty rejects every webhook. */
+  NOTCHPAY_WEBHOOK_HASH: z.string().default(''),
+
+  /** Optional sandbox-only MTN number sent to NotchPay instead of the payer's own (`pk_test…` keys only). */
+  NOTCHPAY_SANDBOX_MTN_PHONE: z.string().default(''),
+
+  /** Optional sandbox-only Orange number sent to NotchPay instead of the payer's own (`pk_test…` keys only). */
+  NOTCHPAY_SANDBOX_ORANGE_PHONE: z.string().default(''),
+
+  NOTCHPAY_BASE_URL: z.url().default('https://api.notchpay.co'),
+
   /** Secret key for JWT signature and verification. */
   JWT_SECRET: z.string().default('your_jwt_secret_key_here'),
 
-  /** JWT token expiration duration string (e.g. 3600s, 1d). */
-  JWT_EXPIRATION: z.string().default('3600s'),
+  /** Access token lifetime as a duration string (e.g. 15m, 3600s, 1d). */
+  JWT_EXPIRATION: z.string().default('15m'),
+
+  /** Refresh token / session lifetime in seconds. */
+  REFRESH_TOKEN_TTL: z.coerce.number().int().default(2592000),
+
+  /** Comma-separated browser origins allowed by CORS. */
+  FRONTEND_URL: z.string().default('http://localhost:3000'),
+
+  /** Path scope of the refresh cookie (`/api/auth` behind the reverse proxy). */
+  REFRESH_COOKIE_PATH: z.string().default('/api/v1/auth'),
 
   /** Throttler rate limiting Time-To-Live in milliseconds. */
   THROTTLE_TTL: z.coerce.number().int().default(60000),
@@ -80,7 +120,48 @@ export const environmentSchema = z.object({
 
   /** Global key namespace prefix for Redis keys. */
   REDIS_KEY_PREFIX: z.string().default('sky_airlines:'),
+
+  /** Chromium binary Puppeteer drives to render the e-ticket PDF. Empty lets it use its own bundled Chromium (fine outside Docker). */
+  PUPPETEER_EXECUTABLE_PATH: z.string().default(''),
+
+  /** Root directory the local file storage provider reads and writes under. */
+  STORAGE_LOCAL_PATH: z.string().default('./storage'),
 });
+
+// The development default of JWT_SECRET is public: tokens signed with it can be forged by anyone.
+export const environmentSchema = environmentObject
+  .refine((env) => env.NODE_ENV !== NodeEnvironment.Production || env.JWT_SECRET.length >= 32, {
+    message: 'JWT_SECRET must be at least 32 characters in production',
+    path: ['JWT_SECRET'],
+  })
+  .refine(
+    (env) =>
+      env.NODE_ENV !== NodeEnvironment.Production ||
+      (env.NOTCHPAY_PUBLIC_KEY !== '' && env.NOTCHPAY_WEBHOOK_HASH !== ''),
+    {
+      message: 'NOTCHPAY_PUBLIC_KEY and NOTCHPAY_WEBHOOK_HASH are required in production',
+      path: ['NOTCHPAY_PUBLIC_KEY'],
+    },
+  )
+  .refine(
+    (env) =>
+      [env.NOTCHPAY_SANDBOX_MTN_PHONE, env.NOTCHPAY_SANDBOX_ORANGE_PHONE]
+        .filter(Boolean)
+        .every((phone) => CAMEROON_MOBILE_MONEY_REGEX.test(phone)),
+    {
+      message: 'Sandbox phones must match the Cameroonian mobile-money format',
+      path: ['NOTCHPAY_SANDBOX_MTN_PHONE'],
+    },
+  )
+  .refine(
+    (env) =>
+      (!env.NOTCHPAY_SANDBOX_MTN_PHONE && !env.NOTCHPAY_SANDBOX_ORANGE_PHONE) ||
+      env.NOTCHPAY_PUBLIC_KEY.startsWith(SANDBOX_KEY_PREFIX),
+    {
+      message: 'Sandbox phones can only be used with a NotchPay sandbox key (pk_test…)',
+      path: ['NOTCHPAY_SANDBOX_MTN_PHONE'],
+    },
+  );
 
 /** Inferred TypeScript type derived from the environment Zod schema. */
 export type EnvironmentVariables = z.infer<typeof environmentSchema>;

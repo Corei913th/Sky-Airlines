@@ -1,0 +1,37 @@
+name: deploy-sky-airlines
+
+# Runs after the CI workflow finishes on main. Only works once this file is on the default branch.
+on:
+  workflow_run:
+    workflows: [ci-sky-airlines-api]
+    types: [completed]
+    branches: [main]
+
+# One deployment at a time, never cut halfway.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: deploy
+    # A red or cancelled CI stops here; so does a CI run coming from a pull request.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      # Pinned to a commit (v1.2.5): this action receives the SSH key.
+      - name: deploy-over-ssh
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          # The commit the CI checked, not whatever main has become since.
+          script: sh sky-airlines/deploy/deploy.sh ${{ github.event.workflow_run.head_sha }}

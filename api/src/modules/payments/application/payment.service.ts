@@ -1,0 +1,102 @@
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
+import { MIN_OFFER_LIFE_MS, type PayDto } from '@sky-airlines/contracts';
+import { UserRepository } from '@/modules/users/domain/repositories/user.repository';
+import { BookingService } from '../../bookings/application/booking.service';
+import type { Booking } from '../../bookings/domain/booking';
+import type { PayStarted, StartedAttempt } from '../domain/payment-attempt';
+import { PaymentGateway } from '../domain/payment-gateway';
+import type { GatewayPayment } from '../domain/payment-gateway';
+import { PaymentRepository } from '../domain/payment.repository';
+import { assertWithinLimit } from './assert-within-limit';
+
+@Injectable()
+export class PaymentService {
+  constructor(
+    private readonly bookings: BookingService,
+    private readonly users: UserRepository,
+    private readonly payments: PaymentRepository,
+    private readonly gateway: PaymentGateway,
+  ) {}
+
+  async pay(userId: string, bookingId: string, choice: PayDto): Promise<PayStarted> {
+    const booking = await this.bookings.get(userId, bookingId);
+    assertPayable(booking);
+    assertWithinLimit(booking.total, choice.method);
+    const payer = await this.users.findById(userId);
+    if (!payer) throw new NotFoundException('User not found');
+
+    const attempt = await this.payments.startAttempt(booking.id, booking.total, choice.method);
+    if (!attempt) throw conflict('This booking is already paid', 'ALREADY_PAID');
+    if (!attempt.created) return underWay(attempt, choice);
+
+    // Nothing has been asked of the payer until the payment is started, so a failure up to here ends the attempt.
+    let started: GatewayPayment;
+    try {
+      started = await this.gateway.initialize({
+        reference: attempt.reference,
+        bookingId: booking.id,
+        amount: booking.total,
+        email: payer.email,
+      });
+      await this.payments.recordInitialization(attempt.id, started);
+    } catch (error) {
+      await this.payments.failAttempt(attempt.id, 'The gateway did not start the payment');
+      throw error;
+    }
+
+    if (choice.method === 'CARD') {
+      return { action: 'REDIRECT', authorizationUrl: started.authorizationUrl };
+    }
+
+    try {
+      await this.gateway.charge(started.providerReference, choice);
+    } catch (error) {
+      // Only a refusal ends the attempt. After any other failure the payer may have been asked, and may pay: the attempt stays under
+      // way, so that the reconciliation sees the payment.
+      if (error instanceof UnprocessableEntityException) {
+        await this.payments.failAttempt(attempt.id, 'The gateway refused the charge');
+        throw new UnprocessableEntityException({
+          message: 'The payment provider refused this number',
+          data: { code: 'PHONE_REFUSED' },
+        });
+      }
+      throw error;
+    }
+    return { action: 'CONFIRM_ON_PHONE', authorizationUrl: null };
+  }
+}
+
+// The same payer asking again, or a double click, gets the same answer and starts nothing.
+function underWay(attempt: StartedAttempt, choice: PayDto): PayStarted {
+  if (attempt.method !== choice.method) {
+    throw conflict(
+      'A payment by another method is under way: wait for it to end, or check it',
+      'OTHER_METHOD_UNDER_WAY',
+    );
+  }
+  if (attempt.method === 'MOBILE_MONEY') {
+    return { action: 'CONFIRM_ON_PHONE', authorizationUrl: null };
+  }
+  if (attempt.authorizationUrl) {
+    return { action: 'REDIRECT', authorizationUrl: attempt.authorizationUrl };
+  }
+  throw conflict('A payment is being started, try again in a moment', 'PAYMENT_STARTING');
+}
+
+function conflict(message: string, code: string): ConflictException {
+  return new ConflictException({ message, data: { code } });
+}
+
+function assertPayable(booking: Booking): void {
+  if (booking.status !== 'PENDING') {
+    throw conflict('Only a pending booking can be paid', 'NOT_PENDING');
+  }
+  if (booking.expiresAt && booking.expiresAt.getTime() - Date.now() < MIN_OFFER_LIFE_MS) {
+    throw conflict('The offer is about to expire: search and book again', 'OFFER_EXPIRING');
+  }
+}

@@ -1,121 +1,210 @@
-# Sky Airlines - Backend API
+# Sky Airlines
 
 [![CI Pipeline](https://github.com/Corei913th/Sky-Airlines/actions/workflows/ci.yml/badge.svg)](https://github.com/Corei913th/Sky-Airlines/actions/workflows/ci.yml)
-![Node Version](https://img.shields.io/badge/node-v22-green.svg)
-![pnpm Version](https://img.shields.io/badge/pnpm-v11.5.2-blue.svg)
-![Prisma](https://img.shields.io/badge/Prisma-v7.9.1-indigo.svg)
-![NestJS](https://img.shields.io/badge/NestJS-v11.0.1-red.svg)
 
-Production-ready NestJS backend service for **Sky Airlines** providing flight booking integrations, user sessions, authentication, security hashing, and structured logging.
+Sky Airlines is a flight booking platform built for travellers who pay in CFA francs. A traveller looks for a
+flight by city or airport name, sees the price in FCFA with the service fee included, pays by Mobile Money or
+card, and receives an e-ticket by e-mail, followed by reminders 48 hours and 3 hours before departure.
 
----
+Flights come from [Duffel](https://duffel.com/) and payments go through NotchPay. Neither is wired into the
+business rules: both sit behind an interface the application owns.
 
-## 🚀 Tech Stack
+- [What it does](#what-it-does)
+- [Architecture](#architecture)
+- [The life of a booking](#the-life-of-a-booking)
+- [Getting started](#getting-started)
 
-- **Framework**: [NestJS 11](https://nestjs.com/)
-- **Language**: TypeScript 5
-- **Database & ORM**: PostgreSQL + [Prisma 7](https://www.prisma.io/) with `@prisma/adapter-pg` driver adapter
-- **Integrations**: [Duffel Flights API](https://duffel.com/)
-- **Security**: Bcrypt Hashing Service (`SecurityModule`), JWT & User Sessions
-- **Logging**: Pino Logger with AsyncLocalStorage correlation context (`LoggerModule`)
-- **Configuration & Validation**: Zod + `@nestjs/config` with static `ENV` single source of truth
-- **Package Manager**: pnpm v11.5.2
+## What it does
 
----
+| Feature | API | Web app |
+| :--- | :---: | :---: |
+| Account: sign up, log in, password set from an e-mailed link | ✅ | ✅ |
+| Flight search, filters, sorting, offer details | ✅ | ✅ |
+| Saved passenger profiles | ✅ | 🧪 |
+| Booking | ✅ | 🧪 |
+| Payment by Mobile Money or card | ✅ | 🧪 |
+| E-ticket (PDF) and departure reminders by e-mail | ✅ | — |
+| My bookings (list of a traveller's bookings) | ✅ | 🧪 |
+| Profile and password change | ✅ | 🧪 |
+| Google sign-in | ⏳ | ⏳ |
 
-## 📁 Repository Structure
+✅ available · 🧪 built, not yet checked end to end in a browser · ⏳ not built yet
+
+## Architecture
+
+The API is a modular monolith. It follows **hexagonal architecture** (ports and adapters) for everything that
+talks to the outside world, and **Clean Architecture** to order the code inside each business module.
+
+### Hexagonal: ports and adapters
+
+The application says what it needs through a *port*, an abstract class. An *adapter* implements it with a given
+technology, and the NestJS module binds the two. Changing a provider means writing one adapter and changing one
+line of binding.
+
+```mermaid
+flowchart LR
+    subgraph driving [Driving side]
+        HTTP[REST controllers]
+        HOOK[NotchPay webhook]
+        CRON[Scheduled jobs]
+    end
+
+    subgraph core [Application and domain]
+        UC[Use cases] --> DOM[Entities and rules]
+        UC --> PORTS([Ports])
+    end
+
+    subgraph driven [Driven side]
+        DB[(PostgreSQL)]
+        DUFFEL[Duffel]
+        NOTCH[NotchPay]
+        SMTP[SMTP]
+        FILES[File storage]
+    end
+
+    HTTP --> UC
+    HOOK --> UC
+    CRON --> UC
+    PORTS -. implemented by adapters .-> driven
+```
+
+| Port | Adapter in use | What it isolates |
+| :--- | :--- | :--- |
+| `FlightSupplier` | `DuffelFlightSupplier` | Flight search and ordering |
+| `PaymentGateway` | `NotchPayGateway` | Charging and checking payments |
+| `…Repository` | `Prisma…Repository` | Persistence |
+| `StorageProvider` | `LocalStorageProvider` | Where e-tickets are kept |
+| `TicketPdfGenerator` | `PuppeteerTicketPdfGenerator` | Rendering the PDF |
+| `AbstractMailProvider` | `NodemailerMailProvider` | Sending mail |
+| `HashingService` | `BcryptHashingService` | Password hashing |
+
+### Clean Architecture: one module, four layers
+
+Each business module (`auth`, `users`, `passengers`, `flights`, `bookings`, `payments`) has the same shape:
 
 ```text
-Sky-Airlines/
-├── .github/
-│   ├── actions/
-│   │   └── setup-api/         # Composite action for pnpm & Prisma Client setup
-│   └── workflows/
-│       └── ci.yml             # GitHub Actions CI pipeline (Quality, Test, Build, Security)
-├── api/                       # NestJS Application directory
-│   ├── prisma/                # Prisma Schema & Database Migrations
-│   ├── src/
-│   │   ├── config/            # Strongly-typed environment schemas (Zod)
-│   │   ├── infrastructure/    # Core infrastructure providers (Prisma, Duffel, Logger, Security)
-│   │   └── modules/           # Business domain modules & shared utilities
-│   ├── test/                  # E2E & Integration tests
-│   ├── package.json
-│   ├── pnpm-lock.yaml
-│   └── tsconfig.json
-└── .gitignore
+modules/<name>/
+  domain/          Entities, rules, events and ports
+  application/     Use cases
+  infrastructure/  Adapters: Prisma repositories and mappers, external providers
+  presentation/    Controllers, input schemas (Zod), jobs and event listeners
 ```
 
----
+Dependencies point inwards:
 
-## 🛠️ Quick Start
-
-### 1. Prerequisites
-
-- **Node.js**: `v22.x`
-- **pnpm**: `v11.5.2` (`npm i -g pnpm`)
-- **PostgreSQL**: `v15+` running locally or via Docker
-
-### 2. Environment Configuration
-
-Create a `.env` file inside the `api/` directory:
-
-```env
-PORT=3000
-NODE_ENV=development
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/sky_airlines?schema=public"
-DUFFEL_ACCESS_TOKEN="duffel_test_your_access_token"
-LOG_LEVEL=info
+```mermaid
+flowchart LR
+    presentation --> application --> domain
+    infrastructure --> domain
 ```
 
-### 3. Installation & Database Setup
+- The domain knows nothing about NestJS, the database client or the providers. Its one exception is the enums
+  generated by Prisma.
+- Only `infrastructure` handles Prisma records; mappers turn them into domain objects.
+- Modules talk to each other through exported services and in-process events such as `BookingConfirmed`.
+
+`modules/users` is the reference implementation.
+
+### The whole system
+
+```mermaid
+flowchart LR
+    Browser --> caddy[Caddy]
+    caddy -->|/| web[Next.js web app]
+    caddy -->|/api| api[NestJS API]
+    api --> postgres[(PostgreSQL)]
+    api --> redis[(Redis)]
+    api --> mail[SMTP server]
+    api --> duffel[Duffel]
+    api --> notchpay[NotchPay]
+```
+
+| Part | Built with |
+| :--- | :--- |
+| `api/` | NestJS 11, TypeScript, Prisma 7, PostgreSQL, Redis, Zod, Pino |
+| `frontend/` | Next.js 15 (App Router), React 19, Tailwind CSS 4, shadcn/ui on Base UI, TanStack Query |
+| `packages/contracts/` | Zod schemas and types shared by the two, so both validate the same way |
+
+`frontend/react_app_to_migrate/` holds the former Vite app, kept as a reference until the migration is over.
+
+## The life of a booking
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING: booking created
+    PENDING --> CONFIRMING: payment confirmed by NotchPay
+    CONFIRMING --> CONFIRMED: ticket ordered from Duffel
+    CONFIRMING --> FAILED: order refused
+    CONFIRMED --> [*]
+    FAILED --> [*]
+```
+
+Money is involved, so a few rules are strict:
+
+- The price is read again from Duffel when the booking is created; if it changed, the traveller must accept it.
+- A ticket is ordered only after NotchPay itself confirms the payment.
+- `CONFIRMING` is claimed once, so a booking is bought at most once. An unknown outcome stays there for a human.
+- Booking data is a snapshot: history never depends on what Duffel returns later.
+
+## Getting started
+
+You need Docker.
+
+1. Copy `.env.example` to `.env` (never commit it). Set `DUFFEL_ACCESS_TOKEN` to a Duffel test token and
+   `JWT_SECRET` to at least 32 random characters.
+2. Start the whole stack:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+3. Open http://localhost. The API answers under http://localhost/api, and pending migrations are applied on start.
+
+`docker compose down` stops everything and keeps the data.
+
+To read the mails sent in development, copy `docker-compose.override.yml.example` to
+`docker-compose.override.yml` before starting, then open http://localhost:8025.
+
+### Developing with hot reload
+
+This needs Node.js 22, pnpm 11.5.2, the override file above, and `api/.env` and `frontend/.env.local` created
+from their `.env.example`.
 
 ```bash
-# Navigate to the API application folder
-cd api
-
-# Install dependencies with strict lockfile
 pnpm install
-
-# Apply Prisma database migrations
-pnpm exec prisma migrate dev
-
-# Generate Prisma Client
-pnpm exec prisma generate
+pnpm --filter @sky-airlines/contracts build
+docker compose up -d postgres redis mailhog
+pnpm --filter api exec prisma migrate dev
+pnpm --filter api start:dev
+pnpm --filter frontend dev     # in another terminal
 ```
 
----
-
-## ⚙️ Development Commands
-
-All commands should be executed inside the `api/` directory:
+The web app is then on http://localhost:3000 and the API on http://localhost:5000/api/v1.
 
 | Command | Description |
 | :--- | :--- |
-| `pnpm start:dev` | Start NestJS in watch mode |
-| `pnpm build` | Compile NestJS production bundle |
-| `pnpm test` | Run Jest unit & integration test suites |
-| `pnpm test:e2e` | Run end-to-end tests |
-| `pnpm lint` | Run ESLint static analysis with auto-fix |
-| `pnpm format` | Format code using Prettier |
+| `pnpm --filter api test` | API unit tests |
+| `pnpm --filter api test:e2e` | API end-to-end tests |
+| `pnpm --filter api lint` | API lint |
+| `pnpm --filter api build` | API production build |
+| `pnpm --filter frontend lint` | Web app lint |
+| `pnpm --filter frontend typecheck` | Web app type check |
+| `pnpm --filter frontend build` | Web app production build |
 
----
+Turn on the pre-push hook once per clone. When the web app or the shared contracts changed, it type-checks,
+lints and builds the app before the push (`git push --no-verify` skips it):
 
-## 🛡️ CI/CD Pipeline (GitHub Actions)
+```bash
+git config core.hooksPath .githooks
+```
 
-The repository includes a GitHub Actions pipeline configured in `.github/workflows/ci.yml` featuring:
+## Continuous integration
 
-1. **`secret-scan`**: Secret leak detection using Gitleaks.
-2. **`quality`**: Code quality validation (`ESLint`, `Prettier`, `tsc --noEmit`).
-3. **`test`**: Automated Jest test execution against an ephemeral PostgreSQL 15 service container.
-4. **`build`**: Verification of NestJS production build compilation.
+GitHub Actions checks every push: a secret scan (Gitleaks), then for the API lint, formatting, types, tests against
+PostgreSQL 15 and the build, and for the web app types, lint and the Next.js build. The web app has no automated
+tests yet. The workflow needs three secrets:
+`TEST_DB_USER`, `TEST_DB_PASSWORD` and `DUFFEL_TEST_TOKEN`.
 
-### Required GitHub Secrets for CI:
-- `TEST_DB_USER`: Username for test PostgreSQL database container.
-- `TEST_DB_PASSWORD`: Password for test PostgreSQL database container.
-- `DUFFEL_TEST_TOKEN`: API token for Duffel API testing.
+## License
 
----
-
-## 📄 License
-
-This project is proprietary and confidential.
+Proprietary and confidential.
