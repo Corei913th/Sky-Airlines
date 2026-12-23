@@ -57,7 +57,7 @@ export function Header() {
                 activeSection={activeSection}
                 onNavigate={navigate}
                 className="flex gap-1"
-                linkClassName="relative px-4 py-2 rounded-lg text-sm font-medium text-foreground hover:text-primary"
+                linkClassName="relative px-3 py-2 rounded-lg text-sm font-medium text-foreground hover:text-primary"
                 activeLinkClassName="bg-primary/10 text-primary"
               />
             </div>
