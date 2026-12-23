@@ -5,7 +5,6 @@ import type { PaymentGateway } from '@/modules/payments/domain/payment-gateway';
 const run = Date.now();
 export const OFFER_ID = `off_journey${run}`;
 export const SEAT_ID = `ase_journey${run}`;
-const PROVIDER_REFERENCE = `trx_journey${run}`;
 const eur = (amount: string) => ({ amount, currency: 'EUR' });
 
 const offer = {
@@ -66,23 +65,34 @@ export const supplier: jest.Mocked<FlightSupplier> = {
   suggestPlaces: jest.fn(),
 };
 
+// One payment per initialization, paid in full unless a test says otherwise.
+const amounts = new Map<string, string>();
+
 export const gateway: jest.Mocked<PaymentGateway> = {
-  initialize: jest.fn().mockResolvedValue({
-    providerReference: PROVIDER_REFERENCE,
-    authorizationUrl: 'https://pay.example.com/journey',
+  initialize: jest.fn().mockImplementation(({ amount }: { amount: { amount: string } }) => {
+    const providerReference = `trx_${run}_${amounts.size}_${Math.random().toString(36).slice(2)}`;
+    amounts.set(providerReference, amount.amount);
+    return Promise.resolve({ providerReference, authorizationUrl: 'https://pay.example.com/x' });
   }),
   charge: jest.fn(),
-  retrieve: jest.fn().mockResolvedValue({
-    id: `evt_${run}`,
-    type: 'payment.complete',
-    outcome: 'succeeded',
-    references: [PROVIDER_REFERENCE],
-    amount: '86587',
-    currency: 'XAF',
-    occurredAt: new Date(),
-    payload: {},
-  }),
+  retrieve: jest
+    .fn()
+    .mockImplementation((reference: string) =>
+      Promise.resolve(paid(reference, amounts.get(reference) ?? '0')),
+    ),
   readWebhook: jest.fn(),
 };
+
+/** What the provider says of a payment of `amount` XAF. */
+export const paid = (reference: string, amount: string) => ({
+  id: `evt_${reference}_${amount}`,
+  type: 'payment.complete',
+  outcome: 'succeeded' as const,
+  references: [reference],
+  amount,
+  currency: 'XAF',
+  occurredAt: new Date(),
+  payload: {},
+});
 
 export const mailbox: Array<{ to?: unknown; subject?: string; text?: unknown }> = [];
