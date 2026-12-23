@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { AirportValue } from '@/components/airport-combobox';
 import { DateField } from '@/components/date-field';
 import { PassengerSelector } from '@/components/passenger-selector';
@@ -16,24 +17,25 @@ export function SearchFields({
   dateOpen: boolean;
   onDateOpenChange: (open: boolean) => void;
 }>) {
+  const t = useTranslations('search');
   return (
     <div className="flex flex-col overflow-hidden rounded-xl bg-white shadow-lg sm:flex-row sm:items-stretch">
       <SearchAirport
-        label="De"
-        placeholder="ex. Douala"
+        label={t('from')}
+        placeholder={t('fromExample')}
         value={fields.origin}
         onChange={(next) => onChoose(fields.setOrigin, next)}
         allowGeolocation
       />
       <SwapButton onClick={fields.swap} />
       <SearchAirport
-        label="Vers"
-        placeholder="ex. Paris"
+        label={t('to')}
+        placeholder={t('toExample')}
         value={fields.destination}
         onChange={(next) => onChoose(fields.setDestination, next)}
       />
       <DateField
-        label="Départ"
+        label={t('leave')}
         value={fields.departureDate}
         onChange={fields.setDepartureDate}
         open={dateOpen}
@@ -42,7 +44,7 @@ export function SearchFields({
       />
       {fields.tripType === 'roundtrip' && (
         <DateField
-          label="Retour"
+          label={t('return')}
           value={fields.returnDate}
           onChange={fields.setReturnDate}
           minDate={fields.departureDate}

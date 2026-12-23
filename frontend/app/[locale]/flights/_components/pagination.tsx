@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -6,12 +7,13 @@ export function Pagination({
   count,
   onChange,
 }: Readonly<{ page: number; count: number; onChange: (page: number) => void }>) {
+  const t = useTranslations('common');
   return (
     <nav aria-label="Pages de résultats" className="flex flex-wrap justify-center gap-2 pt-2">
       <Button
         variant="outline"
         className="size-11"
-        aria-label="Page précédente"
+        aria-label={t('previousPage')}
         disabled={page === 1}
         onClick={() => onChange(page - 1)}
       >
@@ -31,7 +33,7 @@ export function Pagination({
       <Button
         variant="outline"
         className="size-11"
-        aria-label="Page suivante"
+        aria-label={t('nextPage')}
         disabled={page === count}
         onClick={() => onChange(page + 1)}
       >

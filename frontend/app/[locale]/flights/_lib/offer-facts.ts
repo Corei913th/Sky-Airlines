@@ -1,3 +1,4 @@
+import { INTL_LOCALES, pageLocale } from '@/lib/i18n/page-locale';
 import type { CabinClass, FlightOffer, FlightSlice } from '@sky-airlines/contracts';
 
 export const CABIN_LABELS: Record<CabinClass, string> = {
@@ -28,7 +29,7 @@ export const formatDuration = (minutes: number) =>
 export const formatTime = (iso: string) => iso.slice(11, 16);
 
 export const formatDay = (iso: string) =>
-  new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('fr-FR', {
+  new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString(INTL_LOCALES[pageLocale()], {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

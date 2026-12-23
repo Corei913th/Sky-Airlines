@@ -194,7 +194,19 @@
     "departure": "Departing",
     "searching": "Searching…",
     "submit": "Search",
-    "missing": "Enter the departure, the destination and the date."
+    "missing": "Enter the departure, the destination and the date.",
+    "return": "Return",
+    "leave": "Departure",
+    "swap": "Swap origin and destination",
+    "submitFlights": "Search flights",
+    "oneway": "One way",
+    "roundtrip": "Round trip",
+    "invalid": "Invalid criteria.",
+    "edit": "Edit the search",
+    "editShort": "Edit",
+    "previousDay": "{label}: previous day",
+    "nextDay": "{label}: next day",
+    "dateExample": "e.g. 15 Jan"
   },
   "validation": {
     "emailInvalid": "Invalid email address.",
@@ -305,6 +317,70 @@
     "ideas": {
       "title": "Where are you going?",
       "text": "Pick a destination, or type yours above."
+    }
+  },
+  "cabin": {
+    "economy": "Economy",
+    "premium_economy": "Premium economy",
+    "business": "Business",
+    "first": "First"
+  },
+  "common": {
+    "retry": "Try again",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "travellers": "{count, plural, one {# traveller} other {# travellers}}"
+  },
+  "airport": {
+    "placeholder": "City, country or airport",
+    "searching": "Searching…",
+    "unavailable": "Search unavailable. Try a large city nearby.",
+    "none": "No results.",
+    "suggested": "Suggested cities",
+    "locate": "Use my location",
+    "noPosition": "Position unavailable. Allow location or type a city."
+  },
+  "passengers": {
+    "title": "Travellers and class",
+    "heading": "Passengers",
+    "adults": "Adults",
+    "children": "Children",
+    "add": "Add",
+    "years": "years",
+    "cabin": "Cabin class"
+  },
+  "results": {
+    "loading": "Looking for the best fares…",
+    "failed": "The search failed",
+    "none": "No flight found",
+    "noneText": "Try another date, a nearby airport or allow stops.",
+    "filtered": "No flight matches these filters",
+    "matching": "{count, plural, one {# flight matches} other {# flights match}} your search.",
+    "clear": "Remove the filters",
+    "count": "{count, plural, one {# flight} other {# flights}}",
+    "filters": "Filters",
+    "show": "{count, plural, =0 {No flight} one {Show # flight} other {Show # flights}}",
+    "page": "Page {page} of {count}",
+    "next": "Next",
+    "mobileMoney": "Payable by Mobile Money",
+    "departureTime": "Departure time",
+    "airlines": "Airlines",
+    "reset": "Reset the filters",
+    "all": "All",
+    "direct": "Direct",
+    "oneStop": "1 at most",
+    "total": "Total, fees included",
+    "choose": "Choose",
+    "itinerary": "Itinerary",
+    "sort": {
+      "best": "Best",
+      "price": "Cheapest",
+      "duration": "Fastest"
+    },
+    "period": {
+      "morning": "Morning (05:00 – 12:00)",
+      "afternoon": "Afternoon (12:00 – 18:00)",
+      "evening": "Evening and night (18:00 – 05:00)"
     }
   }
 }

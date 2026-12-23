@@ -194,7 +194,19 @@
     "departure": "Départ le",
     "searching": "Recherche…",
     "submit": "Rechercher",
-    "missing": "Indiquez le départ, la destination et la date."
+    "missing": "Indiquez le départ, la destination et la date.",
+    "return": "Retour",
+    "leave": "Départ",
+    "swap": "Inverser origine et destination",
+    "submitFlights": "Rechercher des vols",
+    "oneway": "Aller simple",
+    "roundtrip": "Aller-retour",
+    "invalid": "Critères invalides.",
+    "edit": "Modifier la recherche",
+    "editShort": "Modifier",
+    "previousDay": "{label} : jour précédent",
+    "nextDay": "{label} : jour suivant",
+    "dateExample": "ex. 15 janv."
   },
   "validation": {
     "emailInvalid": "Adresse email invalide.",
@@ -305,6 +317,70 @@
     "ideas": {
       "title": "Où partez-vous ?",
       "text": "Choisissez une destination, ou saisissez la vôtre ci-dessus."
+    }
+  },
+  "cabin": {
+    "economy": "Économique",
+    "premium_economy": "Premium économique",
+    "business": "Affaires",
+    "first": "Première"
+  },
+  "common": {
+    "retry": "Réessayer",
+    "previousPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "travellers": "{count, plural, one {# voyageur} other {# voyageurs}}"
+  },
+  "airport": {
+    "placeholder": "Ville, pays ou aéroport",
+    "searching": "Recherche…",
+    "unavailable": "Recherche indisponible. Essayez une grande ville proche.",
+    "none": "Aucun résultat.",
+    "suggested": "Villes proposées",
+    "locate": "Utiliser ma position",
+    "noPosition": "Position indisponible. Autorisez la géolocalisation ou saisissez une ville."
+  },
+  "passengers": {
+    "title": "Voyageurs et classe",
+    "heading": "Passagers",
+    "adults": "Adultes",
+    "children": "Enfants",
+    "add": "Ajouter",
+    "years": "ans",
+    "cabin": "Classe de voyage"
+  },
+  "results": {
+    "loading": "Recherche des meilleurs tarifs…",
+    "failed": "La recherche n’a pas abouti",
+    "none": "Aucun vol trouvé",
+    "noneText": "Essayez une autre date, un aéroport voisin ou autorisez des escales.",
+    "filtered": "Aucun vol avec ces filtres",
+    "matching": "{count, plural, one {# vol correspond} other {# vols correspondent}} à votre recherche.",
+    "clear": "Retirer les filtres",
+    "count": "{count, plural, one {# vol} other {# vols}}",
+    "filters": "Filtres",
+    "show": "{count, plural, =0 {Aucun vol} one {Afficher # vol} other {Afficher # vols}}",
+    "page": "Page {page} sur {count}",
+    "next": "Suivant",
+    "mobileMoney": "Payable par Mobile Money",
+    "departureTime": "Heure de départ",
+    "airlines": "Compagnies",
+    "reset": "Réinitialiser les filtres",
+    "all": "Toutes",
+    "direct": "Direct",
+    "oneStop": "1 max.",
+    "total": "Total, frais inclus",
+    "choose": "Choisir",
+    "itinerary": "Itinéraire",
+    "sort": {
+      "best": "Meilleur",
+      "price": "Moins cher",
+      "duration": "Plus rapide"
+    },
+    "period": {
+      "morning": "Matin (5 h – 12 h)",
+      "afternoon": "Après-midi (12 h – 18 h)",
+      "evening": "Soir et nuit (18 h – 5 h)"
     }
   }
 }

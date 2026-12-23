@@ -1,5 +1,6 @@
 'use client';
 
+import { useValidationText } from '@/lib/i18n/use-validation-text';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from '@/i18n/navigation';
@@ -16,6 +17,7 @@ import { useSearchDestination } from './search-destination-provider';
 export function HeroSearch() {
   const router = useRouter();
   const t = useTranslations('search');
+  const text = useValidationText();
   const [pending, startTransition] = useTransition();
   const [origin, setOrigin] = useState<AirportValue>({ code: 'DLA', label: 'Douala (DLA)' });
   const [destination, setDestination] = useSearchDestination();
@@ -89,7 +91,7 @@ export function HeroSearch() {
         <Search aria-hidden className="size-5" />
         {t('submit')}
       </PendingButton>
-      {error && <FormAlert className="col-span-full">{error}</FormAlert>}
+      {error && <FormAlert className="col-span-full">{text(error)}</FormAlert>}
     </form>
   );
 }

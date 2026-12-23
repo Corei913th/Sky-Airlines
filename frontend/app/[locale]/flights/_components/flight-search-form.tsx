@@ -1,5 +1,7 @@
 'use client';
 
+import { useValidationText } from '@/lib/i18n/use-validation-text';
+import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import type { SearchFlightsDto } from '@sky-airlines/contracts';
 import { FormAlert } from '@/components/form-alert';
@@ -21,6 +23,8 @@ export function FlightSearchForm({
   onSubmit: (dto: SearchFlightsDto) => void;
 }>) {
   const fields = useSearchFields(initial);
+  const t = useTranslations('search');
+  const text = useValidationText();
   const [error, setError] = useState<string | null>(null);
   const [dateOpen, setDateOpen] = useState(false);
 
@@ -40,7 +44,7 @@ export function FlightSearchForm({
     event.preventDefault();
     const parsed = fields.parse();
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? 'Critères invalides.');
+      setError(parsed.error.issues[0]?.message ?? t('invalid'));
       return;
     }
     setError(null);
@@ -60,7 +64,7 @@ export function FlightSearchForm({
             onDateOpenChange={setDateOpen}
           />
 
-          {error && <FormAlert>{error}</FormAlert>}
+          {error && <FormAlert>{text(error)}</FormAlert>}
           <SearchSubmitBar />
         </form>
       </SearchBand>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { SlidersHorizontal, X } from 'lucide-react';
 import type { FlightOffer } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,7 @@ const SHEET =
 
 export function MobileFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
   const [view] = useResultView();
+  const t = useTranslations('results');
   const count = filterOffers(offers, view).length;
 
   return (
@@ -33,7 +35,7 @@ export function MobileFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
         }
       >
         <SlidersHorizontal aria-hidden />
-        Filtres
+        {t('filters')}
       </DialogTrigger>
       <DialogContent showCloseButton={false} className={SHEET}>
         <div className="flex items-center justify-between border-b px-4 py-2">
@@ -50,7 +52,7 @@ export function MobileFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
           <DialogClose
             render={<Button className="h-12 w-full text-base font-bold active:scale-[0.98]" />}
           >
-            {count === 0 ? 'Aucun vol' : `Afficher ${count} vol${count > 1 ? 's' : ''}`}
+            {t('show', { count })}
           </DialogClose>
         </div>
       </DialogContent>

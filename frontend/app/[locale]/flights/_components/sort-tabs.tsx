@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Sparkles, Tag, Zap } from 'lucide-react';
 import type { FlightOffer } from '@sky-airlines/contracts';
 import { formatMoney } from '@/lib/format-money';
@@ -5,12 +6,6 @@ import { useDisplayAmount } from '@/hooks/use-display-amount';
 import { cn } from '@/lib/utils';
 import { durationOf, formatDuration } from '../_lib/offer-facts';
 import { SORTS, sortOffers, type Sort } from '../_lib/sort-and-filter';
-
-const LABELS: Record<Sort, string> = {
-  best: 'Meilleur',
-  price: 'Moins cher',
-  duration: 'Plus rapide',
-};
 
 const ICONS = { best: Sparkles, price: Tag, duration: Zap };
 
@@ -20,6 +15,7 @@ export function SortTabs({
   onChange,
 }: Readonly<{ offers: FlightOffer[]; value: Sort; onChange: (sort: Sort) => void }>) {
   const show = useDisplayAmount();
+  const t = useTranslations('results.sort');
   return (
     <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
       {SORTS.map((sort) => {
@@ -42,7 +38,7 @@ export function SortTabs({
                 aria-hidden
                 className={cn('size-3.5 shrink-0 sm:size-4', value !== sort && 'text-primary')}
               />
-              <span className="truncate">{LABELS[sort]}</span>
+              <span className="truncate">{t(sort)}</span>
             </p>
             <p
               className={cn(

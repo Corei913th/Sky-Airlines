@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import {
   Select,
   SelectContent,
@@ -7,20 +8,19 @@ import {
 } from '@/components/ui/select';
 import type { TripType } from '../_lib/use-search-fields';
 
-const TRIP_LABELS: Record<TripType, string> = { oneway: 'Aller simple', roundtrip: 'Aller-retour' };
-
 export function TripTypeSelect({
   value,
   onChange,
 }: Readonly<{ value: TripType; onChange: (next: TripType) => void }>) {
+  const t = useTranslations('search');
   return (
     <Select value={value} onValueChange={(next) => onChange(next as TripType)}>
       <SelectTrigger className="w-full rounded-lg border-2 border-white/30 text-base font-medium text-white hover:bg-white/10 active:bg-white/20 sm:w-52">
-        <SelectValue>{(v: TripType) => TRIP_LABELS[v]}</SelectValue>
+        <SelectValue>{(v: TripType) => t(v)}</SelectValue>
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="oneway">{TRIP_LABELS.oneway}</SelectItem>
-        <SelectItem value="roundtrip">{TRIP_LABELS.roundtrip}</SelectItem>
+        <SelectItem value="oneway">{t('oneway')}</SelectItem>
+        <SelectItem value="roundtrip">{t('roundtrip')}</SelectItem>
       </SelectContent>
     </Select>
   );

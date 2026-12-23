@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Plane, RefreshCw, TriangleAlert } from 'lucide-react';
 import type { FlightOffer } from '@sky-airlines/contracts';
 import { EmptyState } from '@/components/empty-state';
@@ -22,20 +23,22 @@ export function FlightResults({
   error: unknown;
   onRetry: () => void;
 }>) {
+  const t = useTranslations('results');
+  const common = useTranslations('common');
   if (isLoading) {
-    return <LoadingFlights message="Recherche des meilleurs tarifs…" rows={4} />;
+    return <LoadingFlights message={t('loading')} rows={4} />;
   }
 
   if (error) {
     return (
       <EmptyState
         icon={TriangleAlert}
-        title="La recherche n'a pas abouti"
+        title={t('failed')}
         description={getFriendlyErrorMessage(error, 'failed.search')}
       >
         <Button className="h-12 font-semibold" onClick={onRetry}>
           <RefreshCw aria-hidden />
-          Réessayer
+          {common('retry')}
         </Button>
       </EmptyState>
     );
@@ -46,13 +49,7 @@ export function FlightResults({
   }
 
   if (offers.length === 0) {
-    return (
-      <EmptyState
-        icon={Plane}
-        title="Aucun vol trouvé"
-        description="Essayez une autre date, un aéroport voisin ou autorisez des escales."
-      />
-    );
+    return <EmptyState icon={Plane} title={t('none')} description={t('noneText')} />;
   }
 
   return (

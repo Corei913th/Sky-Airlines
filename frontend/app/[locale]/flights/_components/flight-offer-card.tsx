@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { ArrowRight, ChevronDown, Sparkles, Tag } from 'lucide-react';
@@ -19,6 +20,7 @@ export function FlightOfferCard({
 }: Readonly<{ offer: FlightOffer; highlight?: string }>) {
   const [open, setOpen] = useState(false);
   const show = useDisplayAmount();
+  const t = useTranslations('results');
 
   return (
     <article className="overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md">
@@ -42,7 +44,7 @@ export function FlightOfferCard({
             <p className="text-2xl font-bold text-foreground">{formatMoney(show(offer.total))}</p>
             <p className="flex items-center gap-1 text-sm text-muted-foreground md:justify-end">
               <Tag aria-hidden className="size-4" />
-              Total, frais inclus
+              {t('total')}
             </p>
           </div>
           <Button
@@ -50,7 +52,7 @@ export function FlightOfferCard({
             nativeButton={false}
             render={<Link href={ROUTES.offer(offer.id)} />}
           >
-            Choisir
+            {t('choose')}
             <ArrowRight />
           </Button>
           <Button
@@ -59,7 +61,7 @@ export function FlightOfferCard({
             aria-expanded={open}
             onClick={() => setOpen(!open)}
           >
-            Itinéraire
+            {t('itinerary')}
             <ChevronDown
               className={open ? 'rotate-180 transition-transform' : 'transition-transform'}
             />

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import type { FlightOffer } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -9,13 +10,14 @@ import { useResultView } from '../_lib/use-result-view';
 import { FilterGroup } from './filter-group';
 
 const STOPS = [
-  { value: null, label: 'Toutes' },
-  { value: 0, label: 'Direct' },
-  { value: 1, label: '1 max.' },
-];
+  { value: null, label: 'all' },
+  { value: 0, label: 'direct' },
+  { value: 1, label: 'oneStop' },
+] as const;
 
 export function ResultFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
   const [view, setView] = useResultView();
+  const t = useTranslations('results');
   const airlines = [...new Set(offers.flatMap(carriersOf))].sort();
 
   return (
@@ -25,7 +27,7 @@ export function ResultFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
           checked={view.mobileMoney}
           onCheckedChange={(checked) => void setView({ mobileMoney: checked || null })}
         />
-        Payable par Mobile Money
+        {t('mobileMoney')}
       </label>
       <fieldset>
         <legend className="mb-2 text-base font-semibold">Escales</legend>
@@ -38,19 +40,22 @@ export function ResultFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
               aria-pressed={view.maxStops === value}
               onClick={() => void setView({ maxStops: value })}
             >
-              {label}
+              {t(label)}
             </Button>
           ))}
         </div>
       </fieldset>
       <FilterGroup
-        title="Heure de départ"
-        options={Object.entries(PERIODS).map(([value, { label }]) => ({ value, label }))}
+        title={t('departureTime')}
+        options={Object.keys(PERIODS).map((value) => ({
+          value,
+          label: t(`period.${value as Period}`),
+        }))}
         selected={view.periods}
         onChange={(next) => void setView({ periods: next as Period[] })}
       />
       <FilterGroup
-        title="Compagnies"
+        title={t('airlines')}
         options={airlines.map((name) => ({ value: name, label: name }))}
         selected={view.airlines}
         onChange={(next) => void setView({ airlines: next })}
@@ -62,7 +67,7 @@ export function ResultFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
           void setView({ maxStops: null, airlines: null, periods: null, mobileMoney: null })
         }
       >
-        Réinitialiser les filtres
+        {t('reset')}
       </Button>
     </div>
   );

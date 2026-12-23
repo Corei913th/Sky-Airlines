@@ -5,9 +5,9 @@ export const SORTS = ['best', 'price', 'duration'] as const;
 export type Sort = (typeof SORTS)[number];
 
 export const PERIODS = {
-  morning: { label: 'Matin (5 h – 12 h)', from: 5, to: 12 },
-  afternoon: { label: 'Après-midi (12 h – 18 h)', from: 12, to: 18 },
-  evening: { label: 'Soir et nuit (18 h – 5 h)', from: 18, to: 29 },
+  morning: { from: 5, to: 12 },
+  afternoon: { from: 12, to: 18 },
+  evening: { from: 18, to: 29 },
 } as const;
 export type Period = keyof typeof PERIODS;
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { SearchX } from 'lucide-react';
@@ -18,14 +19,15 @@ const PAGE_SIZE = 10;
 export function OfferList({ offers }: Readonly<{ offers: FlightOffer[] }>) {
   const [view, setView] = useResultView();
   const top = useRef<HTMLDivElement>(null);
+  const t = useTranslations('results');
   const matching = filterOffers(offers, view);
 
   if (matching.length === 0) {
     return (
       <EmptyState
         icon={SearchX}
-        title="Aucun vol avec ces filtres"
-        description={`${offers.length} vols correspondent à votre recherche.`}
+        title={t('filtered')}
+        description={t('matching', { count: offers.length })}
       >
         <Button
           className="h-12"
@@ -33,7 +35,7 @@ export function OfferList({ offers }: Readonly<{ offers: FlightOffer[] }>) {
             void setView({ maxStops: null, airlines: null, periods: null, mobileMoney: null })
           }
         >
-          Retirer les filtres
+          {t('clear')}
         </Button>
       </EmptyState>
     );
@@ -41,8 +43,8 @@ export function OfferList({ offers }: Readonly<{ offers: FlightOffer[] }>) {
 
   const sorted = sortOffers(matching, view.sort);
   const highlights = {
-    [sortOffers(matching, 'duration')[0].id]: 'Plus rapide',
-    [sortOffers(matching, 'price')[0].id]: 'Moins cher',
+    [sortOffers(matching, 'duration')[0].id]: t('sort.duration'),
+    [sortOffers(matching, 'price')[0].id]: t('sort.price'),
   };
 
   const pageCount = Math.ceil(sorted.length / PAGE_SIZE);
@@ -58,7 +60,7 @@ export function OfferList({ offers }: Readonly<{ offers: FlightOffer[] }>) {
       <SortTabs offers={matching} value={view.sort} onChange={(sort) => void setView({ sort })} />
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-medium text-foreground" role="status">
-          {matching.length} vol{matching.length > 1 ? 's' : ''}
+          {t('count', { count: matching.length })}
         </p>
         {pageCount > 1 && <PageStepper page={page} count={pageCount} onChange={goTo} />}
       </div>

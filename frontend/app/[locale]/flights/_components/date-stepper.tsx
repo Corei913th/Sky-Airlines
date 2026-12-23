@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { addDays, format, parseISO } from 'date-fns';
 import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ export function DateStepper({
   min: string;
   onChange: (date: string) => void;
 }>) {
+  const t = useTranslations('search');
   const shift = (days: number) => onChange(format(addDays(parseISO(date), days), 'yyyy-MM-dd'));
 
   return (
@@ -23,7 +25,7 @@ export function DateStepper({
       <Button
         variant="ghost"
         className="size-11 sm:size-8"
-        aria-label={`${label} : jour précédent`}
+        aria-label={t('previousDay', { label })}
         disabled={date <= min}
         onClick={() => shift(-1)}
       >
@@ -36,7 +38,7 @@ export function DateStepper({
       <Button
         variant="ghost"
         className="size-11 sm:size-8"
-        aria-label={`${label} : jour suivant`}
+        aria-label={t('nextDay', { label })}
         onClick={() => shift(1)}
       >
         <ChevronRight />

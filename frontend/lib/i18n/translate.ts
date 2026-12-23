@@ -1,3 +1,4 @@
+import { pageLocale } from './page-locale';
 import { en } from './en';
 import { fr } from './fr';
 
@@ -7,10 +8,6 @@ const PLACEHOLDER = /\{(\w+)\}/g;
 
 export type Locale = keyof typeof CATALOGS;
 export type MessageKey = keyof typeof fr;
-
-// The language of the page, which the layout writes on <html>.
-const pageLocale = (): Locale =>
-  typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'fr';
 
 /**
  * The text of a message in a language. The only door to the catalogues: a translation library plugs in here.
