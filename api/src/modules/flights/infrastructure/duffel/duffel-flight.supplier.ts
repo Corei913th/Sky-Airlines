@@ -15,8 +15,10 @@ import { FlightSupplier } from '../../domain/flight-supplier';
 import type { OfferDetail } from '../../domain/offer-detail';
 import type { Place } from '../../domain/place';
 import type { FlightSearchCriteria } from '../../domain/search-criteria';
+import type { SeatMap } from '../../domain/seat-map';
 import { toFlightOffer, toOfferDetail } from './duffel-offer.mapper';
 import { toDuffelOrder, toOrderSegmentExtras } from './duffel-order.mapper';
+import { toSeatMap } from './duffel-seat-map.mapper';
 
 // Bounds how long one search can take: Duffel would otherwise wait for its slowest airline.
 const SUPPLIER_TIMEOUT_MS = 10_000;
@@ -64,6 +66,11 @@ export class DuffelFlightSupplier extends FlightSupplier {
     if (new Date(data.expires_at) <= new Date())
       throw new GoneException({ message: OFFER_GONE, data: { code: 'OFFER_GONE' } });
     return toOfferDetail(data);
+  }
+
+  async getSeatMaps(offerId: string): Promise<SeatMap[]> {
+    const { data } = await this.call(() => this.duffel.seatMaps.get({ offer_id: offerId }));
+    return data.map(toSeatMap);
   }
 
   async createOrder(order: NewFlightOrder): Promise<FlightOrder> {

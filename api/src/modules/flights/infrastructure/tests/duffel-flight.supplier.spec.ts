@@ -9,9 +9,15 @@ describe('DuffelFlightSupplier', () => {
   const create = jest.fn();
   const list = jest.fn();
   const get = jest.fn();
+  const seatMaps = jest.fn();
   const logger = { error: jest.fn() };
   const supplier = new DuffelFlightSupplier(
-    { offerRequests: { create }, suggestions: { list }, offers: { get } } as unknown as Duffel,
+    {
+      offerRequests: { create },
+      suggestions: { list },
+      offers: { get },
+      seatMaps: { get: seatMaps },
+    } as unknown as Duffel,
     logger as unknown as LoggerService,
   );
 
@@ -28,6 +34,90 @@ describe('DuffelFlightSupplier', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     create.mockResolvedValue({ data: { offers: [] } });
+  });
+
+  describe('getSeatMaps', () => {
+    const service = (id: string, passengerId: string) => ({
+      id,
+      passenger_id: passengerId,
+      total_amount: '25.00',
+      total_currency: 'EUR',
+    });
+    const answer = (elements: unknown[]) => ({
+      data: [
+        {
+          segment_id: 'seg_1',
+          slice_id: 'sli_1',
+          cabins: [
+            { deck: 0, aisles: 1, cabin_class: 'economy', rows: [{ sections: [{ elements }] }] },
+          ],
+        },
+      ],
+    });
+    const elementsOf = async () => {
+      const [map] = await supplier.getSeatMaps('off_1');
+      return map.cabins[0].rows[0].sections[0];
+    };
+
+    it('reads a seat with one price per passenger', async () => {
+      seatMaps.mockResolvedValue(
+        answer([
+          {
+            type: 'seat',
+            designator: '1A',
+            available_services: [service('ase_1', 'pas_1'), service('ase_2', 'pas_2')],
+          },
+        ]),
+      );
+
+      await expect(elementsOf()).resolves.toEqual([
+        {
+          type: 'seat',
+          designator: '1A',
+          options: [
+            {
+              serviceId: 'ase_1',
+              passengerId: 'pas_1',
+              price: { amount: '25.00', currency: 'EUR' },
+            },
+            {
+              serviceId: 'ase_2',
+              passengerId: 'pas_2',
+              price: { amount: '25.00', currency: 'EUR' },
+            },
+          ],
+        },
+      ]);
+      expect(seatMaps).toHaveBeenCalledWith({ offer_id: 'off_1' });
+    });
+
+    it('keeps a taken seat without any option, and the rest of the cabin', async () => {
+      seatMaps.mockResolvedValue(
+        answer([{ type: 'seat', designator: '1B', available_services: [] }, { type: 'lavatory' }]),
+      );
+
+      await expect(elementsOf()).resolves.toEqual([
+        { type: 'seat', designator: '1B', options: [] },
+        { type: 'lavatory' },
+      ]);
+    });
+
+    it('answers an empty list when the airline gives no seat map', async () => {
+      seatMaps.mockResolvedValue({ data: [] });
+
+      await expect(supplier.getSeatMaps('off_1')).resolves.toEqual([]);
+    });
+
+    it('answers 410 when the offer is gone', async () => {
+      const gone = new DuffelError({
+        meta: { status: 404, request_id: 'req' },
+        errors: [],
+        headers: new Headers(),
+      } as unknown as ConstructorParameters<typeof DuffelError>[0]);
+      seatMaps.mockRejectedValue(gone);
+
+      await expect(supplier.getSeatMaps('off_1')).rejects.toThrow(GoneException);
+    });
   });
 
   describe('search', () => {

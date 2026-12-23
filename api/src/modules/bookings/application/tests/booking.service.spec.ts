@@ -80,6 +80,7 @@ describe('BookingService', () => {
       search: jest.fn(),
       getOffer: jest.fn().mockResolvedValue(offer),
       createOrder: jest.fn(),
+      getSeatMaps: jest.fn(),
       suggestPlaces: jest.fn(),
     };
     bookings = {

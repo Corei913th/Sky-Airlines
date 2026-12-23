@@ -3,6 +3,7 @@ import type { FlightOrder, NewFlightOrder } from './flight-order';
 import type { OfferDetail } from './offer-detail';
 import type { Place } from './place';
 import type { FlightSearchCriteria } from './search-criteria';
+import type { SeatMap } from './seat-map';
 
 /** Where flights come from. The application never sees which supplier answers. */
 export abstract class FlightSupplier {
@@ -22,6 +23,15 @@ export abstract class FlightSupplier {
    * @throws {GoneException} When the offer is unknown or has expired.
    */
   abstract getOffer(id: string): Promise<OfferDetail>;
+
+  /**
+   * Reads the planes of an offer, one per segment.
+   *
+   * @param offerId The supplier's offer identifier.
+   * @returns {Promise<SeatMap[]>} Empty when the airline gives no seat map.
+   * @throws {GoneException} When the offer is unknown or has expired.
+   */
+  abstract getSeatMaps(offerId: string): Promise<SeatMap[]>;
 
   /**
    * Buys the offer for real: the supplier is paid and the tickets are issued.
