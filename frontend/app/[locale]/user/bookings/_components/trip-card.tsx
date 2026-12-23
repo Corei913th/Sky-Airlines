@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { Plane } from 'lucide-react';
 import type { Booking } from '@sky-airlines/contracts';
 import { AirlineLogo } from '@/components/flight/airline-logo';
 import { ROUTES } from '@/constants/routes';
@@ -34,7 +33,10 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
         className="flex h-40 w-full shrink-0 items-center justify-center bg-muted bg-cover bg-center sm:h-auto sm:w-40 sm:self-stretch md:w-48"
         style={photoStyle(destinationPhoto)}
       >
-        {!destinationPhoto && <Plane className="size-10 text-muted-foreground" />}
+        {/* No photo of this city: the airline flying there stands in. */}
+        {!destinationPhoto && (
+          <AirlineLogo airline={airline} className="size-24 rounded-2xl p-3 text-2xl" />
+        )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:p-6 md:flex-row">
         <div className="flex min-w-0 flex-1 flex-col gap-2">

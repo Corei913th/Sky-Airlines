@@ -2,6 +2,7 @@ import { pageLocale } from '@/lib/i18n/page-locale';
 import { format } from 'date-fns';
 import { enGB, fr } from 'date-fns/locale';
 import type { FlightSlice } from '@sky-airlines/contracts';
+import { AirlineLogo } from './airline-logo';
 import { findDestination } from './find-destination';
 
 const formatDay = (iso: string) =>
@@ -20,6 +21,12 @@ export function DestinationBanner({ slices }: Readonly<{ slices: FlightSlice[] }
           aria-hidden
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(/photos/dest-${destination.photo}.jpg)` }}
+        />
+      )}
+      {!destination && (
+        <AirlineLogo
+          airline={outbound.segments[0].carrier}
+          className="absolute top-4 right-4 size-20 rounded-2xl p-3 text-xl sm:size-28"
         />
       )}
       <div aria-hidden className="absolute inset-0 bg-linear-to-t from-black/70 to-transparent" />

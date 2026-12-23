@@ -45,7 +45,8 @@ export function NavigationProgress() {
   if (!pending) return null;
   return (
     <div role="progressbar" aria-label={t('loading')} className="fixed inset-x-0 top-0 z-100 h-1">
-      <div className="nav-progress h-full origin-left bg-sky-500" />
+      {/* The white hairline keeps the bar visible on the navy header, whose colour is the primary one. */}
+      <div className="nav-progress h-full origin-left border-b border-white/80 bg-primary" />
     </div>
   );
 }
