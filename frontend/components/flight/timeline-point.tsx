@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { formatDay, formatTime } from '@/app/flights/_lib/offer-facts';
+import { formatDay, formatTime } from '@/app/[locale]/flights/_lib/offer-facts';
 
 export function TimelinePoint({
   icon: Icon,

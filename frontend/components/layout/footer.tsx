@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname } from '@/i18n/navigation';
 import { ACCOUNT_LINKS } from '@/components/account-links';
 import { FooterColumn, type FooterLink } from '@/components/layout/footer-column';
 import { useAuthContext } from '@/providers/auth-provider';

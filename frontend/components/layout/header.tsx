@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter, usePathname } from '@/i18n/navigation';
 import { Menu } from 'lucide-react';
 import { NavLinksList } from '@/components/nav-link-list';
 import { useActiveSection } from '@/hooks/use-active-section';

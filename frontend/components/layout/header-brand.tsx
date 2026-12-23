@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { Logo } from '@/components/layout/logo';
 import { APP_NAME } from '@/constants/app';
 import { ROUTES } from '@/constants/routes';

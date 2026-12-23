@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { ArrowRight, Clock, Plane, X } from 'lucide-react';
 import { MotionConfig, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';

@@ -1,4 +1,4 @@
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { HeaderAccountLinks } from '@/components/layout/header-account-links';
 import { HeaderAccountMenu } from '@/components/layout/header-account-menu';

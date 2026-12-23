@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter } from '@/i18n/navigation';
 import { ACCOUNT_LINKS } from '@/components/account-links';
 import { activeAccountHref } from '@/components/layout/active-account-href';
 import { isActiveLink } from '@/components/nav-link-list';

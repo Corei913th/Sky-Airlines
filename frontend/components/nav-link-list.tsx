@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link } from '@/i18n/navigation';
+import { usePathname } from '@/i18n/navigation';
 import type { NavLinkItem } from '@/hooks/use-active-section';
 
 // "#section" links live on the home page only; the others are routes.

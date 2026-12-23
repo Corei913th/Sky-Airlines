@@ -1,4 +1,4 @@
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter } from '@/i18n/navigation';
 import { ROUTES } from '@/constants/routes';
 
 // Lets the home page mount before scrolling to one of its sections.
