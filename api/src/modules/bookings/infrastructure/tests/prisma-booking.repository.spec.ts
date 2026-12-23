@@ -7,7 +7,7 @@ import { newBooking } from './new-booking.fixture';
 
 describe('PrismaBookingRepository', () => {
   const tx = {
-    booking: { createMany: jest.fn() },
+    booking: { createMany: jest.fn(), updateMany: jest.fn() },
     bookingPassenger: { createMany: jest.fn() },
     bookingSlice: { createMany: jest.fn() },
     bookingSegment: { createMany: jest.fn() },
@@ -36,6 +36,43 @@ describe('PrismaBookingRepository', () => {
   beforeEach(() => jest.clearAllMocks());
 
   describe('create', () => {
+    it('first gives up an unpaid pending booking of this offer with other seats or another price', async () => {
+      tx.booking.createMany.mockResolvedValue({ count: 1 });
+      booking.findFirstOrThrow.mockResolvedValue({});
+
+      await repository.create('u1', newBooking);
+
+      expect(tx.booking.updateMany).toHaveBeenCalledWith({
+        where: {
+          userId: 'u1',
+          duffelOfferId: 'off_1',
+          status: BookingStatus.PENDING,
+          // Never one that is paid, or being paid.
+          payments: {
+            none: {
+              OR: [
+                { status: 'SUCCEEDED' },
+                {
+                  attempts: {
+                    some: { status: { in: ['PENDING', 'PROCESSING', 'REQUIRES_ACTION'] } },
+                  },
+                },
+              ],
+            },
+          },
+          OR: [
+            { customerTotalAmount: { not: '72156' } },
+            { services: { some: { duffelServiceId: { notIn: ['ase_1'] } } } },
+            { services: { none: { duffelServiceId: 'ase_1' } } },
+          ],
+        },
+        data: { status: BookingStatus.CANCELLED, cancelledAt: expect.any(Date) as Date },
+      });
+      expect(tx.booking.updateMany.mock.invocationCallOrder[0]).toBeLessThan(
+        tx.booking.createMany.mock.invocationCallOrder[0],
+      );
+    });
+
     it('stores the booking and all its children, in one transaction', async () => {
       tx.booking.createMany.mockResolvedValue({ count: 1 });
       booking.findFirstOrThrow.mockResolvedValue({});

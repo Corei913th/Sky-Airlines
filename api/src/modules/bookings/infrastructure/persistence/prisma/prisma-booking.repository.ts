@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import type { FlightOrder } from '../../../../flights/domain/flight-order';
 import type { DueReminder, ReminderStage } from '../../../domain/booking-reminder';
@@ -9,6 +10,18 @@ import { BookingMapper } from './mappers/booking.mapper';
 import { BookingRowsMapper } from './mappers/booking-rows.mapper';
 
 const INCLUDE = { passengers: true, slices: { include: { segments: true } } } as const;
+
+// Nothing paid and nothing being paid: only such a booking may be replaced.
+const UNPAID = {
+  payments: {
+    none: {
+      OR: [
+        { status: 'SUCCEEDED' as const },
+        { attempts: { some: { status: { in: ['PENDING', 'PROCESSING', 'REQUIRES_ACTION'] } } } },
+      ] satisfies Prisma.PaymentWhereInput[],
+    },
+  },
+};
 
 @Injectable()
 export class PrismaBookingRepository implements BookingRepository {
@@ -22,6 +35,23 @@ export class PrismaBookingRepository implements BookingRepository {
     const rows = this.bookingRowsMapper.toRows(userId, data);
 
     const created = await this.prisma.$transaction(async (tx) => {
+      // A pending booking with other seats or an old price is not what the traveller asked for now.
+      const seatIds = data.seats.map((seat) => seat.serviceId);
+      await tx.booking.updateMany({
+        where: {
+          userId,
+          duffelOfferId: data.offerId,
+          status: BookingStatus.PENDING,
+          ...UNPAID,
+          OR: [
+            { customerTotalAmount: { not: data.customerTotal.amount } },
+            { services: { some: { duffelServiceId: { notIn: seatIds } } } },
+            ...seatIds.map((id) => ({ services: { none: { duffelServiceId: id } } })),
+          ],
+        },
+        data: { status: BookingStatus.CANCELLED, cancelledAt: new Date() },
+      });
+
       // ON CONFLICT DO NOTHING on the partial unique index (one PENDING booking per user and offer):
       // a second request, even a simultaneous one, stores nothing and gets the existing booking below.
       const { count } = await tx.booking.createMany({ data: [rows.booking], skipDuplicates: true });
