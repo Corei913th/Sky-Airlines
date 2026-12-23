@@ -1,5 +1,44 @@
 {
   "meta": {
     "description": "Application de réservation de vols de la compagnie Sky Airlines"
+  },
+  "nav": {
+    "home": "Accueil",
+    "flights": "Vols",
+    "howItWorks": "Comment ça marche",
+    "destinations": "Destinations",
+    "trips": "Mes voyages",
+    "account": "Mon compte",
+    "travellers": "Mes voyageurs"
+  },
+  "header": {
+    "signup": "S’inscrire",
+    "login": "Connexion",
+    "logout": "Déconnexion",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "menu": "Menu",
+    "accountMenu": "Menu du compte",
+    "mySpace": "Mon espace",
+    "navigate": "Naviguer",
+    "navigation": "Navigation",
+    "activeAccount": "Compte actif",
+    "theme": "Changer de thème",
+    "currency": "Devise affichée",
+    "language": "Read in English"
+  },
+  "footer": {
+    "travel": "Voyager",
+    "help": "Aide",
+    "account": "Mon compte",
+    "search": "Rechercher un vol",
+    "faq": "Questions fréquentes",
+    "forgotPassword": "Mot de passe oublié",
+    "login": "Connexion",
+    "signup": "Créer un compte"
+  },
+  "network": {
+    "offline": "Vous êtes hors ligne. Vérifiez votre connexion internet.",
+    "online": "Connexion rétablie."
   }
 }

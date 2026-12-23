@@ -1,5 +1,44 @@
 {
   "meta": {
     "description": "Flight booking application of Sky Airlines"
+  },
+  "nav": {
+    "home": "Home",
+    "flights": "Flights",
+    "howItWorks": "How it works",
+    "destinations": "Destinations",
+    "trips": "My trips",
+    "account": "My account",
+    "travellers": "My travellers"
+  },
+  "header": {
+    "signup": "Sign up",
+    "login": "Sign in",
+    "logout": "Sign out",
+    "openMenu": "Open the menu",
+    "closeMenu": "Close the menu",
+    "menu": "Menu",
+    "accountMenu": "Account menu",
+    "mySpace": "My space",
+    "navigate": "Browse",
+    "navigation": "Navigation",
+    "activeAccount": "Active account",
+    "theme": "Change theme",
+    "currency": "Displayed currency",
+    "language": "Lire en français"
+  },
+  "footer": {
+    "travel": "Travel",
+    "help": "Help",
+    "account": "My account",
+    "search": "Search a flight",
+    "faq": "Frequently asked questions",
+    "forgotPassword": "Forgot password",
+    "login": "Sign in",
+    "signup": "Create an account"
+  },
+  "network": {
+    "offline": "You are offline. Check your internet connection.",
+    "online": "You are back online."
   }
 }

@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { usePathname } from '@/i18n/navigation';
 import { ACCOUNT_LINKS } from '@/components/account-links';
@@ -15,9 +16,11 @@ const ACTIVE = 'bg-primary/10 font-semibold text-primary hover:bg-primary/15';
 
 export function HeaderAccountLinks() {
   const activeHref = activeAccountHref(usePathname());
+  const t = useTranslations('nav');
+  const header = useTranslations('header');
 
   return (
-    <nav aria-label="Mon espace" className="flex items-center gap-1">
+    <nav aria-label={header('mySpace')} className="flex items-center gap-1">
       {VISIBLE_ACCOUNT_LINKS.map(({ label, href, icon: Icon }) => {
         const active = href === activeHref;
         return (
@@ -28,7 +31,7 @@ export function HeaderAccountLinks() {
             className={cn(LINK, active && ACTIVE)}
           >
             <Icon aria-hidden="true" className="size-4" />
-            {label}
+            {t(label)}
           </Link>
         );
       })}

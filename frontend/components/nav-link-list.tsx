@@ -2,7 +2,8 @@
 
 import { Link } from '@/i18n/navigation';
 import { usePathname } from '@/i18n/navigation';
-import type { NavLinkItem } from '@/hooks/use-active-section';
+import { useTranslations } from 'next-intl';
+import type { NAV_LINKS } from '@/components/layout/nav-links';
 
 // "#section" links live on the home page only; the others are routes.
 export function isActiveLink(href: string, pathname: string, activeSection: string) {
@@ -12,7 +13,7 @@ export function isActiveLink(href: string, pathname: string, activeSection: stri
 }
 
 interface Props {
-  navLinks: NavLinkItem[];
+  navLinks: typeof NAV_LINKS;
   activeSection: string;
   className?: string;
   onNavigate?: (href: string) => void;
@@ -29,6 +30,7 @@ export function NavLinksList({
   activeLinkClassName,
 }: Readonly<Props>) {
   const pathname = usePathname();
+  const t = useTranslations('nav');
 
   return (
     <div className={className}>
@@ -51,7 +53,7 @@ export function NavLinksList({
               }
             }}
           >
-            {link.name}
+            {t(link.name)}
             {isActive && (
               <div className="absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-primary" />
             )}

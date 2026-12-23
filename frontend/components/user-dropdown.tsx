@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { LogOut } from 'lucide-react';
@@ -24,6 +25,7 @@ function getInitials(name: string | null | undefined): string {
 }
 
 export function UserDropdown() {
+  const t = useTranslations('nav');
   const { user, logout } = useAuthContext();
   const router = useRouter();
 
@@ -68,7 +70,7 @@ export function UserDropdown() {
           {ACCOUNT_LINKS.map(({ label, href, icon: Icon }) => (
             <DropdownMenuItem key={href} render={<Link href={href} />}>
               <Icon aria-hidden="true" />
-              <span>{label}</span>
+              <span>{t(label)}</span>
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>

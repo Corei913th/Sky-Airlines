@@ -7,7 +7,7 @@ export interface NavLinkItem {
   href: string; // "#section"
 }
 
-export function useActiveSection(navLinks: NavLinkItem[]) {
+export function useActiveSection(navLinks: readonly NavLinkItem[]) {
   const [activeSection, setActiveSection] = useState<string>('');
 
   useEffect(() => {

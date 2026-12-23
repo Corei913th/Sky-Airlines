@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -7,14 +8,15 @@ const TOAST_ID = 'network';
 
 export function NetworkNotice() {
   const toast = useToast();
+  const t = useTranslations('network');
 
   useEffect(() => {
     const offline = () =>
-      toast.warning('Vous êtes hors ligne. Vérifiez votre connexion internet.', {
+      toast.warning(t('offline'), {
         id: TOAST_ID,
         duration: Infinity,
       });
-    const online = () => toast.success('Connexion rétablie.', { id: TOAST_ID, duration: 4000 });
+    const online = () => toast.success(t('online'), { id: TOAST_ID, duration: 4000 });
 
     if (!navigator.onLine) offline();
     window.addEventListener('offline', offline);
@@ -23,7 +25,7 @@ export function NetworkNotice() {
       window.removeEventListener('offline', offline);
       window.removeEventListener('online', online);
     };
-  }, [toast]);
+  }, [toast, t]);
 
   return null;
 }

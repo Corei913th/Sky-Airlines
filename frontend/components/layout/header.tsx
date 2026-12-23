@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { useRouter, usePathname } from '@/i18n/navigation';
 import { Menu } from 'lucide-react';
@@ -19,6 +20,7 @@ const ON_BRAND_STYLES =
   'bg-[#0b1b3a] text-white [&_a]:text-white [&_a.text-primary]:bg-white/20 [&_a>div.rounded-full]:bg-white [&_a>span]:text-white [&_a:hover]:bg-white/10 [&_button:not(.bg-white):hover]:bg-white/10 [&_button:not(.bg-white):hover]:text-white [&_button[aria-expanded=true]]:bg-white/10 [&_span.text-foreground]:text-white [&_svg.text-foreground]:text-white';
 
 export function Header() {
+  const t = useTranslations('header');
   const router = useRouter();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -67,7 +69,7 @@ export function Header() {
             <button
               onClick={() => setMenuOpen(true)}
               className="flex size-11 items-center justify-center rounded-lg transition-colors hover:bg-accent active:scale-95 active:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:active:scale-100 xl:hidden"
-              aria-label="Ouvrir le menu"
+              aria-label={t('openMenu')}
               aria-expanded={menuOpen}
             >
               <Menu className="size-7 text-foreground" />

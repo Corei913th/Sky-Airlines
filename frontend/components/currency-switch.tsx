@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { DISPLAY_CURRENCIES } from '@sky-airlines/contracts';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
 import { cn } from '@/lib/utils';
@@ -7,12 +8,13 @@ import { cn } from '@/lib/utils';
 const LABELS = { XAF: 'FCFA', EUR: 'EUR' } as const;
 
 export function CurrencySwitch({ className }: Readonly<{ className?: string }>) {
+  const t = useTranslations('header');
   const { currency, setCurrency } = useDisplayCurrency();
 
   return (
     <div
       role="group"
-      aria-label="Devise affichée"
+      aria-label={t('currency')}
       className={cn('flex gap-1 rounded-lg border p-1', className)}
     >
       {DISPLAY_CURRENCIES.map((code) => (

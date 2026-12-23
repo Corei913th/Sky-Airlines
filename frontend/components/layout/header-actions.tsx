@@ -1,9 +1,11 @@
+import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { HeaderAccountLinks } from '@/components/layout/header-account-links';
 import { HeaderAccountMenu } from '@/components/layout/header-account-menu';
 import { ModeToggle } from '@/components/mode-toggle';
 import { CurrencySwitch } from '@/components/currency-switch';
+import { LanguageSwitch } from '@/components/language-switch';
 import { useAuthContext } from '@/providers/auth-provider';
 import { cn } from '@/lib/utils';
 import { ROUTES } from '@/constants/routes';
@@ -11,6 +13,7 @@ import { ROUTES } from '@/constants/routes';
 type HeaderActionsProps = { onBrand: boolean; onLogout: () => void };
 
 export function HeaderActions({ onBrand, onLogout }: Readonly<HeaderActionsProps>) {
+  const t = useTranslations('header');
   const router = useRouter();
   const { isConnected, isLoadingProfile, user } = useAuthContext();
   const email = user?.email ?? '';
@@ -30,19 +33,20 @@ export function HeaderActions({ onBrand, onLogout }: Readonly<HeaderActionsProps
         !isLoadingProfile && (
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={() => router.push(ROUTES.signup)}>
-              S&apos;inscrire
+              {t('signup')}
             </Button>
             <Button
               size="sm"
               className={cn(onBrand && 'bg-white text-[#0b1b3a] hover:bg-slate-100')}
               onClick={() => router.push(ROUTES.login)}
             >
-              Connexion
+              {t('login')}
             </Button>
           </div>
         )
       )}
       <CurrencySwitch />
+      <LanguageSwitch />
       <ModeToggle />
     </div>
   );
