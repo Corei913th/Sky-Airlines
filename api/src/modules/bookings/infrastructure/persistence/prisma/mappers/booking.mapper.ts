@@ -6,7 +6,7 @@ import type { Booking, BookingToConfirm } from '../../../../domain/booking';
 import { CABIN_FROM_DB } from './cabin-class.map';
 
 export type BookingRow = Prisma.BookingGetPayload<{
-  include: { passengers: true; slices: { include: { segments: true } } };
+  include: { passengers: true; services: true; slices: { include: { segments: true } } };
 }>;
 
 type SliceRow = BookingRow['slices'][number];
@@ -18,7 +18,7 @@ export class BookingMapper {
   /**
    * Builds the domain booking from a row with its travellers and itinerary.
    *
-   * @param row The Prisma booking with `passengers` and `slices.segments`.
+   * @param row The Prisma booking with `passengers`, `slices.segments` and `services`.
    * @returns {Booking} The booking, amounts as decimal strings with the currency's own number of decimals.
    */
   toDomain(row: BookingRow): Booking {
@@ -40,7 +40,7 @@ export class BookingMapper {
       })),
       slices: [...row.slices]
         .sort((a, b) => a.departureAt.getTime() - b.departureAt.getTime())
-        .map((slice) => this.toSlice(slice)),
+        .map((slice) => this.toSlice(slice, row)),
       createdAt: row.createdAt,
       cancelledAt: row.cancelledAt,
     };
@@ -52,9 +52,7 @@ export class BookingMapper {
    * @param row The Prisma booking with `passengers`, `slices.segments` and `services`.
    * @returns {BookingToConfirm} The booking to place an order for.
    */
-  toBookingToConfirm(
-    row: BookingRow & { services: Array<{ duffelServiceId: string | null }> },
-  ): BookingToConfirm {
+  toBookingToConfirm(row: BookingRow): BookingToConfirm {
     const booking = this.toDomain(row);
     const { currency, supplierCurrency } = row;
     const supplier = supplierCurrency ?? currency;
@@ -75,7 +73,7 @@ export class BookingMapper {
     };
   }
 
-  private toSlice(slice: SliceRow): FlightSlice {
+  private toSlice(slice: SliceRow, row: BookingRow): FlightSlice {
     return {
       origin: slice.originCode,
       originName: slice.originName,
@@ -86,7 +84,7 @@ export class BookingMapper {
       durationMinutes: slice.durationMinutes,
       segments: [...slice.segments]
         .sort((a, b) => a.departureAt.getTime() - b.departureAt.getTime())
-        .map((segment) => this.toSegment(segment)),
+        .map((segment) => ({ ...this.toSegment(segment), ...seatsOn(segment.id, row) })),
     };
   }
 
@@ -106,6 +104,19 @@ export class BookingMapper {
       durationMinutes: s.durationMinutes,
     };
   }
+}
+
+// The seats of one flight in the travellers' order; the key is absent when there is none.
+function seatsOn(segmentId: string, { passengers, services }: BookingRow) {
+  const seats = passengers.flatMap((p) => {
+    const seat = services.find(
+      (s) => s.type === 'SEAT' && s.segmentId === segmentId && s.passengerId === p.id,
+    );
+    return seat?.seatDesignator
+      ? [{ traveller: `${p.firstName} ${p.lastName}`, designator: seat.seatDesignator }]
+      : [];
+  });
+  return seats.length > 0 ? { seats } : {};
 }
 
 // Flight times are the airport's local time, stored as if they were UTC so they read back unchanged.

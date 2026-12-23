@@ -49,6 +49,15 @@ function baggageLabel(segment: TicketSegment, type: 'checked' | 'carry_on'): str
   return quantity > 0 ? String(quantity) : 'Aucun';
 }
 
+// One card carries every traveller, so each seat is named once there is more than one.
+function seatFact({ seats }: TicketSegment): string {
+  if (!seats?.length) return '';
+  const text = seats
+    .map((s) => (seats.length > 1 ? `${s.designator} ${s.traveller}` : s.designator))
+    .join(', ');
+  return `<div><span class="label">Siège</span><strong>${escape(text)}</strong></div>`;
+}
+
 interface PassContext {
   passengerLabel: string;
   names: string;
@@ -89,7 +98,7 @@ function passCard(segment: TicketSegment, ctx: PassContext): string {
             </div>
           </div>
           <div class="pass-facts">
-            <div><span class="label">Siège</span><strong>À attribuer</strong></div>
+            ${seatFact(segment)}
             <div><span class="label">Bagage cabine</span><strong>${baggageLabel(segment, 'carry_on')}</strong></div>
             <div><span class="label">Bagage soute</span><strong>${baggageLabel(segment, 'checked')}</strong></div>
           </div>

@@ -23,6 +23,15 @@ export function SliceDetails({ slice }: Readonly<{ slice: FlightSlice }>) {
             </p>
           )}
           <SegmentTimeline segment={segment} />
+          {segment.seats && (
+            <ul aria-label="Sièges" className="flex flex-wrap gap-2 text-sm">
+              {segment.seats.map((seat) => (
+                <li key={seat.designator} className="rounded-lg bg-muted px-3 py-1">
+                  Siège <strong>{seat.designator}</strong> · {seat.traveller}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ))}
     </div>

@@ -9,7 +9,11 @@ import { BookingRepository } from '../../../domain/booking.repository';
 import { BookingMapper } from './mappers/booking.mapper';
 import { BookingRowsMapper } from './mappers/booking-rows.mapper';
 
-const INCLUDE = { passengers: true, slices: { include: { segments: true } } } as const;
+const INCLUDE = {
+  passengers: true,
+  services: true,
+  slices: { include: { segments: true } },
+} as const;
 
 // Nothing paid and nothing being paid: only such a booking may be replaced.
 const UNPAID = {
@@ -99,10 +103,7 @@ export class PrismaBookingRepository implements BookingRepository {
     });
     if (count === 0) return null;
 
-    const row = await this.prisma.booking.findUniqueOrThrow({
-      where: { id },
-      include: { ...INCLUDE, services: true },
-    });
+    const row = await this.prisma.booking.findUniqueOrThrow({ where: { id }, include: INCLUDE });
     return this.bookingMapper.toBookingToConfirm(row);
   }
 

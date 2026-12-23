@@ -18,6 +18,9 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
   const status = effectiveStatus(booking, now);
   const { origin, destination, roundTrip, days, airline, destinationPhoto } = tripRoute(booking);
   const count = booking.travellers.length;
+  const seats = booking.slices.flatMap((slice) =>
+    slice.segments.flatMap((segment) => segment.seats ?? []),
+  );
 
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow duration-200 hover:shadow-md sm:flex-row">
@@ -52,6 +55,11 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
           <p className="text-sm">
             {count} {plural.select(count) === 'one' ? 'voyageur' : 'voyageurs'}
           </p>
+          {seats.length > 0 && (
+            <p className="text-sm">
+              {seats.length > 1 ? 'Sièges' : 'Siège'} {seats.map((s) => s.designator).join(', ')}
+            </p>
+          )}
         </div>
         <TripActions booking={booking} status={status} />
       </div>

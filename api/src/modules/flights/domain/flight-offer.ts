@@ -12,6 +12,8 @@ export interface Airline {
 export interface FlightSegment {
   /** The supplier's id, which the seat maps refer to; not kept in a booking. */
   id?: string;
+  /** Who sits where; only on a booking with seats. */
+  seats?: Array<{ traveller: string; designator: string }>;
   origin: string;
   originName: string;
   destination: string;

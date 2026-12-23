@@ -14,9 +14,10 @@ export function buildBookingConfirmationMail(booking: BookingToConfirm, referenc
       title: `${booking.slices.length > 1 ? (i === 0 ? 'Aller' : 'Retour') : 'Vol'} : ${slice.originName} (${slice.origin}) → ${slice.destinationName} (${slice.destination})`,
       lines: [
         `${localDate(slice.departingAt)} → ${localDate(slice.arrivingAt)}`,
-        ...slice.segments.map(
-          (s) => `${s.carrier.name} ${s.flightNumber} : ${s.origin} → ${s.destination}`,
-        ),
+        ...slice.segments.flatMap((s) => [
+          `${s.carrier.name} ${s.flightNumber} : ${s.origin} → ${s.destination}`,
+          ...(s.seats ?? []).map((seat) => `Siège ${seat.designator} (${seat.traveller})`),
+        ]),
       ],
     })),
     { title: 'Voyageurs', lines: booking.travellers.map((t) => `${t.firstName} ${t.lastName}`) },

@@ -3,6 +3,7 @@
  * Objective: the pieces work together through the public routes, on a real database.
  */
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { Booking } from '@sky-airlines/contracts';
 import { aBooking, idOf } from './a-booking';
 import { client, eventually, signUp, startApp } from './app-under-test';
 import { mailbox, OFFER_ID, SEAT_ID, supplier } from './outside-world';
@@ -65,7 +66,8 @@ describe('A traveller books a flight with a seat and pays', () => {
 
   /**
    * Pays and waits for the confirmation.
-   * Objective: the airline is ordered with the seat for the exact supplier total, and the traveller is told.
+   * Objective: the airline is ordered with the seat for the exact supplier total, and the traveller is told
+   * which seat is theirs, on the booking and by mail.
    */
   it('pays, and the flight is ordered with the seat and confirmed', async () => {
     await client(app, token).post(`/bookings/${bookingId}/pay`, { method: 'CARD' }).expect(200);
@@ -73,7 +75,7 @@ describe('A traveller books a flight with a seat and pays', () => {
 
     const confirmed = await eventually(async () => {
       const { body } = await client(app, token).get(`/bookings/${bookingId}`);
-      const { data } = body as { data: { status: string; reference: string } };
+      const { data } = body as { data: Booking };
       return data.status === 'CONFIRMED' ? data : null;
     });
 
@@ -84,6 +86,11 @@ describe('A traveller books a flight with a seat and pays', () => {
         total: { amount: '120.00', currency: 'EUR' },
       }),
     );
-    await eventually(() => mailbox.filter((m) => m.to === email).length > 1);
+    const mail = await eventually(() => mailbox.filter((m) => m.to === email)[1]);
+
+    expect(confirmed.slices[0].segments[0].seats).toEqual([
+      { traveller: 'Ada Lovelace', designator: '12A' },
+    ]);
+    expect(mail.text).toContain('Siège 12A (Ada Lovelace)');
   });
 });
