@@ -27,6 +27,7 @@ export type {
   Place,
   Money,
 } from './flights/offer';
+export type { Cabin, CabinElement, CabinFeature, Seat, SeatMap, SeatOption } from './flights/seat-map';
 export {
   GENDERS,
   TITLES,

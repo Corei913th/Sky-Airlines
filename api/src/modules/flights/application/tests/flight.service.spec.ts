@@ -126,6 +126,68 @@ describe('FlightService', () => {
     });
   });
 
+  describe('getSeatMaps', () => {
+    const map = {
+      segmentId: 'seg_1',
+      sliceId: 'sli_1',
+      cabins: [
+        {
+          deck: 0,
+          aisles: 1,
+          rows: [
+            {
+              sections: [
+                [
+                  {
+                    type: 'seat' as const,
+                    designator: '1A',
+                    options: [
+                      {
+                        serviceId: 'ase_1',
+                        passengerId: 'pas_1',
+                        price: { amount: '100.00', currency: 'EUR' },
+                      },
+                    ],
+                  },
+                  { type: 'lavatory' as const },
+                ],
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    it('prices each seat for the customer and drops the supplier cost', async () => {
+      supplier.getSeatMaps.mockResolvedValue([map]);
+
+      const [result] = await service.getSeatMaps('off_1');
+
+      expect(result.cabins[0].rows[0].sections[0]).toEqual([
+        {
+          type: 'seat',
+          designator: '1A',
+          options: [
+            {
+              serviceId: 'ase_1',
+              passengerId: 'pas_1',
+              total: { amount: '72156', currency: 'XAF' },
+            },
+          ],
+        },
+        { type: 'lavatory' },
+      ]);
+      expect(JSON.stringify(result)).not.toContain('EUR');
+      expect(keys).toEqual([]);
+    });
+
+    it('answers an empty list when there is no seat map', async () => {
+      supplier.getSeatMaps.mockResolvedValue([]);
+
+      await expect(service.getSeatMaps('off_1')).resolves.toEqual([]);
+    });
+  });
+
   describe('suggestPlaces', () => {
     it('normalizes the query for both the cache key and the supplier', async () => {
       supplier.suggestPlaces.mockResolvedValue([]);
