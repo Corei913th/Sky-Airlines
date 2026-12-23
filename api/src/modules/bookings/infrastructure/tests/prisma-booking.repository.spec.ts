@@ -40,17 +40,18 @@ describe('PrismaBookingRepository', () => {
      * What: the query for bookings whose order outcome is unknown.
      * Objective: never pick a booking in another state, or one just claimed.
      */
-    it('asks only for CONFIRMING bookings older than the limit', async () => {
+    it('asks only for CONFIRMING bookings inside the time window', async () => {
       const updatedAt = new Date('2030-01-01T00:00:00Z');
+      const from = new Date('2029-12-31T00:00:00Z');
       const before = new Date('2030-01-02T00:00:00Z');
       booking.findMany.mockResolvedValue([{ updatedAt }]);
 
-      await expect(repository.findConfirming(before)).resolves.toEqual([
+      await expect(repository.findConfirming(from, before)).resolves.toEqual([
         { booking: { id: 'to-confirm' }, since: updatedAt },
       ]);
       expect(booking.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { status: BookingStatus.CONFIRMING, updatedAt: { lt: before } },
+          where: { status: BookingStatus.CONFIRMING, updatedAt: { gte: from, lt: before } },
         }),
       );
       expect(toBookingToConfirm).toHaveBeenCalledTimes(1);

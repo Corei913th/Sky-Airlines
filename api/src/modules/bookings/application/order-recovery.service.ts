@@ -1,15 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
 import { LoggerService } from '@/infrastructure/logger/logger';
 import { FlightSupplier } from '../../flights/domain/flight-supplier';
 import type { BookingToConfirm } from '../domain/booking';
 import { BookingRepository } from '../domain/booking.repository';
-import { BookingConfirmed } from '../domain/events/booking-confirmed.event';
+import { BookingConfirmationService } from './booking-confirmation.service';
 
 // An order can take two minutes to be answered: younger bookings are still being ordered.
 const ORDER_GRACE_MS = 5 * 60_000;
 // Duffel says a created order can take a couple of hours to show up: past that, a human decides.
 const ALERT_AFTER_MS = 2 * 60 * 60_000;
+// The search ends there, so a booking refunded by hand after it can never be ticketed afterwards.
+const GIVE_UP_AFTER_MS = 24 * 60 * 60_000;
 
 @Injectable()
 export class OrderRecoveryService {
@@ -18,13 +19,17 @@ export class OrderRecoveryService {
   constructor(
     private readonly bookings: BookingRepository,
     private readonly supplier: FlightSupplier,
-    private readonly events: EventEmitter2,
+    private readonly confirmation: BookingConfirmationService,
     private readonly logger: LoggerService,
   ) {}
 
   // An order whose answer was lost is looked up, never placed again, and its absence never fails the booking.
   async recover(): Promise<void> {
-    const stuck = await this.bookings.findConfirming(new Date(Date.now() - ORDER_GRACE_MS));
+    const now = Date.now();
+    const stuck = await this.bookings.findConfirming(
+      new Date(now - GIVE_UP_AFTER_MS),
+      new Date(now - ORDER_GRACE_MS),
+    );
     for (const { booking, since } of stuck) {
       const found = await this.recoverOne(booking);
       if (!found && Date.now() - since.getTime() >= ALERT_AFTER_MS) this.alert(booking.id);
@@ -35,12 +40,7 @@ export class OrderRecoveryService {
     try {
       const order = await this.supplier.findOrder(booking.id, booking.travellers[0].lastName);
       if (!order) return false;
-      if (await this.bookings.confirm(booking.id, order)) {
-        this.events.emit(
-          BookingConfirmed.name,
-          new BookingConfirmed(booking, order.reference, order.segments),
-        );
-      }
+      await this.confirmation.record(booking, order);
       return true;
     } catch (error) {
       // One booking that cannot be looked up must not hold back the others.
@@ -57,7 +57,7 @@ export class OrderRecoveryService {
     if (this.alerted.has(bookingId)) return;
     this.alerted.add(bookingId);
     this.logger.error(
-      'A paid booking has no supplier order: check Duffel, then refund or settle it by hand',
+      'A paid booking still has no known order: check Duffel, refund only 24 hours after the payment',
       undefined,
       { bookingId },
     );

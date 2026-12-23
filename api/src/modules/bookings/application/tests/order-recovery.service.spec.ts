@@ -4,6 +4,8 @@ import type { LoggerService } from '@/infrastructure/logger/logger';
 import type { FlightSupplier } from '../../../flights/domain/flight-supplier';
 import type { BookingRepository } from '../../domain/booking.repository';
 import { BookingConfirmed } from '../../domain/events/booking-confirmed.event';
+import { BookingConfirmationService } from '../booking-confirmation.service';
+import { FlightOrderMapper } from '../mappers/flight-order.mapper';
 import { OrderRecoveryService } from '../order-recovery.service';
 import { bookingToConfirm } from './booking-to-confirm.fixture';
 
@@ -30,7 +32,12 @@ describe('OrderRecoveryService', () => {
     service = new OrderRecoveryService(
       bookings as unknown as BookingRepository,
       supplier as unknown as FlightSupplier,
-      events as unknown as EventEmitter2,
+      new BookingConfirmationService(
+        supplier as unknown as FlightSupplier,
+        bookings as unknown as BookingRepository,
+        new FlightOrderMapper(),
+        events as unknown as EventEmitter2,
+      ),
       logger as unknown as LoggerService,
     );
   });
@@ -38,15 +45,18 @@ describe('OrderRecoveryService', () => {
   afterEach(() => jest.useRealTimers());
 
   /**
-   * What: the age under which a booking is left alone.
-   * Objective: never touch an order that may still be in flight.
+   * What: the youngest and oldest bookings searched.
+   * Objective: leave an order in flight alone, and never ticket a booking refunded a day later.
    */
-  it('only takes bookings claimed more than 5 minutes ago', async () => {
+  it('only takes bookings claimed between 24 hours and 5 minutes ago', async () => {
     bookings.findConfirming.mockResolvedValue([]);
 
     await service.recover();
 
-    expect(bookings.findConfirming).toHaveBeenCalledWith(new Date(NOW.getTime() - 5 * MINUTE));
+    expect(bookings.findConfirming).toHaveBeenCalledWith(
+      new Date(NOW.getTime() - 24 * 60 * MINUTE),
+      new Date(NOW.getTime() - 5 * MINUTE),
+    );
     expect(supplier.findOrder).not.toHaveBeenCalled();
   });
 
@@ -85,11 +95,11 @@ describe('OrderRecoveryService', () => {
   });
 
   /**
-   * What: the supplier shows no order, even days later.
+   * What: the supplier shows no order, hours later.
    * Objective: absence proves nothing, so never fail the booking nor buy again.
    */
   it('neither fails nor reorders a booking with no order', async () => {
-    bookings.findConfirming.mockResolvedValue([stuckFor(3 * 24 * 60)]);
+    bookings.findConfirming.mockResolvedValue([stuckFor(23 * 60)]);
     supplier.findOrder.mockResolvedValue(null);
 
     await service.recover();

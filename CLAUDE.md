@@ -86,7 +86,7 @@ src/modules/<name>/
   There is no rate for other currencies, so they fail loudly. Booking contact phones are international (`+…`, E.164): card payers can be anywhere.
 - Bookings (`modules/bookings`, ADR 0004) stop at `PENDING`: **no route may create a Duffel order** (it spends the platform's Duffel balance);
   that is `BookingConfirmationService.confirm()`, internal, called once M5 has collected payment: it claims the booking (`PENDING` → `CONFIRMING`, so it
-  buys at most once), orders, then `CONFIRMED` or `FAILED`; an unknown outcome stays `CONFIRMING`: `RecoverOrdersJob` looks the order up every 5 minutes (by passenger name, matched on `metadata.booking_id`) and confirms it, never reorders nor fails it, and logs an alert for a human after 2 hours.
+  buys at most once), orders, then `CONFIRMED` or `FAILED`; an unknown outcome stays `CONFIRMING`: `RecoverOrdersJob` looks the order up every 5 minutes (by passenger name, matched on `metadata.booking_id`) and confirms it, never reorders nor fails it, logs an alert for a human after 2 hours and stops looking after 24 (refund only then).
   Creating one re-reads the offer, checks `expectedTotal` (409 with the new price),
   and the database allows one `PENDING` booking per user and offer (partial unique index in `20260925220032_booking_offer_guard`). `BookingConfirmed` also builds an e-ticket PDF
   attached to the confirmation mail; it is plain HTML/CSS (`ticket-html.template.ts`, QR + barcode of the reference embedded as base64) printed to PDF by a headless Chromium (`TicketPdfGenerator`/Puppeteer,

@@ -53,10 +53,11 @@ export abstract class BookingRepository {
   /**
    * Lists the bookings left CONFIRMING: their order's outcome is not known.
    *
+   * @param from Only those taken at this time or later.
    * @param before Only those taken before this time.
    * @returns {Promise<ConfirmingBooking[]>} Every one of them, whoever owns it.
    */
-  abstract findConfirming(before: Date): Promise<ConfirmingBooking[]>;
+  abstract findConfirming(from: Date, before: Date): Promise<ConfirmingBooking[]>;
 
   /**
    * Records the supplier's order: the CONFIRMING booking becomes CONFIRMED. No-op for any other booking.

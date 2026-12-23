@@ -113,9 +113,9 @@ export class PrismaBookingRepository implements BookingRepository {
   }
 
   // Nothing else writes to a CONFIRMING booking: its last update is the claim.
-  async findConfirming(before: Date): Promise<ConfirmingBooking[]> {
+  async findConfirming(from: Date, before: Date): Promise<ConfirmingBooking[]> {
     const rows = await this.prisma.booking.findMany({
-      where: { status: BookingStatus.CONFIRMING, updatedAt: { lt: before } },
+      where: { status: BookingStatus.CONFIRMING, updatedAt: { gte: from, lt: before } },
       include: INCLUDE,
     });
     return rows.map((row) => ({
