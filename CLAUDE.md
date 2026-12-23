@@ -109,9 +109,9 @@ src/modules/<name>/
 - `api/dist/` is a build output: git-ignored and no longer tracked; never edit or force-add it.
 - `JWT_SECRET` has a public default for development; the env schema refuses anything under 32 characters in production.
 - `PrismaService` logs "Successfully connected" but `$connect()` with the pg adapter verifies nothing: trust `GET /health` (one read on
-  `User`, 503 when it fails). It is not throttled and sits outside the `/api/v1` prefix, so nginx never proxies it; only Docker calls it, directly on the API.
+  `User`, 503 when it fails). It is not throttled and sits outside the `/api/v1` prefix, so Caddy never proxies it; only Docker calls it, directly on the API.
 - Every other route lives under `/api/v1` (`main.ts`). The refresh cookie path is the one the browser sees: `/api/v1/auth` on the API
-  directly, `/api/auth` behind nginx.
+  directly, `/api/auth` behind Caddy.
 - The build lands in `dist/src/main.js` (`prisma.config.ts` widens the root), so start commands must use that path.
 
 ## Safety rules

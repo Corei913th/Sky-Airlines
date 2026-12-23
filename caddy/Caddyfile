@@ -1,0 +1,12 @@
+{$SITE_ADDRESS::80} {
+	# /api/... from clients becomes /api/v1/... on the API. /health is therefore never exposed.
+	handle_path /api/* {
+		rewrite * /api/v1{uri}
+		reverse_proxy api:5000
+	}
+
+	# Everything else is the web app.
+	handle {
+		reverse_proxy frontend:3000
+	}
+}

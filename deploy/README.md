@@ -1,0 +1,38 @@
+# Deploying to the VPS (Ubuntu)
+
+## First time
+
+1. Install Docker, open the firewall, cap container logs:
+
+   ```sh
+   curl -fsSL https://get.docker.com | sudo sh
+   sudo usermod -aG docker "$USER"   # log out and back in
+   sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw enable
+   echo '{"log-driver":"json-file","log-opts":{"max-size":"10m","max-file":"3"}}' | sudo tee /etc/docker/daemon.json
+   sudo systemctl restart docker
+   ```
+
+2. Clone the repository into `~/sky-airlines` (branch `main`). For a private repository, add a read-only
+   [deploy key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys).
+3. `cp deploy/env.example .env && chmod 600 .env`, then fill it in.
+4. `docker compose up -d --build`, then `docker compose ps`.
+5. Daily backup at 03:00 (`crontab -e`):
+
+   ```
+   0 3 * * * sh $HOME/sky-airlines/deploy/backup.sh
+   ```
+
+   The backups stay on the same disk: copy them off the server from time to time.
+6. In the NotchPay dashboard, set the webhook to `https://<address>/api/webhooks/notchpay`.
+
+## Automatic deployment
+
+`.github/workflows/deploy.yml` runs after the CI workflow finishes on `main`: if every CI job passed, it runs [`deploy.sh`](deploy.sh) on
+the server for that commit, otherwise it does nothing. In the GitHub repository settings:
+
+| Kind | Name | Value |
+| :-- | :-- | :-- |
+| Secret | `VPS_HOST` | server IP |
+| Secret | `VPS_USER` | SSH user |
+| Secret | `VPS_SSH_KEY` | private key made for this job only (`ssh-keygen -t ed25519 -f deploy_key`), public half in `~/.ssh/authorized_keys` |
+| Variable | `DEPLOY_ENABLED` | `true` |

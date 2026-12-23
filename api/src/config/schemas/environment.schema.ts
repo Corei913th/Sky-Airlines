@@ -64,7 +64,7 @@ const environmentObject = z.object({
   /** Comma-separated browser origins allowed by CORS. */
   FRONTEND_URL: z.string().default('http://localhost:3000'),
 
-  /** Path scope of the refresh cookie (`/api/auth` behind nginx). */
+  /** Path scope of the refresh cookie (`/api/auth` behind the reverse proxy). */
   REFRESH_COOKIE_PATH: z.string().default('/api/v1/auth'),
 
   /** Throttler rate limiting Time-To-Live in milliseconds. */

@@ -22,7 +22,7 @@ services:
       context: .
       dockerfile: api/Dockerfile
     restart: unless-stopped
-    # Not published: clients go through nginx, so X-Forwarded-For (throttling, session IP) cannot be forged.
+    # Not published: clients go through Caddy, so X-Forwarded-For (throttling, session IP) cannot be forged.
     expose:
       - "5000"
     environment:
@@ -31,8 +31,12 @@ services:
       DATABASE_URL: postgresql://${DATABASE_USER:?DATABASE_USER is required}:${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}@postgres:5432/${DATABASE_NAME:?DATABASE_NAME is required}?schema=public
       REDIS_HOST: redis
       REDIS_PORT: ${REDIS_PORT:-6379}
-      MAIL_HOST: mailhog
+      MAIL_HOST: ${MAIL_HOST:-mailhog}
       MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASS: ${MAIL_PASS:-}
+      MAIL_SECURE: ${MAIL_SECURE:-false}
+      MAIL_FROM: ${MAIL_FROM:-SkyAirlines <noreply@skyairlines.com>}
       DUFFEL_ACCESS_TOKEN: ${DUFFEL_ACCESS_TOKEN:?DUFFEL_ACCESS_TOKEN is required}
       PLATFORM_CURRENCY: ${PLATFORM_CURRENCY:-XAF}
       PLATFORM_FEE_PERCENT: ${PLATFORM_FEE_PERCENT:-10}
@@ -42,7 +46,7 @@ services:
       NOTCHPAY_SANDBOX_ORANGE_PHONE: ${NOTCHPAY_SANDBOX_ORANGE_PHONE:-}
       NOTCHPAY_BASE_URL: ${NOTCHPAY_BASE_URL:-https://api.notchpay.co}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
-      # Where the mailed links and CORS point: the web app, served by nginx.
+      # Where the mailed links and CORS point: the web app, served by Caddy.
       FRONTEND_URL: ${APP_URL:-http://localhost}
       REFRESH_COOKIE_PATH: /api/auth
       LOG_LEVEL: ${LOG_LEVEL:-info}
@@ -72,7 +76,7 @@ services:
       context: .
       dockerfile: frontend/Dockerfile
     restart: unless-stopped
-    # Not published: nginx serves it on the same origin as the API.
+    # Not published: Caddy serves it on the same origin as the API.
     expose:
       - "3000"
     healthcheck:
@@ -134,28 +138,30 @@ services:
       retries: 3
 
   # =========================================================
-  # NGINX REVERSE PROXY SERVICE
+  # CADDY REVERSE PROXY SERVICE
   # =========================================================
-  nginx:
-    container_name: nginx
-    image: nginx:1.27-alpine
+  caddy:
+    container_name: caddy
+    image: caddy:2.10-alpine
     pull_policy: missing
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
+    environment:
+      # A host name turns HTTPS on (certificate obtained and renewed by Caddy); ":80" serves plain HTTP.
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
     volumes:
-      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-    # nginx resolves the names once: restart it when either app is recreated.
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
     depends_on:
       api:
         condition: service_healthy
-        restart: true
       frontend:
         condition: service_healthy
-        restart: true
 
 volumes:
   postgres_data:
   redis_data:
   storage_data:
+  caddy_data:
