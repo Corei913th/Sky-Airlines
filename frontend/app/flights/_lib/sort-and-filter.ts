@@ -15,6 +15,7 @@ export interface Filters {
   maxStops: number | null;
   airlines: string[];
   periods: Period[];
+  mobileMoney: boolean;
 }
 
 function departsIn(offer: FlightOffer, period: Period) {
@@ -23,9 +24,11 @@ function departsIn(offer: FlightOffer, period: Period) {
   return (hour >= from && hour < to) || hour + 24 < to;
 }
 
-export function filterOffers(offers: FlightOffer[], { maxStops, airlines, periods }: Filters) {
+export function filterOffers(offers: FlightOffer[], filters: Filters) {
+  const { maxStops, airlines, periods, mobileMoney } = filters;
   return offers.filter(
     (offer) =>
+      (!mobileMoney || offer.payableByMobileMoney) &&
       (maxStops === null || stopsOf(offer) <= maxStops) &&
       (airlines.length === 0 || carriersOf(offer).some((name) => airlines.includes(name))) &&
       (periods.length === 0 || periods.some((period) => departsIn(offer, period))),

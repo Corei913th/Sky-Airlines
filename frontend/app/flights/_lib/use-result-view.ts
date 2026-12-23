@@ -2,6 +2,7 @@
 
 import {
   parseAsArrayOf,
+  parseAsBoolean,
   parseAsInteger,
   parseAsString,
   parseAsStringEnum,
@@ -15,6 +16,7 @@ export function useResultView() {
     page: parseAsInteger.withDefault(1),
     sort: parseAsStringEnum<Sort>([...SORTS]).withDefault('best'),
     maxStops: parseAsInteger,
+    mobileMoney: parseAsBoolean.withDefault(false),
     airlines: parseAsArrayOf(parseAsString).withDefault([]),
     periods: parseAsArrayOf(
       parseAsStringEnum<Period>(Object.keys(PERIODS) as Period[]),

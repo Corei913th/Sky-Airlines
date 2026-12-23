@@ -29,7 +29,9 @@ export function OfferList({ offers }: Readonly<{ offers: FlightOffer[] }>) {
       >
         <Button
           className="h-12"
-          onClick={() => void setView({ maxStops: null, airlines: null, periods: null })}
+          onClick={() =>
+            void setView({ maxStops: null, airlines: null, periods: null, mobileMoney: null })
+          }
         >
           Retirer les filtres
         </Button>

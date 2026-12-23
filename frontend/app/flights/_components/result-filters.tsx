@@ -2,6 +2,7 @@
 
 import type { FlightOffer } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { carriersOf } from '../_lib/offer-facts';
 import { PERIODS, type Period } from '../_lib/sort-and-filter';
 import { useResultView } from '../_lib/use-result-view';
@@ -19,6 +20,13 @@ export function ResultFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
 
   return (
     <div className="space-y-6">
+      <label className="flex min-h-11 items-center gap-3 text-base font-semibold active:bg-muted">
+        <Checkbox
+          checked={view.mobileMoney}
+          onCheckedChange={(checked) => void setView({ mobileMoney: checked || null })}
+        />
+        Payable par Mobile Money
+      </label>
       <fieldset>
         <legend className="mb-2 text-base font-semibold">Escales</legend>
         <div className="grid grid-cols-3 gap-2">
@@ -50,7 +58,9 @@ export function ResultFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
       <Button
         variant="outline"
         className="h-11 w-full"
-        onClick={() => void setView({ maxStops: null, airlines: null, periods: null })}
+        onClick={() =>
+          void setView({ maxStops: null, airlines: null, periods: null, mobileMoney: null })
+        }
       >
         Réinitialiser les filtres
       </Button>
