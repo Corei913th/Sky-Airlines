@@ -108,6 +108,19 @@ describe('DuffelFlightSupplier', () => {
       await expect(supplier.getSeatMaps('off_1')).resolves.toEqual([]);
     });
 
+    it('answers an empty list when the airline says its seat map is unavailable', async () => {
+      seatMaps.mockRejectedValue(
+        new DuffelError({
+          meta: { status: 422, request_id: 'req' },
+          errors: [{ code: 'seat_map_unavailable' }],
+          headers: new Headers(),
+        } as unknown as ConstructorParameters<typeof DuffelError>[0]),
+      );
+
+      await expect(supplier.getSeatMaps('off_1')).resolves.toEqual([]);
+      expect(logger.error).not.toHaveBeenCalled();
+    });
+
     it('answers 410 when the offer is gone', async () => {
       const gone = new DuffelError({
         meta: { status: 404, request_id: 'req' },

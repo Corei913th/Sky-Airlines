@@ -25,6 +25,12 @@ const SUPPLIER_TIMEOUT_MS = 10_000;
 const OFFER_GONE = 'This offer is no longer available';
 // Duffel's own code for an offer that expired or was taken, sometimes sent with a 422 instead of a 404.
 const OFFER_GONE_CODE = 'offer_no_longer_available';
+// Some airlines refuse instead of answering an empty list.
+const NO_SEAT_MAP_CODE = 'seat_map_unavailable';
+
+function hasCode(error: unknown, code: string): boolean {
+  return error instanceof DuffelError && error.errors.some((e) => e.code === code);
+}
 
 @Injectable()
 export class DuffelFlightSupplier extends FlightSupplier {
@@ -69,7 +75,12 @@ export class DuffelFlightSupplier extends FlightSupplier {
   }
 
   async getSeatMaps(offerId: string): Promise<SeatMap[]> {
-    const { data } = await this.call(() => this.duffel.seatMaps.get({ offer_id: offerId }));
+    const { data } = await this.call(() =>
+      this.duffel.seatMaps.get({ offer_id: offerId }).catch((error: unknown) => {
+        if (hasCode(error, NO_SEAT_MAP_CODE)) return { data: [] };
+        throw error;
+      }),
+    );
     return data.map(toSeatMap);
   }
 
