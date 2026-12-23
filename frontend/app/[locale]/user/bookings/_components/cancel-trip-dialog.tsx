@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { SHEET_CONTENT, SHEET_FOOTER } from '@/components/bottom-sheet';
@@ -25,11 +26,14 @@ export function CancelTripDialog({ bookingId }: Readonly<{ bookingId: string }>)
   const [open, setOpen] = useState(false);
   const cancel = useCancelBooking();
   const toast = useToast();
+  const t = useTranslations('trips');
+  const booking = useTranslations('booking');
+  const common = useTranslations('common');
 
   const confirm = () =>
     cancel.mutate(bookingId, {
       onSuccess: () => {
-        toast.success('Réservation annulée');
+        toast.success(booking('cancelled'));
         setOpen(false);
       },
       onError: (error) => {
@@ -42,12 +46,12 @@ export function CancelTripDialog({ bookingId }: Readonly<{ bookingId: string }>)
   return (
     <Dialog open={open} onOpenChange={(next) => !cancel.isPending && setOpen(next)}>
       <DialogTrigger render={<Button variant="ghost" className="h-12 w-full px-4 text-base" />}>
-        Annuler
+        {common('cancel')}
       </DialogTrigger>
       <DialogContent showCloseButton={false} className={SHEET_CONTENT}>
         <DialogHeader>
-          <DialogTitle>Annuler cette réservation ?</DialogTitle>
-          <DialogDescription>Cette action est définitive.</DialogDescription>
+          <DialogTitle>{booking('cancelTitle')}</DialogTitle>
+          <DialogDescription>{booking('cancelText')}</DialogDescription>
         </DialogHeader>
         <DialogFooter className={SHEET_FOOTER}>
           <DialogClose
@@ -55,7 +59,7 @@ export function CancelTripDialog({ bookingId }: Readonly<{ bookingId: string }>)
               <Button variant="outline" className="h-12 text-base" disabled={cancel.isPending} />
             }
           >
-            Garder la réservation
+            {booking('keep')}
           </DialogClose>
           <Button
             variant="destructive"
@@ -64,7 +68,7 @@ export function CancelTripDialog({ bookingId }: Readonly<{ bookingId: string }>)
             onClick={confirm}
           >
             {cancel.isPending && <Loader2 aria-hidden className="animate-spin" />}
-            {cancel.isPending ? 'Annulation…' : 'Annuler la réservation'}
+            {cancel.isPending ? t('cancelling') : booking('cancel')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { CreditCard, Download, Eye, Loader2 } from 'lucide-react';
 import type { Booking, BookingStatus } from '@sky-airlines/contracts';
@@ -16,6 +17,7 @@ export function TripActions({
   status,
 }: Readonly<{ booking: Booking; status: BookingStatus }>) {
   const download = useDownloadTicket();
+  const t = useTranslations('trips');
   const hasMain = status === 'PENDING' || status === 'CONFIRMED';
 
   return (
@@ -26,7 +28,7 @@ export function TripActions({
           nativeButton={false}
           render={<Link href={ROUTES.payment(booking.id)} />}
         >
-          Payer
+          {t('pay')}
           <CreditCard aria-hidden className="size-4" />
         </Button>
       )}
@@ -36,7 +38,7 @@ export function TripActions({
           disabled={download.isPending}
           onClick={() => download.mutate(booking.id)}
         >
-          {download.isPending ? 'Téléchargement…' : 'Télécharger le billet'}
+          {t(download.isPending ? 'downloading' : 'download')}
           {download.isPending ? (
             <Loader2 aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
           ) : (
@@ -50,7 +52,7 @@ export function TripActions({
         nativeButton={false}
         render={<Link href={ROUTES.booking(booking.id)} />}
       >
-        Voir
+        {t('view')}
         <Eye aria-hidden className="size-4" />
       </Button>
       {status === 'PENDING' && <CancelTripDialog bookingId={booking.id} />}

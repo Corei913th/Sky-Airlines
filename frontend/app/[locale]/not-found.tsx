@@ -1,9 +1,12 @@
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { MoveLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 
 export default function NotFound() {
+  const t = useTranslations('notFound');
+  const common = useTranslations('common');
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center bg-linear-to-b from-background to-muted/30 px-4 text-center">
       <div className="relative mx-auto max-w-md">
@@ -20,11 +23,8 @@ export default function NotFound() {
           </div>
 
           <div className="space-y-4">
-            <h2 className="text-2xl font-bold">Oups ! Page non trouvée</h2>
-            <p className="text-muted-foreground">
-              La page que vous recherchez a peut-être été supprimée, son nom a changé, ou elle est
-              temporairement indisponible.
-            </p>
+            <h2 className="text-2xl font-bold">{t('title')}</h2>
+            <p className="text-muted-foreground">{t('text')}</p>
           </div>
 
           <Button
@@ -34,7 +34,7 @@ export default function NotFound() {
             render={<Link href={ROUTES.home} className="flex items-center gap-2" />}
           >
             <MoveLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-            <span>Retour à l&apos;accueil</span>
+            <span>{common('backHome')}</span>
           </Button>
         </div>
       </div>

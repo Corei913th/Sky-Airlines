@@ -1,5 +1,6 @@
+import { pageLocale } from '@/lib/i18n/page-locale';
 import { format, parseISO } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { enGB, fr } from 'date-fns/locale';
 import type { Booking } from '@sky-airlines/contracts';
 import { AIRPORTS } from '@/constants/airports';
 import { findDestination } from '@/components/flight/find-destination';
@@ -13,7 +14,8 @@ const cityOf = (iataCode: string, fallback: string) =>
   findDestination(iataCode)?.city ??
   fallback;
 
-const dayOf = (iso: string) => format(parseISO(iso.slice(0, 10)), DAY_FORMAT, { locale: fr });
+const dayOf = (iso: string) =>
+  format(parseISO(iso.slice(0, 10)), DAY_FORMAT, { locale: pageLocale() === 'en' ? enGB : fr });
 
 export function tripRoute({ slices }: Booking) {
   const [outbound] = slices;

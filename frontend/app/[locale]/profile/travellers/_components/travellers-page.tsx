@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { CircleAlert } from 'lucide-react';
@@ -22,6 +23,8 @@ type Editing = PassengerProfile | 'new' | null;
 
 export function TravellersPage() {
   const { data, isLoading, error, refetch } = usePassengers();
+  const t = useTranslations('profile');
+  const common = useTranslations('common');
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<PassengerProfile | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -37,11 +40,11 @@ export function TravellersPage() {
     return (
       <EmptyState
         icon={CircleAlert}
-        title="Impossible de charger vos voyageurs"
+        title={t('loadFailed')}
         description={getFriendlyErrorMessage(error, 'failed.load')}
       >
         <Button className="h-12" onClick={() => void refetch()}>
-          Réessayer
+          {common('retry')}
         </Button>
       </EmptyState>
     );
@@ -60,7 +63,7 @@ export function TravellersPage() {
       )}
 
       {isLoading && (
-        <div className="space-y-4" role="status" aria-label="Chargement">
+        <div className="space-y-4" role="status" aria-label={common('loading')}>
           {[0, 1, 2].map((key) => (
             <Skeleton key={key} className="h-28 rounded-xl" />
           ))}

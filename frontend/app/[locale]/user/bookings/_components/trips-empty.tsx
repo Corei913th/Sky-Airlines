@@ -1,3 +1,6 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Ban, History, Plane, Search } from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
@@ -8,31 +11,34 @@ import type { TripTab } from '../_lib/bucket';
 const EMPTY = {
   'a-venir': {
     icon: Plane,
-    title: 'Aucun voyage à venir',
-    description: 'Vos prochaines réservations apparaîtront ici.',
+    title: 'upcoming',
+    description: 'upcomingText',
   },
   passes: {
     icon: History,
-    title: 'Aucun voyage passé',
-    description: 'Les voyages terminés apparaîtront ici.',
+    title: 'past',
+    description: 'pastText',
   },
   annules: {
     icon: Ban,
-    title: 'Rien d’annulé ou d’expiré',
-    description: 'Les réservations annulées ou expirées apparaîtront ici.',
+    title: 'cancelled',
+    description: 'cancelledText',
   },
-};
+} as const;
 
 export function TripsEmpty({ tab }: Readonly<{ tab: TripTab }>) {
+  const t = useTranslations('trips.empty');
+  const common = useTranslations('common');
+  const { icon, title, description } = EMPTY[tab];
   return (
-    <EmptyState {...EMPTY[tab]}>
+    <EmptyState icon={icon} title={t(title)} description={t(description)}>
       {tab === 'a-venir' && (
         <Button
           className="h-12 w-full px-4 text-base font-bold sm:w-auto"
           nativeButton={false}
           render={<Link href={ROUTES.flights} />}
         >
-          Rechercher un vol
+          {common('searchFlight')}
           <Search aria-hidden className="size-5" />
         </Button>
       )}

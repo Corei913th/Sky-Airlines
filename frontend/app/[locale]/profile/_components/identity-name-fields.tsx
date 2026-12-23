@@ -1,3 +1,6 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
 import type { Control } from 'react-hook-form';
 import type { UpdateProfileDto } from '@sky-airlines/contracts';
 import {
@@ -11,11 +14,23 @@ import {
 import { Input } from '@/components/ui/input';
 
 const NAME_FIELDS = [
-  { name: 'firstName', label: 'Prénom', placeholder: 'ex. Marie', autoComplete: 'given-name' },
-  { name: 'lastName', label: 'Nom', placeholder: 'ex. Ndongo', autoComplete: 'family-name' },
+  {
+    name: 'firstName',
+    label: 'firstName',
+    placeholder: 'firstNameExample',
+    autoComplete: 'given-name',
+  },
+  {
+    name: 'lastName',
+    label: 'lastName',
+    placeholder: 'lastNameExample',
+    autoComplete: 'family-name',
+  },
 ] as const;
 
 export function IdentityNameFields({ control }: Readonly<{ control: Control<UpdateProfileDto> }>) {
+  const t = useTranslations('profile');
+  const people = useTranslations('people');
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {NAME_FIELDS.map(({ name, label, placeholder, autoComplete }) => (
@@ -25,17 +40,17 @@ export function IdentityNameFields({ control }: Readonly<{ control: Control<Upda
           name={name}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{label}</FormLabel>
+              <FormLabel>{people(label)}</FormLabel>
               <FormControl>
                 <Input
                   {...field}
                   value={field.value ?? ''}
-                  placeholder={placeholder}
+                  placeholder={people(placeholder)}
                   autoComplete={autoComplete}
                   className="h-12"
                 />
               </FormControl>
-              <FormDescription>1 à 50 caractères</FormDescription>
+              <FormDescription>{t('nameLength')}</FormDescription>
               <FormMessage />
             </FormItem>
           )}

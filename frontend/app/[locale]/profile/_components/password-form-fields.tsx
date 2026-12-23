@@ -1,3 +1,6 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
 import type { Control } from 'react-hook-form';
 import {
   FormControl,
@@ -11,6 +14,8 @@ import { FIELDS, type PasswordForm } from './password-fields';
 import { PasswordInput } from './password-input';
 
 export function PasswordFields({ control }: Readonly<{ control: Control<PasswordForm> }>) {
+  const t = useTranslations('profile');
+
   return FIELDS.map((item) => (
     <FormField
       key={item.name}
@@ -18,15 +23,15 @@ export function PasswordFields({ control }: Readonly<{ control: Control<Password
       name={item.name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>{item.label}</FormLabel>
+          <FormLabel>{t(item.label)}</FormLabel>
           <FormControl>
             <PasswordInput
               {...field}
-              placeholder={item.placeholder}
+              placeholder={t(item.placeholder)}
               autoComplete={item.autoComplete}
             />
           </FormControl>
-          {'hint' in item && <FormDescription>{item.hint}</FormDescription>}
+          {'hint' in item && <FormDescription>{t(item.hint)}</FormDescription>}
           <FormMessage />
         </FormItem>
       )}

@@ -26,6 +26,7 @@ function getInitials(name: string | null | undefined): string {
 
 export function UserDropdown() {
   const t = useTranslations('nav');
+  const common = useTranslations('common');
   const { user, logout } = useAuthContext();
   const router = useRouter();
 
@@ -77,7 +78,7 @@ export function UserDropdown() {
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout}>
           <LogOut aria-hidden="true" />
-          <span>Déconnexion</span>
+          <span>{common('signOut')}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

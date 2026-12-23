@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { CircleAlert } from 'lucide-react';
@@ -14,12 +15,6 @@ import { TripCard } from './trip-card';
 import { TripsEmpty } from './trips-empty';
 import { TripsSkeleton } from './trips-skeleton';
 
-const LABELS: Record<TripTab, string> = {
-  'a-venir': 'À venir',
-  passes: 'Passés',
-  annules: 'Annulés et expirés',
-};
-
 // the active tab carries this attribute (Base UI)
 const ACTIVE_TAB = '[data-active]';
 
@@ -27,6 +22,8 @@ const tabParser = parseAsStringEnum<TripTab>([...TABS]);
 
 export function TripsTabs() {
   const query = useBookings();
+  const t = useTranslations('trips');
+  const common = useTranslations('common');
   const [tab, setTab] = useQueryState(
     'tab',
     tabParser.withDefault('a-venir').withOptions({ history: 'push' }),
@@ -45,13 +42,9 @@ export function TripsTabs() {
 
   if (query.isError && !data) {
     return (
-      <EmptyState
-        icon={CircleAlert}
-        title="Impossible de charger vos réservations"
-        description="Vérifiez votre connexion puis réessayez."
-      >
+      <EmptyState icon={CircleAlert} title={t('loadFailed')} description={t('loadText')}>
         <Button className="h-12 px-4 text-base font-bold" onClick={() => void query.refetch()}>
-          Réessayer
+          {common('retry')}
         </Button>
       </EmptyState>
     );
@@ -71,7 +64,7 @@ export function TripsTabs() {
               value={id}
               className="min-h-11 flex-none snap-center px-4 py-1.5 text-base whitespace-nowrap active:scale-[0.98]"
             >
-              {LABELS[id]} ({groups[id].length})
+              {t(`tabs.${id}`)} ({groups[id].length})
             </TabsTrigger>
           ))}
         </TabsList>

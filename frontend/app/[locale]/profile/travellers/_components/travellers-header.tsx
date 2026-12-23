@@ -1,3 +1,6 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
 import type { Ref } from 'react';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -17,11 +20,12 @@ export function TravellersHeader({
   limit,
   onAdd,
 }: TravellersHeaderProps) {
+  const t = useTranslations('profile');
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
-          {count} {count === 1 ? 'voyageur enregistré' : 'voyageurs enregistrés'}
+          {t('count', { count })}
         </h2>
       </div>
       <div className="space-y-2 sm:text-right">
@@ -31,13 +35,9 @@ export function TravellersHeader({
           onClick={onAdd}
         >
           <Plus aria-hidden className="size-5" />
-          Ajouter un voyageur
+          {t('addTitle')}
         </Button>
-        {atLimit && (
-          <p className="text-sm font-medium text-foreground">
-            Vous avez atteint la limite de {limit} voyageurs.
-          </p>
-        )}
+        {atLimit && <p className="text-sm font-medium text-foreground">{t('limit', { limit })}</p>}
       </div>
     </div>
   );

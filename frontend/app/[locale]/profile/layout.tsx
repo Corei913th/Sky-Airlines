@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, type ReactNode } from 'react';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { useAuthContext } from '@/providers/auth-provider';
@@ -9,19 +10,14 @@ import { ProfileNav } from './_components/profile-nav';
 import { ProfileSkeleton } from './_components/profile-skeleton';
 
 const HEADERS = {
-  [ROUTES.profile]: {
-    title: 'Mon profil',
-    description: 'Modifiez votre nom et changez votre mot de passe.',
-  },
-  [ROUTES.profileTravellers]: {
-    title: 'Mes voyageurs',
-    description: 'Enregistrez les personnes avec qui vous voyagez pour réserver plus vite.',
-  },
+  [ROUTES.profile]: { title: 'title', description: 'description' },
+  [ROUTES.profileTravellers]: { title: 'travellersTitle', description: 'travellersDescription' },
 } as const;
 
 export default function ProfileLayout({ children }: Readonly<{ children: ReactNode }>) {
   const router = useRouter();
   const pathname = usePathname();
+  const t = useTranslations('profile');
   const { isConnected, isLoadingProfile } = useAuthContext();
 
   useEffect(() => {
@@ -37,7 +33,7 @@ export default function ProfileLayout({ children }: Readonly<{ children: ReactNo
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 pb-28 sm:px-6 lg:py-8">
       <div className="mb-6">
-        <PageHeader {...header} />
+        <PageHeader title={t(header.title)} description={t(header.description)} />
       </div>
       <div className="grid items-start gap-6 md:grid-cols-[14rem_1fr]">
         <ProfileNav />

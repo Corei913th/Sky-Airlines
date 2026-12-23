@@ -342,7 +342,16 @@
     "seeBooking": "Voir ma réservation",
     "searchFlight": "Rechercher un vol",
     "newSearch": "Nouvelle recherche",
-    "pay": "Payer {amount}"
+    "pay": "Payer {amount}",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "deleting": "Suppression…",
+    "loading": "Chargement",
+    "backHome": "Retour à l’accueil",
+    "signOut": "Déconnexion",
+    "seats": "{count, plural, one {Siège} other {Sièges}} {list}"
   },
   "airport": {
     "placeholder": "Ville, pays ou aéroport",
@@ -395,7 +404,8 @@
       "afternoon": "Après-midi (12 h – 18 h)",
       "evening": "Soir et nuit (18 h – 5 h)"
     },
-    "pages": "Pages de résultats"
+    "pages": "Pages de résultats",
+    "stops": "Escales"
   },
   "people": {
     "title": {
@@ -595,5 +605,98 @@
     "noAnswer": "Nous n’avons pas reçu de confirmation.",
     "retry": "Réessayer le paiement",
     "verifyNow": "Vérifier maintenant"
+  },
+  "errorPage": {
+    "title": "Un petit contretemps",
+    "text": "Cette page n’a pas pu s’afficher. Réessayez, ou revenez à l’accueil."
+  },
+  "notFound": {
+    "title": "Oups ! Page non trouvée",
+    "text": "La page que vous recherchez a peut-être été supprimée, son nom a changé, ou elle est temporairement indisponible."
+  },
+  "profile": {
+    "title": "Mon profil",
+    "description": "Modifiez votre nom et changez votre mot de passe.",
+    "travellersTitle": "Mes voyageurs",
+    "travellersDescription": "Enregistrez les personnes avec qui vous voyagez pour réserver plus vite.",
+    "nav": "Mon compte",
+    "saved": "Informations enregistrées",
+    "details": "Informations",
+    "email": "Adresse e-mail",
+    "verified": "Vérifiée",
+    "emailLocked": "Votre adresse e-mail ne peut pas être modifiée.",
+    "nameLength": "1 à 50 caractères",
+    "password": "Mot de passe",
+    "noPassword": "Aucun mot de passe n’est défini sur ce compte.",
+    "sendLinkText": "Nous pouvons vous envoyer un lien par e-mail pour en choisir un.",
+    "getLink": "Recevoir le lien",
+    "sending": "Envoi…",
+    "linkSent": "Lien envoyé à {email}",
+    "changed": "Mot de passe modifié. Vos autres appareils ont été déconnectés.",
+    "wrong": "Mot de passe actuel incorrect.",
+    "changing": "Modification…",
+    "change": "Changer le mot de passe",
+    "current": "Mot de passe actuel",
+    "currentExample": "Votre mot de passe actuel",
+    "new": "Nouveau mot de passe",
+    "newExample": "Au moins 8 caractères",
+    "newHint": "8 caractères minimum",
+    "confirm": "Confirmer le nouveau mot de passe",
+    "confirmExample": "Retapez le nouveau mot de passe",
+    "count": "{count, plural, =0 {Aucun voyageur enregistré} one {# voyageur enregistré} other {# voyageurs enregistrés}}",
+    "yourTravellers": "Vos voyageurs enregistrés",
+    "manage": "Gérer mes voyageurs",
+    "deleted": "Voyageur supprimé",
+    "deleteTitle": "Supprimer {name} ?",
+    "deleteText": "Cette personne ne sera plus proposée à la réservation. Vos réservations existantes ne changent pas.",
+    "updated": "Voyageur modifié",
+    "added": "Voyageur ajouté",
+    "editTitle": "Modifier le voyageur",
+    "addTitle": "Ajouter un voyageur",
+    "onlyNames": "Seuls le prénom et le nom sont obligatoires.",
+    "empty": "Aucun voyageur enregistré",
+    "emptyText": "Gagnez du temps à la réservation : ces personnes seront proposées à l’étape Voyageurs.",
+    "limit": "Vous avez atteint la limite de {limit} voyageurs.",
+    "loadFailed": "Impossible de charger vos voyageurs"
+  },
+  "trips": {
+    "title": "Mes voyages",
+    "description": "Retrouvez vos réservations, payez-les avant l’expiration du tarif et téléchargez vos billets.",
+    "cancelling": "Annulation…",
+    "pay": "Payer",
+    "downloading": "Téléchargement…",
+    "download": "Télécharger le billet",
+    "view": "Voir",
+    "roundTrip": "aller-retour",
+    "to": "vers",
+    "reference": "Référence {reference}",
+    "loadFailed": "Impossible de charger vos réservations",
+    "loadText": "Vérifiez votre connexion puis réessayez.",
+    "loading": "Chargement de vos voyages",
+    "status": {
+      "PENDING": "En attente de paiement",
+      "CONFIRMING": "Confirmation en cours",
+      "CONFIRMED": "Confirmée",
+      "FAILED": "Billet non émis",
+      "CANCELLED": "Annulée",
+      "EXPIRED": "Expirée"
+    },
+    "tabs": {
+      "a-venir": "À venir",
+      "passes": "Passés",
+      "annules": "Annulés et expirés"
+    },
+    "empty": {
+      "upcoming": "Aucun voyage à venir",
+      "upcomingText": "Vos prochaines réservations apparaîtront ici.",
+      "past": "Aucun voyage passé",
+      "pastText": "Les voyages terminés apparaîtront ici.",
+      "cancelled": "Rien d’annulé ou d’expiré",
+      "cancelledText": "Les réservations annulées ou expirées apparaîtront ici."
+    }
+  },
+  "session": {
+    "signedOut": "Vous êtes déconnecté. À bientôt !",
+    "localOnly": "Vous êtes déconnecté sur cet appareil, mais le serveur ne l’a pas confirmé. Reconnectez-vous puis déconnectez-vous à nouveau pour fermer la session."
   }
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ComponentProps } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -7,6 +8,7 @@ import { Input } from '@/components/ui/input';
 
 export function PasswordInput(props: Readonly<Omit<ComponentProps<typeof Input>, 'type'>>) {
   const [visible, setVisible] = useState(false);
+  const t = useTranslations('auth');
 
   useEffect(() => {
     if (!props.value) setVisible(false);
@@ -18,7 +20,7 @@ export function PasswordInput(props: Readonly<Omit<ComponentProps<typeof Input>,
       <Button
         type="button"
         variant="ghost"
-        aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+        aria-label={t(visible ? 'hidePassword' : 'showPassword')}
         onClick={() => setVisible((current) => !current)}
         className="absolute top-0 right-0 size-12 text-muted-foreground"
       >

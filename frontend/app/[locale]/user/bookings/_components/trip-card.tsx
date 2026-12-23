@@ -1,3 +1,6 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Plane } from 'lucide-react';
 import type { Booking } from '@sky-airlines/contracts';
@@ -13,10 +16,10 @@ import { TripStatusBadge } from './trip-status-badge';
 const photoStyle = (photo?: string) =>
   photo ? { backgroundImage: `url(/photos/dest-${photo}.jpg)` } : undefined;
 
-const plural = new Intl.PluralRules('fr');
-
 export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: number }>) {
   const show = useDisplayAmount();
+  const t = useTranslations('trips');
+  const common = useTranslations('common');
   const status = effectiveStatus(booking, now);
   const { origin, destination, roundTrip, days, airline, destinationPhoto } = tripRoute(booking);
   const count = booking.travellers.length;
@@ -42,7 +45,7 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
               className="rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {origin}{' '}
-              <span role="img" aria-label={roundTrip ? 'aller-retour' : 'vers'}>
+              <span role="img" aria-label={t(roundTrip ? 'roundTrip' : 'to')}>
                 {roundTrip ? '⇄' : '→'}
               </span>{' '}
               {destination}
@@ -54,12 +57,13 @@ export function TripCard({ booking, now }: Readonly<{ booking: Booking; now: num
             {airline.name}
           </p>
           <p className="text-2xl font-bold">{formatMoney(show(booking.total))}</p>
-          <p className="text-sm">
-            {count} {plural.select(count) === 'one' ? 'voyageur' : 'voyageurs'}
-          </p>
+          <p className="text-sm">{common('travellers', { count })}</p>
           {seats.length > 0 && (
             <p className="text-sm">
-              {seats.length > 1 ? 'Sièges' : 'Siège'} {seats.map((s) => s.designator).join(', ')}
+              {common('seats', {
+                count: seats.length,
+                list: seats.map((s) => s.designator).join(', '),
+              })}
             </p>
           )}
         </div>

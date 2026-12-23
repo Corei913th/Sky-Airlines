@@ -342,7 +342,16 @@
     "seeBooking": "View my booking",
     "searchFlight": "Search for a flight",
     "newSearch": "New search",
-    "pay": "Pay {amount}"
+    "pay": "Pay {amount}",
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "saving": "Saving…",
+    "deleting": "Deleting…",
+    "loading": "Loading",
+    "backHome": "Back to home",
+    "signOut": "Sign out",
+    "seats": "{count, plural, one {Seat} other {Seats}} {list}"
   },
   "airport": {
     "placeholder": "City, country or airport",
@@ -395,7 +404,8 @@
       "afternoon": "Afternoon (12:00 – 18:00)",
       "evening": "Evening and night (18:00 – 05:00)"
     },
-    "pages": "Result pages"
+    "pages": "Result pages",
+    "stops": "Stops"
   },
   "people": {
     "title": {
@@ -595,5 +605,98 @@
     "noAnswer": "We have not received a confirmation.",
     "retry": "Retry the payment",
     "verifyNow": "Check now"
+  },
+  "errorPage": {
+    "title": "A small hiccup",
+    "text": "This page could not be shown. Try again, or go back home."
+  },
+  "notFound": {
+    "title": "Oops! Page not found",
+    "text": "The page you are looking for may have been removed or renamed, or is temporarily unavailable."
+  },
+  "profile": {
+    "title": "My profile",
+    "description": "Edit your name and change your password.",
+    "travellersTitle": "My travellers",
+    "travellersDescription": "Save the people you travel with to book faster.",
+    "nav": "My account",
+    "saved": "Details saved",
+    "details": "Details",
+    "email": "Email address",
+    "verified": "Verified",
+    "emailLocked": "Your email address cannot be changed.",
+    "nameLength": "1 to 50 characters",
+    "password": "Password",
+    "noPassword": "No password is set on this account.",
+    "sendLinkText": "We can email you a link to choose one.",
+    "getLink": "Get the link",
+    "sending": "Sending…",
+    "linkSent": "Link sent to {email}",
+    "changed": "Password changed. Your other devices have been signed out.",
+    "wrong": "The current password is wrong.",
+    "changing": "Changing…",
+    "change": "Change the password",
+    "current": "Current password",
+    "currentExample": "Your current password",
+    "new": "New password",
+    "newExample": "At least 8 characters",
+    "newHint": "8 characters minimum",
+    "confirm": "Confirm the new password",
+    "confirmExample": "Type the new password again",
+    "count": "{count, plural, =0 {No saved traveller} one {# saved traveller} other {# saved travellers}}",
+    "yourTravellers": "Your saved travellers",
+    "manage": "Manage my travellers",
+    "deleted": "Traveller deleted",
+    "deleteTitle": "Delete {name}?",
+    "deleteText": "This person will no longer be suggested when booking. Your existing bookings stay as they are.",
+    "updated": "Traveller updated",
+    "added": "Traveller added",
+    "editTitle": "Edit the traveller",
+    "addTitle": "Add a traveller",
+    "onlyNames": "Only the first and last name are required.",
+    "empty": "No saved traveller",
+    "emptyText": "Save time when booking: these people will be suggested at the Travellers step.",
+    "limit": "You have reached the limit of {limit} travellers.",
+    "loadFailed": "We could not load your travellers"
+  },
+  "trips": {
+    "title": "My trips",
+    "description": "Find your bookings, pay before the fare expires and download your tickets.",
+    "cancelling": "Cancelling…",
+    "pay": "Pay",
+    "downloading": "Downloading…",
+    "download": "Download the ticket",
+    "view": "View",
+    "roundTrip": "round trip",
+    "to": "to",
+    "reference": "Reference {reference}",
+    "loadFailed": "We could not load your bookings",
+    "loadText": "Check your connection and try again.",
+    "loading": "Loading your trips",
+    "status": {
+      "PENDING": "Awaiting payment",
+      "CONFIRMING": "Confirming",
+      "CONFIRMED": "Confirmed",
+      "FAILED": "Ticket not issued",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired"
+    },
+    "tabs": {
+      "a-venir": "Upcoming",
+      "passes": "Past",
+      "annules": "Cancelled and expired"
+    },
+    "empty": {
+      "upcoming": "No upcoming trip",
+      "upcomingText": "Your next bookings will appear here.",
+      "past": "No past trip",
+      "pastText": "Finished trips will appear here.",
+      "cancelled": "Nothing cancelled or expired",
+      "cancelledText": "Cancelled or expired bookings will appear here."
+    }
+  },
+  "session": {
+    "signedOut": "You are signed out. See you soon!",
+    "localOnly": "You are signed out on this device, but the server did not confirm it. Sign in again and sign out once more to close the session."
   }
 }

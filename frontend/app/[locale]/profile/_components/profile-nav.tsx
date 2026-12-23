@@ -1,21 +1,23 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { usePathname } from '@/i18n/navigation';
 import { ROUTES } from '@/constants/routes';
 import { cn } from '@/lib/utils';
 
 const ENTRIES = [
-  { href: ROUTES.profile, label: 'Mon profil' },
-  { href: ROUTES.profileTravellers, label: 'Mes voyageurs' },
+  { href: ROUTES.profile, label: 'title' },
+  { href: ROUTES.profileTravellers, label: 'travellersTitle' },
 ] as const;
 
 export function ProfileNav() {
   const pathname = usePathname();
+  const t = useTranslations('profile');
 
   return (
     <nav
-      aria-label="Mon compte"
+      aria-label={t('nav')}
       className="grid grid-cols-2 gap-1 rounded-xl border bg-muted p-1 md:grid-cols-1 md:border-0 md:bg-transparent md:p-0"
     >
       {ENTRIES.map(({ href, label }) => {
@@ -32,7 +34,7 @@ export function ProfileNav() {
                 : 'text-foreground hover:bg-background/60 md:hover:bg-muted',
             )}
           >
-            {label}
+            {t(label)}
           </Link>
         );
       })}

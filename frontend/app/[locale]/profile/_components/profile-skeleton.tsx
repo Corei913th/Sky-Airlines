@@ -1,8 +1,12 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export function ProfileSkeleton() {
+  const t = useTranslations('common');
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6" role="status" aria-label="Chargement">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6" role="status" aria-label={t('loading')}>
       <div className="mb-6 space-y-2">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-5 w-80 max-w-full" />

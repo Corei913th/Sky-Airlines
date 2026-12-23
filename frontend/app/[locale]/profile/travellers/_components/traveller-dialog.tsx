@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import type { CreatePassengerDto, PassengerProfile } from '@sky-airlines/contracts';
 import { TravellerFields } from '@/components/traveller/traveller-fields';
@@ -29,6 +30,8 @@ type TravellerDialogProps = Readonly<{ passenger: PassengerProfile | null; onClo
 
 export function TravellerDialog({ passenger, onClose }: TravellerDialogProps) {
   const toast = useToast();
+  const t = useTranslations('profile');
+  const common = useTranslations('common');
   const create = useCreatePassenger();
   const update = useUpdatePassenger();
   const isPending = create.isPending || update.isPending;
@@ -49,7 +52,7 @@ export function TravellerDialog({ passenger, onClose }: TravellerDialogProps) {
     try {
       if (passenger) await update.mutateAsync({ id: passenger.id, dto });
       else await create.mutateAsync(dto);
-      toast.success(passenger ? 'Voyageur modifié' : 'Voyageur ajouté');
+      toast.success(t(passenger ? 'updated' : 'added'));
       onClose();
     } catch (error) {
       toast.error(getFriendlyErrorMessage(error, 'failed.saveTraveller'));
@@ -63,21 +66,21 @@ export function TravellerDialog({ passenger, onClose }: TravellerDialogProps) {
         className={cn(SHEET_CONTENT, 'max-h-[90dvh] overflow-y-auto sm:max-w-md')}
       >
         <DialogHeader>
-          <DialogTitle>{passenger ? 'Modifier le voyageur' : 'Ajouter un voyageur'}</DialogTitle>
-          <DialogDescription>Seuls le prénom et le nom sont obligatoires.</DialogDescription>
+          <DialogTitle>{t(passenger ? 'editTitle' : 'addTitle')}</DialogTitle>
+          <DialogDescription>{t('onlyNames')}</DialogDescription>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
           <TravellerFields control={form.control} requireAll={false} />
           <DialogFooter className={SHEET_FOOTER}>
             <DialogClose render={<Button variant="outline" className="h-12 text-base" />}>
-              Annuler
+              {common('cancel')}
             </DialogClose>
             <PendingButton
               pending={isPending}
-              pendingLabel="Enregistrement…"
+              pendingLabel={common('saving')}
               className="h-12 text-base font-bold sm:w-auto"
             >
-              Enregistrer
+              {common('save')}
             </PendingButton>
           </DialogFooter>
         </form>

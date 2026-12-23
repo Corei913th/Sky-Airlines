@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -20,6 +21,7 @@ import { EMPTY, passwordFormSchema, type PasswordForm } from './password-fields'
 
 export function PasswordCard() {
   const toast = useToast();
+  const t = useTranslations('profile');
   const { user } = useAuthContext();
   const { mutateAsync, isPending } = useChangePassword();
   const [hasNoPassword, setHasNoPassword] = useState(false);
@@ -32,12 +34,12 @@ export function PasswordCard() {
     try {
       await mutateAsync({ currentPassword, newPassword });
       form.reset(EMPTY);
-      toast.success('Mot de passe modifié. Vos autres appareils ont été déconnectés.');
+      toast.success(t('changed'));
     } catch (error) {
       const code = (error as ApiError).code;
       if (code === ACCOUNT_ERROR.NO_PASSWORD) return setHasNoPassword(true);
       if (code === ACCOUNT_ERROR.WRONG_PASSWORD) {
-        const message = 'Mot de passe actuel incorrect.';
+        const message = t('wrong');
         return form.setError('currentPassword', { message }, { shouldFocus: true });
       }
       toast.error(getFriendlyErrorMessage(error, 'failed.changePassword'));
@@ -49,7 +51,7 @@ export function PasswordCard() {
   return (
     <Card className={ACCOUNT_CARD}>
       <CardHeader>
-        <CardTitle className="text-lg font-semibold">Mot de passe</CardTitle>
+        <CardTitle className="text-lg font-semibold">{t('password')}</CardTitle>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -58,10 +60,10 @@ export function PasswordCard() {
             <FormFooter>
               <PendingButton
                 pending={isPending}
-                pendingLabel="Modification…"
+                pendingLabel={t('changing')}
                 className={FORM_BUTTON}
               >
-                Changer le mot de passe
+                {t('change')}
               </PendingButton>
             </FormFooter>
           </form>

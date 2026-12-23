@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { User } from '@sky-airlines/contracts';
@@ -21,6 +22,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const queryClient = useQueryClient();
   const toast = useToast();
+  const t = useTranslations('session');
   const { data: user, isLoading } = useSessionQuery();
   const { mutateAsync: callLogout } = useLogout();
 
@@ -38,17 +40,15 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const logout = useCallback(async () => {
     try {
       await callLogout();
-      toast.success('Vous êtes déconnecté. À bientôt !');
+      toast.success(t('signedOut'));
     } catch {
       // The server-side session may still be live; local state is cleared below regardless.
-      toast.warning(
-        'Vous êtes déconnecté sur cet appareil, mais le serveur ne l’a pas confirmé. Reconnectez-vous puis déconnectez-vous à nouveau pour fermer la session.',
-      );
+      toast.warning(t('localOnly'));
     } finally {
       setAccessToken(null);
       forgetSession();
     }
-  }, [callLogout, forgetSession, toast]);
+  }, [callLogout, forgetSession, toast, t]);
 
   const value = useMemo<AuthContextType>(
     () => ({

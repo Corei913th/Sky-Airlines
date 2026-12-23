@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { PageHeader } from '@/components/page-header';
@@ -12,6 +13,7 @@ const LOGIN_THEN_TRIPS = `${ROUTES.login}?next=${encodeURIComponent(ROUTES.booki
 
 export function TripsPage() {
   const router = useRouter();
+  const t = useTranslations('trips');
   const { isConnected, isLoadingProfile } = useAuthContext();
 
   useEffect(() => {
@@ -20,10 +22,7 @@ export function TripsPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-      <PageHeader
-        title="Mes voyages"
-        description="Retrouvez vos réservations, payez-les avant l’expiration du tarif et téléchargez vos billets."
-      />
+      <PageHeader title={t('title')} description={t('description')} />
       {isConnected ? <TripsTabs /> : <TripsSkeleton />}
     </div>
   );

@@ -30,7 +30,7 @@ export function ResultFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
         {t('mobileMoney')}
       </label>
       <fieldset>
-        <legend className="mb-2 text-base font-semibold">Escales</legend>
+        <legend className="mb-2 text-base font-semibold">{t('stops')}</legend>
         <div className="grid grid-cols-3 gap-2">
           {STOPS.map(({ value, label }) => (
             <Button

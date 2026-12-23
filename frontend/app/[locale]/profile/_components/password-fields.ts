@@ -14,21 +14,21 @@ export const EMPTY: PasswordForm = { currentPassword: '', newPassword: '', confi
 export const FIELDS = [
   {
     name: 'currentPassword',
-    label: 'Mot de passe actuel',
-    placeholder: 'Votre mot de passe actuel',
+    label: 'current',
+    placeholder: 'currentExample',
     autoComplete: 'current-password',
   },
   {
     name: 'newPassword',
-    label: 'Nouveau mot de passe',
-    placeholder: 'Au moins 8 caractères',
+    label: 'new',
+    placeholder: 'newExample',
     autoComplete: 'new-password',
-    hint: '8 caractères minimum',
+    hint: 'newHint',
   },
   {
     name: 'confirmPassword',
-    label: 'Confirmer le nouveau mot de passe',
-    placeholder: 'Retapez le nouveau mot de passe',
+    label: 'confirm',
+    placeholder: 'confirmExample',
     autoComplete: 'new-password',
   },
 ] as const;

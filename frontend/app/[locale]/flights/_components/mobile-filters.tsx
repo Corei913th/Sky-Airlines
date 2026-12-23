@@ -22,6 +22,7 @@ const SHEET =
 export function MobileFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
   const [view] = useResultView();
   const t = useTranslations('results');
+  const common = useTranslations('common');
   const count = filterOffers(offers, view).length;
 
   return (
@@ -39,10 +40,10 @@ export function MobileFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
       </DialogTrigger>
       <DialogContent showCloseButton={false} className={SHEET}>
         <div className="flex items-center justify-between border-b px-4 py-2">
-          <DialogTitle className="text-lg font-semibold">Filtres</DialogTitle>
+          <DialogTitle className="text-lg font-semibold">{t('filters')}</DialogTitle>
           <DialogClose render={<Button variant="ghost" className="size-11" />}>
             <X aria-hidden />
-            <span className="sr-only">Fermer</span>
+            <span className="sr-only">{common('close')}</span>
           </DialogClose>
         </div>
         <div className="p-4">
