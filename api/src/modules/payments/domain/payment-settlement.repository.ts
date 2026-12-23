@@ -17,13 +17,14 @@ export abstract class PaymentSettlementRepository {
    *
    * @param event The event, whose outcome is what to apply.
    * @param attempt The attempt it is about.
-   * @returns {Promise<GatewayOutcome | 'duplicate'>} What was applied, `'duplicate'` when the event was already recorded, and
-   * `'ignored'` when it changed nothing (including a success for a payment already settled).
+   * @returns {Promise<GatewayOutcome | 'duplicate' | 'paid_twice'>} What was applied, `'duplicate'` when the event was already
+   * recorded, `'ignored'` when it changed nothing (including a success for an attempt already settled), and `'paid_twice'`
+   * when another attempt had already paid: that money is owed back.
    */
   abstract apply(
     event: GatewayEvent,
     attempt: AttemptToSettle,
-  ): Promise<GatewayOutcome | 'duplicate'>;
+  ): Promise<GatewayOutcome | 'duplicate' | 'paid_twice'>;
 
   /**
    * Finds the payment of a booking that is still under way.

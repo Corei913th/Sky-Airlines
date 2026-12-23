@@ -32,7 +32,10 @@ export class PrismaPaymentSettlementRepository implements PaymentSettlementRepos
     };
   }
 
-  apply(event: GatewayEvent, attempt: AttemptToSettle): Promise<GatewayOutcome | 'duplicate'> {
+  apply(
+    event: GatewayEvent,
+    attempt: AttemptToSettle,
+  ): Promise<GatewayOutcome | 'duplicate' | 'paid_twice'> {
     return this.prisma.$transaction(async (tx) => {
       // The event is recorded in the same transaction as its effect: a crash between the two cannot lose it.
       const { count } = await tx.paymentEvent.createMany({
@@ -58,10 +61,12 @@ export class PrismaPaymentSettlementRepository implements PaymentSettlementRepos
         });
         if (settled.count === 0) return 'ignored';
 
-        await tx.payment.update({
-          where: { id: attempt.paymentId },
+        // One statement: of two successes arriving together, only one settles the payment.
+        const paid = await tx.payment.updateMany({
+          where: { id: attempt.paymentId, status: { not: 'SUCCEEDED' } },
           data: { status: 'SUCCEEDED', amountPaid: attempt.amount.amount, completedAt: now },
         });
+        if (paid.count === 0) return 'paid_twice';
       } else if (event.outcome === 'failed') {
         await tx.paymentAttempt.updateMany({
           where: { id: attempt.id, ...LIVE_ATTEMPT },
