@@ -1,0 +1,40 @@
+import type { SeatMap } from '@sky-airlines/contracts';
+import { holderOf, toggleSeat } from '../_lib/seat-choice';
+import { CabinPlan } from './cabin-plan';
+import { SeatButton } from './seat-button';
+import { SeatPassengers, type SeatedPassenger } from './seat-passengers';
+
+type FlightSeatsProps = Readonly<{
+  map: SeatMap;
+  label: string;
+  passengers: SeatedPassenger[];
+  chosen: string[];
+  activeId: string;
+  onSelect: (id: string) => void;
+  onChange: (chosen: string[]) => void;
+}>;
+
+export function FlightSeats({ map, label, chosen, onChange, ...who }: FlightSeatsProps) {
+  const { passengers, activeId } = who;
+  return (
+    <div className="space-y-3">
+      <SeatPassengers map={map} chosen={chosen} {...who} />
+      <CabinPlan
+        cabins={map.cabins}
+        label={`Plan de la cabine ${label}`}
+        renderSeat={(seat) => {
+          const holder = holderOf(seat, chosen);
+          return (
+            <SeatButton
+              seat={seat}
+              price={seat.options.find((o) => o.passengerId === activeId)?.total}
+              holder={passengers.find((p) => p.id === holder)?.number}
+              mine={holder === activeId}
+              onPick={() => onChange(toggleSeat(chosen, map, activeId, seat))}
+            />
+          );
+        }}
+      />
+    </div>
+  );
+}

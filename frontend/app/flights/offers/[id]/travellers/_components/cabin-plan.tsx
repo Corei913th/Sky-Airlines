@@ -1,9 +1,14 @@
-import type { Cabin } from '@sky-airlines/contracts';
-import { CabinCell } from './cabin-cell';
+import type { ReactNode } from 'react';
+import type { Cabin, Seat } from '@sky-airlines/contracts';
+import { FeatureCell } from './feature-cell';
 
-type CabinPlanProps = Readonly<{ cabins: Cabin[]; label: string }>;
+type CabinPlanProps = Readonly<{
+  cabins: Cabin[];
+  label: string;
+  renderSeat: (seat: Seat) => ReactNode;
+}>;
 
-export function CabinPlan({ cabins, label }: CabinPlanProps) {
+export function CabinPlan({ cabins, label, renderSeat }: CabinPlanProps) {
   return (
     // Focusable so that the keyboard can scroll the plane.
     <div
@@ -19,9 +24,13 @@ export function CabinPlan({ cabins, label }: CabinPlanProps) {
               <li key={r} className="flex justify-center gap-6">
                 {row.sections.map((section, s) => (
                   <div key={s} className="flex gap-1">
-                    {section.map((element, e) => (
-                      <CabinCell key={e} element={element} />
-                    ))}
+                    {section.map((element, e) =>
+                      element.type === 'seat' ? (
+                        <div key={e}>{renderSeat(element)}</div>
+                      ) : (
+                        <FeatureCell key={e} type={element.type} />
+                      ),
+                    )}
                   </div>
                 ))}
               </li>

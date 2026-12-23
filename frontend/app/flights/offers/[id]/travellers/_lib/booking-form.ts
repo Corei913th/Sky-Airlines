@@ -28,6 +28,8 @@ export interface BookingFormValues {
   countryIso: string;
   /** National number as typed, without the dial code. */
   phone: string;
+  /** Chosen seat service ids; absent from drafts written before seats. */
+  seats?: string[];
 }
 
 // Spaces, dots and dashes people type between the digits of a number.
