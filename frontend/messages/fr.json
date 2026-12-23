@@ -560,7 +560,7 @@
     "total": "Total : {amount}",
     "finalising": "Nous finalisons votre billet",
     "updates": "Cette page se met à jour toute seule.",
-    "slow": "Cela prend plus de temps que prévu. Vous pouvez quitter cette page : retrouvez cette réservation dans Mes voyages.",
+    "slow": "Votre paiement est bien reçu, mais la compagnie n’a pas confirmé le billet. Ne payez pas une seconde fois. Conservez cette référence : {reference}.",
     "copied": "Référence copiée",
     "copyFailed": "La référence n’a pas pu être copiée. Sélectionnez-la pour la copier.",
     "copy": "Copier",
@@ -573,7 +573,8 @@
     "resumeText": "Votre réservation {origin} → {destination} vous attend",
     "resumePay": "Reprendre le paiement",
     "ignore": "Ignorer",
-    "minutesLeft": "Tarif valable encore {minutes} min"
+    "minutesLeft": "Tarif valable encore {minutes} min",
+    "slowTitle": "Votre billet n’est pas encore émis"
   },
   "pay": {
     "title": "Paiement sécurisé",

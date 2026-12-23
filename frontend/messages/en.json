@@ -560,7 +560,7 @@
     "total": "Total: {amount}",
     "finalising": "We are finalising your ticket",
     "updates": "This page updates by itself.",
-    "slow": "This is taking longer than expected. You can leave this page: you will find the booking in My trips.",
+    "slow": "Your payment was received, but the airline has not confirmed the ticket. Do not pay again. Keep this reference: {reference}.",
     "copied": "Reference copied",
     "copyFailed": "The reference could not be copied. Select it to copy it.",
     "copy": "Copy",
@@ -573,7 +573,8 @@
     "resumeText": "Your booking {origin} → {destination} is waiting",
     "resumePay": "Resume payment",
     "ignore": "Dismiss",
-    "minutesLeft": "Fare valid for another {minutes} min"
+    "minutesLeft": "Fare valid for another {minutes} min",
+    "slowTitle": "Your ticket has not been issued yet"
   },
   "pay": {
     "title": "Secure payment",
