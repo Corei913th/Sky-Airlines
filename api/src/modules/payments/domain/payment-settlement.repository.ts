@@ -34,6 +34,13 @@ export abstract class PaymentSettlementRepository {
   abstract findLiveProviderReference(bookingId: string): Promise<string | null>;
 
   /**
+   * Ends the attempts the provider never gave a reference for: the payer got no page and no prompt, and nothing else can settle them.
+   *
+   * @param startedBefore Only the attempts started before this time.
+   */
+  abstract failUnstarted(startedBefore: Date): Promise<void>;
+
+  /**
    * Lists the payments the provider has been asked about but has not reported on for a while: attempts still under way, started before a time.
    *
    * @param startedBefore Only the attempts started before this time.

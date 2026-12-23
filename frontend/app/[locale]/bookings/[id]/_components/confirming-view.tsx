@@ -63,7 +63,7 @@ export function ConfirmingView({ booking }: Readonly<{ booking: Booking }>) {
           </>
         )}
         <div className="mx-auto max-w-sm">
-          <VerifyButton bookingId={booking.id} />
+          <VerifyButton booking={booking} />
         </div>
       </section>
       <BookingTrip booking={booking} />

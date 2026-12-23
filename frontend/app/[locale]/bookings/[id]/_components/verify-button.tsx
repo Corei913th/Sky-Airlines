@@ -2,21 +2,21 @@
 
 import { useTranslations } from 'next-intl';
 import { RefreshCw } from 'lucide-react';
+import type { Booking } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
 import { useVerifyPayment } from '@/hooks/queries/payments/use-verify-payment';
 import { useToast } from '@/hooks/use-toast';
 
 /** Asks the server where the booking stands. It never starts a payment. */
-export function VerifyButton({ bookingId }: Readonly<{ bookingId: string }>) {
+export function VerifyButton({ booking }: Readonly<{ booking: Booking }>) {
   const t = useTranslations('booking');
   const toast = useToast();
   const { mutate, isPending } = useVerifyPayment();
 
   const verify = () =>
-    mutate(bookingId, {
+    mutate(booking.id, {
       onSuccess: ({ status, payment }) => {
-        const moved = status !== 'PENDING' && status !== 'CONFIRMING';
-        if (!moved && payment !== 'FAILED') toast.info(t('nothingNew'));
+        if (status === booking.status && payment === booking.payment) toast.info(t('nothingNew'));
       },
       onError: () => toast.error(t('cannotVerify')),
     });

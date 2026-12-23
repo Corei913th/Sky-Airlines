@@ -6,7 +6,7 @@ import type { PaymentEventService } from '../payment-event.service';
 import { PaymentReconciliationService } from '../payment-reconciliation.service';
 
 describe('PaymentReconciliationService', () => {
-  const settlements = { findStaleProviderReferences: jest.fn() };
+  const settlements = { findStaleProviderReferences: jest.fn(), failUnstarted: jest.fn() };
   const gateway = { retrieve: jest.fn() };
   const paymentEvents = { handle: jest.fn() };
   const logger = { warn: jest.fn() };
@@ -51,6 +51,19 @@ describe('PaymentReconciliationService', () => {
       expect.objectContaining({ reference: 'trx.1' }),
     );
     expect(paymentEvents.handle).toHaveBeenCalledTimes(1);
+  });
+
+  /**
+   * What: attempts that never got a provider reference.
+   * Objective: a crash while starting a payment must not lock the booking for ever.
+   */
+  it('ends the stale attempts the provider never started', async () => {
+    settlements.findStaleProviderReferences.mockResolvedValue([]);
+
+    await service.reconcile();
+
+    const [before] = settlements.failUnstarted.mock.calls[0] as [Date];
+    expect(Date.now() - before.getTime()).toBeGreaterThanOrEqual(2 * 60_000);
   });
 
   it('logs a payment the provider does not know', async () => {

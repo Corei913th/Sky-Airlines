@@ -5,6 +5,7 @@ const amount = { amount: '72156', currency: 'XAF' };
 
 describe('PrismaPaymentRepository', () => {
   const tx = {
+    booking: { updateMany: jest.fn() },
     payment: { createMany: jest.fn(), findUniqueOrThrow: jest.fn() },
     paymentAttempt: { createMany: jest.fn(), findFirstOrThrow: jest.fn() },
   };
@@ -18,9 +19,22 @@ describe('PrismaPaymentRepository', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     tx.payment.findUniqueOrThrow.mockResolvedValue({ id: 'p1', status: 'PENDING' });
+    tx.booking.updateMany.mockResolvedValue({ count: 1 });
   });
 
   describe('startAttempt', () => {
+    /**
+     * What: the booking was cancelled or expired between the check and the write.
+     * Objective: never start taking money for a booking that is closed.
+     */
+    it('writes nothing for a booking that is no longer PENDING', async () => {
+      tx.booking.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(repository.startAttempt('b1', amount, 'CARD')).resolves.toBeNull();
+      expect(tx.payment.createMany).not.toHaveBeenCalled();
+      expect(tx.paymentAttempt.createMany).not.toHaveBeenCalled();
+    });
+
     it('creates the payment of the booking if it has none, then an attempt with a new reference', async () => {
       tx.paymentAttempt.createMany.mockResolvedValue({ count: 1 });
       tx.paymentAttempt.findFirstOrThrow.mockResolvedValue({

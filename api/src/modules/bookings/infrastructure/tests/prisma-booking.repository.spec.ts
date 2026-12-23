@@ -172,12 +172,20 @@ describe('PrismaBookingRepository', () => {
     expect(toDomain).not.toHaveBeenCalled();
   });
 
-  it('cancels only a PENDING booking of the owner, in one statement', async () => {
-    booking.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
+  /**
+   * What: a cancellation, then one the database refuses.
+   * Objective: lock the owner's row first, and cancel only an unpaid PENDING booking.
+   */
+  it('cancels only an unpaid PENDING booking of the owner, after locking it', async () => {
+    tx.booking.updateMany
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 0 });
 
     await expect(repository.cancel('u1', 'b1')).resolves.toBe(true);
     await expect(repository.cancel('u2', 'b1')).resolves.toBe(false);
-    expect(booking.updateMany).toHaveBeenLastCalledWith({
+    expect(tx.booking.updateMany).toHaveBeenLastCalledWith({
       where: { id: 'b1', userId: 'u2', status: BookingStatus.PENDING, payments: UNPAID },
       data: { status: BookingStatus.CANCELLED, cancelledAt: expect.any(Date) },
     });

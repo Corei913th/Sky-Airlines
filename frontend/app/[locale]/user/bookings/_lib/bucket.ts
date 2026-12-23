@@ -1,4 +1,5 @@
 import type { Booking, BookingStatus } from '@sky-airlines/contracts';
+import { awaitsPayment } from '@/lib/awaits-payment';
 
 export const TABS = ['a-venir', 'passes', 'annules'] as const;
 export type TripTab = (typeof TABS)[number];
@@ -18,7 +19,7 @@ const arrivalOf = (booking: Booking) => time(booking.slices[booking.slices.lengt
 /** A `PENDING` booking whose price window is over is shown, and sorted, as `EXPIRED`. */
 export function effectiveStatus(booking: Booking, now: number): BookingStatus {
   const lapsed = booking.expiresAt !== null && time(booking.expiresAt) <= now;
-  return booking.status === 'PENDING' && lapsed ? 'EXPIRED' : booking.status;
+  return awaitsPayment(booking) && lapsed ? 'EXPIRED' : booking.status;
 }
 
 export function tabOf(booking: Booking, now: number): TripTab {

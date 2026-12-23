@@ -22,7 +22,7 @@ export function UnderWayView({ booking }: Readonly<{ booking: Booking }>) {
           description={t('underWayText')}
           tone="amber"
         >
-          <VerifyButton bookingId={booking.id} />
+          <VerifyButton booking={booking} />
           {/* The server gives back the same attempt, so a closed card page can be reopened without paying twice. */}
           {!isExpired(booking.expiresAt, MIN_OFFER_LIFE_MS) && (
             <Button

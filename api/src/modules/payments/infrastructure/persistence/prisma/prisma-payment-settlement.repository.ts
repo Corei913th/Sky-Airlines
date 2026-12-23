@@ -80,6 +80,17 @@ export class PrismaPaymentSettlementRepository implements PaymentSettlementRepos
     return attempt?.providerTransactionId ?? null;
   }
 
+  async failUnstarted(startedBefore: Date): Promise<void> {
+    await this.prisma.paymentAttempt.updateMany({
+      where: { ...LIVE_ATTEMPT, providerTransactionId: null, createdAt: { lt: startedBefore } },
+      data: {
+        status: 'FAILED',
+        failureMessage: 'The provider never started this payment',
+        completedAt: new Date(),
+      },
+    });
+  }
+
   async findStaleProviderReferences(startedBefore: Date, limit: number): Promise<string[]> {
     const attempts = await this.prisma.paymentAttempt.findMany({
       where: {

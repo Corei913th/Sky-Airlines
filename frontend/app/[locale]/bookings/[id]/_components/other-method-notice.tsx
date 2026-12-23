@@ -18,8 +18,8 @@ export function OtherMethodNotice({ bookingId, underWay }: Readonly<OtherMethodN
 
   const verify = () =>
     mutate(bookingId, {
-      onSuccess: ({ status }) => {
-        if (status === 'PENDING') toast.info(t('stillPending'));
+      onSuccess: ({ status, payment }) => {
+        if (status === 'PENDING' && payment !== 'FAILED') toast.info(t('stillPending'));
         else router.replace(ROUTES.booking(bookingId));
       },
       onError: () => toast.error(t('verifyFailed')),

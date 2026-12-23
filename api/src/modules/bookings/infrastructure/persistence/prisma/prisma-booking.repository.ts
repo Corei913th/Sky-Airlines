@@ -92,13 +92,17 @@ export class PrismaBookingRepository implements BookingRepository {
     return rows.map((row) => this.bookingMapper.toDomain(row));
   }
 
-  // One statement checks the owner and the status and writes: no read-then-write window.
+  // The row is locked first, so that the payments read next include one that was being started.
   async cancel(userId: string, id: string): Promise<boolean> {
-    const { count } = await this.prisma.booking.updateMany({
-      where: { id, userId, status: BookingStatus.PENDING, ...UNPAID },
-      data: { status: BookingStatus.CANCELLED, cancelledAt: new Date() },
+    const own = { id, userId, status: BookingStatus.PENDING };
+    return this.prisma.$transaction(async (tx) => {
+      await tx.booking.updateMany({ where: own, data: { status: BookingStatus.PENDING } });
+      const { count } = await tx.booking.updateMany({
+        where: { ...own, ...UNPAID },
+        data: { status: BookingStatus.CANCELLED, cancelledAt: new Date() },
+      });
+      return count > 0;
     });
-    return count > 0;
   }
 
   // One statement checks the status and writes: of two simultaneous callers, only one gets the booking.

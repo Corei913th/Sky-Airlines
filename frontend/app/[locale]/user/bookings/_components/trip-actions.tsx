@@ -6,6 +6,8 @@ import { CreditCard, Download, Eye, Loader2 } from 'lucide-react';
 import type { Booking, BookingStatus } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
+import { awaitsPayment } from '@/lib/awaits-payment';
+import { canPay } from '@/lib/can-pay';
 import { useDownloadTicket } from '@/hooks/queries/bookings/use-download-ticket';
 import { CancelTripDialog } from './cancel-trip-dialog';
 
@@ -18,11 +20,12 @@ export function TripActions({
 }: Readonly<{ booking: Booking; status: BookingStatus }>) {
   const download = useDownloadTicket();
   const t = useTranslations('trips');
-  const hasMain = status === 'PENDING' || status === 'CONFIRMED';
+  const payable = status === 'PENDING' && canPay(booking, Date.now());
+  const hasMain = payable || status === 'CONFIRMED';
 
   return (
     <div className="flex flex-col justify-end gap-2 md:w-60 md:self-stretch">
-      {status === 'PENDING' && (
+      {payable && (
         <Button
           className={MAIN}
           nativeButton={false}
@@ -55,7 +58,9 @@ export function TripActions({
         {t('view')}
         <Eye aria-hidden className="size-4" />
       </Button>
-      {status === 'PENDING' && <CancelTripDialog bookingId={booking.id} />}
+      {status === 'PENDING' && awaitsPayment(booking) && (
+        <CancelTripDialog bookingId={booking.id} />
+      )}
     </div>
   );
 }

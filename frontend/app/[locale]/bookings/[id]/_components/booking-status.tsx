@@ -42,6 +42,9 @@ export function BookingStatus({ id }: Readonly<{ id: string }>) {
   );
   if (error && !booking)
     content = <ClosedView kind="NOT_FOUND" error={error} onRetry={() => void refetch()} />;
+  // Paid, yet closed without a ticket: say the money was received, never that nothing is owed.
+  else if (booking?.payment === 'PAID' && ['CANCELLED', 'EXPIRED'].includes(booking.status))
+    content = <FailedView bookingId={booking.id} />;
   else if (
     booking?.status === 'CONFIRMING' ||
     (booking?.payment === 'PAID' && booking.status === 'PENDING')

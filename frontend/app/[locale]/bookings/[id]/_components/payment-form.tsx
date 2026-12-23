@@ -91,7 +91,7 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
         />
       )}
       {alert && <FormAlert>{alert}</FormAlert>}
-      <CancelBookingDialog bookingId={booking.id} />
+      {booking.payment !== 'UNDER_WAY' && <CancelBookingDialog bookingId={booking.id} />}
       <PayButton total={booking.total} pending={pending} redirecting={redirecting} />
     </form>
   );
