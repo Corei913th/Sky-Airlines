@@ -13,6 +13,8 @@ export interface Airline {
 }
 
 export interface FlightSegment {
+  /** The supplier's id, which the seat maps refer to; not kept in a booking. */
+  id?: string;
   origin: string;
   originName: string;
   destination: string;

@@ -4,6 +4,7 @@ const airline = (code: string, name: string) => ({ iata_code: code, name });
 const airport = (code: string, name: string) => ({ iata_code: code, name });
 
 const segment = (duration: string | null) => ({
+  id: 'seg_1',
   origin: airport('LHR', 'Heathrow'),
   destination: airport('JFK', 'John F. Kennedy'),
   departing_at: '2030-06-01T10:05:00',
@@ -63,6 +64,7 @@ describe('toFlightOffer', () => {
       durationMinutes: 485,
     });
     expect(slice.segments[0]).toMatchObject({
+      id: 'seg_1',
       flightNumber: 'BA117',
       carrier: { code: 'BA', name: 'British Airways' },
       operatedBy: { code: 'AA', name: 'American Airlines' },

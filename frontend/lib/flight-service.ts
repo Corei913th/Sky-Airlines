@@ -3,6 +3,7 @@ import type {
   FlightOfferDetail,
   Place,
   SearchFlightsDto,
+  SeatMap,
 } from '@sky-airlines/contracts';
 import { apiClient } from './api-client';
 import { unwrap } from './api-error';
@@ -16,6 +17,10 @@ export const flightService = {
 
   getOffer(id: string) {
     return unwrap<FlightOfferDetail>(apiClient.get(FLIGHTS_ROUTES.offer(id)));
+  },
+
+  getSeatMaps(offerId: string) {
+    return unwrap<SeatMap[]>(apiClient.get(FLIGHTS_ROUTES.seatMaps(offerId)));
   },
 
   searchPlaces(query: string) {

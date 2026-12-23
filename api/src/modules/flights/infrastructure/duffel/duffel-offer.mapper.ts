@@ -52,6 +52,7 @@ function toSlice(slice: OfferSlice): FlightSlice {
 
 function toSegment(segment: OfferSliceSegment): FlightSegment {
   return {
+    id: segment.id,
     origin: segment.origin.iata_code ?? '',
     originName: segment.origin.name,
     destination: segment.destination.iata_code ?? '',

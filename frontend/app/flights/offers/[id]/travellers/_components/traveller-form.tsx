@@ -20,6 +20,7 @@ import { ContactFields } from './contact-fields';
 import { BookingAlerts } from './booking-alerts';
 import { DraftNotice } from './draft-notice';
 import { PassengerSection } from './passenger-section';
+import { SeatSection } from './seat-section';
 import { FormHeader } from './form-header';
 import { TripSummary } from './trip-summary';
 
@@ -64,11 +65,12 @@ export function TravellerForm({ offer, email }: TravellerFormProps) {
             noValidate
             onSubmit={(event) => void submit(event)}
             inert={pending}
-            className="space-y-5 lg:col-start-1 lg:row-start-1"
+            className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1"
           >
             {kept && <DraftNotice onClear={clear} />}
             <PassengerSection slots={slots} profiles={profiles} flightDate={flightDateOf(offer)} />
             <ContactFields />
+            <SeatSection offer={offer} />
             <BookingAlerts
               outcome={outcome}
               total={total}
