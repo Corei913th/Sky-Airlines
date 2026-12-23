@@ -35,12 +35,7 @@ export function IdentityCard() {
       form.reset({ firstName: saved.firstName ?? '', lastName: saved.lastName ?? '' });
       toast.success('Informations enregistrées');
     } catch (error) {
-      toast.error(
-        getFriendlyErrorMessage(
-          error,
-          'Vos informations n’ont pas pu être enregistrées. Réessayez.',
-        ),
-      );
+      toast.error(getFriendlyErrorMessage(error, 'failed.saveProfile'));
     }
   };
 

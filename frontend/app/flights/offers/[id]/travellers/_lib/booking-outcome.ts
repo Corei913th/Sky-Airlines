@@ -1,6 +1,7 @@
 import { BOOKING_ERROR } from '@sky-airlines/contracts';
 import type { Money } from '@sky-airlines/contracts';
 import { errorData, type ApiError } from '@/lib/api-error';
+import { translate } from '@/lib/i18n/translate';
 
 export type Outcome =
   | { kind: 'price'; total: Money }
@@ -24,7 +25,7 @@ export function outcomeOf(error: unknown, notify: (message: string) => unknown):
   if (data?.code === BOOKING_ERROR.TRAVELLERS_MISMATCH) return { kind: 'mismatch' };
   if (data?.code === BOOKING_ERROR.SEAT_UNAVAILABLE) return { kind: 'seat' };
   if (status === 429) {
-    notify('Trop de tentatives. Réessayez dans une minute.');
+    notify(translate('TOO_MANY_REQUESTS'));
     return null;
   }
   return { kind: 'failed' };

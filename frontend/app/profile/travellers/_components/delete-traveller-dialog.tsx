@@ -37,9 +37,7 @@ export function DeleteTravellerDialog({
       toast.success('Voyageur supprimé');
       onDeleted();
     } catch (error) {
-      toast.error(
-        getFriendlyErrorMessage(error, 'Le voyageur n’a pas pu être supprimé. Réessayez.'),
-      );
+      toast.error(getFriendlyErrorMessage(error, 'failed.deleteTraveller'));
     }
   };
 

@@ -1,5 +1,5 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
-import type { ApiResponse } from '@sky-airlines/contracts';
+import { ERROR_CODE, type ApiResponse } from '@sky-airlines/contracts';
 import { AUTH_ROUTES } from '@/constants/api-routes';
 import { logger } from './logger';
 
@@ -85,14 +85,13 @@ apiClient.interceptors.response.use(
     // refresh/logout endpoints themselves…) — retrying those on a 401 would just resubmit the
     // wrong credentials or loop. Only a real resource request (including /auth/me) should trigger
     // a silent refresh-and-retry.
-    // Changing the password needs the session too: its 401 is an expired token unless the API says why (data.code).
+    // Changing the password needs the session too: its 401 is an expired token unless the API gives a more precise code.
     const isAuthCall =
       url.includes('/auth/') &&
       !url.includes(AUTH_ROUTES.me) &&
       !url.includes(AUTH_ROUTES.changePassword);
-    const refusedWithReason = Boolean(
-      (error.response?.data as { data?: { code?: string } } | undefined)?.data?.code,
-    );
+    const code = (error.response?.data as { data?: { code?: string } } | undefined)?.data?.code;
+    const refusedWithReason = Boolean(code) && code !== ERROR_CODE.UNAUTHENTICATED;
 
     if (
       error.response?.status === 401 &&

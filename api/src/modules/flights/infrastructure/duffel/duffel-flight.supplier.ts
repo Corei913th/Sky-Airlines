@@ -1,3 +1,4 @@
+import { ERROR_CODE } from '@sky-airlines/contracts';
 import { DuffelError } from '@duffel/api';
 import type { Duffel } from '@duffel/api';
 import {
@@ -131,9 +132,15 @@ export class DuffelFlightSupplier extends FlightSupplier {
         },
       );
       if (status === 400 || status === 422) {
-        throw new UnprocessableEntityException('The flight supplier refused the request');
+        throw new UnprocessableEntityException({
+          message: 'The flight supplier refused the request',
+          data: { code: ERROR_CODE.SUPPLIER_REFUSED },
+        });
       }
-      throw new BadGatewayException('Flight supplier unavailable');
+      throw new BadGatewayException({
+        message: 'Flight supplier unavailable',
+        data: { code: ERROR_CODE.SUPPLIER_UNAVAILABLE },
+      });
     }
   }
 }

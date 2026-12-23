@@ -1,3 +1,4 @@
+import { ERROR_CODE } from '@sky-airlines/contracts';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-local';
@@ -15,7 +16,10 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
   async validate(email: unknown, password: unknown): Promise<User> {
     const parsed = loginSchema.safeParse({ email, password });
     if (!parsed.success) {
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException({
+        message: 'Invalid email or password',
+        data: { code: ERROR_CODE.INVALID_CREDENTIALS },
+      });
     }
     return this.authService.validateCredentials(parsed.data.email, parsed.data.password);
   }

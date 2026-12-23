@@ -1,3 +1,4 @@
+import { ERROR_CODE } from '@sky-airlines/contracts';
 import type { NextFunction, Request, Response } from 'express';
 import { ApiResponse } from '../responses/api-response';
 
@@ -7,7 +8,8 @@ const ENCODED_NUL = '%00';
 // PostgreSQL cannot store a NUL byte: left through, it fails in the database and answers 500.
 export function rejectNulBytes(req: Request, res: Response, next: NextFunction): void {
   if (req.originalUrl.includes(ENCODED_NUL) || holdsNul(req.body)) {
-    res.status(400).json(ApiResponse.error('Erreur de validation des données.'));
+    const data = { code: ERROR_CODE.VALIDATION_FAILED };
+    res.status(400).json(ApiResponse.error('Erreur de validation des données.', data));
     return;
   }
   next();

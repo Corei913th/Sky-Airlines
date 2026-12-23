@@ -1,3 +1,4 @@
+import { ERROR_CODE } from '@sky-airlines/contracts';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { HashingService } from '@/infrastructure/security/ports/hashing.service';
 import { User } from '@/modules/users/domain/entities/user.entity';
@@ -20,7 +21,11 @@ export class AuthService {
     const hash = user && (await this.accounts.getPasswordHash(user.id));
     const matches = await this.hashing.compare(password, hash || (await this.dummyHash));
 
-    if (!user || !hash || !matches) throw new UnauthorizedException('Invalid email or password');
+    if (!user || !hash || !matches)
+      throw new UnauthorizedException({
+        message: 'Invalid email or password',
+        data: { code: ERROR_CODE.INVALID_CREDENTIALS },
+      });
     return user;
   }
 }

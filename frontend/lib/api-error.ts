@@ -1,11 +1,25 @@
 import { AxiosError } from 'axios';
-import type { ApiResponse } from '@sky-airlines/contracts';
+import { ERROR_CODE, type ApiResponse, type ErrorCode } from '@sky-airlines/contracts';
+import { fr } from './i18n/fr';
+import { translate, type MessageKey } from './i18n/translate';
 import { logger } from './logger';
 
 export type ApiError = ApiResponse & {
   /** HTTP status; `0` when the server was never reached, absent for anything unexpected. */
   status?: number;
-  code?: string;
+  code?: ErrorCode | 'NETWORK';
+};
+
+// For an answer without a code of ours: no answer at all, a proxy's page, a file download.
+const CODE_BY_STATUS: Partial<Record<number, ApiError['code']>> = {
+  0: 'NETWORK',
+  401: ERROR_CODE.UNAUTHENTICATED,
+  403: ERROR_CODE.FORBIDDEN,
+  429: ERROR_CODE.TOO_MANY_REQUESTS,
+  500: ERROR_CODE.UNAVAILABLE,
+  502: ERROR_CODE.UNAVAILABLE,
+  503: ERROR_CODE.UNAVAILABLE,
+  504: ERROR_CODE.UNAVAILABLE,
 };
 
 /**
@@ -19,17 +33,18 @@ export function toApiError(error: unknown): ApiError {
   const http = error instanceof AxiosError ? error : undefined;
   const body = http?.response?.data as Partial<ApiResponse> | undefined;
   const data = body?.data;
+  const status = http ? (http.response?.status ?? 0) : undefined;
   const code =
     data && typeof data === 'object' && 'code' in data && typeof data.code === 'string'
-      ? data.code
-      : undefined;
+      ? (data.code as ErrorCode)
+      : CODE_BY_STATUS[status ?? -1];
 
   return {
     success: false,
     message: body?.message ?? http?.message ?? String(error),
     data,
     timestamp: new Date().toISOString(),
-    status: http ? (http.response?.status ?? 0) : undefined,
+    status,
     code,
   };
 }
@@ -66,37 +81,25 @@ export async function unwrap<T>(
   return (body as ApiResponse<T>).data as T;
 }
 
-const UNAVAILABLE = 'Le service est momentanément indisponible. Réessayez dans un instant.';
-
-// The API's messages are English or technical, so only the status decides what is shown.
-const STATUS_MESSAGES: Partial<Record<number, string>> = {
-  0: 'Connexion impossible. Vérifiez votre accès à internet, puis réessayez.',
-  401: 'Votre session a expiré. Reconnectez-vous pour continuer.',
-  403: 'Cette action n’est pas disponible avec votre compte.',
-  410: 'Cette offre n’est plus disponible. Relancez une recherche.',
-  422: 'Une information saisie n’est pas acceptée. Relisez chaque champ du formulaire, puis réessayez.',
-  429: 'Beaucoup de demandes en peu de temps. Patientez une minute, puis réessayez.',
-  500: UNAVAILABLE,
-  502: UNAVAILABLE,
-  503: UNAVAILABLE,
-  504: UNAVAILABLE,
-};
+// These only say what kind of refusal it was: the screen's own sentence says more.
+const VAGUE: ReadonlySet<string> = new Set([
+  ERROR_CODE.NOT_FOUND,
+  ERROR_CODE.CONFLICT,
+  ERROR_CODE.GONE,
+  ERROR_CODE.REFUSED,
+]);
 
 /**
- * Picks the French text to show for a failed request; never the server's or the network's own.
+ * Picks the text to show for a failed request; never the server's or the network's own.
  *
  * @param error An {@link ApiError}, or anything else that was thrown.
- * @param fallback Text for a failure that has no message of its own.
- * @param overrides Texts by HTTP status, for screens where a status means something precise.
+ * @param fallback The screen's own message, for a failure with no precise one.
  * @returns {string} The message to display.
  */
-export function getFriendlyErrorMessage(
-  error: unknown,
-  fallback: string,
-  overrides?: Partial<Record<number, string>>,
-): string {
+export function getFriendlyErrorMessage(error: unknown, fallback: MessageKey): string {
   logger.warn('Request failed', error);
-  const status = (error as ApiError | null | undefined)?.status;
-  if (status === undefined) return fallback;
-  return overrides?.[status] ?? STATUS_MESSAGES[status] ?? fallback;
+  const code = (error as ApiError | null | undefined)?.code;
+  // A code this build does not know yet (newer API) falls back too.
+  const known = code && !VAGUE.has(code) && Object.hasOwn(fr, code);
+  return translate(known ? code : fallback);
 }

@@ -32,9 +32,7 @@ export function ForgotPasswordForm() {
       setSent(true);
       toast.success('Demande envoyée. Consultez votre boîte mail.');
     } catch (error) {
-      toast.error(
-        getFriendlyErrorMessage(error, 'La demande n’a pas abouti. Réessayez dans un instant.'),
-      );
+      toast.error(getFriendlyErrorMessage(error, 'failed.forgotPassword'));
     }
   };
 

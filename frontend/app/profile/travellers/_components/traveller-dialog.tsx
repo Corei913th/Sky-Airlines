@@ -52,11 +52,7 @@ export function TravellerDialog({ passenger, onClose }: TravellerDialogProps) {
       toast.success(passenger ? 'Voyageur modifié' : 'Voyageur ajouté');
       onClose();
     } catch (error) {
-      toast.error(
-        getFriendlyErrorMessage(error, 'Le voyageur n’a pas pu être enregistré. Réessayez.', {
-          409: 'Vous avez atteint la limite de 20 voyageurs.',
-        }),
-      );
+      toast.error(getFriendlyErrorMessage(error, 'failed.saveTraveller'));
     }
   };
 

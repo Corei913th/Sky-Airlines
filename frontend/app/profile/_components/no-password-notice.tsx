@@ -19,7 +19,7 @@ export function NoPasswordNotice({ email }: Readonly<{ email: string }>) {
       await mutateAsync({ email });
       toast.success(`Lien envoyé à ${email}`);
     } catch (error) {
-      toast.error(getFriendlyErrorMessage(error, 'Le lien n’a pas pu être envoyé. Réessayez.'));
+      toast.error(getFriendlyErrorMessage(error, 'failed.passwordLink'));
     }
   };
 

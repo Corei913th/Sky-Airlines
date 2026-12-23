@@ -1,3 +1,4 @@
+import { ERROR_CODE } from '@sky-airlines/contracts';
 import {
   ConflictException,
   Injectable,
@@ -121,9 +122,10 @@ export class BookingService {
       const { firstName, lastName, dateOfBirth, gender, title } =
         profiles.get(input.profileId) ?? {};
       if (!firstName || !lastName || !dateOfBirth || !gender || !title) {
-        throw new UnprocessableEntityException(
-          `Passenger profile ${input.profileId} needs a date of birth, a gender and a title to be booked`,
-        );
+        throw new UnprocessableEntityException({
+          message: `Passenger profile ${input.profileId} needs a date of birth, a gender and a title to be booked`,
+          data: { code: ERROR_CODE.PASSENGER_INCOMPLETE },
+        });
       }
       return { profileId: input.profileId, firstName, lastName, dateOfBirth, gender, title };
     });
@@ -132,6 +134,10 @@ export class BookingService {
 
 // Someone else's booking answers exactly like a missing one: its existence is not revealed.
 function orNotFound<T>(value: T | null): T {
-  if (value === null) throw new NotFoundException('Booking not found');
+  if (value === null)
+    throw new NotFoundException({
+      message: 'Booking not found',
+      data: { code: ERROR_CODE.BOOKING_NOT_FOUND },
+    });
   return value;
 }

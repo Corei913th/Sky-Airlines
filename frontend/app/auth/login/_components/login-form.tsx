@@ -29,11 +29,7 @@ export function LoginForm() {
       await mutateAsync(values);
       toast.success('Vous êtes connecté.');
     } catch (error) {
-      toast.error(
-        getFriendlyErrorMessage(error, 'La connexion n’a pas abouti. Réessayez dans un instant.', {
-          401: 'Email ou mot de passe incorrect.',
-        }),
-      );
+      toast.error(getFriendlyErrorMessage(error, 'failed.login'));
     }
   };
 

@@ -32,10 +32,7 @@ export function OfferReview({ id }: Readonly<{ id: string }>) {
           <EmptyState
             icon={TimerOff}
             title="Cette offre n’est plus disponible"
-            description={getFriendlyErrorMessage(
-              error,
-              'Les tarifs changent vite : relancez la recherche.',
-            )}
+            description={getFriendlyErrorMessage(error, 'failed.offer')}
           >
             <Button className="h-12 font-semibold" onClick={() => void refetch()}>
               Réessayer

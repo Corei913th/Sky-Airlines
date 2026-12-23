@@ -48,15 +48,7 @@ export function SetPasswordForm({ token }: Readonly<{ token: string }>) {
       toast.success('Mot de passe défini. Vous pouvez vous connecter.');
       router.push(ROUTES.login);
     } catch (error) {
-      toast.error(
-        getFriendlyErrorMessage(
-          error,
-          'L’enregistrement n’a pas abouti. Réessayez dans un instant.',
-          {
-            400: 'Ce lien est invalide ou a expiré. Demandez-en un nouveau via « Mot de passe oublié ».',
-          },
-        ),
-      );
+      toast.error(getFriendlyErrorMessage(error, 'failed.setPassword'));
     }
   };
 

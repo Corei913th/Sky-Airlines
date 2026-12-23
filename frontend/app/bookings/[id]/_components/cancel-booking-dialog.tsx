@@ -36,9 +36,7 @@ export function CancelBookingDialog({
       },
       onError: (error) => {
         setOpen(false);
-        toast.error(
-          getFriendlyErrorMessage(error, 'La réservation n’a pas pu être annulée. Réessayez.'),
-        );
+        toast.error(getFriendlyErrorMessage(error, 'failed.cancelBooking'));
       },
     });
 

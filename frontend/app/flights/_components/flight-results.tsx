@@ -31,7 +31,7 @@ export function FlightResults({
       <EmptyState
         icon={TriangleAlert}
         title="La recherche n'a pas abouti"
-        description={getFriendlyErrorMessage(error, 'Vérifiez votre connexion puis réessayez.')}
+        description={getFriendlyErrorMessage(error, 'failed.search')}
       >
         <Button className="h-12 font-semibold" onClick={onRetry}>
           <RefreshCw aria-hidden />

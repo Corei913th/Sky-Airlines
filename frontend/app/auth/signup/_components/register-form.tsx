@@ -34,9 +34,7 @@ export function RegisterForm() {
       setSent(true);
       toast.success('Demande envoyée. Consultez votre boîte mail.');
     } catch (error) {
-      toast.error(
-        getFriendlyErrorMessage(error, 'L’inscription n’a pas abouti. Réessayez dans un instant.'),
-      );
+      toast.error(getFriendlyErrorMessage(error, 'failed.signup'));
     }
   };
 

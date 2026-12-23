@@ -40,9 +40,7 @@ export function PasswordCard() {
         const message = 'Mot de passe actuel incorrect.';
         return form.setError('currentPassword', { message }, { shouldFocus: true });
       }
-      toast.error(
-        getFriendlyErrorMessage(error, 'Le mot de passe n’a pas pu être modifié. Réessayez.'),
-      );
+      toast.error(getFriendlyErrorMessage(error, 'failed.changePassword'));
     }
   };
 

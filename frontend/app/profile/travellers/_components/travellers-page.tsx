@@ -38,7 +38,7 @@ export function TravellersPage() {
       <EmptyState
         icon={CircleAlert}
         title="Impossible de charger vos voyageurs"
-        description={getFriendlyErrorMessage(error, 'Réessayez dans un instant.')}
+        description={getFriendlyErrorMessage(error, 'failed.load')}
       >
         <Button className="h-12" onClick={() => void refetch()}>
           Réessayer

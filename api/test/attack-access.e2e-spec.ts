@@ -3,8 +3,11 @@
  * Objective: every attempt is refused with a clean 4xx; none reads, changes or crashes anything.
  */
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { ERROR_CODE } from '@sky-airlines/contracts';
 import { aBooking, idOf, traveller } from './a-booking';
 import { client, signUp, startApp } from './app-under-test';
+
+type Refusal = { data: { code: string } };
 
 describe('Attacking accounts, other people and the server', () => {
   let app: NestExpressApplication;
@@ -160,5 +163,31 @@ describe('Attacking accounts, other people and the server', () => {
     expect(answer.status).toBeGreaterThanOrEqual(400);
     expect(answer.status).toBeLessThan(500);
     expect(JSON.stringify(answer.body)).not.toMatch(/prisma|postgres|node_modules|\bat \w+\./i);
+    expect(Object.values(ERROR_CODE)).toContain((answer.body as Refusal).data.code);
+  });
+
+  /**
+   * What: a wrong password, a taken address, someone else's booking, a dead link and a route that does not exist.
+   * Objective: each refusal names its reason, so the web app never has to read the API's words.
+   */
+  it('says why, with a code, whatever is refused', async () => {
+    const refusals = [
+      [
+        client(app).post('/auth/login', { email: victim.email, password: 'wrong-one-1' }),
+        'INVALID_CREDENTIALS',
+      ],
+      [
+        client(app).post('/auth/set-password', { token: 'x', password: 'long-enough-1' }),
+        'INVALID_LINK',
+      ],
+      [client(app, intruder.token).get(`/bookings/${bookingId}`), 'BOOKING_NOT_FOUND'],
+      [client(app, intruder.token).delete(`/passengers/${profileId}`), 'PASSENGER_NOT_FOUND'],
+      [client(app, 'junk').get('/bookings'), 'UNAUTHENTICATED'],
+      [client(app).get('/does-not-exist'), 'NOT_FOUND'],
+    ] as const;
+
+    for (const [request, code] of refusals) {
+      expect(((await request).body as Refusal).data.code).toBe(code);
+    }
   });
 });

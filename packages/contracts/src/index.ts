@@ -48,6 +48,8 @@ export type { BookingStatus, BookingTraveller, Booking } from './bookings/bookin
 export { CAMEROON_MOBILE_MONEY_REGEX, paySchema } from './payments/pay.schema';
 export type { PayDto } from './payments/pay.schema';
 export { PAYMENT_ERROR } from './payments/pay';
+export { ERROR_CODE } from './errors/error-code';
+export type { ErrorCode } from './errors/error-code';
 export type { PayStarted } from './payments/pay';
 export { EUR_TO_XAF_PEG, DISPLAY_CURRENCIES, convertXafToEur } from './money/xaf-to-eur';
 export type { DisplayCurrency } from './money/xaf-to-eur';

@@ -8,6 +8,7 @@ import { usePay } from '@/hooks/queries/payments/use-pay';
 import { useToast } from '@/hooks/use-toast';
 import { errorData, getFriendlyErrorMessage, type ApiError } from '@/lib/api-error';
 import { formatMoney } from '@/lib/format-money';
+import { translate } from '@/lib/i18n/translate';
 import { isNotchPayUrl } from '../_lib/redirect-guard';
 
 export type PayOutcome =
@@ -17,17 +18,12 @@ export type PayOutcome =
   | { kind: 'expired' }
   | { kind: 'error'; message: string };
 
-const START_FAILED = 'Le paiement n’a pas pu démarrer. Réessayez dans quelques minutes.';
-const UNSURE_SENT =
-  'Nous n’avons pas pu confirmer l’envoi de la demande. Si vous recevez une demande sur votre téléphone, validez-la : cette page se met à jour toute seule.';
-const CARD_REFUSED =
-  'Le paiement par carte n’a pas pu démarrer. Réessayez, ou payez par Mobile Money.';
 const TOO_MANY_REQUESTS = 429;
 
 const amountTooHigh = (max?: Money) =>
-  `Mobile Money est limité à ${max ? formatMoney(max) : 'un montant plus bas'} par paiement. Réglez ce montant par carte bancaire.`;
-const AMOUNT_REFUSED =
-  'Ce montant n’est pas accepté pour ce moyen de paiement. Essayez un autre moyen.';
+  translate('AMOUNT_TOO_HIGH', {
+    max: max ? formatMoney(max) : translate('payment.lowerAmount'),
+  });
 
 const refusedField = (error: ApiError, field: string) =>
   errorData<{ fields?: string[] }>(error)?.fields?.includes(field) === true;
@@ -69,16 +65,18 @@ export function useStartPayment(bookingId: string) {
       else if (error.code === PAYMENT_ERROR.PHONE_REFUSED || refusedMobileMoney(error, dto)) {
         onOutcome({ kind: 'phone-refused' });
       } else if (error.code === PAYMENT_ERROR.PROVIDER_REFUSED) {
-        const message = refusedField(error, 'amount') ? AMOUNT_REFUSED : CARD_REFUSED;
-        onOutcome({ kind: 'error', message });
+        const key = refusedField(error, 'amount') ? 'amountRefused' : 'cardRefused';
+        onOutcome({ kind: 'error', message: translate(`payment.${key}`) });
       } else if (error.code === PAYMENT_ERROR.PAYMENT_STARTING) {
-        toast.info('Votre paiement se prépare. Réessayez dans un instant.');
+        toast.info(translate('PAYMENT_STARTING'));
       } else if (error.status === TOO_MANY_REQUESTS) {
-        toast.error('Trop de tentatives. Réessayez dans une minute.');
+        toast.error(translate('TOO_MANY_REQUESTS'));
       } else if (unreachable && dto.method === 'MOBILE_MONEY') {
-        onOutcome({ kind: 'waiting', notice: UNSURE_SENT });
+        onOutcome({ kind: 'waiting', notice: translate('payment.unsureSent') });
       } else {
-        const message = unreachable ? START_FAILED : getFriendlyErrorMessage(raw, START_FAILED);
+        const message = unreachable
+          ? translate('failed.payment')
+          : getFriendlyErrorMessage(raw, 'failed.payment');
         onOutcome({ kind: 'error', message });
       }
     };
@@ -90,7 +88,7 @@ export function useStartPayment(bookingId: string) {
         onSuccess: ({ action, authorizationUrl }) => {
           if (action === 'CONFIRM_ON_PHONE') return onOutcome({ kind: 'waiting' });
           if (!isNotchPayUrl(authorizationUrl)) {
-            return onOutcome({ kind: 'error', message: START_FAILED });
+            return onOutcome({ kind: 'error', message: translate('failed.payment') });
           }
           setRedirecting(true);
           window.location.assign(authorizationUrl);

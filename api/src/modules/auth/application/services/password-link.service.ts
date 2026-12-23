@@ -1,3 +1,4 @@
+import { ERROR_CODE } from '@sky-airlines/contracts';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { HashingService } from '@/infrastructure/security/ports/hashing.service';
@@ -39,7 +40,11 @@ export class PasswordLinkService {
 
   async complete(token: string, password: string): Promise<void> {
     const done = await this.links.complete(hashToken(token), await this.hashing.hash(password));
-    if (!done) throw new BadRequestException('Invalid or expired link');
+    if (!done)
+      throw new BadRequestException({
+        message: 'Invalid or expired link',
+        data: { code: ERROR_CODE.INVALID_LINK },
+      });
   }
 
   purge(): Promise<void> {

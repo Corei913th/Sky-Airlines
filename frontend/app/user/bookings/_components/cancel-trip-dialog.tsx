@@ -33,11 +33,7 @@ export function CancelTripDialog({ bookingId }: Readonly<{ bookingId: string }>)
         setOpen(false);
       },
       onError: (error) => {
-        toast.error(
-          getFriendlyErrorMessage(error, 'L’annulation a échoué. Réessayez dans un instant.', {
-            [CONFLICT]: 'Cette réservation ne peut plus être annulée.',
-          }),
-        );
+        toast.error(getFriendlyErrorMessage(error, 'failed.cancelBooking'));
         // The list is refreshing: the card will show the real state.
         if ((error as ApiError).status === CONFLICT) setOpen(false);
       },
