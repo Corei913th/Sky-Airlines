@@ -45,6 +45,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     // Handle generic Errors
     else if (exception instanceof Error) {
       message = exception.message;
+      // Express refuses some requests itself (body too large, bad encoding): that is the sender's error.
+      const refused = (exception as { status?: unknown }).status;
+      if (typeof refused === 'number' && refused >= 400 && refused < 500) status = refused;
     }
 
     // Mask internal error details in production
