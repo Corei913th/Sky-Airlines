@@ -11,6 +11,7 @@ import { useOffer } from '@/hooks/queries/flights/use-offer';
 import { getFriendlyErrorMessage } from '@/lib/api-error';
 import { DestinationBanner } from '@/components/flight/destination-banner';
 import { LoadingFlights } from '../../../_components/loading-flights';
+import { SeatBadge } from '@/components/flight/seat-badge';
 import { SliceDetails } from '@/components/flight/slice-details';
 import { MobileActionBar } from './mobile-action-bar';
 import { PricePanel } from './price-panel';
@@ -61,6 +62,7 @@ export function OfferReview({ id }: Readonly<{ id: string }>) {
                 title={t('with', { airline: offer.owner.name })}
                 description={t('check')}
               />
+              <SeatBadge offerId={offer.id} />
               {offer.slices.map((slice) => (
                 <div
                   key={`${slice.origin}-${slice.departingAt}`}

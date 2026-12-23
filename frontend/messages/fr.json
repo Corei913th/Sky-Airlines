@@ -534,7 +534,8 @@
     "freeLabel": "Siège {seat}, {price}",
     "holder": "n° {number}",
     "for": "Siège à choisir pour",
-    "none": "Aucun siège"
+    "none": "Aucun siège",
+    "available": "Choix du siège possible"
   },
   "booking": {
     "ready": "Votre billet est prêt",

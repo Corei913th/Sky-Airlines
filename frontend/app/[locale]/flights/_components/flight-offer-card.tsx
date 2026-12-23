@@ -13,6 +13,7 @@ import { ROUTES } from '@/constants/routes';
 import { Expand } from './expand';
 import { SliceDetails } from '@/components/flight/slice-details';
 import { SliceRow } from '@/components/flight/slice-row';
+import { SeatBadge } from '@/components/flight/seat-badge';
 
 export function FlightOfferCard({
   offer,
@@ -34,6 +35,7 @@ export function FlightOfferCard({
                 {highlight}
               </Badge>
             )}
+            <SeatBadge offerId={offer.id} />
           </div>
           {offer.slices.map((slice) => (
             <SliceRow key={`${slice.origin}-${slice.departingAt}`} slice={slice} />
