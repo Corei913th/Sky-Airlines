@@ -550,7 +550,6 @@
     "missingText": "It does not exist or is not in your account.",
     "loadText": "Check your connection, then try again.",
     "noCharge": "No payment will be asked.",
-    "rateExpired": "This fare has expired",
     "expired": "This booking has expired",
     "expiredText": "Fares change quickly. Search again.",
     "searchAgain": "Search again",
@@ -574,7 +573,15 @@
     "resumePay": "Resume payment",
     "ignore": "Dismiss",
     "minutesLeft": "Fare valid for another {minutes} min",
-    "slowTitle": "Your ticket has not been issued yet"
+    "slowTitle": "Payment received, ticket pending",
+    "verify": "Check",
+    "nothingNew": "Nothing new yet.",
+    "cannotVerify": "We cannot check right now.",
+    "underWay": "Payment in progress",
+    "underWayText": "Do not pay again.",
+    "reopen": "Reopen the payment page",
+    "paymentFailed": "The payment did not go through",
+    "offerGone": "This offer is no longer available"
   },
   "pay": {
     "title": "Secure payment",

@@ -1,3 +1,4 @@
+import type { BookingPayment } from '@sky-airlines/contracts';
 import type { FlightSlice, Money } from '../../flights/domain/flight-offer';
 import type { Gender, PassengerTitle } from '../../passengers/domain/passenger-profile';
 
@@ -65,6 +66,7 @@ export interface NewBooking {
 export interface Booking {
   id: string;
   status: BookingStatus;
+  payment: BookingPayment;
   /** The airline's booking reference, once the booking is confirmed. */
   reference: string | null;
   expiresAt: Date | null;

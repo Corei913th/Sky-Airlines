@@ -33,11 +33,11 @@ export abstract class BookingRepository {
   abstract findAllByUser(userId: string, limit: number): Promise<Booking[]>;
 
   /**
-   * Cancels a booking that is still PENDING.
+   * Cancels a booking that is still PENDING, with nothing paid or being paid.
    *
    * @param userId The owner.
    * @param id The booking's identifier.
-   * @returns {Promise<boolean>} `false`, with nothing changed, when it is not the user's or is no longer PENDING.
+   * @returns {Promise<boolean>} `false`, with nothing changed, when it is not the user's, is no longer PENDING, or money is on its way.
    */
   abstract cancel(userId: string, id: string): Promise<boolean>;
 
@@ -76,7 +76,7 @@ export abstract class BookingRepository {
   abstract fail(id: string): Promise<void>;
 
   /**
-   * Marks EXPIRED every PENDING booking whose offer has expired.
+   * Marks EXPIRED every PENDING booking whose offer has expired, unless it is paid or being paid.
    *
    * @param now The current time.
    * @returns {Promise<number>} How many bookings were expired.

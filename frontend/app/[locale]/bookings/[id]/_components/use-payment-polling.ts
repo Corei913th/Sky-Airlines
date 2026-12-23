@@ -31,9 +31,10 @@ export function usePaymentPolling(bookingId: string, timeoutSeconds: number) {
       lastCall.current = now;
       mutate(bookingId, {
         onError: () => setFailures((count) => count + 1),
-        onSuccess: ({ status }) => {
+        onSuccess: ({ status, payment }) => {
           setFailures(0);
-          if (status === 'PENDING') return;
+          // A failed payment ends the wait: the booking page says so and offers to pay again.
+          if (status === 'PENDING' && payment !== 'FAILED') return;
           if (status === 'CONFIRMING' || status === 'CONFIRMED') toast.success(t('received'));
           router.replace(ROUTES.booking(bookingId));
         },

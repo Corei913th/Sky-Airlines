@@ -6,6 +6,7 @@ import { newBooking } from '../../infrastructure/tests/new-booking.fixture';
 export const bookingToConfirm: BookingToConfirm = {
   id: 'b1',
   status: BookingStatus.CONFIRMING,
+  payment: 'PAID',
   reference: null,
   expiresAt: null,
   total: { amount: '72156', currency: 'XAF' },

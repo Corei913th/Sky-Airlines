@@ -550,7 +550,6 @@
     "missingText": "Elle n’existe pas ou n’est pas dans votre compte.",
     "loadText": "Vérifiez votre connexion, puis réessayez.",
     "noCharge": "Aucun paiement ne sera demandé.",
-    "rateExpired": "Ce tarif a expiré",
     "expired": "Cette réservation a expiré",
     "expiredText": "Les tarifs changent vite. Relancez la recherche.",
     "searchAgain": "Rechercher à nouveau",
@@ -574,7 +573,15 @@
     "resumePay": "Reprendre le paiement",
     "ignore": "Ignorer",
     "minutesLeft": "Tarif valable encore {minutes} min",
-    "slowTitle": "Votre billet n’est pas encore émis"
+    "slowTitle": "Paiement reçu, billet en attente",
+    "verify": "Vérifier",
+    "nothingNew": "Rien de nouveau pour l’instant.",
+    "cannotVerify": "Impossible de vérifier pour l’instant.",
+    "underWay": "Paiement en cours",
+    "underWayText": "Ne payez pas une seconde fois.",
+    "reopen": "Rouvrir la page de paiement",
+    "paymentFailed": "Le paiement n’a pas abouti",
+    "offerGone": "Cette offre n’est plus disponible"
   },
   "pay": {
     "title": "Paiement sécurisé",

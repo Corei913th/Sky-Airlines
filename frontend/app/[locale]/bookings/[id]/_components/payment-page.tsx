@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { MIN_OFFER_LIFE_MS } from '@sky-airlines/contracts';
 import { useRouter } from '@/i18n/navigation';
 import { PageHeader } from '@/components/page-header';
 import { StepIndicator } from '@/components/step-indicator';
@@ -21,12 +22,13 @@ export function PaymentPage({ id }: Readonly<{ id: string }>) {
   const { data: booking, error, refetch } = useBooking(id);
   const [expired, setExpired] = useState(false);
   const status = booking?.status;
+  const paid = booking?.payment === 'PAID';
 
   useEffect(() => {
     if (!isLoadingProfile && !isConnected) {
       router.replace(`${ROUTES.login}?next=${encodeURIComponent(ROUTES.payment(id))}`);
-    } else if (status && status !== 'PENDING') router.replace(ROUTES.booking(id));
-  }, [isLoadingProfile, isConnected, status, id, router]);
+    } else if (paid || (status && status !== 'PENDING')) router.replace(ROUTES.booking(id));
+  }, [isLoadingProfile, isConnected, status, paid, id, router]);
 
   let content = (
     <Skeleton className="h-96 w-full rounded-xl motion-reduce:animate-none" aria-busy />
@@ -34,8 +36,10 @@ export function PaymentPage({ id }: Readonly<{ id: string }>) {
   if (error) content = <ClosedView kind="NOT_FOUND" error={error} onRetry={() => void refetch()} />;
   else if (booking?.status === 'PENDING') {
     content =
-      expired || isExpired(booking.expiresAt) ? (
-        <ClosedView kind="RATE_EXPIRED" booking={booking} />
+      // A payment under way keeps its screen, however little is left of the offer.
+      booking.payment !== 'UNDER_WAY' &&
+      (expired || isExpired(booking.expiresAt, MIN_OFFER_LIFE_MS)) ? (
+        <ClosedView kind="UNAVAILABLE" booking={booking} />
       ) : (
         <>
           <div className="mb-6 space-y-3">

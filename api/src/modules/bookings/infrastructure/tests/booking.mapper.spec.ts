@@ -8,6 +8,7 @@ const row = (currency = 'EUR', total = '110'): BookingRow =>
     id: 'b1',
     userId: 'u1',
     status: BookingStatus.PENDING,
+    payments: [],
     bookingReference: null,
     duffelOfferId: 'off_1',
     expiresAt: new Date('2030-05-01T10:00:00Z'),
@@ -100,6 +101,28 @@ describe('BookingMapper', () => {
     });
     expect(mapper.toDomain(row('JPY', '11000')).total.amount).toBe('11000');
     expect(mapper.toDomain(row('KWD', '10.5')).total.amount).toBe('10.500');
+  });
+
+  /**
+   * What: every mix of payment and attempt states, including a late success after failures.
+   * Objective: never tell a payer to pay again while money has left or may still leave.
+   */
+  it.each([
+    ['NONE', []],
+    ['NONE', [{ status: 'PENDING', attempts: [] }]],
+    ['UNDER_WAY', [{ status: 'PENDING', attempts: ['FAILED', 'PENDING'] }]],
+    ['UNDER_WAY', [{ status: 'PENDING', attempts: ['PROCESSING'] }]],
+    ['UNDER_WAY', [{ status: 'PENDING', attempts: ['REQUIRES_ACTION'] }]],
+    ['FAILED', [{ status: 'PENDING', attempts: ['FAILED', 'CANCELLED'] }]],
+    ['PAID', [{ status: 'SUCCEEDED', attempts: ['FAILED', 'SUCCEEDED'] }]],
+    ['PAID', [{ status: 'SUCCEEDED', attempts: ['PENDING'] }]],
+  ])('reads the payment as %s from %j', (expected, payments) => {
+    const rows = payments.map(({ status, attempts }) => ({
+      status,
+      attempts: attempts.map((attempt) => ({ status: attempt })),
+    }));
+
+    expect(mapper.toDomain({ ...row(), payments: rows } as BookingRow).payment).toBe(expected);
   });
 
   it('gives flight times back as the airport local time, unchanged', () => {

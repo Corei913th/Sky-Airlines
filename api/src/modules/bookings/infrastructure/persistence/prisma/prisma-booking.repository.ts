@@ -18,9 +18,10 @@ const INCLUDE = {
   passengers: true,
   services: true,
   slices: { include: { segments: true } },
+  payments: { select: { status: true, attempts: { select: { status: true } } } },
 } as const;
 
-// Nothing paid and nothing being paid: only such a booking may be replaced.
+// Nothing paid and nothing being paid: only such a booking may be replaced, cancelled or expired.
 const UNPAID = {
   payments: {
     none: {
@@ -94,7 +95,7 @@ export class PrismaBookingRepository implements BookingRepository {
   // One statement checks the owner and the status and writes: no read-then-write window.
   async cancel(userId: string, id: string): Promise<boolean> {
     const { count } = await this.prisma.booking.updateMany({
-      where: { id, userId, status: BookingStatus.PENDING },
+      where: { id, userId, status: BookingStatus.PENDING, ...UNPAID },
       data: { status: BookingStatus.CANCELLED, cancelledAt: new Date() },
     });
     return count > 0;
@@ -146,7 +147,7 @@ export class PrismaBookingRepository implements BookingRepository {
 
   async expirePending(now: Date): Promise<number> {
     const { count } = await this.prisma.booking.updateMany({
-      where: { status: BookingStatus.PENDING, expiresAt: { lt: now } },
+      where: { status: BookingStatus.PENDING, expiresAt: { lt: now }, ...UNPAID },
       data: { status: BookingStatus.EXPIRED },
     });
     return count;

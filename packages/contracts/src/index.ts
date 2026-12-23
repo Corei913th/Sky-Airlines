@@ -43,8 +43,13 @@ export type {
 } from './passengers/passenger.schema';
 export { PHONE_REGEX, createBookingSchema } from './bookings/booking.schema';
 export type { CreateBookingDto } from './bookings/booking.schema';
-export { BOOKING_ERROR } from './bookings/booking';
-export type { BookingStatus, BookingTraveller, Booking } from './bookings/booking';
+export { BOOKING_ERROR, MIN_OFFER_LIFE_MS } from './bookings/booking';
+export type {
+  BookingStatus,
+  BookingPayment,
+  BookingTraveller,
+  Booking,
+} from './bookings/booking';
 export { CAMEROON_MOBILE_MONEY_REGEX, paySchema } from './payments/pay.schema';
 export type { PayDto } from './payments/pay.schema';
 export { PAYMENT_ERROR } from './payments/pay';

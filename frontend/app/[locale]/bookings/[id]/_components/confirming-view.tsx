@@ -9,6 +9,7 @@ import { ROUTES } from '@/constants/routes';
 import { Link } from '@/i18n/navigation';
 import { shortReference } from '../_lib/short-reference';
 import { BookingTrip } from './booking-trip';
+import { VerifyButton } from './verify-button';
 
 // An order that works takes seconds: past this, the screen stops pretending it is about to finish.
 const SLOW_AFTER_MS = 45_000;
@@ -37,7 +38,12 @@ export function ConfirmingView({ booking }: Readonly<{ booking: Booking }>) {
             <p className="text-base font-medium text-foreground">
               {t('slow', { reference: shortReference(booking.id) })}
             </p>
-            <Button className="h-12" nativeButton={false} render={<Link href={ROUTES.bookings} />}>
+            <Button
+              variant="outline"
+              className="h-12"
+              nativeButton={false}
+              render={<Link href={ROUTES.bookings} />}
+            >
               {common('seeTrips')}
             </Button>
           </>
@@ -56,6 +62,9 @@ export function ConfirmingView({ booking }: Readonly<{ booking: Booking }>) {
             <p className="text-base text-foreground">{t('updates')}</p>
           </>
         )}
+        <div className="mx-auto max-w-sm">
+          <VerifyButton bookingId={booking.id} />
+        </div>
       </section>
       <BookingTrip booking={booking} />
     </div>

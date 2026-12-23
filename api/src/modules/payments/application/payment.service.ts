@@ -4,7 +4,7 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import type { PayDto } from '@sky-airlines/contracts';
+import { MIN_OFFER_LIFE_MS, type PayDto } from '@sky-airlines/contracts';
 import { UserRepository } from '@/modules/users/domain/repositories/user.repository';
 import { BookingService } from '../../bookings/application/booking.service';
 import type { Booking } from '../../bookings/domain/booking';
@@ -13,9 +13,6 @@ import { PaymentGateway } from '../domain/payment-gateway';
 import type { GatewayPayment } from '../domain/payment-gateway';
 import { PaymentRepository } from '../domain/payment.repository';
 import { assertWithinLimit } from './assert-within-limit';
-
-// Paying takes a few minutes (a mobile-money prompt); the supplier's offer must outlive it.
-const MIN_OFFER_LIFE_MS = 10 * 60_000;
 
 @Injectable()
 export class PaymentService {

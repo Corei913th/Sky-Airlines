@@ -1,16 +1,25 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
+import type { BookingPayment } from '@sky-airlines/contracts';
 import { currencyDigits } from '@/modules/shared/money/currency-digits';
 import type { FlightSegment, FlightSlice } from '../../../../../flights/domain/flight-offer';
 import type { Booking, BookingToConfirm } from '../../../../domain/booking';
 import { CABIN_FROM_DB } from './cabin-class.map';
 
 export type BookingRow = Prisma.BookingGetPayload<{
-  include: { passengers: true; services: true; slices: { include: { segments: true } } };
+  include: {
+    passengers: true;
+    services: true;
+    slices: { include: { segments: true } };
+    payments: { select: { status: true; attempts: { select: { status: true } } } };
+  };
 }>;
 
 type SliceRow = BookingRow['slices'][number];
 type SegmentRow = SliceRow['segments'][number];
+
+// An attempt in one of these states may still take the payer's money.
+const LIVE_STATUSES = new Set(['PENDING', 'PROCESSING', 'REQUIRES_ACTION']);
 
 /** Converts between the Prisma booking rows and the domain `Booking`. */
 @Injectable()
@@ -25,6 +34,7 @@ export class BookingMapper {
     return {
       id: row.id,
       status: row.status,
+      payment: paymentOf(row),
       reference: row.bookingReference,
       expiresAt: row.expiresAt,
       total: {
@@ -104,6 +114,13 @@ export class BookingMapper {
       durationMinutes: s.durationMinutes,
     };
   }
+}
+
+function paymentOf({ payments }: BookingRow): BookingPayment {
+  if (payments.some((p) => p.status === 'SUCCEEDED')) return 'PAID';
+  const attempts = payments.flatMap((p) => p.attempts);
+  if (attempts.some((a) => LIVE_STATUSES.has(a.status))) return 'UNDER_WAY';
+  return attempts.length > 0 ? 'FAILED' : 'NONE';
 }
 
 // The seats of one flight in the travellers' order; the key is absent when there is none.

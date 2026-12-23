@@ -42,8 +42,12 @@ export function BookingStatus({ id }: Readonly<{ id: string }>) {
   );
   if (error && !booking)
     content = <ClosedView kind="NOT_FOUND" error={error} onRetry={() => void refetch()} />;
+  else if (
+    booking?.status === 'CONFIRMING' ||
+    (booking?.payment === 'PAID' && booking.status === 'PENDING')
+  )
+    content = <ConfirmingView booking={booking} />;
   else if (booking?.status === 'PENDING') content = <PendingView booking={booking} />;
-  else if (booking?.status === 'CONFIRMING') content = <ConfirmingView booking={booking} />;
   else if (booking?.status === 'CONFIRMED') content = <ConfirmedView booking={booking} />;
   else if (booking?.status === 'FAILED') content = <FailedView bookingId={booking.id} />;
   else if (booking?.status === 'CANCELLED')

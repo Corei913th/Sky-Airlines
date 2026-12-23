@@ -5,6 +5,16 @@ import { BookingRowsMapper } from '../persistence/prisma/mappers/booking-rows.ma
 import { PrismaBookingRepository } from '../persistence/prisma/prisma-booking.repository';
 import { newBooking } from './new-booking.fixture';
 
+// Nothing paid and nothing being paid.
+const UNPAID = {
+  none: {
+    OR: [
+      { status: 'SUCCEEDED' },
+      { attempts: { some: { status: { in: ['PENDING', 'PROCESSING', 'REQUIRES_ACTION'] } } } },
+    ],
+  },
+};
+
 describe('PrismaBookingRepository', () => {
   const tx = {
     booking: { createMany: jest.fn(), updateMany: jest.fn() },
@@ -168,7 +178,7 @@ describe('PrismaBookingRepository', () => {
     await expect(repository.cancel('u1', 'b1')).resolves.toBe(true);
     await expect(repository.cancel('u2', 'b1')).resolves.toBe(false);
     expect(booking.updateMany).toHaveBeenLastCalledWith({
-      where: { id: 'b1', userId: 'u2', status: BookingStatus.PENDING },
+      where: { id: 'b1', userId: 'u2', status: BookingStatus.PENDING, payments: UNPAID },
       data: { status: BookingStatus.CANCELLED, cancelledAt: expect.any(Date) },
     });
   });
@@ -227,7 +237,7 @@ describe('PrismaBookingRepository', () => {
 
     await expect(repository.expirePending(now)).resolves.toBe(4);
     expect(booking.updateMany).toHaveBeenCalledWith({
-      where: { status: BookingStatus.PENDING, expiresAt: { lt: now } },
+      where: { status: BookingStatus.PENDING, expiresAt: { lt: now }, payments: UNPAID },
       data: { status: BookingStatus.EXPIRED },
     });
   });

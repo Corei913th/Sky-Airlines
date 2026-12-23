@@ -12,7 +12,7 @@ import { OutcomeBlock } from './outcome-block';
 const MAIN = 'h-12 text-base font-bold';
 
 type ClosedViewProps = {
-  kind: 'NOT_FOUND' | 'EXPIRED' | 'RATE_EXPIRED' | 'CANCELLED';
+  kind: 'NOT_FOUND' | 'EXPIRED' | 'UNAVAILABLE' | 'CANCELLED';
   booking?: Booking;
   error?: unknown;
   onRetry?: () => void;
@@ -74,12 +74,11 @@ export function ClosedView({ kind, booking, error, onRetry }: Readonly<ClosedVie
     );
   }
 
-  const rate = kind === 'RATE_EXPIRED';
   return (
     <OutcomeBlock
       tone="amber"
       icon={TimerOff}
-      title={t(rate ? 'rateExpired' : 'expired')}
+      title={t(kind === 'UNAVAILABLE' ? 'offerGone' : 'expired')}
       description={t('expiredText')}
     >
       <Button
