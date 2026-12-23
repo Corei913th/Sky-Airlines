@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { ReadThroughCache } from '@/infrastructure/redis/read-through.cache';
-import type { FlightOffer } from '../domain/flight-offer';
+import { fitsMobileMoney } from '@/modules/shared/money/fits-mobile-money';
+import type { FlightOffer, Money } from '../domain/flight-offer';
 import { FlightSupplier } from '../domain/flight-supplier';
 import type { FlightSearchCriteria } from '../domain/search-criteria';
 import { customerPrice } from './customer-price';
@@ -27,7 +28,7 @@ export class FlightService {
 
     return offers.map(({ supplierTotal, ...offer }: FlightOffer) => ({
       ...offer,
-      total: customerPrice(supplierTotal).total,
+      ...priced(supplierTotal),
     }));
   }
 
@@ -41,7 +42,7 @@ export class FlightService {
       slices: offer.slices,
       passengers: offer.passengers,
       identityDocumentsRequired: offer.identityDocumentsRequired,
-      total: customerPrice(offer.supplierTotal).total,
+      ...priced(offer.supplierTotal),
     };
   }
 
@@ -51,6 +52,11 @@ export class FlightService {
       this.supplier.suggestPlaces(normalized),
     );
   }
+}
+
+function priced(supplierTotal: Money) {
+  const { total } = customerPrice(supplierTotal);
+  return { total, payableByMobileMoney: fitsMobileMoney(total) };
 }
 
 // A business round trip returns over a thousand offers (1.7 MB): keep what a traveller will look at.

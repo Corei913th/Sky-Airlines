@@ -60,6 +60,15 @@ describe('FlightService', () => {
       expect(result[0]).not.toHaveProperty('supplierTotal');
     });
 
+    it('marks the offers one Mobile Money payment can carry', async () => {
+      ENV.MOBILE_MONEY_MAX_AMOUNT = 100_000;
+      supplier.search.mockResolvedValue([offer('cheap', '100.00'), offer('expensive', '200.00')]);
+
+      const result = await service.search(criteria);
+
+      expect(result.map((o) => o.payableByMobileMoney)).toEqual([true, false]);
+    });
+
     it('keeps only the 50 cheapest offers, before they reach the cache', async () => {
       supplier.search.mockResolvedValue(
         Array.from({ length: 60 }, (_, i) => offer(`o${i}`, `${600 - i}.00`)),
@@ -110,6 +119,7 @@ describe('FlightService', () => {
         passengers: [{ id: 'pas_1', type: 'adult', age: null }],
         identityDocumentsRequired: false,
         total: { amount: '72156', currency: 'XAF' },
+        payableByMobileMoney: true,
       });
       expect(keys).toEqual([]);
     });

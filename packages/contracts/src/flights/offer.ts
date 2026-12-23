@@ -46,6 +46,8 @@ export interface FlightOffer {
   owner: Airline;
   expiresAt: string;
   total: Money;
+  /** `false` above the ceiling of one Mobile Money payment. */
+  payableByMobileMoney: boolean;
   slices: FlightSlice[];
 }
 
