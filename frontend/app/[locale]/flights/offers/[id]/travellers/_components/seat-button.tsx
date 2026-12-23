@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { INTL_LOCALES, pageLocale } from '@/lib/i18n/page-locale';
 import type { Money, Seat } from '@sky-airlines/contracts';
 import { X } from 'lucide-react';
 import { formatMoney } from '@/lib/format-money';
@@ -9,10 +11,11 @@ export const TAKEN_SEAT = 'border border-dashed bg-muted text-muted-foreground';
 export const CHOSEN_SEAT = 'border-2 border-primary bg-primary font-bold text-primary-foreground';
 
 // The cell is too narrow for a full amount: the exact one is in the label and the passenger list.
-const shortAmount = new Intl.NumberFormat('fr-FR', {
-  notation: 'compact',
-  maximumFractionDigits: 1,
-});
+const shortAmount = (amount: number) =>
+  new Intl.NumberFormat(INTL_LOCALES[pageLocale()], {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(amount);
 
 type SeatButtonProps = Readonly<{
   seat: Seat;
@@ -24,11 +27,12 @@ type SeatButtonProps = Readonly<{
 }>;
 
 export function SeatButton({ seat, price, holder, mine, onPick }: SeatButtonProps) {
+  const t = useTranslations('seats');
   if (!price) {
     return (
       <span
         role="img"
-        aria-label={`Siège ${seat.designator}, indisponible`}
+        aria-label={t('takenLabel', { seat: seat.designator })}
         className={cn(SEAT_BASE, TAKEN_SEAT)}
       >
         <X aria-hidden className="size-4" />
@@ -41,7 +45,11 @@ export function SeatButton({ seat, price, holder, mine, onPick }: SeatButtonProp
     <button
       type="button"
       aria-pressed={mine}
-      aria-label={`Siège ${seat.designator}, ${held ? `voyageur ${holder}` : formatMoney(price)}`}
+      aria-label={
+        held
+          ? t('heldLabel', { seat: seat.designator, number: holder })
+          : t('freeLabel', { seat: seat.designator, price: formatMoney(price) })
+      }
       disabled={held && !mine}
       onClick={onPick}
       className={cn(
@@ -53,7 +61,7 @@ export function SeatButton({ seat, price, holder, mine, onPick }: SeatButtonProp
     >
       {seat.designator}
       <span className="text-[0.625rem] font-normal">
-        {held ? `n° ${holder}` : shortAmount.format(Number(price.amount))}
+        {held ? t('holder', { number: holder }) : shortAmount(Number(price.amount))}
       </span>
     </button>
   );

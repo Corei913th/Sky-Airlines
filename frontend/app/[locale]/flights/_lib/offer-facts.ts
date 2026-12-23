@@ -1,12 +1,5 @@
 import { INTL_LOCALES, pageLocale } from '@/lib/i18n/page-locale';
-import type { CabinClass, FlightOffer, FlightSlice } from '@sky-airlines/contracts';
-
-export const CABIN_LABELS: Record<CabinClass, string> = {
-  economy: 'Économique',
-  premium_economy: 'Premium économique',
-  business: 'Affaires',
-  first: 'Première',
-};
+import type { FlightOffer, FlightSlice } from '@sky-airlines/contracts';
 
 export const stopsOf = (offer: FlightOffer) =>
   Math.max(...offer.slices.map((slice) => slice.segments.length - 1));

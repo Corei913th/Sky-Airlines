@@ -1,3 +1,6 @@
+'use client';
+
+import { useValidationText } from '@/lib/i18n/use-validation-text';
 import type { ReactNode } from 'react';
 import { Label } from '@/components/ui/label';
 
@@ -10,6 +13,7 @@ type FieldShellProps = Readonly<{
 }>;
 
 export function FieldShell({ label, htmlFor, hint, error, children }: FieldShellProps) {
+  const text = useValidationText();
   return (
     <div className="grid gap-2">
       <Label htmlFor={htmlFor} className={error ? 'text-destructive' : undefined}>
@@ -19,7 +23,7 @@ export function FieldShell({ label, htmlFor, hint, error, children }: FieldShell
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {text(error)}
         </p>
       )}
     </div>

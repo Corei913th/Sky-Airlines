@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import type { UseFormReturn } from 'react-hook-form';
@@ -29,6 +30,7 @@ export function useSubmitBooking(
   savedCount: number,
 ) {
   const router = useRouter();
+  const t = useTranslations('travellers');
   const toast = useToast();
   const createBooking = useCreateBooking();
   const createPassenger = useCreatePassenger();
@@ -42,14 +44,15 @@ export function useSubmitBooking(
   function agesFit(values: BookingFormValues) {
     const wrong = slots.flatMap((slot, i) => {
       const { dateOfBirth, locked } = values.passengers[i];
-      const message = dateOfBirth && !locked ? ageProblem(slot, dateOfBirth, flightDate) : null;
+      const problem = dateOfBirth && !locked ? ageProblem(slot, dateOfBirth, flightDate) : null;
+      const message = problem && t(problem.key, 'values' in problem ? problem.values : undefined);
       return message ? [{ i, message }] : [];
     });
     wrong.forEach(({ i, message }, n) =>
       form.setError(`passengers.${i}.dateOfBirth`, { message }, { shouldFocus: n === 0 }),
     );
     if (wrong.length) {
-      toast.error('Certains champs sont à corriger');
+      toast.error(t('fix'));
       scrollToFocus();
     }
     return wrong.length === 0;
@@ -65,7 +68,7 @@ export function useSubmitBooking(
         seats: chosen.seats,
       });
       if (Date.now() - Date.parse(booking.createdAt) > ALREADY_HELD_AFTER_MS) {
-        toast.info('Vous aviez déjà commencé cette réservation : la voici.');
+        toast.info(t('alreadyStarted'));
       }
       const room = Math.max(0, MAX_SAVED_TRAVELLERS - savedCount);
       void Promise.allSettled(
@@ -86,7 +89,7 @@ export function useSubmitBooking(
   const submit = form.handleSubmit(
     (values) => (agesFit(values) ? send(values, chosen.total) : undefined),
     () => {
-      toast.error('Certains champs sont à corriger');
+      toast.error(t('fix'));
       scrollToFocus();
     },
   );

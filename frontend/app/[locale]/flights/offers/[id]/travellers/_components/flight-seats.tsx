@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { SeatMap } from '@sky-airlines/contracts';
 import { useDisplayAmount } from '@/hooks/use-display-amount';
 import { holderOf, toggleSeat } from '../_lib/seat-choice';
@@ -18,6 +19,7 @@ type FlightSeatsProps = Readonly<{
 export function FlightSeats(props: FlightSeatsProps) {
   const { map, label, chosen, onChange, passengers, activeId, onSelect } = props;
   const show = useDisplayAmount();
+  const t = useTranslations('seats');
   return (
     <div className="space-y-3">
       <SeatPassengers
@@ -29,7 +31,7 @@ export function FlightSeats(props: FlightSeatsProps) {
       />
       <CabinPlan
         cabins={map.cabins}
-        label={`Plan de la cabine ${label}`}
+        label={t('plan', { flight: label })}
         renderSeat={(seat) => {
           const holder = holderOf(seat, chosen);
           const price = seat.options.find((o) => o.passengerId === activeId)?.total;

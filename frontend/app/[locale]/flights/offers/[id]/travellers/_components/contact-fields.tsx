@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useController, useFormContext } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import { FieldShell } from '@/components/traveller/field-shell';
@@ -11,34 +12,27 @@ import { SectionCard } from './section-card';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function ContactFields() {
+  const t = useTranslations('travellers');
   const { control } = useFormContext<BookingFormValues>();
   const { field, fieldState } = useController({
     control,
     name: 'email',
     rules: {
-      required: 'Indiquez votre adresse e-mail.',
-      pattern: { value: EMAIL_PATTERN, message: 'Cette adresse e-mail semble incorrecte.' },
+      required: 'emailInvalid',
+      pattern: { value: EMAIL_PATTERN, message: 'email' },
     },
   });
 
   return (
-    <SectionCard
-      step={2}
-      title="Contact"
-      hint="La compagnie et Sky Airlines vous écrivent à ces coordonnées."
-    >
+    <SectionCard step={2} title={t('contact')} hint={t('contactHint')}>
       <div className="grid items-start gap-4 md:grid-cols-2">
-        <FieldShell
-          label="Adresse e-mail"
-          htmlFor="contact-email"
-          error={fieldState.error?.message}
-        >
+        <FieldShell label={t('email')} htmlFor="contact-email" error={fieldState.error?.message}>
           <Input
             {...field}
             id="contact-email"
             type="email"
             autoComplete="email"
-            placeholder="ex. marie@exemple.com"
+            placeholder={t('emailExample')}
             aria-invalid={Boolean(fieldState.error)}
           />
         </FieldShell>

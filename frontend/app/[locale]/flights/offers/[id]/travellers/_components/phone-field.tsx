@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useController, useFormContext } from 'react-hook-form';
 import { ChevronDown } from 'lucide-react';
@@ -19,6 +20,7 @@ import { COUNTRIES, countryOf } from '../_lib/countries';
 import { toE164, type BookingFormValues } from '../_lib/booking-form';
 
 export function PhoneField() {
+  const t = useTranslations('travellers');
   const { control, trigger } = useFormContext<BookingFormValues>();
   const [open, setOpen] = useState(false);
   const countryField = useController({ control, name: 'countryIso' });
@@ -26,9 +28,9 @@ export function PhoneField() {
     control,
     name: 'phone',
     rules: {
-      required: 'Indiquez un numéro de téléphone.',
+      required: t('phoneRequired'),
       validate: (value, form) =>
-        PHONE_REGEX.test(toE164(form.countryIso, value)) || 'Ce numéro ne semble pas valide.',
+        PHONE_REGEX.test(toE164(form.countryIso, value)) || t('phoneInvalid'),
     },
   });
   const country = countryOf(countryField.field.value);
@@ -41,9 +43,9 @@ export function PhoneField() {
 
   return (
     <FieldShell
-      label="Téléphone"
+      label={t('phone')}
       htmlFor="contact-phone"
-      hint="Sans l’indicatif du pays"
+      hint={t('phoneHint')}
       error={fieldState.error?.message}
     >
       <div className="flex gap-2">
@@ -53,7 +55,7 @@ export function PhoneField() {
               <Button
                 type="button"
                 variant="outline"
-                aria-label={`Pays : ${country.name}, +${country.dial}`}
+                aria-label={t('country', { name: country.name, dial: country.dial })}
                 className="h-12 shrink-0 gap-2 px-3"
               />
             }
@@ -63,9 +65,9 @@ export function PhoneField() {
           </PopoverTrigger>
           <PopoverContent align="start" className="w-72 p-0">
             <Command>
-              <CommandInput placeholder="Rechercher un pays" />
+              <CommandInput placeholder={t('searchCountry')} />
               <CommandList>
-                <CommandEmpty>Aucun pays trouvé.</CommandEmpty>
+                <CommandEmpty>{t('noCountry')}</CommandEmpty>
                 {COUNTRIES.map(({ iso, name, dial, Flag }) => (
                   <CommandItem
                     key={iso}

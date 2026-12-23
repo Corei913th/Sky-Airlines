@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { SeatMap } from '@sky-airlines/contracts';
 import { formatMoney } from '@/lib/format-money';
 import { useDisplayAmount } from '@/hooks/use-display-amount';
@@ -22,8 +23,9 @@ export function SeatPassengers({
   onSelect,
 }: SeatPassengersProps) {
   const show = useDisplayAmount();
+  const t = useTranslations('seats');
   return (
-    <ul aria-label="Siège à choisir pour" className="grid gap-2 sm:grid-cols-2">
+    <ul aria-label={t('for')} className="grid gap-2 sm:grid-cols-2">
       {passengers.map(({ id, number, name }) => {
         const seat = seatOf(map, id, chosen);
         return (
@@ -41,7 +43,7 @@ export function SeatPassengers({
                 {number}. {name}
               </span>
               <span className="block text-muted-foreground tabular-nums">
-                {seat ? `${seat.designator} · ${formatMoney(show(seat.total))}` : 'Aucun siège'}
+                {seat ? `${seat.designator} · ${formatMoney(show(seat.total))}` : t('none')}
               </span>
             </button>
           </li>

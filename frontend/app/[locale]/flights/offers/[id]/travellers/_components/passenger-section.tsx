@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useFormContext, useWatch } from 'react-hook-form';
 import type { OfferPassengerSlot, PassengerProfile } from '@sky-airlines/contracts';
 import type { BookingFormValues } from '../_lib/booking-form';
@@ -17,14 +18,15 @@ type PassengerSectionProps = Readonly<{
 }>;
 
 export function PassengerSection({ slots, profiles, flightDate }: PassengerSectionProps) {
+  const t = useTranslations('travellers');
   const { control } = useFormContext<BookingFormValues>();
   const passengers = useWatch({ control, name: 'passengers' });
   const { open, done, next, toggle, completed } = usePassengerFlow(slots, flightDate);
 
   return (
-    <SectionCard step={1} title="Voyageurs" hint="Comme sur leur pièce d’identité.">
+    <SectionCard step={1} title={t('section')} hint={t('sectionHint')}>
       <p role="status" className="mb-4 text-sm font-medium text-muted-foreground">
-        {completed} voyageur{completed > 1 && 's'} sur {slots.length} complété{completed > 1 && 's'}
+        {t('completed', { completed, total: slots.length })}
       </p>
       <ol className="grid gap-3">
         {slots.map((slot, index) => {
@@ -35,8 +37,8 @@ export function PassengerSection({ slots, profiles, flightDate }: PassengerSecti
               key={slot.id}
               id={`passenger-${index}`}
               index={index}
-              title={named || slotLabel(slot, index)}
-              subtitle={named ? slotLabel(slot, index) : ageHint(slot)}
+              title={named || slotLabel(t, slot, index)}
+              subtitle={named ? slotLabel(t, slot, index) : ageHint(t, slot)}
               complete={done[index]}
               open={open === index}
               onToggle={() => toggle(index)}

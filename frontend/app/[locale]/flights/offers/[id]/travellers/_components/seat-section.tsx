@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useController, useFormContext } from 'react-hook-form';
 import type { FlightOfferDetail } from '@sky-airlines/contracts';
@@ -16,6 +17,7 @@ export function SeatSection({ offer }: Readonly<{ offer: FlightOfferDetail }>) {
   const { control } = useFormContext<BookingFormValues>();
   const { field } = useController({ control, name: 'seats' });
   const passengers = useSeatedPassengers(offer.passengers);
+  const t = useTranslations('seats');
   const [activeId, setActiveId] = useState(() => passengers[0]?.id ?? '');
   // No map, or the airline could not give one: the step simply does not offer seats.
   if (!maps?.length) return null;
@@ -23,15 +25,11 @@ export function SeatSection({ offer }: Readonly<{ offer: FlightOfferDetail }>) {
   const segments = offer.slices.flatMap((slice) => slice.segments);
   const flights = maps.map((map) => {
     const segment = segments.find((s) => s.id === map.segmentId);
-    return { map, label: segment ? `${segment.origin} → ${segment.destination}` : 'Vol' };
+    return { map, label: segment ? `${segment.origin} → ${segment.destination}` : t('flight') };
   });
 
   return (
-    <SectionCard
-      step={3}
-      title="Choisissez votre siège"
-      hint="Facultatif. Prix par siège, frais inclus."
-    >
+    <SectionCard step={3} title={t('title')} hint={t('hint')}>
       <Tabs defaultValue={flights[0].map.segmentId} className="min-w-0 gap-4">
         <TabsList className="max-w-full justify-start overflow-x-auto">
           {flights.map(({ map, label }) => (

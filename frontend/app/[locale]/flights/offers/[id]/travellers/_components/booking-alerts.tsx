@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { Money } from '@sky-airlines/contracts';
 import { FormAlert } from '@/components/form-alert';
 import type { Outcome } from '../_lib/booking-outcome';
@@ -18,6 +19,7 @@ export function BookingAlerts({
   pending,
   onAccept,
 }: BookingAlertsProps) {
+  const t = useTranslations('travellers');
   if (outcome?.kind === 'price') {
     const next = outcome.total;
     return (
@@ -31,25 +33,13 @@ export function BookingAlerts({
     );
   }
   if (outcome?.kind === 'mismatch') {
-    return (
-      <FormAlert>
-        Les voyageurs ne correspondent pas à cette offre : vérifiez les dates de naissance.
-      </FormAlert>
-    );
+    return <FormAlert>{t('mismatch')}</FormAlert>;
   }
   if (outcome?.kind === 'seat') {
-    return (
-      <FormAlert>
-        Un siège choisi n’est plus disponible. Choisissez-en un autre, ou continuez sans siège.
-      </FormAlert>
-    );
+    return <FormAlert>{t('seatTaken')}</FormAlert>;
   }
   if (outcome?.kind === 'failed') {
-    return (
-      <FormAlert>
-        La réservation n’a pas pu être créée. Vos informations sont conservées, réessayez.
-      </FormAlert>
-    );
+    return <FormAlert>{t('failed')}</FormAlert>;
   }
   return null;
 }

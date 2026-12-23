@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { ArrowRight, LogIn } from 'lucide-react';
 import type { FlightOffer } from '@sky-airlines/contracts';
@@ -13,6 +14,7 @@ export function ContinueButton({
   className,
 }: Readonly<{ offer: FlightOffer; className?: string }>) {
   const { isConnected } = useAuthContext();
+  const t = useTranslations('offer');
   const travellers = ROUTES.travellers(offer.id);
   const login = `${ROUTES.login}?next=${encodeURIComponent(travellers)}`;
   const style = cn(
@@ -22,13 +24,13 @@ export function ContinueButton({
 
   return isConnected ? (
     <Button className={style} nativeButton={false} render={<Link href={travellers} />}>
-      Continuer
+      {t('continue')}
       <ArrowRight aria-hidden />
     </Button>
   ) : (
     <Button className={style} nativeButton={false} render={<Link href={login} />}>
       <LogIn aria-hidden />
-      Se connecter pour continuer
+      {t('signIn')}
     </Button>
   );
 }

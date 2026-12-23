@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useFormContext, useWatch } from 'react-hook-form';
 import type { OfferPassengerSlot, PassengerProfile } from '@sky-airlines/contracts';
 import { ArrowRight, Check } from 'lucide-react';
@@ -28,6 +29,8 @@ const ADULT_VIEW_AGE = 30;
 
 export function TravellerCard(props: TravellerCardProps) {
   const { index, slot, profiles, flightDate, last, onContinue } = props;
+  const t = useTranslations('travellers');
+  const offer = useTranslations('offer');
   const { control, setValue } = useFormContext<BookingFormValues>();
   const all = useWatch({ control, name: 'passengers' });
   const traveller = all[index];
@@ -45,7 +48,7 @@ export function TravellerCard(props: TravellerCardProps) {
           flightDate={flightDate}
         />
       )}
-      <p className="text-xs text-muted-foreground">{ageHint(slot)}</p>
+      <p className="text-xs text-muted-foreground">{ageHint(t, slot)}</p>
       {profile && traveller.locked && (
         <SavedTravellerValues
           profile={profile}
@@ -54,7 +57,7 @@ export function TravellerCard(props: TravellerCardProps) {
         />
       )}
       {!traveller.complete && traveller.locked && (
-        <p className="text-sm font-medium text-primary">À compléter</p>
+        <p className="text-sm font-medium text-primary">{t('todo')}</p>
       )}
       {(!profile || !traveller.locked || !traveller.complete) && (
         <TravellerFields
@@ -73,12 +76,12 @@ export function TravellerCard(props: TravellerCardProps) {
             onCheckedChange={(checked) => setValue(`passengers.${index}.save`, checked)}
           />
           <Label htmlFor={`save-${index}`} className="cursor-pointer">
-            Enregistrer ce voyageur pour mes prochaines réservations
+            {t('save')}
           </Label>
         </div>
       )}
       <Button type="button" className="h-12 justify-self-end px-5" onClick={onContinue}>
-        {last ? 'Valider ce voyageur' : 'Continuer'}
+        {last ? t('validate') : offer('continue')}
         {last ? <Check aria-hidden /> : <ArrowRight aria-hidden />}
       </Button>
     </div>

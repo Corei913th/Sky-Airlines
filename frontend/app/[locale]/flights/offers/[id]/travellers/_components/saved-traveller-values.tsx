@@ -1,7 +1,7 @@
+import { useTranslations } from 'next-intl';
 import type { PassengerProfile } from '@sky-airlines/contracts';
 import type { TravellerField } from '@/components/traveller/traveller-fields';
 import { Button } from '@/components/ui/button';
-import { GENDER_LABELS, TITLE_LABELS } from '@/components/traveller/traveller-messages';
 
 export function SavedTravellerValues({
   profile,
@@ -9,12 +9,14 @@ export function SavedTravellerValues({
   onUnlock,
 }: Readonly<{ profile: PassengerProfile; held: readonly TravellerField[]; onUnlock: () => void }>) {
   const { title, gender, dateOfBirth } = profile;
+  const t = useTranslations('people');
+  const common = useTranslations('common');
   const rows = [
-    ['title', 'Civilité', title && (title === 'MS' ? 'Madame' : TITLE_LABELS[title])],
-    ['firstName', 'Prénom', profile.firstName],
-    ['lastName', 'Nom', profile.lastName],
-    ['dateOfBirth', 'Date de naissance', dateOfBirth?.split('-').reverse().join('/')],
-    ['gender', 'Sexe', gender && GENDER_LABELS[gender]],
+    ['title', t('title_'), title && t(`title.${title}`)],
+    ['firstName', t('firstName'), profile.firstName],
+    ['lastName', t('lastName'), profile.lastName],
+    ['dateOfBirth', t('birthDate'), dateOfBirth?.split('-').reverse().join('/')],
+    ['gender', t('gender_'), gender && t(`gender.${gender}`)],
   ] as const;
 
   return (
@@ -30,7 +32,7 @@ export function SavedTravellerValues({
           ))}
       </dl>
       <Button type="button" variant="outline" className="h-12" onClick={onUnlock}>
-        Modifier
+        {common('edit')}
       </Button>
     </div>
   );

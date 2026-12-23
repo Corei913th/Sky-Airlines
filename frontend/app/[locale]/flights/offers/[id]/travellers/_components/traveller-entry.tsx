@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { Link } from '@/i18n/navigation';
 import { useRouter } from '@/i18n/navigation';
@@ -31,6 +32,9 @@ function TravellersSkeleton() {
 
 export function TravellerEntry({ id }: Readonly<{ id: string }>) {
   const router = useRouter();
+  const t = useTranslations('travellers');
+  const offerText = useTranslations('offer');
+  const common = useTranslations('common');
   const { user, isConnected, isLoadingProfile } = useAuthContext();
   const { data: offer, isFetching, error, refetch } = useOffer(id);
 
@@ -44,17 +48,13 @@ export function TravellerEntry({ id }: Readonly<{ id: string }>) {
   if (isConnected && error && !offer && !isFetching) {
     content = (
       <div role="status">
-        <EmptyState
-          icon={TimerOff}
-          title="Cette offre n’est plus disponible"
-          description="Les tarifs changent vite : relancez la recherche pour voir les prix actuels."
-        >
+        <EmptyState icon={TimerOff} title={offerText('gone')} description={t('fareGoneText')}>
           <div className="flex flex-wrap justify-center gap-2">
             <Button className="h-12" nativeButton={false} render={<Link href={ROUTES.flights} />}>
-              Retour aux résultats
+              {common('backToResults')}
             </Button>
             <Button variant="outline" className="h-12" onClick={() => void refetch()}>
-              Réessayer
+              {common('retry')}
             </Button>
           </div>
         </EmptyState>

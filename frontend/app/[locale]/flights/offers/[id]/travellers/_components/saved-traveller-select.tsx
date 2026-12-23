@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useFormContext, useWatch } from 'react-hook-form';
 import type { OfferPassengerSlot, PassengerProfile } from '@sky-airlines/contracts';
 import {
@@ -29,6 +30,7 @@ export function SavedTravellerSelect({
   profiles,
   flightDate,
 }: SavedTravellerSelectProps) {
+  const t = useTranslations('travellers');
   const { control, setValue, clearErrors } = useFormContext<BookingFormValues>();
   const all = useWatch({ control, name: 'passengers' });
   const current = all[index].profileId;
@@ -44,24 +46,22 @@ export function SavedTravellerSelect({
   }
 
   return (
-    <FieldShell label="Voyageur enregistré" htmlFor={`saved-${index}`}>
+    <FieldShell label={t('saved')} htmlFor={`saved-${index}`}>
       <Select value={current ?? null} onValueChange={choose}>
         <SelectTrigger id={`saved-${index}`}>
           <SelectValue>
             {(id: string | null) => {
               const chosen = profiles.find((p) => p.id === id);
-              return chosen
-                ? `${chosen.firstName} ${chosen.lastName}`
-                : 'Choisir un voyageur enregistré';
+              return chosen ? `${chosen.firstName} ${chosen.lastName}` : t('chooseSaved');
             }}
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={NEW_TRAVELLER}>Nouveau voyageur</SelectItem>
+          <SelectItem value={NEW_TRAVELLER}>{t('newOne')}</SelectItem>
           {offered.map((p) => (
             <SelectItem key={p.id} value={p.id} disabled={doesNotFit(p)}>
               {p.firstName} {p.lastName}
-              {doesNotFit(p) && ' · Âge incompatible'}
+              {doesNotFit(p) && ` · ${t('unfit')}`}
             </SelectItem>
           ))}
         </SelectContent>

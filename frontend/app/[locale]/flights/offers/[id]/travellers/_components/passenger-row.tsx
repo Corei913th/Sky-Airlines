@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -15,6 +16,8 @@ type PassengerRowProps = Readonly<{
 
 export function PassengerRow(props: PassengerRowProps) {
   const { id, index, title, subtitle, complete, open, onToggle, children } = props;
+  const t = useTranslations('travellers');
+  const common = useTranslations('common');
 
   return (
     <li className={cn('rounded-xl border transition-colors', open && 'border-primary/40')}>
@@ -44,10 +47,10 @@ export function PassengerRow(props: PassengerRowProps) {
           )}
         >
           {complete && <Check aria-hidden className="size-3" />}
-          {complete ? 'Complété' : 'À compléter'}
+          {t(complete ? 'done' : 'todo')}
         </span>
         {complete && !open && (
-          <span className="hidden text-sm text-primary sm:inline">Modifier</span>
+          <span className="hidden text-sm text-primary sm:inline">{common('edit')}</span>
         )}
         <ChevronDown
           aria-hidden

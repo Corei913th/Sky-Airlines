@@ -1,20 +1,16 @@
+import { useTranslations } from 'next-intl';
+import { pageLocale } from '@/lib/i18n/page-locale';
 import { ArrowRight, Clock, Hourglass, Armchair } from 'lucide-react';
 import type { FlightSlice } from '@sky-airlines/contracts';
 import {
-  CABIN_LABELS,
   daysLater,
   formatDay,
   formatDuration,
   formatTime,
 } from '@/app/[locale]/flights/_lib/offer-facts';
 
-const hour = (iso: string) => formatTime(iso).replace(':', ' h ');
-
-function stopsText(slice: FlightSlice) {
-  const stops = slice.segments.slice(1).map((segment) => segment.originName);
-  if (stops.length === 0) return 'Direct';
-  return `${stops.length} escale${stops.length > 1 ? 's' : ''} : ${stops.join(', ')}`;
-}
+const hour = (iso: string) =>
+  pageLocale() === 'fr' ? formatTime(iso).replace(':', ' h ') : formatTime(iso);
 
 function End({ code, name, iso }: Readonly<{ code: string; name: string; iso: string }>) {
   return (
@@ -29,6 +25,10 @@ function End({ code, name, iso }: Readonly<{ code: string; name: string; iso: st
 export function SummarySlice({ slice }: Readonly<{ slice: FlightSlice }>) {
   const cabin = slice.segments[0]?.cabinClass;
   const later = daysLater(slice);
+  const stops = slice.segments.slice(1).map((segment) => segment.originName);
+  const t = useTranslations('flight');
+  const common = useTranslations('common');
+  const cabins = useTranslations('cabin');
 
   return (
     <div className="space-y-3 rounded-xl bg-muted/50 p-3">
@@ -42,16 +42,18 @@ export function SummarySlice({ slice }: Readonly<{ slice: FlightSlice }>) {
         <li className="flex items-center gap-1.5">
           <Clock aria-hidden className="size-3.5" />
           {formatDuration(slice.durationMinutes)}
-          {later > 0 && ` · arrivée +${later} j`}
+          {later > 0 && ` · ${t('arrivalLater', { days: later })}`}
         </li>
         <li className="flex items-center gap-1.5">
           <Hourglass aria-hidden className="size-3.5" />
-          {stopsText(slice)}
+          {stops.length === 0
+            ? common('stops', { count: 0 })
+            : t('stopsAt', { count: stops.length, cities: stops.join(', ') })}
         </li>
         {cabin && (
           <li className="flex items-center gap-1.5">
             <Armchair aria-hidden className="size-3.5" />
-            {CABIN_LABELS[cabin]}
+            {cabins(cabin)}
           </li>
         )}
       </ul>

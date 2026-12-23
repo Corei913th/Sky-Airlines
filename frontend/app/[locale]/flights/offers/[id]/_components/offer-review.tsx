@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { MotionConfig, motion } from 'framer-motion';
 import { ArrowLeft, TimerOff } from 'lucide-react';
@@ -16,6 +17,8 @@ import { PricePanel } from './price-panel';
 
 export function OfferReview({ id }: Readonly<{ id: string }>) {
   const router = useRouter();
+  const t = useTranslations('offer');
+  const common = useTranslations('common');
   const { data: offer, isFetching, error, refetch } = useOffer(id);
 
   return (
@@ -23,19 +26,19 @@ export function OfferReview({ id }: Readonly<{ id: string }>) {
       <div className="mx-auto max-w-5xl space-y-4 px-4 pt-4 pb-28 sm:px-6 sm:pt-8 lg:pb-8">
         <Button variant="ghost" className="h-12 text-base" onClick={() => router.back()}>
           <ArrowLeft />
-          Retour aux résultats
+          {common('backToResults')}
         </Button>
 
-        {isFetching && !offer && <LoadingFlights message="Nous vérifions le tarif…" rows={2} />}
+        {isFetching && !offer && <LoadingFlights message={t('checking')} rows={2} />}
 
         {error && !isFetching && (
           <EmptyState
             icon={TimerOff}
-            title="Cette offre n’est plus disponible"
+            title={t('gone')}
             description={getFriendlyErrorMessage(error, 'failed.offer')}
           >
             <Button className="h-12 font-semibold" onClick={() => void refetch()}>
-              Réessayer
+              {common('retry')}
             </Button>
           </EmptyState>
         )}
@@ -49,8 +52,8 @@ export function OfferReview({ id }: Readonly<{ id: string }>) {
             <section className="space-y-4">
               <DestinationBanner slices={offer.slices} />
               <PageHeader
-                title={`Votre vol avec ${offer.owner.name}`}
-                description="Vérifiez les horaires et le prix avant de continuer."
+                title={t('with', { airline: offer.owner.name })}
+                description={t('check')}
               />
               {offer.slices.map((slice) => (
                 <div

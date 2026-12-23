@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import type { OfferPassengerSlot } from '@sky-airlines/contracts';
@@ -9,6 +10,7 @@ import { isComplete } from './passenger-status';
 
 /** Which passenger row is open, which are complete, and how to move on to the next one. */
 export function usePassengerFlow(slots: OfferPassengerSlot[], flightDate: string) {
+  const t = useTranslations('travellers');
   const { control, trigger, setError, setFocus, formState } = useFormContext<BookingFormValues>();
   const passengers = useWatch({ control, name: 'passengers' });
   const done = slots.map((slot, i) => isComplete(passengers[i], slot, flightDate));
@@ -32,8 +34,9 @@ export function usePassengerFlow(slots: OfferPassengerSlot[], flightDate: string
   async function next(index: number) {
     const valid = await trigger(`passengers.${index}`);
     const { dateOfBirth, locked } = passengers[index];
-    const message =
+    const problem =
       dateOfBirth && !locked ? ageProblem(slots[index], dateOfBirth, flightDate) : null;
+    const message = problem && t(problem.key, 'values' in problem ? problem.values : undefined);
     if (message) setError(`passengers.${index}.dateOfBirth`, { message }, { shouldFocus: true });
     if (!valid || message) return;
     const target = done.findIndex((isDone, i) => i !== index && !isDone);

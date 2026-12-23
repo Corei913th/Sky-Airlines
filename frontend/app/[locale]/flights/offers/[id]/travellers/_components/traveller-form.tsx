@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import type { FlightOfferDetail } from '@sky-airlines/contracts';
@@ -27,6 +28,7 @@ import { TripSummary } from './trip-summary';
 type TravellerFormProps = Readonly<{ offer: FlightOfferDetail; email: string }>;
 
 export function TravellerForm({ offer, email }: TravellerFormProps) {
+  const t = useTranslations('travellers');
   const slots = sortSlots(offer.passengers);
   const { data: profiles = [] } = usePassengers();
   const [blank] = useState<BookingFormValues>(() => ({
@@ -81,10 +83,10 @@ export function TravellerForm({ offer, email }: TravellerFormProps) {
             />
             <PendingButton
               pending={pending}
-              pendingLabel="Réservation en cours…"
+              pendingLabel={t('booking')}
               className="group h-12 text-base shadow-sm transition-all active:scale-[0.99] motion-reduce:transition-none"
             >
-              Continuer vers le paiement
+              {t('toPayment')}
               <ArrowRight
                 aria-hidden
                 className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"

@@ -8,8 +8,9 @@ export function Pagination({
   onChange,
 }: Readonly<{ page: number; count: number; onChange: (page: number) => void }>) {
   const t = useTranslations('common');
+  const results = useTranslations('results');
   return (
-    <nav aria-label="Pages de résultats" className="flex flex-wrap justify-center gap-2 pt-2">
+    <nav aria-label={results('pages')} className="flex flex-wrap justify-center gap-2 pt-2">
       <Button
         variant="outline"
         className="size-11"
