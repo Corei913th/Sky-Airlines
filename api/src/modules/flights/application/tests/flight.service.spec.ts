@@ -129,11 +129,8 @@ describe('FlightService', () => {
   describe('getSeatMaps', () => {
     const map = {
       segmentId: 'seg_1',
-      sliceId: 'sli_1',
       cabins: [
         {
-          deck: 0,
-          aisles: 1,
           rows: [
             {
               sections: [

@@ -8,10 +8,7 @@ type DuffelElement =
 export function toSeatMap(map: DuffelSeatMap): SeatMap {
   return {
     segmentId: map.segment_id,
-    sliceId: map.slice_id,
     cabins: map.cabins.map((cabin) => ({
-      deck: cabin.deck,
-      aisles: cabin.aisles,
       rows: cabin.rows.map((row) => ({
         sections: row.sections.map((section) => section.elements.map(toElement)),
       })),

@@ -47,7 +47,7 @@ export function SeatSection({ offer }: Readonly<{ offer: FlightOfferDetail }>) {
               map={map}
               label={label}
               passengers={passengers}
-              chosen={field.value ?? []}
+              chosen={field.value}
               activeId={activeId}
               onSelect={setActiveId}
               onChange={field.onChange}

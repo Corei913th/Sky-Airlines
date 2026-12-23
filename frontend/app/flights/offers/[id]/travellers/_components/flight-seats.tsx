@@ -14,11 +14,17 @@ type FlightSeatsProps = Readonly<{
   onChange: (chosen: string[]) => void;
 }>;
 
-export function FlightSeats({ map, label, chosen, onChange, ...who }: FlightSeatsProps) {
-  const { passengers, activeId } = who;
+export function FlightSeats(props: FlightSeatsProps) {
+  const { map, label, chosen, onChange, passengers, activeId, onSelect } = props;
   return (
     <div className="space-y-3">
-      <SeatPassengers map={map} chosen={chosen} {...who} />
+      <SeatPassengers
+        map={map}
+        chosen={chosen}
+        passengers={passengers}
+        activeId={activeId}
+        onSelect={onSelect}
+      />
       <CabinPlan
         cabins={map.cabins}
         label={`Plan de la cabine ${label}`}

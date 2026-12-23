@@ -6,7 +6,7 @@ import { ageOn } from './age-on';
 /**
  * Puts each traveller in a passenger slot of the offer. An adult slot takes a traveller of 18 or more; a child or infant
  * slot takes a traveller of exactly the age the search was priced with. Sorting both sides by age makes the pairing;
- * adults keep their order.
+ * adults keep the order they were typed in, so a chosen seat stays theirs.
  *
  * @param slots The passenger slots of the offer.
  * @param travellers The people to book.
@@ -21,7 +21,7 @@ export function assignTravellers<T extends Traveller>(
 ): Array<{ slot: OfferPassengerSlot; traveller: T }> {
   const ages = travellers
     .map((traveller) => ({ traveller, age: ageOn(traveller.dateOfBirth, departureDate) }))
-    .sort((a, b) => rank(b.age) - rank(a.age));
+    .sort((a, b) => Math.min(b.age, 18) - Math.min(a.age, 18));
   const ordered = [...slots].sort((a, b) => slotAge(b) - slotAge(a));
 
   const fits =
@@ -39,9 +39,6 @@ export function assignTravellers<T extends Traveller>(
   }
   return ordered.map((slot, i) => ({ slot, traveller: ages[i].traveller }));
 }
-
-// Adults are interchangeable: they keep the order they were typed in, so a chosen seat stays theirs.
-const rank = (age: number): number => (age >= 18 ? Number.MAX_SAFE_INTEGER : age);
 
 // Adults first, then children and infants from the eldest.
 const slotAge = (slot: OfferPassengerSlot): number =>

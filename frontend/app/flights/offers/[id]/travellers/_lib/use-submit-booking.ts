@@ -3,11 +3,13 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { UseFormReturn } from 'react-hook-form';
+import { useQueryClient } from '@tanstack/react-query';
 import type { FlightOfferDetail, Money } from '@sky-airlines/contracts';
 import { useCreateBooking } from '@/hooks/queries/bookings/use-create-booking';
 import { useCreatePassenger } from '@/hooks/queries/passengers/use-create-passenger';
 import { useToast } from '@/hooks/use-toast';
 import { ROUTES } from '@/constants/routes';
+import { OFFERS } from '@/constants/queries';
 import { ageProblem } from './age-on';
 import { clearDraft } from './booking-draft';
 import { flightDateOf } from './flight-date';
@@ -32,6 +34,7 @@ export function useSubmitBooking(
   const createPassenger = useCreatePassenger();
   const busy = useRef(false);
   const chosen = useChosenSeats(offer, form);
+  const queryClient = useQueryClient();
   const [outcome, setOutcome] = useState<Outcome>();
   const slots = sortSlots(offer.passengers);
   const flightDate = flightDateOf(offer);
@@ -89,6 +92,8 @@ export function useSubmitBooking(
   );
 
   function accept(newTotal: Money) {
+    // Reads the offer and its seats again, so the summary shows the new price too.
+    void queryClient.invalidateQueries({ queryKey: OFFERS.detail(offer.id) });
     return form.handleSubmit((values) => send(values, newTotal))();
   }
 

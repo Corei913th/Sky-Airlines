@@ -40,7 +40,11 @@ export class BookingService {
 
     const lastDeparture = offer.slices[offer.slices.length - 1].departingAt.slice(0, 10);
     const assigned = assignTravellers(offer.passengers, travellers, lastDeparture);
-    const seats = await this.seats(offer, dto.seats ?? [], travellers, assigned);
+    const seats = await this.seats(
+      offer,
+      dto.seats ?? [],
+      travellers.map((t) => assigned.find((a) => a.traveller === t)?.slot.id),
+    );
 
     // Priced here from what the supplier answers now: nothing the browser sends is trusted.
     const price = bookingPrice(offer.supplierTotal, seats);
@@ -63,14 +67,14 @@ export class BookingService {
   private async seats(
     offer: OfferDetail,
     requested: NonNullable<CreateBookingDto['seats']>,
-    travellers: BookedTraveller[],
-    assigned: ReturnType<typeof assignTravellers<BookedTraveller>>,
+    // The offer slot of each traveller, by their position in the request.
+    slotIds: Array<string | undefined>,
   ) {
     if (requested.length === 0) return [];
     const bySlot = requested.map(({ passenger, serviceId }) => ({
       serviceId,
       // A position outside the travellers finds no slot, so no seat matches it.
-      offerPassengerId: assigned.find((a) => a.traveller === travellers[passenger])?.slot.id ?? '',
+      offerPassengerId: slotIds[passenger] ?? '',
     }));
     return pickSeats(
       await this.supplier.getSeatMaps(offer.id),

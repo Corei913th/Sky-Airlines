@@ -11,7 +11,7 @@ import { sortSlots } from './slot-label';
 /** The chosen seats that still exist: their total, and what the booking request says about them. */
 export function useChosenSeats(offer: FlightOfferDetail, form: UseFormReturn<BookingFormValues>) {
   const { data: maps = [], refetch } = useSeatMaps(offer.id);
-  const chosen = useWatch({ control: form.control, name: 'seats' }) ?? [];
+  const chosen = useWatch({ control: form.control, name: 'seats' });
   const options = chosenOptions(maps, chosen);
   const slots = sortSlots(offer.passengers);
 

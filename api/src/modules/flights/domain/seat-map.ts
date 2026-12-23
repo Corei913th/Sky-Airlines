@@ -22,8 +22,6 @@ export interface CabinFeature {
 export type CabinElement = Seat | CabinFeature;
 
 export interface Cabin {
-  deck: number;
-  aisles: number;
   /** Front to back; each row is its sections from left to right. */
   rows: Array<{ sections: CabinElement[][] }>;
 }
@@ -31,6 +29,5 @@ export interface Cabin {
 /** The plane of one segment of an offer. */
 export interface SeatMap {
   segmentId: string;
-  sliceId: string;
   cabins: Cabin[];
 }

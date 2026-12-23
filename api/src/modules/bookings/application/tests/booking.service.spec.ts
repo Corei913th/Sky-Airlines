@@ -132,11 +132,9 @@ describe('BookingService', () => {
       const maps = [
         {
           segmentId: 'seg_1',
-          sliceId: 'sli_1',
+
           cabins: [
             {
-              deck: 0,
-              aisles: 1,
               rows: [
                 {
                   sections: [[seat('12A', 'ase_1', 'pas_1'), seat('12B', 'ase_other', 'pas_2')]],

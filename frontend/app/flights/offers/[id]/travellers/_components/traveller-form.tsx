@@ -38,7 +38,7 @@ export function TravellerForm({ offer, email }: TravellerFormProps) {
   }));
   const [draft] = useState(() => readDraft(offer.id, slots.length));
   const [kept, setKept] = useState(Boolean(draft));
-  const form = useForm<BookingFormValues>({ defaultValues: draft ?? blank });
+  const form = useForm<BookingFormValues>({ defaultValues: { ...blank, ...draft } });
   useDraftWriter(offer.id, form.control, JSON.stringify(blank));
   const { submit, accept, total, outcome, pending } = useSubmitBooking(
     offer,
