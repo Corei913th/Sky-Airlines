@@ -1,19 +1,21 @@
+import { useTranslations } from 'next-intl';
 import { Clock, MailCheck, ShieldCheck } from 'lucide-react';
-import { AuthLayout } from '../_components/auth-layout';
+import { AuthLayout, type AuthBenefit } from '../_components/auth-layout';
 import { ForgotPasswordForm } from './_components/forgot-password-form';
 
-const BENEFITS = [
-  { icon: MailCheck, label: 'Un lien envoyé directement dans votre boîte mail' },
-  { icon: Clock, label: 'Valable une heure' },
-  { icon: ShieldCheck, label: 'Rien ne change tant que vous n’avez pas choisi le nouveau' },
+const BENEFITS: AuthBenefit[] = [
+  { icon: MailCheck, label: 'link' },
+  { icon: Clock, label: 'hour' },
+  { icon: ShieldCheck, label: 'safe' },
 ];
 
 export default function ForgotPasswordPage() {
+  const t = useTranslations('auth.forgot');
   return (
     <AuthLayout
-      photo={{ src: '/photos/auth-sky.jpg', alt: 'Un avion en approche dans un ciel bleu' }}
-      title="Un oubli ? Cela arrive à tout le monde."
-      text="Indiquez votre e-mail, et vous serez bientôt de retour à bord."
+      photo={{ src: '/photos/auth-sky.jpg', alt: t('photo') }}
+      title={t('heading')}
+      text={t('lead')}
       benefits={BENEFITS}
     >
       <ForgotPasswordForm />

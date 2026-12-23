@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -18,6 +19,8 @@ import { ROUTES } from '@/constants/routes';
 
 export function RegisterForm() {
   const toast = useToast();
+  const t = useTranslations('auth.signup');
+  const auth = useTranslations('auth');
   const { mutateAsync, isPending } = useRegister();
   const [sent, setSent] = useState(false);
 
@@ -32,7 +35,7 @@ export function RegisterForm() {
     try {
       await mutateAsync(values);
       setSent(true);
-      toast.success('Demande envoyée. Consultez votre boîte mail.');
+      toast.success(auth('sent'));
     } catch (error) {
       toast.error(getFriendlyErrorMessage(error, 'failed.signup'));
     }
@@ -40,11 +43,7 @@ export function RegisterForm() {
 
   if (sent) {
     return (
-      <StatusCard
-        icon={MailCheck}
-        title="Vérifiez votre boîte mail"
-        description="Si cette adresse existe, un lien pour définir votre mot de passe vient de vous être envoyé. Le lien est valable une heure."
-      />
+      <StatusCard icon={MailCheck} title={auth('checkInbox')} description={auth('linkSent')} />
     );
   }
 
@@ -52,44 +51,44 @@ export function RegisterForm() {
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle role="heading" aria-level={1}>
-          Créer un compte
+          {t('title')}
         </CardTitle>
-        <CardDescription>Aucun mot de passe requis pour l&apos;instant.</CardDescription>
+        <CardDescription>{t('text')}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <AuthField
               name="email"
-              label="Email"
+              label={auth('email')}
               icon={Mail}
               type="email"
               inputMode="email"
               autoComplete="email"
-              placeholder="ex. amina.ngo@exemple.com"
+              placeholder={auth('emailExample')}
             />
             <AuthField
               name="firstName"
-              label="Prénom"
+              label={t('firstName')}
               icon={User}
               autoComplete="given-name"
-              placeholder="ex. Amina"
+              placeholder={t('firstNameExample')}
             />
             <AuthField
               name="lastName"
-              label="Nom"
+              label={t('lastName')}
               icon={User}
               autoComplete="family-name"
-              placeholder="ex. Ngo"
+              placeholder={t('lastNameExample')}
             />
-            <PendingButton pending={isPending} pendingLabel="Envoi…">
-              S&apos;inscrire
+            <PendingButton pending={isPending} pendingLabel={auth('sending')}>
+              {t('submit')}
               <ArrowRight aria-hidden="true" className="size-5" />
             </PendingButton>
           </form>
         </Form>
         <p className="mt-4 flex flex-wrap items-center justify-center text-base text-foreground">
-          Déjà un compte ? <AuthLink href={ROUTES.login}>Se connecter</AuthLink>
+          {t('already')} <AuthLink href={ROUTES.login}>{t('login')}</AuthLink>
         </p>
       </CardContent>
     </Card>

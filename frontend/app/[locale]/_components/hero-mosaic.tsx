@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Parallax } from './parallax';
 import { Photo } from './photo';
 
@@ -5,24 +6,25 @@ const COLUMNS = [
   {
     offset: 12,
     className: 'pt-6',
-    photos: [{ src: '/photos/hero-1.jpg', alt: 'Voyage à découvrir', className: 'h-72 lg:h-96' }],
+    photos: [{ src: '/photos/hero-1.jpg', alt: 'main', className: 'h-72 lg:h-96' }],
   },
   {
     offset: 36,
     className: '',
     photos: [
-      { src: '/photos/hero-2.jpg', alt: 'Bord de mer', className: 'h-36 lg:h-44' },
-      { src: '/photos/hero-3.jpg', alt: 'Ville à visiter', className: 'h-44 lg:h-56' },
+      { src: '/photos/hero-2.jpg', alt: 'sea', className: 'h-36 lg:h-44' },
+      { src: '/photos/hero-3.jpg', alt: 'town', className: 'h-44 lg:h-56' },
     ],
   },
   {
     offset: 56,
     className: 'pt-20',
-    photos: [{ src: '/photos/hero-4.jpg', alt: 'Grands paysages', className: 'h-56 lg:h-72' }],
+    photos: [{ src: '/photos/hero-4.jpg', alt: 'landscape', className: 'h-56 lg:h-72' }],
   },
 ] as const;
 
 export function HeroMosaic() {
+  const t = useTranslations('home.mosaic');
   return (
     <div className="relative isolate">
       <div
@@ -36,7 +38,7 @@ export function HeroMosaic() {
               <div key={src} className="group">
                 <Photo
                   src={src}
-                  alt={alt}
+                  alt={t(alt)}
                   priority
                   sizes="(min-width: 1024px) 18vw, 33vw"
                   className={`rounded-3xl shadow-xl ${className}`}

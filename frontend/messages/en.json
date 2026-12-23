@@ -40,5 +40,271 @@
   "network": {
     "offline": "You are offline. Check your internet connection.",
     "online": "You are back online."
+  },
+  "home": {
+    "carousel": {
+      "previous": "Previous destinations",
+      "next": "Next destinations"
+    },
+    "categories": {
+      "title": "Categories",
+      "text": "Longing to get away? Start here.",
+      "beach": "Beach",
+      "adventure": "Adventure",
+      "culture": "Culture",
+      "winter": "Winter",
+      "stay": "Holiday",
+      "city": "City"
+    },
+    "cta": {
+      "title": "Your next trip starts here",
+      "text": "A city, a date: the offers appear.",
+      "button": "Search a flight"
+    },
+    "destinations": {
+      "title": "Popular destinations",
+      "text": "Pick a city from Douala, then your date.",
+      "duration": "About {duration} flying, stops excluded",
+      "see": "See flights",
+      "added": "{city} added to your search. Choose a date."
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "text": "What to know before you go.",
+      "fees": {
+        "question": "Do the prices include the fees?",
+        "answer": "Yes. They are shown in FCFA or euros, service fees included. Payment is made in FCFA."
+      },
+      "change": {
+        "question": "Can the price change?",
+        "answer": "Airline fares move: the price is checked again before booking."
+      },
+      "account": {
+        "question": "Do I need an account to search?",
+        "answer": "No, anyone can search."
+      },
+      "pay": {
+        "question": "How do I pay?",
+        "answer": "With Mobile Money or a bank card."
+      },
+      "ticket": {
+        "question": "When will I get my ticket?",
+        "answer": "By email, once the flight is paid and confirmed."
+      },
+      "reminder": {
+        "question": "Will I be reminded before departure?",
+        "answer": "Yes, by email 48 h and 3 h before each departure."
+      }
+    },
+    "mosaic": {
+      "main": "A trip to discover",
+      "sea": "Seaside",
+      "town": "A city to visit",
+      "landscape": "Wide landscapes"
+    },
+    "hero": {
+      "title": "Book your flights with",
+      "highlight": "complete confidence",
+      "text": "Compare flight offers, priced in FCFA or euros, service fees included."
+    },
+    "how": {
+      "title": "How does it work?",
+      "search": {
+        "title": "Search for your flight",
+        "text": "Enter your departure, destination and date."
+      },
+      "choose": {
+        "title": "Choose your offer",
+        "text": "Compare times, stops and prices before you decide."
+      },
+      "receive": {
+        "title": "Get your ticket",
+        "text": "Once the flight is paid and confirmed, the e-ticket arrives by email."
+      }
+    },
+    "recommend": {
+      "eyebrow": "Our picks",
+      "title": "We recommend going wherever you feel like",
+      "text": "The sea at the end of a jetty, both shores of Istanbul or a few days of sun: you choose, we find the flights.",
+      "pier": "A jetty on a lagoon",
+      "istanbul": "Istanbul",
+      "beach": "A beach",
+      "fees": "Fees included",
+      "reminders": "Departure reminders",
+      "ticket": "E-ticket"
+    },
+    "reviews": {
+      "title": "Traveller reviews",
+      "text": "They flew, they share their experience.",
+      "stars": "5 stars out of 5",
+      "previous": "Previous review",
+      "next": "Next review",
+      "sophie": "Clear search and clear prices from the start. I found my flight in minutes.",
+      "arnaud": "Getting the ticket by email and reminders before leaving is very handy.",
+      "mireille": "Paying with Mobile Money changes everything: no bank card needed."
+    },
+    "trust": {
+      "prices": {
+        "title": "Prices in FCFA or euros",
+        "text": "Service fees are already included."
+      },
+      "payment": {
+        "title": "Mobile Money or card",
+        "text": "Pay the way that suits you."
+      },
+      "ticket": {
+        "title": "Ticket by email",
+        "text": "Sent once the flight is confirmed."
+      },
+      "reminders": {
+        "title": "Departure reminders",
+        "text": "An email 48 h and 3 h before each flight."
+      },
+      "photo": "A terrace above a calm bay"
+    }
+  },
+  "cities": {
+    "paris": "Paris",
+    "dubai": "Dubai",
+    "istanbul": "Istanbul",
+    "yaounde": "Yaoundé",
+    "abidjan": "Abidjan",
+    "dakar": "Dakar",
+    "casablanca": "Casablanca",
+    "bruxelles": "Brussels",
+    "zanzibar": "Zanzibar",
+    "nairobi": "Nairobi",
+    "montreal": "Montreal"
+  },
+  "countries": {
+    "paris": "France",
+    "dubai": "United Arab Emirates",
+    "istanbul": "Turkey",
+    "yaounde": "Cameroon",
+    "abidjan": "Côte d’Ivoire",
+    "dakar": "Senegal",
+    "casablanca": "Morocco",
+    "bruxelles": "Belgium"
+  },
+  "search": {
+    "from": "From",
+    "fromExample": "e.g. Douala",
+    "to": "To",
+    "toExample": "e.g. Paris",
+    "departure": "Departing",
+    "searching": "Searching…",
+    "submit": "Search",
+    "missing": "Enter the departure, the destination and the date."
+  },
+  "validation": {
+    "emailInvalid": "Invalid email address.",
+    "passwordRequired": "Enter your password.",
+    "currentPasswordRequired": "Enter your current password.",
+    "passwordUnchanged": "The new password must differ from the current one.",
+    "passwordShort": "The password needs at least 8 characters.",
+    "passwordLong": "The password is too long.",
+    "passwordMismatch": "The passwords do not match.",
+    "tokenMissing": "Missing token.",
+    "firstNameEmpty": "The first name cannot be empty.",
+    "lastNameEmpty": "The last name cannot be empty.",
+    "firstNameLong": "The first name is too long (50 characters at most).",
+    "lastNameLong": "The last name is too long (50 characters at most).",
+    "nameRequired": "Enter a first name or a last name.",
+    "originRequired": "Choose your departure city.",
+    "destinationRequired": "Choose your destination.",
+    "departureDateInvalid": "Invalid departure date.",
+    "returnDateInvalid": "Invalid return date.",
+    "sameCity": "The destination must differ from the origin.",
+    "departurePast": "The departure date is in the past.",
+    "returnBeforeDeparture": "The return date is before the departure date.",
+    "infantNeedsAdult": "Each infant needs an adult.",
+    "twoCharacters": "At least 2 characters.",
+    "travellerName": "Letters, spaces, hyphens and apostrophes, 20 characters at most",
+    "birthDate": "This date of birth is not possible.",
+    "nothingToChange": "Fill in at least one field.",
+    "mobileNumber": "Mobile Money number in international format, e.g. +237670000000.",
+    "internationalPhone": "Number in international format, e.g. +237677123456.",
+    "email": "This email address looks wrong.",
+    "titleRequired": "Choose a title.",
+    "firstNameRequired": "Enter a first name.",
+    "lastNameRequired": "Enter a last name.",
+    "birthDateRequired": "Enter a date of birth.",
+    "genderRequired": "Choose the gender."
+  },
+  "auth": {
+    "email": "Email",
+    "emailExample": "e.g. amina.ngo@example.com",
+    "password": "Password",
+    "yourPassword": "Your password",
+    "showPassword": "Show the password",
+    "hidePassword": "Hide the password",
+    "sending": "Sending…",
+    "sent": "Request sent. Check your inbox.",
+    "checkInbox": "Check your inbox",
+    "linkSent": "If this address exists, a link to set your password has just been sent to it. The link is valid for one hour.",
+    "benefits": {
+      "ticket": "Your e-ticket by email, once the flight is confirmed",
+      "reminder": "An email reminder 48 h and 3 h before each departure",
+      "payment": "Payment by Mobile Money or card",
+      "link": "A link sent straight to your inbox",
+      "hour": "Valid for one hour",
+      "safe": "Nothing changes until you choose the new one"
+    },
+    "login": {
+      "title": "Sign in",
+      "text": "Access your {app} account.",
+      "pending": "Signing in…",
+      "submit": "Sign in",
+      "done": "You are signed in.",
+      "forgot": "Forgot your password?",
+      "noAccount": "No account yet?",
+      "signup": "Sign up",
+      "photo": "A family reunited in an arrivals hall",
+      "heading": "Good to see you again.",
+      "lead": "Those you love may be just a flight away. Let’s pick up your journey."
+    },
+    "signup": {
+      "title": "Create an account",
+      "text": "No password needed for now.",
+      "firstName": "First name",
+      "firstNameExample": "e.g. Amina",
+      "lastName": "Last name",
+      "lastNameExample": "e.g. Ngo",
+      "submit": "Sign up",
+      "already": "Already have an account?",
+      "login": "Sign in",
+      "photo": "Two travellers at the departures board",
+      "heading": "Your next great story starts here.",
+      "lead": "A reunion, a holiday, a fresh start: create your account, all you need is an email."
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "text": "Get a link to set or reset your password.",
+      "submit": "Send the link",
+      "back": "Back to sign in",
+      "photo": "A plane on approach in a blue sky",
+      "heading": "Forgot it? It happens to everyone.",
+      "lead": "Give us your email and you will be back on board soon."
+    },
+    "setPassword": {
+      "title": "Set your password",
+      "text": "At least 8 characters.",
+      "confirm": "Confirm the password",
+      "again": "Type it again",
+      "saving": "Saving…",
+      "submit": "Set the password",
+      "done": "Password set. You can sign in.",
+      "invalid": "Invalid link",
+      "invalidText": "This link holds no valid token. Ask for a new one from the forgot password page.",
+      "photo": "A plane on approach in a blue sky",
+      "heading": "One step left before take-off.",
+      "lead": "Choose your password: your account is waiting."
+    }
+  },
+  "flights": {
+    "ideas": {
+      "title": "Where are you going?",
+      "text": "Pick a destination, or type yours above."
+    }
   }
 }

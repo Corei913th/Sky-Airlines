@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRef, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,6 +9,7 @@ import { useDragScroll } from './use-drag-scroll';
 export function Carousel({ children }: Readonly<{ children: ReactNode }>) {
   const track = useRef<HTMLUListElement>(null);
   const dragHandlers = useDragScroll();
+  const t = useTranslations('home.carousel');
   // The scroll-smooth class gives the animation, which reduced motion switches off.
   const move = (direction: number) =>
     track.current?.scrollBy({ left: direction * track.current.clientWidth * 0.8 });
@@ -22,11 +24,11 @@ export function Carousel({ children }: Readonly<{ children: ReactNode }>) {
           onClick={() => move(-1)}
         >
           <ChevronLeft />
-          <span className="sr-only">Destinations précédentes</span>
+          <span className="sr-only">{t('previous')}</span>
         </Button>
         <Button size="icon" className="size-11 rounded-full" onClick={() => move(1)}>
           <ChevronRight />
-          <span className="sr-only">Destinations suivantes</span>
+          <span className="sr-only">{t('next')}</span>
         </Button>
       </div>
       <ul

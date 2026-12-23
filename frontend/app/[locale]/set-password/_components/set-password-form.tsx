@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -21,6 +22,8 @@ import {
 export function SetPasswordForm({ token }: Readonly<{ token: string }>) {
   const router = useRouter();
   const toast = useToast();
+  const t = useTranslations('auth.setPassword');
+  const auth = useTranslations('auth');
   const { mutateAsync, isPending } = useSetPassword();
 
   const form = useForm<SetPasswordFormValues>({
@@ -33,8 +36,8 @@ export function SetPasswordForm({ token }: Readonly<{ token: string }>) {
       <StatusCard
         icon={ShieldAlert}
         tone="destructive"
-        title="Lien invalide"
-        description="Ce lien ne contient pas de jeton valide. Demandez-en un nouveau depuis la page mot de passe oublié."
+        title={t('invalid')}
+        description={t('invalidText')}
       />
     );
   }
@@ -45,7 +48,7 @@ export function SetPasswordForm({ token }: Readonly<{ token: string }>) {
   }: SetPasswordFormValues) => {
     try {
       await mutateAsync(values);
-      toast.success('Mot de passe défini. Vous pouvez vous connecter.');
+      toast.success(t('done'));
       router.push(ROUTES.login);
     } catch (error) {
       toast.error(getFriendlyErrorMessage(error, 'failed.setPassword'));
@@ -56,31 +59,31 @@ export function SetPasswordForm({ token }: Readonly<{ token: string }>) {
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle role="heading" aria-level={1}>
-          Définir votre mot de passe
+          {t('title')}
         </CardTitle>
-        <CardDescription>Au moins 8 caractères.</CardDescription>
+        <CardDescription>{t('text')}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <AuthField
               name="password"
-              label="Mot de passe"
+              label={auth('password')}
               icon={Lock}
               password
               autoComplete="new-password"
-              placeholder="Au moins 8 caractères"
+              placeholder={t('text')}
             />
             <AuthField
               name="confirmPassword"
-              label="Confirmer le mot de passe"
+              label={t('confirm')}
               icon={Lock}
               password
               autoComplete="new-password"
-              placeholder="Saisissez-le à nouveau"
+              placeholder={t('again')}
             />
-            <PendingButton pending={isPending} pendingLabel="Enregistrement…">
-              Définir le mot de passe
+            <PendingButton pending={isPending} pendingLabel={t('saving')}>
+              {t('submit')}
               <ArrowRight aria-hidden="true" className="size-5" />
             </PendingButton>
           </form>

@@ -4,7 +4,7 @@ import { setPasswordSchema } from '@sky-airlines/contracts';
 export const setPasswordFormSchema = setPasswordSchema
   .extend({ confirmPassword: z.string() })
   .refine((values) => values.password === values.confirmPassword, {
-    message: 'Les mots de passe ne correspondent pas.',
+    message: 'passwordMismatch',
     path: ['confirmPassword'],
   });
 

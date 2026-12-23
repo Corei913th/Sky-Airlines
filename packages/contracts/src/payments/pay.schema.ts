@@ -13,7 +13,7 @@ export const paySchema = z.discriminatedUnion('method', [
       .string()
       .regex(
         CAMEROON_MOBILE_MONEY_REGEX,
-        'Mobile-money number in international format, e.g. +237670000000',
+        'mobileNumber',
       ),
   }),
 ]);

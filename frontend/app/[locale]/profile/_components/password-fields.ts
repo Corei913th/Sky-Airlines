@@ -4,7 +4,7 @@ import { changePasswordSchema } from '@sky-airlines/contracts';
 export const passwordFormSchema = changePasswordSchema
   .and(z.object({ confirmPassword: z.string() }))
   .refine((value) => value.newPassword === value.confirmPassword, {
-    message: 'Les mots de passe ne correspondent pas.',
+    message: 'passwordMismatch',
     path: ['confirmPassword'],
   });
 export type PasswordForm = z.infer<typeof passwordFormSchema>;

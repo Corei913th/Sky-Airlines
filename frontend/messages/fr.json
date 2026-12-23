@@ -40,5 +40,271 @@
   "network": {
     "offline": "Vous êtes hors ligne. Vérifiez votre connexion internet.",
     "online": "Connexion rétablie."
+  },
+  "home": {
+    "carousel": {
+      "previous": "Destinations précédentes",
+      "next": "Destinations suivantes"
+    },
+    "categories": {
+      "title": "Catégories",
+      "text": "Une envie d’évasion ? Partez de là.",
+      "beach": "Plage",
+      "adventure": "Aventure",
+      "culture": "Culture",
+      "winter": "Hiver",
+      "stay": "Séjour",
+      "city": "Ville"
+    },
+    "cta": {
+      "title": "Votre prochain voyage commence ici",
+      "text": "Une ville, une date : les offres s’affichent.",
+      "button": "Rechercher un vol"
+    },
+    "destinations": {
+      "title": "Destinations populaires",
+      "text": "Choisissez une ville au départ de Douala, puis votre date.",
+      "duration": "Environ {duration} de vol, hors escales",
+      "see": "Voir les vols",
+      "added": "{city} ajoutée à votre recherche. Choisissez une date."
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "text": "Ce qu’il faut savoir avant de partir.",
+      "fees": {
+        "question": "Les prix affichés comprennent-ils les frais ?",
+        "answer": "Oui. Ils sont affichés en FCFA ou en euros, frais de service inclus. Le paiement se fait en FCFA."
+      },
+      "change": {
+        "question": "Le prix peut-il changer ?",
+        "answer": "Les tarifs des compagnies évoluent : le prix est vérifié à nouveau avant la réservation."
+      },
+      "account": {
+        "question": "Faut-il un compte pour chercher un vol ?",
+        "answer": "Non, la recherche est ouverte à tous."
+      },
+      "pay": {
+        "question": "Comment payer ?",
+        "answer": "Par Mobile Money ou par carte bancaire."
+      },
+      "ticket": {
+        "question": "Quand vais-je recevoir mon billet ?",
+        "answer": "Par e-mail, une fois le vol payé et confirmé."
+      },
+      "reminder": {
+        "question": "Serai-je prévenu avant le départ ?",
+        "answer": "Oui, par e-mail 48 h puis 3 h avant chaque départ."
+      }
+    },
+    "mosaic": {
+      "main": "Voyage à découvrir",
+      "sea": "Bord de mer",
+      "town": "Ville à visiter",
+      "landscape": "Grands paysages"
+    },
+    "hero": {
+      "title": "Réservez vos vols en",
+      "highlight": "toute confiance",
+      "text": "Comparez les offres de vols, avec des prix en FCFA ou en euros, frais de service inclus."
+    },
+    "how": {
+      "title": "Comment ça marche ?",
+      "search": {
+        "title": "Recherchez votre vol",
+        "text": "Indiquez votre départ, votre destination et votre date."
+      },
+      "choose": {
+        "title": "Choisissez votre offre",
+        "text": "Comparez les horaires, les escales et les prix avant de vous décider."
+      },
+      "receive": {
+        "title": "Recevez votre billet",
+        "text": "Une fois le vol payé et confirmé, le billet électronique arrive par e-mail."
+      }
+    },
+    "recommend": {
+      "eyebrow": "Notre sélection",
+      "title": "Nous recommandons de partir là où l’envie vous mène",
+      "text": "La mer au bout d’un ponton, les deux rives d’Istanbul ou quelques jours de soleil : choisissez, nous cherchons les vols.",
+      "pier": "Un ponton sur un lagon",
+      "istanbul": "Istanbul",
+      "beach": "Une plage",
+      "fees": "Prix frais inclus",
+      "reminders": "Rappels avant le départ",
+      "ticket": "Billet électronique"
+    },
+    "reviews": {
+      "title": "Avis de voyageurs",
+      "text": "Ils ont voyagé, ils partagent leur expérience.",
+      "stars": "5 étoiles sur 5",
+      "previous": "Avis précédent",
+      "next": "Avis suivant",
+      "sophie": "Recherche claire et prix clairs dès le départ. J’ai trouvé mon vol en quelques minutes.",
+      "arnaud": "Le billet reçu par e-mail et les rappels avant le départ, c’est très pratique.",
+      "mireille": "Payer par Mobile Money change tout : pas besoin de carte bancaire."
+    },
+    "trust": {
+      "prices": {
+        "title": "Prix en FCFA ou en euros",
+        "text": "Les frais de service sont déjà inclus."
+      },
+      "payment": {
+        "title": "Mobile Money ou carte",
+        "text": "Payez avec le moyen qui vous convient."
+      },
+      "ticket": {
+        "title": "Billet par e-mail",
+        "text": "Envoyé une fois le vol confirmé."
+      },
+      "reminders": {
+        "title": "Rappels de départ",
+        "text": "Un e-mail 48 h puis 3 h avant chaque vol."
+      },
+      "photo": "Une terrasse au-dessus d’une baie calme"
+    }
+  },
+  "cities": {
+    "paris": "Paris",
+    "dubai": "Dubaï",
+    "istanbul": "Istanbul",
+    "yaounde": "Yaoundé",
+    "abidjan": "Abidjan",
+    "dakar": "Dakar",
+    "casablanca": "Casablanca",
+    "bruxelles": "Bruxelles",
+    "zanzibar": "Zanzibar",
+    "nairobi": "Nairobi",
+    "montreal": "Montréal"
+  },
+  "countries": {
+    "paris": "France",
+    "dubai": "Émirats arabes unis",
+    "istanbul": "Turquie",
+    "yaounde": "Cameroun",
+    "abidjan": "Côte d’Ivoire",
+    "dakar": "Sénégal",
+    "casablanca": "Maroc",
+    "bruxelles": "Belgique"
+  },
+  "search": {
+    "from": "De",
+    "fromExample": "ex. Douala",
+    "to": "Vers",
+    "toExample": "ex. Paris",
+    "departure": "Départ le",
+    "searching": "Recherche…",
+    "submit": "Rechercher",
+    "missing": "Indiquez le départ, la destination et la date."
+  },
+  "validation": {
+    "emailInvalid": "Adresse email invalide.",
+    "passwordRequired": "Le mot de passe est requis.",
+    "currentPasswordRequired": "Le mot de passe actuel est requis.",
+    "passwordUnchanged": "Le nouveau mot de passe doit être différent de l’actuel.",
+    "passwordShort": "Le mot de passe doit contenir au moins 8 caractères.",
+    "passwordLong": "Le mot de passe est trop long.",
+    "passwordMismatch": "Les mots de passe ne correspondent pas.",
+    "tokenMissing": "Jeton manquant.",
+    "firstNameEmpty": "Le prénom ne peut pas être vide.",
+    "lastNameEmpty": "Le nom ne peut pas être vide.",
+    "firstNameLong": "Le prénom est trop long (50 caractères au maximum).",
+    "lastNameLong": "Le nom est trop long (50 caractères au maximum).",
+    "nameRequired": "Indiquez un prénom ou un nom.",
+    "originRequired": "Choisissez votre ville de départ.",
+    "destinationRequired": "Choisissez votre destination.",
+    "departureDateInvalid": "Date de départ invalide.",
+    "returnDateInvalid": "Date de retour invalide.",
+    "sameCity": "La destination doit être différente de l’origine.",
+    "departurePast": "La date de départ est passée.",
+    "returnBeforeDeparture": "La date de retour précède la date de départ.",
+    "infantNeedsAdult": "Chaque bébé doit être accompagné d’un adulte.",
+    "twoCharacters": "Au moins 2 caractères.",
+    "travellerName": "Lettres, espaces, tirets et apostrophes, 20 caractères maximum",
+    "birthDate": "Cette date de naissance n’est pas possible.",
+    "nothingToChange": "Renseignez au moins un champ.",
+    "mobileNumber": "Numéro Mobile Money au format international, par exemple +237670000000.",
+    "internationalPhone": "Numéro au format international, par exemple +237677123456.",
+    "email": "Cette adresse e-mail semble incorrecte.",
+    "titleRequired": "Choisissez une civilité.",
+    "firstNameRequired": "Indiquez un prénom.",
+    "lastNameRequired": "Indiquez un nom.",
+    "birthDateRequired": "Indiquez une date de naissance.",
+    "genderRequired": "Choisissez le sexe."
+  },
+  "auth": {
+    "email": "Email",
+    "emailExample": "ex. amina.ngo@exemple.com",
+    "password": "Mot de passe",
+    "yourPassword": "Votre mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "sending": "Envoi…",
+    "sent": "Demande envoyée. Consultez votre boîte mail.",
+    "checkInbox": "Vérifiez votre boîte mail",
+    "linkSent": "Si cette adresse existe, un lien pour définir votre mot de passe vient de vous être envoyé. Le lien est valable une heure.",
+    "benefits": {
+      "ticket": "Votre billet électronique par e-mail, une fois le vol confirmé",
+      "reminder": "Un rappel par e-mail 48 h puis 3 h avant chaque départ",
+      "payment": "Le paiement par Mobile Money ou par carte",
+      "link": "Un lien envoyé directement dans votre boîte mail",
+      "hour": "Valable une heure",
+      "safe": "Rien ne change tant que vous n’avez pas choisi le nouveau"
+    },
+    "login": {
+      "title": "Connexion",
+      "text": "Accédez à votre compte {app}.",
+      "pending": "Connexion…",
+      "submit": "Se connecter",
+      "done": "Vous êtes connecté.",
+      "forgot": "Mot de passe oublié ?",
+      "noAccount": "Pas encore de compte ?",
+      "signup": "S’inscrire",
+      "photo": "Une famille qui se retrouve dans un hall d’arrivée",
+      "heading": "Heureux de vous revoir.",
+      "lead": "Ceux que vous aimez ne sont peut-être qu’à un vol d’ici. Reprenons votre voyage."
+    },
+    "signup": {
+      "title": "Créer un compte",
+      "text": "Aucun mot de passe requis pour l’instant.",
+      "firstName": "Prénom",
+      "firstNameExample": "ex. Amina",
+      "lastName": "Nom",
+      "lastNameExample": "ex. Ngo",
+      "submit": "S’inscrire",
+      "already": "Déjà un compte ?",
+      "login": "Se connecter",
+      "photo": "Deux voyageurs devant le tableau des départs",
+      "heading": "Votre prochaine belle histoire commence ici.",
+      "lead": "Des retrouvailles, des vacances, un nouveau départ : créez votre compte, il ne vous faut qu’un e-mail."
+    },
+    "forgot": {
+      "title": "Mot de passe oublié",
+      "text": "Recevez un lien pour (re)définir votre mot de passe.",
+      "submit": "Envoyer le lien",
+      "back": "Retour à la connexion",
+      "photo": "Un avion en approche dans un ciel bleu",
+      "heading": "Un oubli ? Cela arrive à tout le monde.",
+      "lead": "Indiquez votre e-mail, et vous serez bientôt de retour à bord."
+    },
+    "setPassword": {
+      "title": "Définir votre mot de passe",
+      "text": "Au moins 8 caractères.",
+      "confirm": "Confirmer le mot de passe",
+      "again": "Saisissez-le à nouveau",
+      "saving": "Enregistrement…",
+      "submit": "Définir le mot de passe",
+      "done": "Mot de passe défini. Vous pouvez vous connecter.",
+      "invalid": "Lien invalide",
+      "invalidText": "Ce lien ne contient pas de jeton valide. Demandez-en un nouveau depuis la page mot de passe oublié.",
+      "photo": "Un avion en approche dans un ciel bleu",
+      "heading": "Plus qu’un pas avant le décollage.",
+      "lead": "Choisissez votre mot de passe : votre compte vous attend."
+    }
+  },
+  "flights": {
+    "ideas": {
+      "title": "Où partez-vous ?",
+      "text": "Choisissez une destination, ou saisissez la vôtre ci-dessus."
+    }
   }
 }

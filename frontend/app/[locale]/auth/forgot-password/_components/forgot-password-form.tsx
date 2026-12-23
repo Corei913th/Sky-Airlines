@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -18,6 +19,8 @@ import { ROUTES } from '@/constants/routes';
 
 export function ForgotPasswordForm() {
   const toast = useToast();
+  const t = useTranslations('auth.forgot');
+  const auth = useTranslations('auth');
   const { mutateAsync, isPending } = useForgotPassword();
   const [sent, setSent] = useState(false);
 
@@ -30,7 +33,7 @@ export function ForgotPasswordForm() {
     try {
       await mutateAsync(values);
       setSent(true);
-      toast.success('Demande envoyée. Consultez votre boîte mail.');
+      toast.success(auth('sent'));
     } catch (error) {
       toast.error(getFriendlyErrorMessage(error, 'failed.forgotPassword'));
     }
@@ -38,11 +41,7 @@ export function ForgotPasswordForm() {
 
   if (sent) {
     return (
-      <StatusCard
-        icon={MailCheck}
-        title="Vérifiez votre boîte mail"
-        description="Si cette adresse existe, un lien pour définir votre mot de passe vient de vous être envoyé. Le lien est valable une heure."
-      />
+      <StatusCard icon={MailCheck} title={auth('checkInbox')} description={auth('linkSent')} />
     );
   }
 
@@ -50,30 +49,30 @@ export function ForgotPasswordForm() {
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle role="heading" aria-level={1}>
-          Mot de passe oublié
+          {t('title')}
         </CardTitle>
-        <CardDescription>Recevez un lien pour (re)définir votre mot de passe.</CardDescription>
+        <CardDescription>{t('text')}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <AuthField
               name="email"
-              label="Email"
+              label={auth('email')}
               icon={Mail}
               type="email"
               inputMode="email"
               autoComplete="email"
-              placeholder="ex. amina.ngo@exemple.com"
+              placeholder={auth('emailExample')}
             />
-            <PendingButton pending={isPending} pendingLabel="Envoi…">
-              Envoyer le lien
+            <PendingButton pending={isPending} pendingLabel={auth('sending')}>
+              {t('submit')}
               <Send aria-hidden="true" className="size-5" />
             </PendingButton>
           </form>
         </Form>
         <p className="mt-4 flex justify-center">
-          <AuthLink href={ROUTES.login}>Retour à la connexion</AuthLink>
+          <AuthLink href={ROUTES.login}>{t('back')}</AuthLink>
         </p>
       </CardContent>
     </Card>

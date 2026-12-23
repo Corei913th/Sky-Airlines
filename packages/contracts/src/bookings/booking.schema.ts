@@ -24,7 +24,7 @@ const traveller = z.union([z.object({ profileId: z.uuid() }), newTraveller]);
 // Any country: whoever pays by card can live anywhere, and Duffel wants the international (E.164) format.
 const phone = z
   .string()
-  .regex(PHONE_REGEX, 'Number in international format, e.g. +237677123456 or +33612345678');
+  .regex(PHONE_REGEX, 'internationalPhone');
 
 const savedTravellersAreDistinct = (travellers: Array<object>): boolean => {
   const ids = travellers.flatMap((t) => ('profileId' in t ? [t.profileId] : []));

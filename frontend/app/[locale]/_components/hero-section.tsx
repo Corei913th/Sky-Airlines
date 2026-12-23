@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { HeroMosaic } from './hero-mosaic';
 import { HeroSearch } from './hero-search';
 import { PaperPlane } from './paper-plane';
@@ -5,13 +6,14 @@ import { PaperPlane } from './paper-plane';
 const ENTRANCE = 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4';
 
 export function HeroSection() {
+  const t = useTranslations('home.hero');
   return (
     <section className="mx-auto grid max-w-7xl gap-x-12 gap-y-10 overflow-x-clip px-4 pt-6 pb-12 sm:px-6 lg:grid-cols-2 lg:px-8">
       <div className={`${ENTRANCE} self-center duration-700`}>
         <h1 className="font-heading text-3xl leading-tight font-bold text-foreground sm:text-5xl lg:text-6xl">
-          Réservez vos vols en{' '}
+          {t('title')}{' '}
           <span className="relative inline-block text-primary">
-            toute confiance
+            {t('highlight')}
             <svg
               className="absolute -bottom-2 left-0 h-3 w-full text-amber-500"
               viewBox="0 0 300 12"
@@ -27,9 +29,7 @@ export function HeroSection() {
             </svg>
           </span>
         </h1>
-        <p className="mt-5 text-lg leading-relaxed text-muted-foreground lg:text-xl">
-          Comparez les offres de vols, avec des prix en FCFA ou en euros, frais de service inclus.
-        </p>
+        <p className="mt-5 text-lg leading-relaxed text-muted-foreground lg:text-xl">{t('text')}</p>
         <PaperPlane className="mt-2 ml-auto hidden w-32 lg:block" />
       </div>
 

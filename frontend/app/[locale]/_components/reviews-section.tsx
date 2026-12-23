@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, Quote, Star } from 'lucide-react';
@@ -9,31 +10,20 @@ import { SectionHeading } from './section-heading';
 
 // Sample data for development: replace with real reviews before going live.
 const REVIEWS = [
-  {
-    name: 'Sophie M.',
-    text: 'Recherche claire et prix clairs dès le départ. J’ai trouvé mon vol en quelques minutes.',
-  },
-  {
-    name: 'Arnaud T.',
-    text: 'Le billet reçu par e-mail et les rappels avant le départ, c’est très pratique.',
-  },
-  {
-    name: 'Mireille K.',
-    text: 'Payer par Mobile Money change tout : pas besoin de carte bancaire.',
-  },
+  { name: 'Sophie M.', id: 'sophie' },
+  { name: 'Arnaud T.', id: 'arnaud' },
+  { name: 'Mireille K.', id: 'mireille' },
 ] as const;
 
 export function ReviewsSection() {
   const [index, setIndex] = useState(0);
-  const { name, text } = REVIEWS[index] ?? REVIEWS[0];
+  const t = useTranslations('home.reviews');
+  const { name, id } = REVIEWS[index] ?? REVIEWS[0];
   const move = (step: number) => setIndex((index + step + REVIEWS.length) % REVIEWS.length);
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <SectionHeading
-        title="Avis de voyageurs"
-        text="Ils ont voyagé, ils partagent leur expérience."
-      />
+      <SectionHeading title={t('title')} text={t('text')} />
       <div className="mt-8 grid items-center gap-8 md:grid-cols-[1fr_2fr]">
         <div className="relative mx-auto">
           <Image
@@ -50,11 +40,11 @@ export function ReviewsSection() {
           className="rounded-3xl border bg-card p-6 shadow-lg motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 sm:p-8"
         >
           <Quote aria-hidden className="size-10 fill-primary text-primary" />
-          <blockquote className="mt-3 text-lg text-card-foreground">{text}</blockquote>
+          <blockquote className="mt-3 text-lg text-card-foreground">{t(id)}</blockquote>
           <figcaption className="mt-4 flex flex-wrap items-end justify-between gap-4">
             <span>
               <span className="block font-bold text-card-foreground">{name}</span>
-              <span className="flex gap-1" aria-label="5 étoiles sur 5">
+              <span className="flex gap-1" aria-label={t('stars')}>
                 {[1, 2, 3, 4, 5].map((star) => (
                   <Star key={star} aria-hidden className="size-4 fill-amber-500 text-amber-500" />
                 ))}
@@ -65,7 +55,7 @@ export function ReviewsSection() {
                 size="icon"
                 variant="outline"
                 className="size-11 rounded-full"
-                aria-label="Avis précédent"
+                aria-label={t('previous')}
                 onClick={() => move(-1)}
               >
                 <ChevronLeft />
@@ -73,7 +63,7 @@ export function ReviewsSection() {
               <Button
                 size="icon"
                 className="size-11 rounded-full"
-                aria-label="Avis suivant"
+                aria-label={t('next')}
                 onClick={() => move(1)}
               >
                 <ChevronRight />

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight, Lock, Mail } from 'lucide-react';
@@ -17,6 +18,8 @@ import { ROUTES } from '@/constants/routes';
 
 export function LoginForm() {
   const toast = useToast();
+  const t = useTranslations('auth.login');
+  const auth = useTranslations('auth');
   const { mutateAsync, isPending } = useLogin();
 
   const form = useForm<LoginDto>({
@@ -27,7 +30,7 @@ export function LoginForm() {
   const onSubmit = async (values: LoginDto) => {
     try {
       await mutateAsync(values);
-      toast.success('Vous êtes connecté.');
+      toast.success(t('done'));
     } catch (error) {
       toast.error(getFriendlyErrorMessage(error, 'failed.login'));
     }
@@ -37,40 +40,40 @@ export function LoginForm() {
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle role="heading" aria-level={1}>
-          Connexion
+          {t('title')}
         </CardTitle>
-        <CardDescription>Accédez à votre compte {APP_NAME}.</CardDescription>
+        <CardDescription>{t('text', { app: APP_NAME })}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <AuthField
               name="email"
-              label="Email"
+              label={auth('email')}
               icon={Mail}
               type="email"
               inputMode="email"
               autoComplete="email"
-              placeholder="ex. amina.ngo@exemple.com"
+              placeholder={auth('emailExample')}
             />
             <AuthField
               name="password"
-              label="Mot de passe"
+              label={auth('password')}
               icon={Lock}
               password
               autoComplete="current-password"
-              placeholder="Votre mot de passe"
+              placeholder={auth('yourPassword')}
             />
-            <PendingButton pending={isPending} pendingLabel="Connexion…">
-              Se connecter
+            <PendingButton pending={isPending} pendingLabel={t('pending')}>
+              {t('submit')}
               <ArrowRight aria-hidden="true" className="size-5" />
             </PendingButton>
           </form>
         </Form>
         <div className="mt-4 flex flex-col items-center">
-          <AuthLink href={ROUTES.forgotPassword}>Mot de passe oublié ?</AuthLink>
+          <AuthLink href={ROUTES.forgotPassword}>{t('forgot')}</AuthLink>
           <p className="flex flex-wrap items-center justify-center text-base text-foreground">
-            Pas encore de compte ? <AuthLink href={ROUTES.signup}>S&apos;inscrire</AuthLink>
+            {t('noAccount')} <AuthLink href={ROUTES.signup}>{t('signup')}</AuthLink>
           </p>
         </div>
       </CardContent>

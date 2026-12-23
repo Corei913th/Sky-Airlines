@@ -11,13 +11,13 @@ const name = z
   .trim()
   .regex(
     /^[\p{L} '-]{1,20}$/u,
-    'Letters, spaces, hyphens and apostrophes only, 20 characters at most',
+    'travellerName',
   );
 
 const today = () => new Date().toISOString().slice(0, 10);
 const dateOfBirth = z.iso
   .date()
-  .refine((date) => date >= '1900-01-01' && date <= today(), 'Not a possible date of birth');
+  .refine((date) => date >= '1900-01-01' && date <= today(), 'birthDate');
 
 export const createPassengerSchema = z.object({
   firstName: name,
@@ -30,7 +30,7 @@ export type CreatePassengerDto = z.infer<typeof createPassengerSchema>;
 
 export const updatePassengerSchema = createPassengerSchema
   .partial()
-  .refine((changes) => Object.keys(changes).length > 0, 'At least one field is required');
+  .refine((changes) => Object.keys(changes).length > 0, 'nothingToChange');
 export type UpdatePassengerDto = z.infer<typeof updatePassengerSchema>;
 
 /** A saved traveller profile as returned by `/passengers`. */
