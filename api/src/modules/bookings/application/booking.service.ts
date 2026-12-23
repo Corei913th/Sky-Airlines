@@ -1,3 +1,4 @@
+import { ERROR_CODE } from '@sky-airlines/contracts';
 import {
   ConflictException,
   Injectable,
@@ -5,13 +6,15 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import type { CreateBookingDto } from '@sky-airlines/contracts';
-import { customerPrice } from '../../flights/application/customer-price';
 import { FlightSupplier } from '../../flights/domain/flight-supplier';
+import type { OfferDetail } from '../../flights/domain/offer-detail';
 import { PassengerProfileService } from '../../passengers/application/passenger-profile.service';
 import type { Booking, BookedTraveller } from '../domain/booking';
 import { BookingRepository } from '../domain/booking.repository';
 import { assignTravellers } from './assign-travellers';
+import { bookingPrice } from './booking-price';
 import { NewBookingMapper } from './mappers/new-booking.mapper';
+import { pickSeats } from './pick-seats';
 
 const MAX_LISTED = 50;
 
@@ -24,7 +27,7 @@ export class BookingService {
     private readonly bookingMapper: NewBookingMapper,
   ) {}
 
-  // Cheap checks come first (the caller's own data), then one supplier call, then one transaction.
+  // Cheap checks come first (the caller's own data), then the supplier is read, then one transaction.
   async create(userId: string, dto: CreateBookingDto): Promise<Booking> {
     const travellers = await this.travellers(userId, dto.passengers);
 
@@ -36,7 +39,16 @@ export class BookingService {
       });
     }
 
-    const price = customerPrice(offer.supplierTotal);
+    const lastDeparture = offer.slices[offer.slices.length - 1].departingAt.slice(0, 10);
+    const assigned = assignTravellers(offer.passengers, travellers, lastDeparture);
+    const seats = await this.seats(
+      offer,
+      dto.seats ?? [],
+      travellers.map((t) => assigned.find((a) => a.traveller === t)?.slot.id),
+    );
+
+    // Priced here from what the supplier answers now: nothing the browser sends is trusted.
+    const price = bookingPrice(offer.supplierTotal, seats);
     if (
       price.total.amount !== dto.expectedTotal.amount ||
       price.total.currency !== dto.expectedTotal.currency
@@ -47,12 +59,28 @@ export class BookingService {
       });
     }
 
-    const lastDeparture = offer.slices[offer.slices.length - 1].departingAt.slice(0, 10);
-    const assigned = assignTravellers(offer.passengers, travellers, lastDeparture);
-
     return this.bookings.create(
       userId,
-      this.bookingMapper.toNewBooking(offer, price, dto.contact, assigned),
+      this.bookingMapper.toNewBooking(offer, price, dto.contact, assigned, seats),
+    );
+  }
+
+  private async seats(
+    offer: OfferDetail,
+    requested: NonNullable<CreateBookingDto['seats']>,
+    // The offer slot of each traveller, by their position in the request.
+    slotIds: Array<string | undefined>,
+  ) {
+    if (requested.length === 0) return [];
+    const bySlot = requested.map(({ passenger, serviceId }) => ({
+      serviceId,
+      // A position outside the travellers finds no slot, so no seat matches it.
+      offerPassengerId: slotIds[passenger] ?? '',
+    }));
+    return pickSeats(
+      await this.supplier.getSeatMaps(offer.id),
+      bySlot,
+      offer.supplierTotal.currency,
     );
   }
 
@@ -94,9 +122,10 @@ export class BookingService {
       const { firstName, lastName, dateOfBirth, gender, title } =
         profiles.get(input.profileId) ?? {};
       if (!firstName || !lastName || !dateOfBirth || !gender || !title) {
-        throw new UnprocessableEntityException(
-          `Passenger profile ${input.profileId} needs a date of birth, a gender and a title to be booked`,
-        );
+        throw new UnprocessableEntityException({
+          message: `Passenger profile ${input.profileId} needs a date of birth, a gender and a title to be booked`,
+          data: { code: ERROR_CODE.PASSENGER_INCOMPLETE },
+        });
       }
       return { profileId: input.profileId, firstName, lastName, dateOfBirth, gender, title };
     });
@@ -105,6 +134,10 @@ export class BookingService {
 
 // Someone else's booking answers exactly like a missing one: its existence is not revealed.
 function orNotFound<T>(value: T | null): T {
-  if (value === null) throw new NotFoundException('Booking not found');
+  if (value === null)
+    throw new NotFoundException({
+      message: 'Booking not found',
+      data: { code: ERROR_CODE.BOOKING_NOT_FOUND },
+    });
   return value;
 }

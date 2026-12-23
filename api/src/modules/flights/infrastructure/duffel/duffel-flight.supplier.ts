@@ -1,3 +1,4 @@
+import { ERROR_CODE } from '@sky-airlines/contracts';
 import { DuffelError } from '@duffel/api';
 import type { Duffel } from '@duffel/api';
 import {
@@ -15,14 +16,22 @@ import { FlightSupplier } from '../../domain/flight-supplier';
 import type { OfferDetail } from '../../domain/offer-detail';
 import type { Place } from '../../domain/place';
 import type { FlightSearchCriteria } from '../../domain/search-criteria';
+import type { SeatMap } from '../../domain/seat-map';
 import { toFlightOffer, toOfferDetail } from './duffel-offer.mapper';
-import { toDuffelOrder, toOrderSegmentExtras } from './duffel-order.mapper';
+import { toDuffelOrder, toFlightOrder } from './duffel-order.mapper';
+import { toSeatMap } from './duffel-seat-map.mapper';
 
 // Bounds how long one search can take: Duffel would otherwise wait for its slowest airline.
 const SUPPLIER_TIMEOUT_MS = 10_000;
 const OFFER_GONE = 'This offer is no longer available';
 // Duffel's own code for an offer that expired or was taken, sometimes sent with a 422 instead of a 404.
 const OFFER_GONE_CODE = 'offer_no_longer_available';
+// Some airlines refuse instead of answering an empty list.
+const NO_SEAT_MAP_CODE = 'seat_map_unavailable';
+
+function hasCode(error: unknown, code: string): boolean {
+  return error instanceof DuffelError && error.errors.some((e) => e.code === code);
+}
 
 @Injectable()
 export class DuffelFlightSupplier extends FlightSupplier {
@@ -66,9 +75,36 @@ export class DuffelFlightSupplier extends FlightSupplier {
     return toOfferDetail(data);
   }
 
+  async getSeatMaps(offerId: string): Promise<SeatMap[]> {
+    const { data } = await this.call(() =>
+      this.duffel.seatMaps.get({ offer_id: offerId }).catch((error: unknown) => {
+        if (hasCode(error, NO_SEAT_MAP_CODE)) return { data: [] };
+        throw error;
+      }),
+    );
+    return data.map(toSeatMap);
+  }
+
   async createOrder(order: NewFlightOrder): Promise<FlightOrder> {
-    const { data } = await this.call(() => this.duffel.orders.create(toDuffelOrder(order)));
-    return { id: data.id, reference: data.booking_reference, segments: toOrderSegmentExtras(data) };
+    const { data } = await this.call(() => this.duffel.orders.create(toDuffelOrder(order)), {
+      bookingId: order.bookingId,
+    });
+    return toFlightOrder(data);
+  }
+
+  // Duffel cannot filter on metadata: it narrows by name, and our booking id, sent with the order, picks the one.
+  async findOrder(bookingId: string, lastName: string): Promise<FlightOrder | null> {
+    return this.call(
+      async () => {
+        const orders = this.duffel.orders.listWithGenerator({ 'passenger_name[]': [lastName] });
+        for await (const { data } of orders) {
+          if (data.metadata?.booking_id === bookingId && !data.cancelled_at)
+            return toFlightOrder(data);
+        }
+        return null;
+      },
+      { bookingId },
+    );
   }
 
   async suggestPlaces(query: string): Promise<Place[]> {
@@ -91,7 +127,7 @@ export class DuffelFlightSupplier extends FlightSupplier {
 
   // An unknown offer is a 410 and a request the supplier rejects as invalid (400, 422) a 422: nothing happened either way.
   // Whatever else goes wrong (401, 429, 5xx, timeout) is one 502, and the log keeps the cause.
-  private async call<T>(request: () => Promise<T>): Promise<T> {
+  private async call<T>(request: () => Promise<T>, context?: { bookingId: string }): Promise<T> {
     try {
       return await request();
     } catch (error) {
@@ -103,12 +139,23 @@ export class DuffelFlightSupplier extends FlightSupplier {
       this.logger.error(
         'Flight supplier request failed',
         error instanceof Error ? error.stack : undefined,
-        { cause: error instanceof Error ? error.message : String(error), status, codes },
+        {
+          cause: error instanceof Error ? error.message : String(error),
+          status,
+          codes,
+          ...context,
+        },
       );
       if (status === 400 || status === 422) {
-        throw new UnprocessableEntityException('The flight supplier refused the request');
+        throw new UnprocessableEntityException({
+          message: 'The flight supplier refused the request',
+          data: { code: ERROR_CODE.SUPPLIER_REFUSED },
+        });
       }
-      throw new BadGatewayException('Flight supplier unavailable');
+      throw new BadGatewayException({
+        message: 'Flight supplier unavailable',
+        data: { code: ERROR_CODE.SUPPLIER_UNAVAILABLE },
+      });
     }
   }
 }

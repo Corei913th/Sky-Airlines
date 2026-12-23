@@ -1,8 +1,9 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { enGB, fr } from 'date-fns/locale';
 import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -28,6 +29,8 @@ export function DateField({
   onOpenChange,
 }: Readonly<DateFieldProps>) {
   const [ownOpen, setOwnOpen] = useState(false);
+  const t = useTranslations('search');
+  const dates = useLocale() === 'en' ? enGB : fr;
   const open = controlledOpen ?? ownOpen;
   const setOpen = onOpenChange ?? setOwnOpen;
 
@@ -48,13 +51,13 @@ export function DateField({
         <span className="flex items-center gap-2">
           <CalendarIcon className="h-4 w-4 text-gray-500" />
           <span className={cn('text-lg', value ? 'font-medium text-gray-900' : 'text-gray-500')}>
-            {value ? format(new Date(value), 'd MMM', { locale: fr }) : 'ex. 15 janv.'}
+            {value ? format(new Date(value), 'd MMM', { locale: dates }) : t('dateExample')}
           </span>
         </span>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-2" align="start">
         <Calendar
-          locale={fr}
+          locale={dates}
           mode="single"
           selected={value ? new Date(value) : undefined}
           onSelect={(date) => {

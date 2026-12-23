@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Fragment } from 'react';
 import type { FieldValues, UseControllerReturn } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
@@ -9,9 +10,9 @@ const NON_DIGITS = /\D/g;
 
 // The value is `YYYY-MM-DD`; the three boxes show it day first, as people write it.
 const PARTS = [
-  { index: 2, placeholder: 'jj', maxLength: 2, label: 'Jour de naissance' },
-  { index: 1, placeholder: 'mm', maxLength: 2, label: 'Mois de naissance' },
-  { index: 0, placeholder: 'aaaa', maxLength: 4, label: 'Année de naissance' },
+  { index: 2, name: 'day', maxLength: 2 },
+  { index: 1, name: 'month', maxLength: 2 },
+  { index: 0, name: 'year', maxLength: 4 },
 ] as const;
 
 function replacePart(parts: string[], index: number, typed: string, padSingleDigit: boolean) {
@@ -34,27 +35,28 @@ export function BirthDateField<T extends FieldValues>({
   yearHint,
 }: BirthDateFieldProps<T>) {
   const { field, fieldState } = control;
+  const t = useTranslations('people');
   const parts = (typeof field.value === 'string' ? field.value : '').split('-');
 
   return (
     <FieldShell
-      label="Date de naissance"
+      label={t('birthDate')}
       htmlFor={id}
-      hint="Telle qu’écrite sur la pièce d’identité"
+      hint={t('birthHint')}
       error={fieldState.error?.message}
     >
       <div className="flex items-center gap-2">
         <div className="grid flex-1 grid-cols-[1fr_auto_1fr_auto_1.5fr] items-center gap-2 text-muted-foreground">
           {PARTS.map((part, position) => (
-            <Fragment key={part.placeholder}>
+            <Fragment key={part.name}>
               {position > 0 && <span aria-hidden>/</span>}
               <Input
                 id={position === 0 ? id : undefined}
                 ref={position === 0 ? field.ref : undefined}
                 inputMode="numeric"
                 maxLength={part.maxLength}
-                placeholder={part.placeholder}
-                aria-label={part.label}
+                placeholder={t(part.name)}
+                aria-label={t(`${part.name}Label`)}
                 aria-invalid={Boolean(fieldState.error)}
                 className="text-center text-foreground"
                 value={parts[part.index] ?? ''}

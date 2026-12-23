@@ -1,4 +1,5 @@
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { LogOut } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -15,11 +16,16 @@ import { MENU_ACCOUNT_LINKS } from '@/components/layout/header-account-links';
 type HeaderAccountMenuProps = { email: string; initial: string; onLogout: () => void };
 
 export function HeaderAccountMenu({ email, initial, onLogout }: Readonly<HeaderAccountMenuProps>) {
+  const t = useTranslations('nav');
+  const header = useTranslations('header');
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <button className="flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 transition-colors hover:bg-accent active:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none" />
+          <button
+            aria-label={header('accountMenu')}
+            className="flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 transition-colors hover:bg-accent active:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          />
         }
       >
         <Avatar className="size-8 bg-primary">
@@ -27,15 +33,14 @@ export function HeaderAccountMenu({ email, initial, onLogout }: Readonly<HeaderA
             {initial}
           </AvatarFallback>
         </Avatar>
-        <span className="max-w-32 truncate text-sm font-medium text-foreground">{email}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Mon compte</DropdownMenuLabel>
+          <DropdownMenuLabel className="truncate">{email}</DropdownMenuLabel>
           {MENU_ACCOUNT_LINKS.map(({ label, href, icon: Icon }) => (
             <DropdownMenuItem key={href} render={<Link href={href} />} className="min-h-10">
               <Icon aria-hidden="true" />
-              <span>{label}</span>
+              <span>{t(label)}</span>
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
@@ -45,7 +50,7 @@ export function HeaderAccountMenu({ email, initial, onLogout }: Readonly<HeaderA
           className="min-h-10 text-destructive focus:bg-destructive/10 focus:text-destructive"
         >
           <LogOut aria-hidden="true" />
-          Déconnexion
+          {header('logout')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

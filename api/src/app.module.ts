@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
@@ -22,6 +22,7 @@ import { PassengersModule } from './modules/passengers/passengers.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { GlobalExceptionFilter } from './modules/shared/errors/global-exception.filter';
+import { rejectNulBytes } from './modules/shared/middleware/reject-nul-bytes';
 
 /**
  * Root application module bootstrapping core infrastructure (Prisma, Duffel, Logger, Security, Redis, Config).
@@ -58,4 +59,8 @@ import { GlobalExceptionFilter } from './modules/shared/errors/global-exception.
     { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(rejectNulBytes).forRoutes('{*path}');
+  }
+}

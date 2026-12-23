@@ -1,14 +1,37 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import type { FlightOrder } from '../../../../flights/domain/flight-order';
 import type { DueReminder, ReminderStage } from '../../../domain/booking-reminder';
-import type { Booking, BookingToConfirm, NewBooking } from '../../../domain/booking';
+import type {
+  Booking,
+  BookingToConfirm,
+  ConfirmingBooking,
+  NewBooking,
+} from '../../../domain/booking';
 import { BookingStatus } from '../../../domain/booking';
 import { BookingRepository } from '../../../domain/booking.repository';
 import { BookingMapper } from './mappers/booking.mapper';
 import { BookingRowsMapper } from './mappers/booking-rows.mapper';
 
-const INCLUDE = { passengers: true, slices: { include: { segments: true } } } as const;
+const INCLUDE = {
+  passengers: true,
+  services: true,
+  slices: { include: { segments: true } },
+  payments: { select: { status: true, attempts: { select: { status: true } } } },
+} as const;
+
+// Nothing paid and nothing being paid: only such a booking may be replaced, cancelled or expired.
+const UNPAID = {
+  payments: {
+    none: {
+      OR: [
+        { status: 'SUCCEEDED' as const },
+        { attempts: { some: { status: { in: ['PENDING', 'PROCESSING', 'REQUIRES_ACTION'] } } } },
+      ] satisfies Prisma.PaymentWhereInput[],
+    },
+  },
+};
 
 @Injectable()
 export class PrismaBookingRepository implements BookingRepository {
@@ -22,6 +45,17 @@ export class PrismaBookingRepository implements BookingRepository {
     const rows = this.bookingRowsMapper.toRows(userId, data);
 
     const created = await this.prisma.$transaction(async (tx) => {
+      // What is sent now wins: travellers, contact, seats or price may differ from the unpaid booking.
+      await tx.booking.updateMany({
+        where: {
+          userId,
+          duffelOfferId: data.offerId,
+          status: BookingStatus.PENDING,
+          ...UNPAID,
+        },
+        data: { status: BookingStatus.CANCELLED, cancelledAt: new Date() },
+      });
+
       // ON CONFLICT DO NOTHING on the partial unique index (one PENDING booking per user and offer):
       // a second request, even a simultaneous one, stores nothing and gets the existing booking below.
       const { count } = await tx.booking.createMany({ data: [rows.booking], skipDuplicates: true });
@@ -30,6 +64,7 @@ export class PrismaBookingRepository implements BookingRepository {
       await tx.bookingPassenger.createMany({ data: rows.passengers });
       await tx.bookingSlice.createMany({ data: rows.slices });
       await tx.bookingSegment.createMany({ data: rows.segments });
+      await tx.bookingService.createMany({ data: rows.services });
       return true;
     });
 
@@ -57,13 +92,17 @@ export class PrismaBookingRepository implements BookingRepository {
     return rows.map((row) => this.bookingMapper.toDomain(row));
   }
 
-  // One statement checks the owner and the status and writes: no read-then-write window.
+  // The row is locked first, so that the payments read next include one that was being started.
   async cancel(userId: string, id: string): Promise<boolean> {
-    const { count } = await this.prisma.booking.updateMany({
-      where: { id, userId, status: BookingStatus.PENDING },
-      data: { status: BookingStatus.CANCELLED, cancelledAt: new Date() },
+    const own = { id, userId, status: BookingStatus.PENDING };
+    return this.prisma.$transaction(async (tx) => {
+      await tx.booking.updateMany({ where: own, data: { status: BookingStatus.PENDING } });
+      const { count } = await tx.booking.updateMany({
+        where: { ...own, ...UNPAID },
+        data: { status: BookingStatus.CANCELLED, cancelledAt: new Date() },
+      });
+      return count > 0;
     });
-    return count > 0;
   }
 
   // One statement checks the status and writes: of two simultaneous callers, only one gets the booking.
@@ -78,8 +117,20 @@ export class PrismaBookingRepository implements BookingRepository {
     return this.bookingMapper.toBookingToConfirm(row);
   }
 
-  async confirm(id: string, order: Pick<FlightOrder, 'id' | 'reference'>): Promise<void> {
-    await this.prisma.booking.updateMany({
+  // Nothing else writes to a CONFIRMING booking: its last update is the claim.
+  async findConfirming(from: Date, before: Date): Promise<ConfirmingBooking[]> {
+    const rows = await this.prisma.booking.findMany({
+      where: { status: BookingStatus.CONFIRMING, updatedAt: { gte: from, lt: before } },
+      include: INCLUDE,
+    });
+    return rows.map((row) => ({
+      booking: this.bookingMapper.toBookingToConfirm(row),
+      since: row.updatedAt,
+    }));
+  }
+
+  async confirm(id: string, order: Pick<FlightOrder, 'id' | 'reference'>): Promise<boolean> {
+    const { count } = await this.prisma.booking.updateMany({
       where: { id, status: BookingStatus.CONFIRMING },
       data: {
         status: BookingStatus.CONFIRMED,
@@ -88,6 +139,7 @@ export class PrismaBookingRepository implements BookingRepository {
         bookingReference: order.reference,
       },
     });
+    return count > 0;
   }
 
   async fail(id: string): Promise<void> {
@@ -99,7 +151,7 @@ export class PrismaBookingRepository implements BookingRepository {
 
   async expirePending(now: Date): Promise<number> {
     const { count } = await this.prisma.booking.updateMany({
-      where: { status: BookingStatus.PENDING, expiresAt: { lt: now } },
+      where: { status: BookingStatus.PENDING, expiresAt: { lt: now }, ...UNPAID },
       data: { status: BookingStatus.EXPIRED },
     });
     return count;

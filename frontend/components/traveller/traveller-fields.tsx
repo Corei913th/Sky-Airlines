@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useController } from 'react-hook-form';
 import type { Control, FieldPath, FieldValues } from 'react-hook-form';
@@ -8,7 +9,7 @@ import { GenderField } from './gender-field';
 import { NameField } from './name-field';
 import { TitleSelect } from './title-select';
 import { isPossibleBirthDate } from './is-possible-birth-date';
-import { MISSING, NAME_PATTERN, NAME_RULE } from './traveller-messages';
+import { MISSING, NAME_PATTERN } from './traveller-messages';
 
 // Age assumed for the calendar's first view when the caller knows nothing about the traveller.
 const DEFAULT_AGE = 30;
@@ -27,16 +28,17 @@ type TravellerFieldsProps<T extends FieldValues> = Readonly<{
   birthYearHint?: number;
 }>;
 
-/** The five fields of a traveller. Validation is built in (French messages): do not add a resolver for them. */
+/** The five fields of a traveller. Validation is built in (message keys): do not add a resolver for them. */
 export function TravellerFields<T extends FieldValues>(props: TravellerFieldsProps<T>) {
   const { control, prefix = '', requireAll, hide = [], birthYearHint } = props;
   const shown = (field: TravellerField) => !hide.includes(field);
   const id = useId();
+  const t = useTranslations('people');
   const path = (key: string) => (prefix ? `${prefix}.${key}` : key) as FieldPath<T>;
   const required = (key: keyof typeof MISSING, needed: boolean) => (needed ? MISSING[key] : false);
   const nameRules = (key: 'firstName' | 'lastName') => ({
     required: MISSING[key],
-    pattern: { value: NAME_PATTERN, message: NAME_RULE },
+    pattern: { value: NAME_PATTERN, message: 'travellerName' },
   });
 
   const title = useController({
@@ -55,8 +57,7 @@ export function TravellerFields<T extends FieldValues>(props: TravellerFieldsPro
     name: path('dateOfBirth'),
     rules: {
       required: required('dateOfBirth', requireAll),
-      validate: (value) =>
-        !value || isPossibleBirthDate(value as string) || 'Date de naissance impossible.',
+      validate: (value) => !value || isPossibleBirthDate(value as string) || 'birthDate',
     },
   });
   const gender = useController({
@@ -75,8 +76,8 @@ export function TravellerFields<T extends FieldValues>(props: TravellerFieldsPro
         {shown('firstName') && (
           <NameField
             id={`${id}-first`}
-            label="Prénom"
-            placeholder="ex. Marie"
+            label={t('firstName')}
+            placeholder={t('firstNameExample')}
             autoComplete="given-name"
             control={firstName}
           />
@@ -84,8 +85,8 @@ export function TravellerFields<T extends FieldValues>(props: TravellerFieldsPro
         {shown('lastName') && (
           <NameField
             id={`${id}-last`}
-            label="Nom"
-            placeholder="ex. Ndongo"
+            label={t('lastName')}
+            placeholder={t('lastNameExample')}
             autoComplete="family-name"
             control={lastName}
           />

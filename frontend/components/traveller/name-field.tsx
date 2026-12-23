@@ -1,7 +1,7 @@
+import { useTranslations } from 'next-intl';
 import type { FieldValues, UseControllerReturn } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import { FieldShell } from './field-shell';
-import { NAME_RULE } from './traveller-messages';
 
 type NameFieldProps<T extends FieldValues> = Readonly<{
   id: string;
@@ -13,10 +13,16 @@ type NameFieldProps<T extends FieldValues> = Readonly<{
 
 export function NameField<T extends FieldValues>(props: NameFieldProps<T>) {
   const { id, label, placeholder, autoComplete, control } = props;
+  const t = useTranslations('validation');
   const { field, fieldState } = control;
 
   return (
-    <FieldShell label={label} htmlFor={id} hint={NAME_RULE} error={fieldState.error?.message}>
+    <FieldShell
+      label={label}
+      htmlFor={id}
+      hint={t('travellerName')}
+      error={fieldState.error?.message}
+    >
       <Input
         {...field}
         id={id}

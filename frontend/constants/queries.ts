@@ -35,6 +35,7 @@ export const FLIGHTS = {
 
 export const OFFERS = {
   detail: (id: string) => ['FLIGHTS', 'OFFER', id],
+  seatMaps: (id: string) => ['FLIGHTS', 'OFFER', id, 'SEATS'],
 };
 
 export const PLACES = {

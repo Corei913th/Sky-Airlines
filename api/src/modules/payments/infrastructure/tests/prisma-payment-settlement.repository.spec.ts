@@ -25,7 +25,7 @@ describe('PrismaPaymentSettlementRepository', () => {
   const tx = {
     paymentEvent: { createMany: jest.fn() },
     paymentAttempt: { updateMany: jest.fn() },
-    payment: { update: jest.fn() },
+    payment: { updateMany: jest.fn() },
   };
   const prisma = {
     paymentAttempt: { findFirst: jest.fn(), findMany: jest.fn() },
@@ -37,6 +37,7 @@ describe('PrismaPaymentSettlementRepository', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     tx.paymentEvent.createMany.mockResolvedValue({ count: 1 });
+    tx.payment.updateMany.mockResolvedValue({ count: 1 });
   });
 
   describe('findAttempt', () => {
@@ -89,10 +90,21 @@ describe('PrismaPaymentSettlementRepository', () => {
         where: { id: 'a1', status: { not: 'SUCCEEDED' } },
         data: { status: 'SUCCEEDED', completedAt: expect.any(Date) },
       });
-      expect(tx.payment.update).toHaveBeenCalledWith({
-        where: { id: 'p1' },
+      expect(tx.payment.updateMany).toHaveBeenCalledWith({
+        where: { id: 'p1', status: { not: 'SUCCEEDED' } },
         data: { status: 'SUCCEEDED', amountPaid: '72156', completedAt: expect.any(Date) },
       });
+    });
+
+    /**
+     * What: a second attempt succeeds on a payment another attempt already settled.
+     * Objective: money taken twice is never read as an ordinary success.
+     */
+    it('says a booking is paid twice when the payment was already settled', async () => {
+      tx.paymentAttempt.updateMany.mockResolvedValue({ count: 1 });
+      tx.payment.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(repository.apply(event('succeeded'), attempt)).resolves.toBe('paid_twice');
     });
 
     it('does nothing more for an event that was already recorded', async () => {
@@ -100,14 +112,14 @@ describe('PrismaPaymentSettlementRepository', () => {
 
       await expect(repository.apply(event('succeeded'), attempt)).resolves.toBe('duplicate');
       expect(tx.paymentAttempt.updateMany).not.toHaveBeenCalled();
-      expect(tx.payment.update).not.toHaveBeenCalled();
+      expect(tx.payment.updateMany).not.toHaveBeenCalled();
     });
 
     it('settles nothing twice: a second success for a payment that is settled changes nothing', async () => {
       tx.paymentAttempt.updateMany.mockResolvedValue({ count: 0 });
 
       await expect(repository.apply(event('succeeded'), attempt)).resolves.toBe('ignored');
-      expect(tx.payment.update).not.toHaveBeenCalled();
+      expect(tx.payment.updateMany).not.toHaveBeenCalled();
     });
 
     it('ends the attempt on a failure only if it is still under way', async () => {
@@ -117,14 +129,14 @@ describe('PrismaPaymentSettlementRepository', () => {
         where: { id: 'a1', status: { in: ['PENDING', 'PROCESSING', 'REQUIRES_ACTION'] } },
         data: { status: 'FAILED', failureCode: 'payment.complete', completedAt: expect.any(Date) },
       });
-      expect(tx.payment.update).not.toHaveBeenCalled();
+      expect(tx.payment.updateMany).not.toHaveBeenCalled();
     });
 
     it('only records an event that is not worth acting on', async () => {
       await expect(repository.apply(event('ignored'), attempt)).resolves.toBe('ignored');
 
       expect(tx.paymentAttempt.updateMany).not.toHaveBeenCalled();
-      expect(tx.payment.update).not.toHaveBeenCalled();
+      expect(tx.payment.updateMany).not.toHaveBeenCalled();
     });
   });
 

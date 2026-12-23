@@ -109,9 +109,9 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Browser --> nginx
-    nginx -->|/| web[Next.js web app]
-    nginx -->|/api| api[NestJS API]
+    Browser --> caddy[Caddy]
+    caddy -->|/| web[Next.js web app]
+    caddy -->|/api| api[NestJS API]
     api --> postgres[(PostgreSQL)]
     api --> redis[(Redis)]
     api --> mail[SMTP server]

@@ -1,21 +1,24 @@
+import { useTranslations } from 'next-intl';
 import { Armchair, Clock, Plane, PlaneLanding, PlaneTakeoff } from 'lucide-react';
 import type { FlightSegment } from '@sky-airlines/contracts';
-import { CABIN_LABELS, formatDuration } from '@/app/flights/_lib/offer-facts';
+import { formatDuration } from '@/app/[locale]/flights/_lib/offer-facts';
 import { AirlineLogo } from './airline-logo';
 import { TimelinePoint } from './timeline-point';
 
 export function SegmentTimeline({ segment }: Readonly<{ segment: FlightSegment }>) {
+  const t = useTranslations('flight');
+  const cabins = useTranslations('cabin');
   const facts = [
     { icon: Clock, text: formatDuration(segment.durationMinutes) },
     { icon: Plane, text: segment.aircraft },
-    { icon: Armchair, text: segment.cabinClass && CABIN_LABELS[segment.cabinClass] },
+    { icon: Armchair, text: segment.cabinClass && cabins(segment.cabinClass) },
   ];
 
   return (
     <div className="ml-1.5 space-y-3 border-l-2 border-primary/30 pl-4">
       <TimelinePoint
         icon={PlaneTakeoff}
-        label="Départ"
+        label={t('departure')}
         at={segment.departingAt}
         airport={segment.originName}
         code={segment.origin}
@@ -38,13 +41,13 @@ export function SegmentTimeline({ segment }: Readonly<{ segment: FlightSegment }
             )}
           </p>
           {segment.operatedBy.code !== segment.carrier.code && (
-            <p>Opéré par {segment.operatedBy.name}</p>
+            <p>{t('operatedBy', { airline: segment.operatedBy.name })}</p>
           )}
         </div>
       </div>
       <TimelinePoint
         icon={PlaneLanding}
-        label="Arrivée"
+        label={t('arrival')}
         at={segment.arrivingAt}
         airport={segment.destinationName}
         code={segment.destination}

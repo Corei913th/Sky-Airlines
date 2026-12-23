@@ -172,3 +172,60 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Fast at first, then slower: it never claims to be done. */
+.nav-progress {
+  animation: nav-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+}
+
+@keyframes nav-progress {
+  from {
+    transform: scaleX(0.05);
+  }
+  to {
+    transform: scaleX(0.95);
+  }
+}
+
+/* Jumping to a section of the page glides; Next turns it off between pages. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The scrollbar wears the brand colour, in both themes. */
+html {
+  scrollbar-color: var(--primary) transparent;
+}
+
+/* Theme change: the new theme grows from the click, over the old one. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(root) {
+    animation: theme-reveal 0.4s ease-in-out forwards;
+  }
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0% at var(--x, 50%) var(--y, 50%));
+    opacity: 0.7;
+  }
+  to {
+    clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+    opacity: 1;
+  }
+}
+
+/* Action bars stuck to the bottom of a phone sit above the bottom navigation when there is one. */
+@media (width < 80rem) {
+  body:has([data-bottom-nav]) {
+    --bottom-nav: calc(4rem + env(safe-area-inset-bottom));
+  }
+}

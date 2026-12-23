@@ -8,6 +8,7 @@ const row = (currency = 'EUR', total = '110'): BookingRow =>
     id: 'b1',
     userId: 'u1',
     status: BookingStatus.PENDING,
+    payments: [],
     bookingReference: null,
     duffelOfferId: 'off_1',
     expiresAt: new Date('2030-05-01T10:00:00Z'),
@@ -17,8 +18,10 @@ const row = (currency = 'EUR', total = '110'): BookingRow =>
     customerTotalAmount: new Prisma.Decimal(total),
     createdAt: new Date(0),
     cancelledAt: null,
+    services: [],
     passengers: [
       {
+        id: 'row_ada',
         duffelPassengerId: 'pas_1',
         firstName: 'Ada',
         lastName: 'Lovelace',
@@ -40,6 +43,7 @@ const row = (currency = 'EUR', total = '110'): BookingRow =>
         durationMinutes: 480,
         segments: [
           {
+            id: 'row_seg',
             originCode: 'CDG',
             originName: 'Paris CDG',
             destinationCode: 'JFK',
@@ -72,6 +76,23 @@ const row = (currency = 'EUR', total = '110'): BookingRow =>
 describe('BookingMapper', () => {
   const mapper = new BookingMapper();
 
+  it('puts each seat on its flight, with the name of who sits there', () => {
+    const booked = mapper.toDomain({
+      ...row(),
+      services: [
+        { type: 'SEAT', segmentId: 'row_seg', passengerId: 'row_ada', seatDesignator: '12A' },
+      ],
+    } as unknown as BookingRow);
+
+    expect(booked.slices[1].segments[0].seats).toEqual([
+      { traveller: 'Ada Lovelace', designator: '12A' },
+    ]);
+  });
+
+  it('says nothing about seats on a flight that has none', () => {
+    expect(mapper.toDomain(row()).slices[1].segments[0]).not.toHaveProperty('seats');
+  });
+
   it('writes the amount with the number of decimals of its currency', () => {
     expect(mapper.toDomain(row('EUR', '110')).total).toEqual({ amount: '110.00', currency: 'EUR' });
     expect(mapper.toDomain(row('XAF', '152000')).total).toEqual({
@@ -80,6 +101,28 @@ describe('BookingMapper', () => {
     });
     expect(mapper.toDomain(row('JPY', '11000')).total.amount).toBe('11000');
     expect(mapper.toDomain(row('KWD', '10.5')).total.amount).toBe('10.500');
+  });
+
+  /**
+   * What: every mix of payment and attempt states, including a late success after failures.
+   * Objective: never tell a payer to pay again while money has left or may still leave.
+   */
+  it.each([
+    ['NONE', []],
+    ['NONE', [{ status: 'PENDING', attempts: [] }]],
+    ['UNDER_WAY', [{ status: 'PENDING', attempts: ['FAILED', 'PENDING'] }]],
+    ['UNDER_WAY', [{ status: 'PENDING', attempts: ['PROCESSING'] }]],
+    ['UNDER_WAY', [{ status: 'PENDING', attempts: ['REQUIRES_ACTION'] }]],
+    ['FAILED', [{ status: 'PENDING', attempts: ['FAILED', 'CANCELLED'] }]],
+    ['PAID', [{ status: 'SUCCEEDED', attempts: ['FAILED', 'SUCCEEDED'] }]],
+    ['PAID', [{ status: 'SUCCEEDED', attempts: ['PENDING'] }]],
+  ])('reads the payment as %s from %j', (expected, payments) => {
+    const rows = payments.map(({ status, attempts }) => ({
+      status,
+      attempts: attempts.map((attempt) => ({ status: attempt })),
+    }));
+
+    expect(mapper.toDomain({ ...row(), payments: rows } as BookingRow).payment).toBe(expected);
   });
 
   it('gives flight times back as the airport local time, unchanged', () => {
@@ -118,10 +161,14 @@ describe('BookingMapper', () => {
 
   describe('toBookingToConfirm', () => {
     it("adds what the supplier order needs: the offer, the supplier's price in its own currency, the contact and the slots", () => {
-      const booking = mapper.toBookingToConfirm(row('XAF', '72156'));
+      const booking = mapper.toBookingToConfirm({
+        ...row('XAF', '72156'),
+        services: [{ duffelServiceId: 'ase_1' }],
+      } as unknown as BookingRow);
 
       expect(booking).toMatchObject({
         offerId: 'off_1',
+        serviceIds: ['ase_1'],
         supplierTotal: { amount: '100.00', currency: 'EUR' },
         contact: { email: 'secret@example.com', phone: '+33600000000' },
         travellers: [{ firstName: 'Ada', offerPassengerId: 'pas_1' }],
@@ -130,7 +177,11 @@ describe('BookingMapper', () => {
     });
 
     it('reads a supplier currency left empty as the booking currency', () => {
-      const withoutSupplierCurrency = { ...row('XAF', '72156'), supplierCurrency: null };
+      const withoutSupplierCurrency = {
+        ...row('XAF', '72156'),
+        supplierCurrency: null,
+        services: [],
+      };
 
       expect(mapper.toBookingToConfirm(withoutSupplierCurrency).supplierTotal.currency).toBe('XAF');
     });

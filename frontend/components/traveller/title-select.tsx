@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { FieldValues, UseControllerReturn } from 'react-hook-form';
 import {
   Select,
@@ -7,9 +8,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { FieldShell } from './field-shell';
-import { TITLE_LABELS } from './traveller-messages';
+import { TITLES } from './traveller-messages';
 
-type TitleKey = keyof typeof TITLE_LABELS;
+type TitleKey = (typeof TITLES)[number];
 type TitleSelectProps<T extends FieldValues> = Readonly<{
   id: string;
   control: UseControllerReturn<T>;
@@ -17,10 +18,11 @@ type TitleSelectProps<T extends FieldValues> = Readonly<{
 
 export function TitleSelect<T extends FieldValues>({ id, control }: TitleSelectProps<T>) {
   const { field, fieldState } = control;
+  const t = useTranslations('people');
   const value = (field.value as TitleKey | undefined) ?? null;
 
   return (
-    <FieldShell label="Civilité" htmlFor={id} error={fieldState.error?.message}>
+    <FieldShell label={t('title_')} htmlFor={id} error={fieldState.error?.message}>
       <Select value={value} onValueChange={(next) => field.onChange(next ?? undefined)}>
         <SelectTrigger
           ref={field.ref}
@@ -30,13 +32,13 @@ export function TitleSelect<T extends FieldValues>({ id, control }: TitleSelectP
           className="w-full"
         >
           <SelectValue>
-            {(selected: TitleKey | null) => (selected ? TITLE_LABELS[selected] : 'Civilité')}
+            {(selected: TitleKey | null) => (selected ? t(`title.${selected}`) : t('title_'))}
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
-          {Object.entries(TITLE_LABELS).map(([key, label]) => (
+          {TITLES.map((key) => (
             <SelectItem key={key} value={key}>
-              {label}
+              {t(`title.${key}`)}
             </SelectItem>
           ))}
         </SelectContent>

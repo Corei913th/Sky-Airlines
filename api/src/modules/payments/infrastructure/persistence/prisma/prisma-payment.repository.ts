@@ -20,6 +20,13 @@ export class PrismaPaymentRepository implements PaymentRepository {
     const paymentReference = `pay_${bookingId}`;
 
     return this.prisma.$transaction(async (tx) => {
+      // Locks the booking while the attempt is written: a cancellation cannot slip in between.
+      const { count: pending } = await tx.booking.updateMany({
+        where: { id: bookingId, status: 'PENDING' },
+        data: { status: 'PENDING' },
+      });
+      if (pending === 0) return null;
+
       await tx.payment.createMany({
         data: [{ bookingId, paymentReference, amount: amount.amount, currency: amount.currency }],
         skipDuplicates: true,

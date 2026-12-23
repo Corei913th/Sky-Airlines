@@ -20,10 +20,9 @@ export class PaymentReconciliationService {
   ) {}
 
   async reconcile(): Promise<void> {
-    const references = await this.settlements.findStaleProviderReferences(
-      new Date(Date.now() - STALE_AFTER_MS),
-      BATCH_SIZE,
-    );
+    const staleBefore = new Date(Date.now() - STALE_AFTER_MS);
+    await this.settlements.failUnstarted(staleBefore);
+    const references = await this.settlements.findStaleProviderReferences(staleBefore, BATCH_SIZE);
 
     for (const reference of references) {
       try {

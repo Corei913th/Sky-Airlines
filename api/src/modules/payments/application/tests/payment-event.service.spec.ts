@@ -48,6 +48,23 @@ describe('PaymentEventService', () => {
     expect(events.emit).toHaveBeenCalledWith(PaymentSucceeded.name, new PaymentSucceeded('b1'));
   });
 
+  /**
+   * What: the provider takes a second payment for a paid booking.
+   * Objective: a human is told to refund it, and the booking is not confirmed again.
+   */
+  it('alerts to refund a booking paid twice, without announcing a payment', async () => {
+    settlements.apply.mockResolvedValue('paid_twice');
+
+    await service.handle(event());
+
+    expect(logger.error).toHaveBeenCalledWith(
+      'A booking was paid twice: refund this payment by hand',
+      undefined,
+      { bookingId: 'b1', references: ['att_1', 'trx.1'], amount: attempt.amount },
+    );
+    expect(events.emit).not.toHaveBeenCalled();
+  });
+
   it.each(['duplicate', 'ignored', 'failed'] as const)(
     'does not announce a payment when applying the event gave %s',
     async (outcome) => {

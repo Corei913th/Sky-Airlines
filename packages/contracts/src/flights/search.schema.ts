@@ -18,29 +18,29 @@ export const offerIdSchema = z.string().regex(/^off_[A-Za-z0-9]{6,64}$/, 'Not an
 
 export const searchSchema = z
   .object({
-    origin: iata('Choisissez votre ville de départ.'),
-    destination: iata('Choisissez votre destination.'),
-    departureDate: z.iso.date('Date de départ invalide.'),
-    returnDate: z.iso.date('Date de retour invalide.').optional(),
+    origin: iata('originRequired'),
+    destination: iata('destinationRequired'),
+    departureDate: z.iso.date('departureDateInvalid'),
+    returnDate: z.iso.date('returnDateInvalid').optional(),
     adults: z.number().int().min(1).max(9).default(1),
     childAges: z.array(z.number().int().min(0).max(17)).max(8).default([]),
     cabinClass: z.enum(CABIN_CLASSES).default('economy'),
     maxConnections: z.union([z.literal(0), z.literal(1), z.literal(2)]).optional(),
   })
   .refine((s) => s.origin !== s.destination, {
-    message: 'La destination doit être différente de l’origine.',
+    message: 'sameCity',
     path: ['destination'],
   })
   .refine((s) => s.departureDate >= notBeforeYesterday(), {
-    message: 'La date de départ est passée.',
+    message: 'departurePast',
     path: ['departureDate'],
   })
   .refine((s) => !s.returnDate || s.returnDate >= s.departureDate, {
-    message: 'La date de retour précède la date de départ.',
+    message: 'returnBeforeDeparture',
     path: ['returnDate'],
   })
   .refine((s) => s.childAges.filter((age) => age < 2).length <= s.adults, {
-    message: 'Chaque bébé doit être accompagné d’un adulte.',
+    message: 'infantNeedsAdult',
     path: ['childAges'],
   });
 

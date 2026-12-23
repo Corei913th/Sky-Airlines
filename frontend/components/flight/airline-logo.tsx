@@ -4,6 +4,9 @@ import { useState } from 'react';
 import type { Airline } from '@sky-airlines/contracts';
 import { cn } from '@/lib/utils';
 
+// A booking keeps the airline's code, not its logo: the supplier publishes one per code.
+const LOGO_BY_CODE = 'https://assets.duffel.com/img/airlines/for-light-background/full-color-logo';
+
 const initialsOf = (name: string) =>
   name
     .split(/\s+/)
@@ -17,7 +20,8 @@ export function AirlineLogo({
   className,
 }: Readonly<{ airline: Airline; className?: string }>) {
   const [failedUrl, setFailedUrl] = useState<string>();
-  const url = airline.logoUrl === failedUrl ? undefined : airline.logoUrl;
+  const source = airline.logoUrl ?? (airline.code && `${LOGO_BY_CODE}/${airline.code}.svg`);
+  const url = source && source !== failedUrl ? source : undefined;
 
   return (
     <span

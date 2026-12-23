@@ -1,7 +1,8 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter, usePathname } from '@/i18n/navigation';
 import { Menu } from 'lucide-react';
 import { NavLinksList } from '@/components/nav-link-list';
 import { useActiveSection } from '@/hooks/use-active-section';
@@ -10,7 +11,6 @@ import { HeaderBrand } from '@/components/layout/header-brand';
 import { HeaderActions } from '@/components/layout/header-actions';
 import { MobileMenu } from '@/components/layout/mobile-menu';
 import { NAV_LINKS } from '@/components/layout/nav-links';
-import { useHeaderNavigation } from '@/components/layout/use-header-navigation';
 import { useNavbarShadow } from '@/components/layout/use-navbar-shadow';
 import { useAuthContext } from '@/providers/auth-provider';
 import { ROUTES } from '@/constants/routes';
@@ -19,12 +19,12 @@ const ON_BRAND_STYLES =
   'bg-[#0b1b3a] text-white [&_a]:text-white [&_a.text-primary]:bg-white/20 [&_a>div.rounded-full]:bg-white [&_a>span]:text-white [&_a:hover]:bg-white/10 [&_button:not(.bg-white):hover]:bg-white/10 [&_button:not(.bg-white):hover]:text-white [&_button[aria-expanded=true]]:bg-white/10 [&_span.text-foreground]:text-white [&_svg.text-foreground]:text-white';
 
 export function Header() {
+  const t = useTranslations('header');
   const router = useRouter();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const { logout } = useAuthContext();
   const activeSection = useActiveSection(NAV_LINKS);
-  const navigate = useHeaderNavigation(() => setMenuOpen(false));
   const navbarRef = useRef<HTMLDivElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   useNavbarShadow(navbarRef, sentinelRef);
@@ -55,9 +55,8 @@ export function Header() {
               <NavLinksList
                 navLinks={NAV_LINKS}
                 activeSection={activeSection}
-                onNavigate={navigate}
                 className="flex gap-1"
-                linkClassName="relative px-4 py-2 rounded-lg text-sm font-medium text-foreground hover:text-primary"
+                linkClassName="relative px-3 py-2 rounded-lg text-sm font-medium text-foreground hover:text-primary"
                 activeLinkClassName="bg-primary/10 text-primary"
               />
             </div>
@@ -67,7 +66,7 @@ export function Header() {
             <button
               onClick={() => setMenuOpen(true)}
               className="flex size-11 items-center justify-center rounded-lg transition-colors hover:bg-accent active:scale-95 active:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:active:scale-100 xl:hidden"
-              aria-label="Ouvrir le menu"
+              aria-label={t('openMenu')}
               aria-expanded={menuOpen}
             >
               <Menu className="size-7 text-foreground" />
@@ -82,12 +81,7 @@ export function Header() {
         className={cn('h-px w-full', onBrand && 'bg-[#0b1b3a]')}
       />
 
-      <MobileMenu
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        onNavigate={navigate}
-        onLogout={handleLogout}
-      />
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} onLogout={handleLogout} />
     </>
   );
 }

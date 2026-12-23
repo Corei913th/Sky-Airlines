@@ -13,6 +13,7 @@ export const FLIGHTS_ROUTES = {
   search: '/flights/search',
   places: '/flights/places',
   offer: (id: string) => `/flights/offers/${encodeURIComponent(id)}`,
+  seatMaps: (offerId: string) => `/flights/offers/${encodeURIComponent(offerId)}/seats`,
 } as const;
 
 export const PASSENGERS_ROUTES = {

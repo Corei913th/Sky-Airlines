@@ -1,5 +1,6 @@
 'use client';
 
+import { useValidationText } from '@/lib/i18n/use-validation-text';
 import * as React from 'react';
 import {
   Controller,
@@ -113,7 +114,8 @@ function FormDescription({ className, ...props }: Readonly<React.ComponentProps<
 
 function FormMessage({ className, ...props }: Readonly<React.ComponentProps<'p'>>) {
   const { error, formMessageId } = useFormField();
-  const body = error ? String(error.message ?? '') : props.children;
+  const text = useValidationText();
+  const body = error ? text(String(error.message ?? '')) : props.children;
   if (!body) return null;
 
   return (

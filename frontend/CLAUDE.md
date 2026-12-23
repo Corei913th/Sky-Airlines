@@ -84,7 +84,7 @@ Feature work lives under `app/<feature>/` with its own `_components/` and
 
 The product target and delivery order are in `../docs/PRD.md`. Built: home, auth pages, flight results
 (`app/flights`) and offer review (`app/flights/offers/[id]`). Missing: traveller entry, payment, confirmation,
-my trips, profile. No `middleware.ts` (deferred). No Google OAuth UI (not built server-side either).
+my trips, profile. Languages: next-intl, pages under `app/[locale]` (French without prefix, `/en`), texts in `messages/`; link and navigate through `@/i18n/navigation`. No Google OAuth UI (not built server-side either).
 
 ## Project tooling (`.claude/`, scoped to this directory)
 

@@ -54,6 +54,22 @@ describe('SendBookingConfirmationMailListener', () => {
     expect(logger.error).toHaveBeenCalled();
   });
 
+  /**
+   * What: the browser that renders the PDF is missing or crashes.
+   * Objective: the traveller still receives the confirmation, and no broken file is stored.
+   */
+  it('mails the confirmation without attachment when the PDF cannot be rendered', async () => {
+    ticketPdfGenerator.generate.mockRejectedValue(new Error('Could not find Chrome'));
+
+    await listener.handle(new BookingConfirmed(bookingToConfirm, 'ABC123', []));
+
+    expect(mail.sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: bookingToConfirm.contact.email, attachments: undefined }),
+    );
+    expect(storage.store).not.toHaveBeenCalled();
+    expect(logger.error).toHaveBeenCalledTimes(1);
+  });
+
   it('builds the ticket from the booking, with the order id standing in for a ticket number', async () => {
     await listener.handle(new BookingConfirmed(bookingToConfirm, 'ABC123', []));
 

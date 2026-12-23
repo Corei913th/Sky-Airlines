@@ -20,6 +20,17 @@ export const newBooking: NewBooking = {
       profileId: 'p1',
     },
   ],
+  supplierServices: { amount: '20.00', currency: 'EUR' },
+  seats: [
+    {
+      serviceId: 'ase_1',
+      segmentId: 'seg_1',
+      offerPassengerId: 'pas_1',
+      designator: '12A',
+      supplierPrice: { amount: '20.00', currency: 'EUR' },
+      price: { amount: '14431', currency: 'XAF' },
+    },
+  ],
   slices: [
     {
       origin: 'DLA',
@@ -31,6 +42,7 @@ export const newBooking: NewBooking = {
       durationMinutes: 485,
       segments: [
         {
+          id: 'seg_1',
           origin: 'DLA',
           originName: 'Douala',
           destination: 'CDG',

@@ -17,13 +17,14 @@ export abstract class PaymentSettlementRepository {
    *
    * @param event The event, whose outcome is what to apply.
    * @param attempt The attempt it is about.
-   * @returns {Promise<GatewayOutcome | 'duplicate'>} What was applied, `'duplicate'` when the event was already recorded, and
-   * `'ignored'` when it changed nothing (including a success for a payment already settled).
+   * @returns {Promise<GatewayOutcome | 'duplicate' | 'paid_twice'>} What was applied, `'duplicate'` when the event was already
+   * recorded, `'ignored'` when it changed nothing (including a success for an attempt already settled), and `'paid_twice'`
+   * when another attempt had already paid: that money is owed back.
    */
   abstract apply(
     event: GatewayEvent,
     attempt: AttemptToSettle,
-  ): Promise<GatewayOutcome | 'duplicate'>;
+  ): Promise<GatewayOutcome | 'duplicate' | 'paid_twice'>;
 
   /**
    * Finds the payment of a booking that is still under way.
@@ -32,6 +33,13 @@ export abstract class PaymentSettlementRepository {
    * @returns {Promise<string | null>} The provider's reference of the attempt under way, or `null` when there is none.
    */
   abstract findLiveProviderReference(bookingId: string): Promise<string | null>;
+
+  /**
+   * Ends the attempts the provider never gave a reference for: the payer got no page and no prompt, and nothing else can settle them.
+   *
+   * @param startedBefore Only the attempts started before this time.
+   */
+  abstract failUnstarted(startedBefore: Date): Promise<void>;
 
   /**
    * Lists the payments the provider has been asked about but has not reported on for a while: attempts still under way, started before a time.

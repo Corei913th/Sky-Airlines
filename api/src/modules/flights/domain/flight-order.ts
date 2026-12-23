@@ -20,8 +20,10 @@ export interface NewFlightOrder {
   /** Ours, kept on the supplier's order to find it again. */
   bookingId: string;
   offerId: string;
-  /** What the supplier is paid: the offer's total, in the offer's currency. */
+  /** What the supplier is paid, in the offer's currency: the offer plus the services. */
   total: Money;
+  /** Seats to buy with the order, one of each. */
+  serviceIds: string[];
   passengers: OrderPassenger[];
 }
 

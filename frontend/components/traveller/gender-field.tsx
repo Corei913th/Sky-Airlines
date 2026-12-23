@@ -1,17 +1,19 @@
+import { useTranslations } from 'next-intl';
 import type { FieldValues, UseControllerReturn } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { FieldShell } from './field-shell';
-import { GENDER_LABELS } from './traveller-messages';
+import { GENDERS } from './traveller-messages';
 
 type GenderFieldProps<T extends FieldValues> = Readonly<{ control: UseControllerReturn<T> }>;
 
 export function GenderField<T extends FieldValues>({ control }: GenderFieldProps<T>) {
   const { field, fieldState } = control;
+  const t = useTranslations('people');
 
   return (
-    <FieldShell label="Sexe" error={fieldState.error?.message}>
-      <div role="group" aria-label="Sexe" className="flex gap-2">
-        {Object.entries(GENDER_LABELS).map(([key, label], position) => (
+    <FieldShell label={t('gender_')} error={fieldState.error?.message}>
+      <div role="group" aria-label={t('gender_')} className="flex gap-2">
+        {GENDERS.map((key, position) => (
           <Button
             key={key}
             ref={position === 0 ? field.ref : undefined}
@@ -22,7 +24,7 @@ export function GenderField<T extends FieldValues>({ control }: GenderFieldProps
             onBlur={field.onBlur}
             onClick={() => field.onChange(key)}
           >
-            {label}
+            {t(`gender.${key}`)}
           </Button>
         ))}
       </div>

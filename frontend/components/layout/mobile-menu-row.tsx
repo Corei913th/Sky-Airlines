@@ -1,10 +1,12 @@
 import type { LucideIcon } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 
 type MobileMenuRowProps = {
   label: string;
   icon: LucideIcon;
   active?: boolean;
+  href: string;
   onClick: () => void;
 };
 
@@ -12,10 +14,12 @@ export function MobileMenuRow({
   label,
   icon: Icon,
   active,
+  href,
   onClick,
 }: Readonly<MobileMenuRowProps>) {
   return (
-    <button
+    <Link
+      href={href}
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={cn(
@@ -25,6 +29,6 @@ export function MobileMenuRow({
     >
       <Icon className="size-5 shrink-0" aria-hidden="true" />
       {label}
-    </button>
+    </Link>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { usePathname } from '@/i18n/navigation';
 import { ACCOUNT_LINKS } from '@/components/account-links';
 import { activeAccountHref } from '@/components/layout/active-account-href';
 import { isActiveLink } from '@/components/nav-link-list';
@@ -17,23 +18,18 @@ import { cn } from '@/lib/utils';
 type MobileMenuProps = {
   open: boolean;
   onClose: () => void;
-  onNavigate: (href: string) => void;
   onLogout: () => void;
 };
 
 const SECTION_TITLE = 'px-4 pb-1 text-sm font-semibold text-muted-foreground';
 
-export function MobileMenu({ open, onClose, onNavigate, onLogout }: Readonly<MobileMenuProps>) {
-  const router = useRouter();
+export function MobileMenu({ open, onClose, onLogout }: Readonly<MobileMenuProps>) {
+  const t = useTranslations('header');
+  const nav = useTranslations('nav');
   const pathname = usePathname();
   const { isConnected, user } = useAuthContext();
   const activeSection = useActiveSection(NAV_LINKS);
   useMenuDismiss(open, onClose);
-
-  const goTo = (href: string) => {
-    router.push(href);
-    onClose();
-  };
 
   return (
     <>
@@ -48,7 +44,7 @@ export function MobileMenu({ open, onClose, onNavigate, onLogout }: Readonly<Mob
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Menu"
+        aria-label={t('menu')}
         className={cn(
           'fixed inset-y-0 right-0 z-70 flex h-dvh w-[88vw] max-w-sm flex-col bg-background shadow-2xl transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none xl:hidden',
           open ? 'visible translate-x-0' : 'invisible translate-x-full',
@@ -60,34 +56,36 @@ export function MobileMenu({ open, onClose, onNavigate, onLogout }: Readonly<Mob
 
         <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-4">
           {isConnected && (
-            <section aria-label="Mon espace" className="space-y-1">
-              <h2 className={SECTION_TITLE}>Mon espace</h2>
+            <section aria-label={t('mySpace')} className="space-y-1">
+              <h2 className={SECTION_TITLE}>{t('mySpace')}</h2>
               {ACCOUNT_LINKS.map(({ label, href, icon }) => (
                 <MobileMenuRow
                   key={href}
-                  label={label}
+                  label={nav(label)}
                   icon={icon}
                   active={href === activeAccountHref(pathname)}
-                  onClick={() => goTo(href)}
+                  href={href}
+                  onClick={onClose}
                 />
               ))}
             </section>
           )}
-          <section aria-label="Navigation" className="space-y-1">
-            {isConnected && <h2 className={SECTION_TITLE}>Naviguer</h2>}
+          <section aria-label={t('navigation')} className="space-y-1">
+            {isConnected && <h2 className={SECTION_TITLE}>{t('navigate')}</h2>}
             {NAV_LINKS.map(({ name, href, icon }) => (
               <MobileMenuRow
                 key={href}
-                label={name}
+                label={nav(name)}
                 icon={icon}
                 active={isActiveLink(href, pathname, activeSection)}
-                onClick={() => onNavigate(href)}
+                href={href}
+                onClick={onClose}
               />
             ))}
           </section>
         </div>
 
-        <MobileMenuFooter onGo={goTo} onLogout={onLogout} />
+        <MobileMenuFooter onGo={onClose} onLogout={onLogout} />
       </div>
     </>
   );

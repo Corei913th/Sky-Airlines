@@ -1,3 +1,4 @@
+import { ERROR_CODE } from '@sky-airlines/contracts';
 import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
 import { UserRepository } from '../../domain/repositories/user.repository';
 import { User } from '../../domain/entities/user.entity';
@@ -24,7 +25,10 @@ export class UserService {
   async createUser(dto: CreateUserDto): Promise<UserResponseDto> {
     const existing = await this.userRepository.findByEmail(User.normalizeEmail(dto.email));
     if (existing) {
-      throw new ConflictException(`User with email '${dto.email}' already exists.`);
+      throw new ConflictException({
+        message: `User with email '${dto.email}' already exists.`,
+        data: { code: ERROR_CODE.EMAIL_TAKEN },
+      });
     }
 
     const userEntity = User.create({

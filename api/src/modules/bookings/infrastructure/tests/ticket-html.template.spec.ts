@@ -61,6 +61,24 @@ describe('buildTicketHtml', () => {
     expect(html.match(/<svg/g)?.length).toBeGreaterThanOrEqual(2);
   });
 
+  it('shows the seat of the flight, and no seat field without one', () => {
+    const [slice] = ticket().slices;
+    const seated = buildTicketHtml(
+      ticket({
+        slices: [
+          { ...slice, segments: [segment({ seats: [{ traveller: 'A<b>', designator: '12A' }] })] },
+        ],
+      }),
+      qrCode,
+      barcode,
+    );
+
+    expect(seated).toContain('>Siège<');
+    expect(seated).toContain('12A');
+    expect(seated).not.toContain('A<b>');
+    expect(buildTicketHtml(ticket(), qrCode, barcode)).not.toContain('>Siège<');
+  });
+
   it('shows the reference and the traveller', () => {
     const html = buildTicketHtml(ticket(), qrCode, barcode);
 

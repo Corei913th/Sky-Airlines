@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { CheckCircle2, Minus, Plus, X } from 'lucide-react';
 import type { CabinClass } from '@sky-airlines/contracts';
@@ -7,13 +8,6 @@ import { CABIN_CLASSES } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-
-const CABIN_LABELS: Record<CabinClass, string> = {
-  economy: 'Économique',
-  premium_economy: 'Premium économique',
-  business: 'Affaires',
-  first: 'Première',
-};
 
 export interface PassengerSelection {
   adults: number;
@@ -33,6 +27,9 @@ export function PassengerSelector({
   className?: string;
 }>) {
   const [open, setOpen] = useState(false);
+  const t = useTranslations('passengers');
+  const common = useTranslations('common');
+  const cabin = useTranslations('cabin');
 
   const setAdults = (adults: number) =>
     onChange({ ...value, adults: Math.min(9, Math.max(1, adults)) });
@@ -65,9 +62,9 @@ export function PassengerSelector({
           />
         }
       >
-        <span className="mb-1 block text-xs font-semibold text-gray-600">Voyageurs et classe</span>
+        <span className="mb-1 block text-xs font-semibold text-gray-600">{t('title')}</span>
         <span className="text-lg font-medium text-gray-900">
-          {total} voyageur{total > 1 ? 's' : ''}, {CABIN_LABELS[value.cabinClass]}
+          {common('travellers', { count: total })}, {cabin(value.cabinClass)}
         </span>
       </PopoverTrigger>
       <PopoverContent
@@ -78,10 +75,10 @@ export function PassengerSelector({
       >
         <div className="space-y-5">
           <div className="space-y-2">
-            <span className="mb-3 block text-sm font-semibold text-foreground">Passagers</span>
+            <span className="mb-3 block text-sm font-semibold text-foreground">{t('heading')}</span>
 
             <div className="flex items-center justify-between">
-              <span className="text-foreground">Adultes</span>
+              <span className="text-foreground">{t('adults')}</span>
               <div className="flex items-center gap-3">
                 <Button
                   type="button"
@@ -108,7 +105,7 @@ export function PassengerSelector({
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="text-foreground">Enfants</span>
+              <span className="text-foreground">{t('children')}</span>
               <Button
                 type="button"
                 size="sm"
@@ -116,7 +113,7 @@ export function PassengerSelector({
                 onClick={addChild}
                 disabled={value.childAges.length >= 8}
               >
-                Ajouter
+                {t('add')}
               </Button>
             </div>
             {value.childAges.map((age, index) => (
@@ -129,7 +126,7 @@ export function PassengerSelector({
                   onChange={(e) => setChildAge(index, Number(e.target.value))}
                   className="h-12 w-20 rounded-lg border border-input bg-transparent px-3 text-base text-foreground"
                 />
-                <span className="text-sm text-muted-foreground">ans</span>
+                <span className="text-sm text-muted-foreground">{t('years')}</span>
                 <Button
                   type="button"
                   size="icon-sm"
@@ -144,9 +141,7 @@ export function PassengerSelector({
           </div>
 
           <div className="border-t pt-4">
-            <span className="mb-3 block text-sm font-semibold text-foreground">
-              Classe de voyage
-            </span>
+            <span className="mb-3 block text-sm font-semibold text-foreground">{t('cabin')}</span>
             <div className="space-y-2">
               {CABIN_CLASSES.map((cabinClass) => (
                 <button
@@ -161,7 +156,7 @@ export function PassengerSelector({
                   )}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-medium">{CABIN_LABELS[cabinClass]}</span>
+                    <span className="font-medium">{cabin(cabinClass)}</span>
                     {value.cabinClass === cabinClass && (
                       <CheckCircle2 className="h-4 w-4 text-primary" />
                     )}

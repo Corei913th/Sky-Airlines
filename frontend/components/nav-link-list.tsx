@@ -1,21 +1,21 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import type { NavLinkItem } from '@/hooks/use-active-section';
+import { Link } from '@/i18n/navigation';
+import { usePathname } from '@/i18n/navigation';
+import { useTranslations } from 'next-intl';
+import type { NAV_LINKS } from '@/components/layout/nav-links';
 
-// "#section" links live on the home page only; the others are routes.
+// "/" and "/#section" are the home page: the scroll position says which one is shown.
 export function isActiveLink(href: string, pathname: string, activeSection: string) {
-  return href.startsWith('#')
-    ? pathname === '/' && activeSection === href.slice(1)
-    : pathname.startsWith(href);
+  const [path, section = ''] = href.split('#');
+  return path === '/' ? pathname === '/' && activeSection === section : pathname.startsWith(path);
 }
 
 interface Props {
-  navLinks: NavLinkItem[];
+  navLinks: typeof NAV_LINKS;
   activeSection: string;
   className?: string;
-  onNavigate?: (href: string) => void;
+  onNavigate?: () => void;
   linkClassName?: string;
   activeLinkClassName?: string;
 }
@@ -29,6 +29,7 @@ export function NavLinksList({
   activeLinkClassName,
 }: Readonly<Props>) {
   const pathname = usePathname();
+  const t = useTranslations('nav');
 
   return (
     <div className={className}>
@@ -44,14 +45,9 @@ export function NavLinksList({
             key={link.name}
             href={link.href}
             className={`${baseClass} ${isActive ? activeClass : ''}`}
-            onClick={(e) => {
-              if (onNavigate && link.href.startsWith('#')) {
-                e.preventDefault();
-                onNavigate(link.href);
-              }
-            }}
+            onClick={onNavigate}
           >
-            {link.name}
+            {t(link.name)}
             {isActive && (
               <div className="absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-primary" />
             )}

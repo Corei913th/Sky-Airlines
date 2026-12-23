@@ -32,6 +32,8 @@ describe('FlightService', () => {
       search: jest.fn(),
       getOffer: jest.fn(),
       createOrder: jest.fn(),
+      findOrder: jest.fn(),
+      getSeatMaps: jest.fn(),
       suggestPlaces: jest.fn(),
     };
     keys = [];
@@ -58,6 +60,15 @@ describe('FlightService', () => {
         ['expensive', { amount: '144310', currency: 'XAF' }],
       ]);
       expect(result[0]).not.toHaveProperty('supplierTotal');
+    });
+
+    it('marks the offers one Mobile Money payment can carry', async () => {
+      ENV.MOBILE_MONEY_MAX_AMOUNT = 100_000;
+      supplier.search.mockResolvedValue([offer('cheap', '100.00'), offer('expensive', '200.00')]);
+
+      const result = await service.search(criteria);
+
+      expect(result.map((o) => o.payableByMobileMoney)).toEqual([true, false]);
     });
 
     it('keeps only the 50 cheapest offers, before they reach the cache', async () => {
@@ -110,8 +121,68 @@ describe('FlightService', () => {
         passengers: [{ id: 'pas_1', type: 'adult', age: null }],
         identityDocumentsRequired: false,
         total: { amount: '72156', currency: 'XAF' },
+        payableByMobileMoney: true,
       });
       expect(keys).toEqual([]);
+    });
+  });
+
+  describe('getSeatMaps', () => {
+    const map = {
+      segmentId: 'seg_1',
+      cabins: [
+        {
+          rows: [
+            {
+              sections: [
+                [
+                  {
+                    type: 'seat' as const,
+                    designator: '1A',
+                    options: [
+                      {
+                        serviceId: 'ase_1',
+                        passengerId: 'pas_1',
+                        price: { amount: '100.00', currency: 'EUR' },
+                      },
+                    ],
+                  },
+                  { type: 'lavatory' as const },
+                ],
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    it('prices each seat for the customer and drops the supplier cost', async () => {
+      supplier.getSeatMaps.mockResolvedValue([map]);
+
+      const [result] = await service.getSeatMaps('off_1');
+
+      expect(result.cabins[0].rows[0].sections[0]).toEqual([
+        {
+          type: 'seat',
+          designator: '1A',
+          options: [
+            {
+              serviceId: 'ase_1',
+              passengerId: 'pas_1',
+              total: { amount: '72156', currency: 'XAF' },
+            },
+          ],
+        },
+        { type: 'lavatory' },
+      ]);
+      expect(JSON.stringify(result)).not.toContain('EUR');
+      expect(keys).toEqual([]);
+    });
+
+    it('answers an empty list when there is no seat map', async () => {
+      supplier.getSeatMaps.mockResolvedValue([]);
+
+      await expect(service.getSeatMaps('off_1')).resolves.toEqual([]);
     });
   });
 

@@ -27,8 +27,12 @@ export class BookingConfirmationService {
     const booking = await this.bookings.claimForOrder(bookingId);
     if (!booking) throw new ConflictException('Only a pending booking can be confirmed');
 
-    const order = await this.placeOrder(booking);
-    await this.bookings.confirm(booking.id, order);
+    await this.record(booking, await this.placeOrder(booking));
+  }
+
+  // Both the order's answer and the recovery job end here: only the one that writes announces it.
+  async record(booking: BookingToConfirm, order: FlightOrder): Promise<void> {
+    if (!(await this.bookings.confirm(booking.id, order))) return;
     this.events.emit(
       BookingConfirmed.name,
       new BookingConfirmed(booking, order.reference, order.segments),

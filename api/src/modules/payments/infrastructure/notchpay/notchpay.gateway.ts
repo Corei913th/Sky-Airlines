@@ -1,3 +1,4 @@
+import { ERROR_CODE } from '@sky-airlines/contracts';
 import {
   BadGatewayException,
   HttpStatus,
@@ -42,7 +43,10 @@ export class NotchPayGateway extends PaymentGateway {
 
   async initialize(payment: NewGatewayPayment): Promise<GatewayPayment> {
     if (!ENV.NOTCHPAY_PUBLIC_KEY)
-      throw new ServiceUnavailableException('Payments are not available');
+      throw new ServiceUnavailableException({
+        message: 'Payments are not available',
+        data: { code: ERROR_CODE.PAYMENTS_UNAVAILABLE },
+      });
 
     const body = await this.post({
       // Amounts are in the currency's major unit; the platform charges in the FCFA, which has no minor unit.
@@ -59,7 +63,10 @@ export class NotchPayGateway extends PaymentGateway {
       this.logger.error('NotchPay answered without a payment page', undefined, {
         issues: parsed.error.issues.length,
       });
-      throw new BadGatewayException('Payment provider unavailable');
+      throw new BadGatewayException({
+        message: 'Payment provider unavailable',
+        data: { code: ERROR_CODE.PAYMENTS_UNAVAILABLE },
+      });
     }
     return {
       providerReference: parsed.data.transaction?.reference ?? payment.reference,
@@ -69,7 +76,10 @@ export class NotchPayGateway extends PaymentGateway {
 
   async charge(providerReference: string, payer: MobileMoneyPayer): Promise<void> {
     if (!ENV.NOTCHPAY_PUBLIC_KEY)
-      throw new ServiceUnavailableException('Payments are not available');
+      throw new ServiceUnavailableException({
+        message: 'Payments are not available',
+        data: { code: ERROR_CODE.PAYMENTS_UNAVAILABLE },
+      });
 
     const sandboxPhone =
       payer.operator === 'MTN' ? ENV.NOTCHPAY_SANDBOX_MTN_PHONE : ENV.NOTCHPAY_SANDBOX_ORANGE_PHONE;
@@ -90,7 +100,10 @@ export class NotchPayGateway extends PaymentGateway {
 
   async retrieve(providerReference: string): Promise<GatewayEvent | null> {
     if (!ENV.NOTCHPAY_PUBLIC_KEY)
-      throw new ServiceUnavailableException('Payments are not available');
+      throw new ServiceUnavailableException({
+        message: 'Payments are not available',
+        data: { code: ERROR_CODE.PAYMENTS_UNAVAILABLE },
+      });
 
     const url = `${ENV.NOTCHPAY_BASE_URL}/payments/${encodeURIComponent(providerReference)}`;
     const body = await this.call(() =>
@@ -158,7 +171,10 @@ export class NotchPayGateway extends PaymentGateway {
         error instanceof Error ? error.stack : undefined,
         { cause: error instanceof Error ? error.message : String(error) },
       );
-      throw new BadGatewayException('Payment provider unavailable');
+      throw new BadGatewayException({
+        message: 'Payment provider unavailable',
+        data: { code: ERROR_CODE.PAYMENTS_UNAVAILABLE },
+      });
     }
   }
 }

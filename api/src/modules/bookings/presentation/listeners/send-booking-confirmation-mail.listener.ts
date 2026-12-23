@@ -22,21 +22,16 @@ export class SendBookingConfirmationMailListener {
 
   @OnEvent(BookingConfirmed.name)
   async handle({ booking, reference, segments }: BookingConfirmed): Promise<void> {
-    const pdf = await this.ticketPdfGenerator.generate({
-      reference,
-      ticketNumber: booking.id,
-      travellers: booking.travellers,
-      slices: withExtras(booking.slices, segments),
-      bookedAt: booking.createdAt,
-    });
+    const pdf = await this.renderTicket(booking, reference, segments);
 
     await this.mail.sendMail({
       to: booking.contact.email,
       ...buildBookingConfirmationMail(booking, reference),
-      attachments: [
+      attachments: pdf && [
         { filename: `billet-${reference}.pdf`, content: pdf, contentType: 'application/pdf' },
       ],
     });
+    if (!pdf) return;
 
     // The mail already carries the ticket: a storage failure here is not the customer's problem, log it for a human to backfill.
     try {
@@ -47,6 +42,30 @@ export class SendBookingConfirmationMailListener {
         error instanceof Error ? error.stack : undefined,
         { bookingId: booking.id },
       );
+    }
+  }
+
+  // The traveller must get the confirmation even without the PDF: the download route renders it again later.
+  private async renderTicket(
+    booking: BookingConfirmed['booking'],
+    reference: string,
+    segments: OrderSegmentExtras[],
+  ): Promise<Buffer | undefined> {
+    try {
+      return await this.ticketPdfGenerator.generate({
+        reference,
+        ticketNumber: booking.id,
+        travellers: booking.travellers,
+        slices: withExtras(booking.slices, segments),
+        bookedAt: booking.createdAt,
+      });
+    } catch (error) {
+      this.logger.error(
+        'Failed to render the e-ticket PDF; the confirmation is mailed without it',
+        error instanceof Error ? error.stack : undefined,
+        { bookingId: booking.id },
+      );
+      return undefined;
     }
   }
 }

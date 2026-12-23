@@ -5,12 +5,23 @@ import { BookingRowsMapper } from '../persistence/prisma/mappers/booking-rows.ma
 import { PrismaBookingRepository } from '../persistence/prisma/prisma-booking.repository';
 import { newBooking } from './new-booking.fixture';
 
+// Nothing paid and nothing being paid.
+const UNPAID = {
+  none: {
+    OR: [
+      { status: 'SUCCEEDED' },
+      { attempts: { some: { status: { in: ['PENDING', 'PROCESSING', 'REQUIRES_ACTION'] } } } },
+    ],
+  },
+};
+
 describe('PrismaBookingRepository', () => {
   const tx = {
-    booking: { createMany: jest.fn() },
+    booking: { createMany: jest.fn(), updateMany: jest.fn() },
     bookingPassenger: { createMany: jest.fn() },
     bookingSlice: { createMany: jest.fn() },
     bookingSegment: { createMany: jest.fn() },
+    bookingService: { createMany: jest.fn() },
   };
   const booking = {
     findFirstOrThrow: jest.fn(),
@@ -34,7 +45,79 @@ describe('PrismaBookingRepository', () => {
 
   beforeEach(() => jest.clearAllMocks());
 
+  describe('findConfirming', () => {
+    /**
+     * What: the query for bookings whose order outcome is unknown.
+     * Objective: never pick a booking in another state, or one just claimed.
+     */
+    it('asks only for CONFIRMING bookings inside the time window', async () => {
+      const updatedAt = new Date('2030-01-01T00:00:00Z');
+      const from = new Date('2029-12-31T00:00:00Z');
+      const before = new Date('2030-01-02T00:00:00Z');
+      booking.findMany.mockResolvedValue([{ updatedAt }]);
+
+      await expect(repository.findConfirming(from, before)).resolves.toEqual([
+        { booking: { id: 'to-confirm' }, since: updatedAt },
+      ]);
+      expect(booking.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { status: BookingStatus.CONFIRMING, updatedAt: { gte: from, lt: before } },
+        }),
+      );
+      expect(toBookingToConfirm).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('confirm', () => {
+    /**
+     * What: the answer when the row was, or was not, still CONFIRMING.
+     * Objective: only one caller announces a confirmation.
+     */
+    it.each([
+      [1, true],
+      [0, false],
+    ])('with %i row written answers %s', async (count, expected) => {
+      booking.updateMany.mockResolvedValue({ count });
+
+      await expect(repository.confirm('b1', { id: 'ord_1', reference: 'ABC' })).resolves.toBe(
+        expected,
+      );
+    });
+  });
+
   describe('create', () => {
+    it('first gives up an unpaid pending booking of this offer', async () => {
+      tx.booking.createMany.mockResolvedValue({ count: 1 });
+      booking.findFirstOrThrow.mockResolvedValue({});
+
+      await repository.create('u1', newBooking);
+
+      expect(tx.booking.updateMany).toHaveBeenCalledWith({
+        where: {
+          userId: 'u1',
+          duffelOfferId: 'off_1',
+          status: BookingStatus.PENDING,
+          // Never one that is paid, or being paid.
+          payments: {
+            none: {
+              OR: [
+                { status: 'SUCCEEDED' },
+                {
+                  attempts: {
+                    some: { status: { in: ['PENDING', 'PROCESSING', 'REQUIRES_ACTION'] } },
+                  },
+                },
+              ],
+            },
+          },
+        },
+        data: { status: BookingStatus.CANCELLED, cancelledAt: expect.any(Date) as Date },
+      });
+      expect(tx.booking.updateMany.mock.invocationCallOrder[0]).toBeLessThan(
+        tx.booking.createMany.mock.invocationCallOrder[0],
+      );
+    });
+
     it('stores the booking and all its children, in one transaction', async () => {
       tx.booking.createMany.mockResolvedValue({ count: 1 });
       booking.findFirstOrThrow.mockResolvedValue({});
@@ -48,6 +131,7 @@ describe('PrismaBookingRepository', () => {
       expect(tx.bookingPassenger.createMany).toHaveBeenCalledTimes(1);
       expect(tx.bookingSlice.createMany).toHaveBeenCalledTimes(1);
       expect(tx.bookingSegment.createMany).toHaveBeenCalledTimes(1);
+      expect(tx.bookingService.createMany).toHaveBeenCalledTimes(1);
     });
 
     it('reads back the booking it has just stored', async () => {
@@ -88,13 +172,21 @@ describe('PrismaBookingRepository', () => {
     expect(toDomain).not.toHaveBeenCalled();
   });
 
-  it('cancels only a PENDING booking of the owner, in one statement', async () => {
-    booking.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
+  /**
+   * What: a cancellation, then one the database refuses.
+   * Objective: lock the owner's row first, and cancel only an unpaid PENDING booking.
+   */
+  it('cancels only an unpaid PENDING booking of the owner, after locking it', async () => {
+    tx.booking.updateMany
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 0 });
 
     await expect(repository.cancel('u1', 'b1')).resolves.toBe(true);
     await expect(repository.cancel('u2', 'b1')).resolves.toBe(false);
-    expect(booking.updateMany).toHaveBeenLastCalledWith({
-      where: { id: 'b1', userId: 'u2', status: BookingStatus.PENDING },
+    expect(tx.booking.updateMany).toHaveBeenLastCalledWith({
+      where: { id: 'b1', userId: 'u2', status: BookingStatus.PENDING, payments: UNPAID },
       data: { status: BookingStatus.CANCELLED, cancelledAt: expect.any(Date) },
     });
   });
@@ -153,7 +245,7 @@ describe('PrismaBookingRepository', () => {
 
     await expect(repository.expirePending(now)).resolves.toBe(4);
     expect(booking.updateMany).toHaveBeenCalledWith({
-      where: { status: BookingStatus.PENDING, expiresAt: { lt: now } },
+      where: { status: BookingStatus.PENDING, expiresAt: { lt: now }, payments: UNPAID },
       data: { status: BookingStatus.EXPIRED },
     });
   });

@@ -11,6 +11,7 @@ export interface NewBookingRows {
   passengers: Prisma.BookingPassengerCreateManyInput[];
   slices: Prisma.BookingSliceCreateManyInput[];
   segments: Prisma.BookingSegmentCreateManyInput[];
+  services: Prisma.BookingServiceCreateManyInput[];
 }
 
 /** Turns a domain `NewBooking` into the Prisma rows to insert. */
@@ -26,6 +27,13 @@ export class BookingRowsMapper {
   toRows(userId: string, b: NewBooking): NewBookingRows {
     const bookingId = randomUUID();
     const slices = b.slices.map((slice) => ({ id: randomUUID(), slice }));
+    const segments = slices.flatMap(({ id, slice }) =>
+      slice.segments.map((segment) => ({
+        supplierId: segment.id,
+        row: { id: randomUUID(), ...toSegmentRow(id, segment) },
+      })),
+    );
+    const travellers = b.travellers.map((traveller) => ({ id: randomUUID(), traveller }));
 
     return {
       booking: {
@@ -37,12 +45,13 @@ export class BookingRowsMapper {
         supplierCurrency: b.supplierTotal.currency,
         supplierBaseAmount: b.supplierBase.amount,
         supplierTaxAmount: b.supplierTax?.amount ?? '0',
-        supplierServiceAmount: '0',
+        supplierServiceAmount: b.supplierServices.amount,
         supplierTotalAmount: b.supplierTotal.amount,
         platformFeeAmount: b.platformFee.amount,
         customerTotalAmount: b.customerTotal.amount,
       },
-      passengers: b.travellers.map((t) => ({
+      passengers: travellers.map(({ id, traveller: t }) => ({
+        id,
         bookingId,
         passengerProfileId: t.profileId ?? null,
         duffelPassengerId: t.offerPassengerId,
@@ -65,9 +74,19 @@ export class BookingRowsMapper {
         arrivalAt: localTime(slice.arrivingAt),
         durationMinutes: slice.durationMinutes,
       })),
-      segments: slices.flatMap(({ id, slice }) =>
-        slice.segments.map((segment) => toSegmentRow(id, segment)),
-      ),
+      segments: segments.map((segment) => segment.row),
+      services: b.seats.map((seat) => ({
+        bookingId,
+        passengerId: travellers.find((t) => t.traveller.offerPassengerId === seat.offerPassengerId)
+          ?.id,
+        segmentId: segments.find((s) => s.supplierId === seat.segmentId)?.row.id,
+        type: 'SEAT' as const,
+        seatDesignator: seat.designator,
+        duffelServiceId: seat.serviceId,
+        unitAmount: seat.price.amount,
+        totalAmount: seat.price.amount,
+        currency: seat.price.currency,
+      })),
     };
   }
 }

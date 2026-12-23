@@ -1,8 +1,9 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { enGB, fr } from 'date-fns/locale';
 import { CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -21,6 +22,8 @@ type BirthCalendarProps = Readonly<{
 
 export function BirthCalendar({ value, year, onPick }: BirthCalendarProps) {
   const [open, setOpen] = useState(false);
+  const t = useTranslations('people');
+  const dates = useLocale() === 'en' ? enGB : fr;
   const [y, m, d] = (value ?? '').split('-').map(Number);
   const selected = value && isPossibleBirthDate(value) ? new Date(y, m - 1, d) : undefined;
 
@@ -31,7 +34,7 @@ export function BirthCalendar({ value, year, onPick }: BirthCalendarProps) {
           <Button
             type="button"
             variant="outline"
-            aria-label="Choisir la date de naissance dans un calendrier"
+            aria-label={t('calendar')}
             className="size-12 shrink-0 transition-colors"
           />
         }
@@ -40,7 +43,7 @@ export function BirthCalendar({ value, year, onPick }: BirthCalendarProps) {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-auto p-2">
         <Calendar
-          locale={fr}
+          locale={dates}
           mode="single"
           captionLayout="dropdown"
           startMonth={new Date(OLDEST_BIRTH_YEAR, FIRST_MONTH)}

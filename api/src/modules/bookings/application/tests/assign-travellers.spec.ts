@@ -39,6 +39,17 @@ describe('assignTravellers', () => {
     ]);
   });
 
+  it('keeps adults in the order they were typed, so each keeps the seat chosen for them', () => {
+    const second: OfferPassengerSlot = { id: 'slot_2', type: 'adult', age: null };
+
+    expect(
+      assign([adult, second], [person('Young', '2000-01-01'), person('Old', '1970-01-01')]),
+    ).toEqual([
+      ['slot_adult', 'Young'],
+      ['slot_2', 'Old'],
+    ]);
+  });
+
   it('counts the age on the departure date: a birthday the day after does not count yet', () => {
     // Born 2023-06-02, the child turns 7 on 2030-06-02: still 6 on the departure date.
     expect(assign([child('s_kid', 6)], [person('Kid', '2023-06-02')])).toEqual([['s_kid', 'Kid']]);

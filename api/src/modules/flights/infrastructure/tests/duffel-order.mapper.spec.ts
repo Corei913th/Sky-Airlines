@@ -6,6 +6,7 @@ const order: NewFlightOrder = {
   bookingId: 'b1',
   offerId: 'off_1',
   total: { amount: '100.00', currency: 'EUR' },
+  serviceIds: [],
   passengers: [
     {
       offerPassengerId: 'pas_1',
@@ -29,6 +30,19 @@ describe('toDuffelOrder', () => {
       payments: [{ type: 'balance', amount: '100.00', currency: 'EUR' }],
       metadata: { booking_id: 'b1' },
     });
+  });
+
+  it('orders each seat with the flight', () => {
+    const duffel = toDuffelOrder({ ...order, serviceIds: ['ase_1', 'ase_2'] });
+
+    expect(duffel.services).toEqual([
+      { id: 'ase_1', quantity: 1 },
+      { id: 'ase_2', quantity: 1 },
+    ]);
+  });
+
+  it('says nothing about services when there is no seat', () => {
+    expect(toDuffelOrder(order)).not.toHaveProperty('services');
   });
 
   it("gives each passenger Duffel's spelling of title and gender, and their slot", () => {

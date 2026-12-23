@@ -1,7 +1,8 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { LogOut } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,8 @@ function getInitials(name: string | null | undefined): string {
 }
 
 export function UserDropdown() {
+  const t = useTranslations('nav');
+  const common = useTranslations('common');
   const { user, logout } = useAuthContext();
   const router = useRouter();
 
@@ -68,14 +71,14 @@ export function UserDropdown() {
           {ACCOUNT_LINKS.map(({ label, href, icon: Icon }) => (
             <DropdownMenuItem key={href} render={<Link href={href} />}>
               <Icon aria-hidden="true" />
-              <span>{label}</span>
+              <span>{t(label)}</span>
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout}>
           <LogOut aria-hidden="true" />
-          <span>Déconnexion</span>
+          <span>{common('signOut')}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

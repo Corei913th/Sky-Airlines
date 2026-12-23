@@ -31,6 +31,13 @@ export class PaymentEventService {
     if (outcome === 'succeeded') {
       this.events.emit(PaymentSucceeded.name, new PaymentSucceeded(attempt.bookingId));
     }
+    if (outcome === 'paid_twice') {
+      this.logger.error('A booking was paid twice: refund this payment by hand', undefined, {
+        bookingId: attempt.bookingId,
+        references: event.references,
+        amount: attempt.amount,
+      });
+    }
   }
 
   // A success that does not cover the price is not one: the booking would be confirmed for less than it costs.

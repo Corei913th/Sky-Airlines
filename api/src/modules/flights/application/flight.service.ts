@@ -1,10 +1,12 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { ReadThroughCache } from '@/infrastructure/redis/read-through.cache';
-import type { FlightOffer } from '../domain/flight-offer';
+import { fitsMobileMoney } from '@/modules/shared/money/fits-mobile-money';
+import type { FlightOffer, Money } from '../domain/flight-offer';
 import { FlightSupplier } from '../domain/flight-supplier';
 import type { FlightSearchCriteria } from '../domain/search-criteria';
 import { customerPrice } from './customer-price';
+import { toCustomerSeatMap } from './to-customer-seat-map';
 
 // Prices move and offers expire: five minutes keeps identical searches off the supplier without going stale.
 const SEARCH_TTL_SECONDS = 5 * 60;
@@ -27,7 +29,7 @@ export class FlightService {
 
     return offers.map(({ supplierTotal, ...offer }: FlightOffer) => ({
       ...offer,
-      total: customerPrice(supplierTotal).total,
+      ...priced(supplierTotal),
     }));
   }
 
@@ -41,8 +43,13 @@ export class FlightService {
       slices: offer.slices,
       passengers: offer.passengers,
       identityDocumentsRequired: offer.identityDocumentsRequired,
-      total: customerPrice(offer.supplierTotal).total,
+      ...priced(offer.supplierTotal),
     };
+  }
+
+  // Never cached: a seat free five minutes ago may be taken.
+  async getSeatMaps(offerId: string) {
+    return (await this.supplier.getSeatMaps(offerId)).map(toCustomerSeatMap);
   }
 
   suggestPlaces(query: string) {
@@ -51,6 +58,11 @@ export class FlightService {
       this.supplier.suggestPlaces(normalized),
     );
   }
+}
+
+function priced(supplierTotal: Money) {
+  const { total } = customerPrice(supplierTotal);
+  return { total, payableByMobileMoney: fitsMobileMoney(total) };
 }
 
 // A business round trip returns over a thousand offers (1.7 MB): keep what a traveller will look at.

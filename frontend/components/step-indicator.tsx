@@ -1,13 +1,15 @@
+import { useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const STEPS = ['Voyageurs', 'Paiement', 'Billet'] as const;
+const STEPS = ['travellers', 'payment', 'ticket'] as const;
 
 export type BookingStep = 0 | 1 | 2;
 
 export function StepIndicator({ current }: Readonly<{ current: BookingStep }>) {
+  const t = useTranslations('steps');
   return (
-    <ol aria-label="Étapes de la réservation" className="flex items-center gap-2 text-sm">
+    <ol aria-label={t('label')} className="flex items-center gap-2 text-sm">
       {STEPS.map((label, index) => (
         <li
           key={label}
@@ -26,7 +28,7 @@ export function StepIndicator({ current }: Readonly<{ current: BookingStep }>) {
           >
             {index < current ? <Check className="size-3.5" /> : index + 1}
           </span>
-          {label}
+          {t(label)}
           {index < STEPS.length - 1 && (
             <span
               aria-hidden
