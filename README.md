@@ -26,7 +26,7 @@ business rules: both sit behind an interface the application owns.
 | Profile and password change | ✅ | ✅ |
 | Saved traveller profiles | ✅ | ✅ |
 | Google sign-in | ⏳ | ⏳ |
-| Account administration (super admin) | ✅ | ⏳ |
+| Administration: bookings, cases to handle, figures, roles (`admin/`) | ✅ | ✅ |
 
 ### Search
 
@@ -219,6 +219,7 @@ docker compose up -d postgres redis mailhog
 pnpm --filter api exec prisma migrate dev
 pnpm --filter api start:dev
 pnpm --filter frontend dev     # in another terminal
+pnpm --filter admin dev        # administration, on http://localhost:3001
 ```
 
 The web app is then on http://localhost:3000 and the API on http://localhost:5000/api/v1.

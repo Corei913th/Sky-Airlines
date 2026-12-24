@@ -1,0 +1,137 @@
+{
+  "app": {
+    "name": "Sky Airlines",
+    "area": "Administration"
+  },
+  "common": {
+    "close": "Close",
+    "retry": "Try again",
+    "error": "This could not be loaded.",
+    "actionFailed": "That did not work. Try again.",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {pages}",
+    "search": "Search",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "theme": "Switch theme",
+    "language": "Français"
+  },
+  "nav": {
+    "overview": "Overview",
+    "todo": "To handle",
+    "bookings": "Bookings",
+    "users": "Customers",
+    "signOut": "Sign out"
+  },
+  "login": {
+    "title": "Administration",
+    "text": "For the Sky Airlines team only.",
+    "email": "E-mail",
+    "password": "Password",
+    "submit": "Sign in",
+    "refused": "Wrong e-mail or password.",
+    "tooMany": "Too many attempts. Wait a minute.",
+    "notStaff": "This account has no access to the administration."
+  },
+  "overview": {
+    "title": "Overview",
+    "days": "{days} days",
+    "confirmed": "Confirmed bookings",
+    "collected": "Collected",
+    "fees": "Platform fee",
+    "failed": "Failed bookings",
+    "daily": "Collected per day",
+    "todo": "{count, plural, one {# case to handle} other {# cases to handle}}",
+    "nothing": "Nothing to handle."
+  },
+  "todo": {
+    "title": "To handle",
+    "text": "Cases where money or a ticket is at risk, oldest first.",
+    "empty": "Nothing to handle.",
+    "recheck": "Recheck",
+    "rechecked": "Status asked again. If the case stays, check with the provider before refunding.",
+    "handle": "Mark as handled",
+    "note": "What was done",
+    "notePlaceholder": "E.g. refunded by Mobile Money on 24/12",
+    "handled": "Case closed.",
+    "since": "Since",
+    "tooEarly": "The order is still being looked for: it can be closed 24 h after the payment."
+  },
+  "cases": {
+    "PAID_ORDER_FAILED": "Paid, order refused",
+    "PAID_BOOKING_CLOSED": "Paid, booking closed",
+    "PAID_TWICE": "Paid twice",
+    "ORDER_UNKNOWN": "Order unanswered",
+    "PAID_NOT_CONFIRMED": "Paid, not confirmed",
+    "PAYMENT_STUCK": "Payment stuck"
+  },
+  "advice": {
+    "PAID_ORDER_FAILED": "Refund the customer.",
+    "PAID_BOOKING_CLOSED": "Refund the customer.",
+    "PAID_TWICE": "Refund one of the two payments.",
+    "ORDER_UNKNOWN": "Check the order with Duffel. Do not refund before 24 h.",
+    "PAID_NOT_CONFIRMED": "Check with Duffel before any refund: the confirmation retries by itself.",
+    "PAYMENT_STUCK": "Recheck, then look it up with NotchPay."
+  },
+  "bookings": {
+    "title": "Bookings",
+    "search": "Reference or e-mail",
+    "allStatuses": "All statuses",
+    "empty": "No booking.",
+    "reference": "Reference",
+    "customer": "Customer",
+    "route": "Route",
+    "departure": "Departure",
+    "amount": "Amount",
+    "status": "Status",
+    "payment": "Payment",
+    "created": "Created",
+    "back": "All bookings",
+    "trip": "Trip",
+    "travellers": "Travellers",
+    "amounts": "Amounts",
+    "supplier": "Airline price",
+    "fee": "Platform fee",
+    "total": "Customer total",
+    "attempts": "Payment attempts",
+    "noAttempt": "No attempt.",
+    "notes": "Notes",
+    "noNote": "No note.",
+    "ticket": "Download the ticket",
+    "notFound": "Booking not found.",
+    "contact": "Contact"
+  },
+  "status": {
+    "PENDING": "Pending",
+    "CONFIRMING": "Confirming",
+    "CONFIRMED": "Confirmed",
+    "FAILED": "Failed",
+    "CANCELLED": "Cancelled",
+    "EXPIRED": "Expired"
+  },
+  "payment": {
+    "NONE": "None",
+    "UNDER_WAY": "Under way",
+    "FAILED": "Failed",
+    "PAID": "Paid"
+  },
+  "users": {
+    "title": "Customers",
+    "search": "Name or e-mail",
+    "empty": "No account.",
+    "name": "Name",
+    "email": "E-mail",
+    "role": "Role",
+    "since": "Signed up",
+    "count": "Bookings",
+    "changeTitle": "Change the role?",
+    "changeText": "{email} will become “{role}”.",
+    "changed": "Role changed."
+  },
+  "roles": {
+    "CLIENT": "Customer",
+    "ADMIN": "Admin",
+    "SUPER_ADMIN": "Super admin"
+  }
+}

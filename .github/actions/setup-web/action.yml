@@ -1,5 +1,5 @@
 name: setup-web
-description: Reusable composite action to install Node.js, pnpm, strict dependencies for the web app, and build the shared contracts package.
+description: Reusable composite action to install Node.js, pnpm, strict dependencies for the web apps, and build the shared contracts package.
 
 runs:
   using: composite
@@ -15,7 +15,7 @@ runs:
         cache-dependency-path: pnpm-lock.yaml
 
     - name: install-dependencies
-      run: pnpm install --filter frontend... --frozen-lockfile
+      run: pnpm install --filter frontend... --filter admin... --frozen-lockfile
       shell: bash
 
     - name: build-contracts

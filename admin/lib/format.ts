@@ -1,0 +1,19 @@
+import type { Money } from '@sky-airlines/contracts';
+
+export const money = ({ amount, currency }: Money, locale: string) =>
+  new Intl.NumberFormat(locale, { style: 'currency', currency }).format(Number(amount));
+
+export const dateTime = (value: string, locale: string) =>
+  new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Africa/Douala',
+  }).format(new Date(value));
+
+// A flight's time is already the airport's local time: shown as it is, never shifted.
+export const flightTime = (value: string, locale: string) =>
+  new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(`${value}Z`));

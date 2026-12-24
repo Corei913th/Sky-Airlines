@@ -1,0 +1,137 @@
+{
+  "app": {
+    "name": "Sky Airlines",
+    "area": "Administration"
+  },
+  "common": {
+    "close": "Fermer",
+    "retry": "Réessayer",
+    "error": "Impossible de charger ces informations.",
+    "actionFailed": "L'action n'a pas abouti. Réessayez.",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page {page} sur {pages}",
+    "search": "Rechercher",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "theme": "Changer de thème",
+    "language": "English"
+  },
+  "nav": {
+    "overview": "Vue d'ensemble",
+    "todo": "À traiter",
+    "bookings": "Réservations",
+    "users": "Clients",
+    "signOut": "Se déconnecter"
+  },
+  "login": {
+    "title": "Administration",
+    "text": "Réservé à l'équipe Sky Airlines.",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "refused": "E-mail ou mot de passe incorrect.",
+    "tooMany": "Trop d'essais. Attendez une minute.",
+    "notStaff": "Ce compte n'a pas accès à l'administration."
+  },
+  "overview": {
+    "title": "Vue d'ensemble",
+    "days": "{days} jours",
+    "confirmed": "Réservations confirmées",
+    "collected": "Encaissé",
+    "fees": "Commission",
+    "failed": "Réservations échouées",
+    "daily": "Encaissé par jour",
+    "todo": "{count, plural, one {# cas à traiter} other {# cas à traiter}}",
+    "nothing": "Rien à traiter."
+  },
+  "todo": {
+    "title": "À traiter",
+    "text": "Les cas où de l'argent ou un billet est en jeu, les plus anciens d'abord.",
+    "empty": "Rien à traiter.",
+    "recheck": "Revérifier",
+    "rechecked": "Statut redemandé. Si le cas reste, vérifiez chez le prestataire avant de rembourser.",
+    "handle": "Marquer comme traité",
+    "note": "Ce qui a été fait",
+    "notePlaceholder": "Ex. : remboursé par Mobile Money le 24/12",
+    "handled": "Cas clôturé.",
+    "since": "Depuis",
+    "tooEarly": "Duffel n'a pas fini de chercher : clôture possible 24 h après le paiement."
+  },
+  "cases": {
+    "PAID_ORDER_FAILED": "Payé, commande refusée",
+    "PAID_BOOKING_CLOSED": "Payé, réservation fermée",
+    "PAID_TWICE": "Payé deux fois",
+    "ORDER_UNKNOWN": "Commande sans réponse",
+    "PAID_NOT_CONFIRMED": "Payé, non confirmé",
+    "PAYMENT_STUCK": "Paiement bloqué"
+  },
+  "advice": {
+    "PAID_ORDER_FAILED": "Rembourser le client.",
+    "PAID_BOOKING_CLOSED": "Rembourser le client.",
+    "PAID_TWICE": "Rembourser l'un des deux paiements.",
+    "ORDER_UNKNOWN": "Vérifier la commande chez Duffel. Ne pas rembourser avant 24 h.",
+    "PAID_NOT_CONFIRMED": "Vérifier chez Duffel avant tout remboursement : la confirmation se relance toute seule.",
+    "PAYMENT_STUCK": "Revérifier, puis vérifier chez NotchPay."
+  },
+  "bookings": {
+    "title": "Réservations",
+    "search": "Référence ou e-mail",
+    "allStatuses": "Tous les statuts",
+    "empty": "Aucune réservation.",
+    "reference": "Référence",
+    "customer": "Client",
+    "route": "Trajet",
+    "departure": "Départ",
+    "amount": "Montant",
+    "status": "Statut",
+    "payment": "Paiement",
+    "created": "Créée le",
+    "back": "Toutes les réservations",
+    "trip": "Voyage",
+    "travellers": "Voyageurs",
+    "amounts": "Montants",
+    "supplier": "Prix compagnie",
+    "fee": "Commission",
+    "total": "Total client",
+    "attempts": "Essais de paiement",
+    "noAttempt": "Aucun essai.",
+    "notes": "Notes",
+    "noNote": "Aucune note.",
+    "ticket": "Télécharger le billet",
+    "notFound": "Réservation introuvable.",
+    "contact": "Contact"
+  },
+  "status": {
+    "PENDING": "En attente",
+    "CONFIRMING": "En confirmation",
+    "CONFIRMED": "Confirmée",
+    "FAILED": "Échouée",
+    "CANCELLED": "Annulée",
+    "EXPIRED": "Expirée"
+  },
+  "payment": {
+    "NONE": "Aucun",
+    "UNDER_WAY": "En cours",
+    "FAILED": "Échoué",
+    "PAID": "Payé"
+  },
+  "users": {
+    "title": "Clients",
+    "search": "Nom ou e-mail",
+    "empty": "Aucun compte.",
+    "name": "Nom",
+    "email": "E-mail",
+    "role": "Rôle",
+    "since": "Inscrit le",
+    "count": "Réservations",
+    "changeTitle": "Changer le rôle ?",
+    "changeText": "{email} deviendra « {role} ».",
+    "changed": "Rôle modifié."
+  },
+  "roles": {
+    "CLIENT": "Client",
+    "ADMIN": "Admin",
+    "SUPER_ADMIN": "Super admin"
+  }
+}

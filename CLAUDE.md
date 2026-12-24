@@ -1,7 +1,8 @@
 # Sky Airlines
 
 pnpm **monorepo**: `api/` (NestJS 11, flight booking via Duffel, users/auth, payments),
-`frontend/` (Next.js 15 — see `frontend/CLAUDE.md` for its own conventions), and
+`frontend/` (Next.js 15 — see `frontend/CLAUDE.md` for its own conventions),
+`admin/` (Next.js 15, the staff-only dashboard: its own app and subdomain, never a route of `frontend/`), and
 `packages/contracts/` (Zod schemas/types shared by both — `@sky-airlines/contracts`, pre-built via
 `pnpm --filter @sky-airlines/contracts build`, see `frontend/CLAUDE.md` for how/why). One root
 `pnpm-workspace.yaml`/`pnpm-lock.yaml` for all three — run package scripts as
@@ -102,6 +103,8 @@ src/modules/<name>/
   `rawBody: true` in `main.ts`) or our own query of the payment, then `PaymentSucceeded` calls `confirm()`, a job every minute catches up the paid bookings left `PENDING`, and one every 5 minutes asks NotchPay about attempts whose webhook never came (`PaymentReconciliationService`). The `payment.complete` webhook is unreliable (never received in our
   sandbox tests), so the return page calls `POST /bookings/:id/pay/verify`, which asks NotchPay right away (`PaymentVerificationService`) and then polls `GET /bookings/:id`. A paid booking that cannot
   be confirmed is logged for a human (refunds are manual for now). Keys: `NOTCHPAY_PUBLIC_KEY`, `NOTCHPAY_WEBHOOK_HASH` (required in production).
+- Administration (`modules/admin`, `admin/`): `/admin/*` routes are for `ADMIN` and `SUPER_ADMIN`; they read every user's bookings. No admin route places a Duffel order.
+  Roles change only through `PATCH /admin/users/:id/role`; the first super admin comes from `node dist/src/grant-super-admin.js <email>` on the server.
 - Logs: the global `LoggingInterceptor` (`APP_INTERCEPTOR`) gives each request a `correlationId`, shared by every log it produces (`AsyncLocalStorage`), logs the request when it starts (`debug`, so `LOG_LEVEL=debug` shows a request that hangs or kills the process) and one line when the response is sent
   (`POST /api/v1/bookings 201`, `warn` for 4xx, `error` for 5xx). Never the query string or the body; `/health` is skipped. The level is `LOG_LEVEL` (`debug|info|warn|error`).
 - Errors can carry data: `new ConflictException({ message, data })` puts `data` in the response body (`GlobalExceptionFilter`).
