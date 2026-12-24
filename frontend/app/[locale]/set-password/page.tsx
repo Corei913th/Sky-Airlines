@@ -3,6 +3,9 @@ import { ACCOUNT_BENEFITS } from '../auth/_components/account-benefits';
 import { AuthLayout } from '../auth/_components/auth-layout';
 import { SetPasswordForm } from './_components/set-password-form';
 import type { PageProps } from '@/types/common';
+import { pageMetadata } from '@/lib/page-metadata';
+
+export const generateMetadata = pageMetadata('setPassword', { hidden: true });
 
 export default async function SetPasswordPage({ searchParams }: Readonly<PageProps<unknown>>) {
   const { token } = await searchParams;

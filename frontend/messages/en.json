@@ -1,6 +1,21 @@
 {
   "meta": {
-    "description": "Flight booking application of Sky Airlines"
+    "description": "Flight booking application of Sky Airlines",
+    "titles": {
+      "flights": "Search flights",
+      "login": "Sign in",
+      "signup": "Create an account",
+      "forgotPassword": "Forgot password",
+      "setPassword": "Set your password",
+      "offer": "Your flight",
+      "travellers": "Travellers",
+      "booking": "Your booking",
+      "pay": "Payment",
+      "paymentReturn": "Payment confirmation",
+      "profile": "My profile",
+      "profileTravellers": "My travellers",
+      "trips": "My trips"
+    }
   },
   "nav": {
     "home": "Home",

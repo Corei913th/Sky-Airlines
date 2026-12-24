@@ -12,7 +12,7 @@ import { BottomNav } from '@/components/layout/bottom-nav';
 import { Footer } from '@/components/layout/footer';
 import { NavigationProgress } from '@/components/navigation-progress';
 import { Suspense } from 'react';
-import { APP_NAME } from '@/constants/app';
+import { APP_NAME, METADATA } from '@/constants/app';
 
 // The font files are part of the project (fonts/), not downloaded at build time: a build
 // no longer depends on the network. One variable file per family covers every weight.
@@ -43,7 +43,26 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: 'meta' });
-  return { title: APP_NAME, description: t('description') };
+  return {
+    metadataBase: new URL(METADATA.URL),
+    title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
+    description: t('description'),
+    openGraph: {
+      type: 'website',
+      siteName: APP_NAME,
+      locale: locale === 'fr' ? 'fr_CM' : 'en_US',
+      images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: APP_NAME }],
+    },
+    twitter: { card: 'summary_large_image' },
+    icons: {
+      icon: [
+        { url: '/favicon_io/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+        { url: '/favicon_io/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      ],
+      apple: '/favicon_io/apple-touch-icon.png',
+    },
+    manifest: '/favicon_io/site.webmanifest',
+  };
 }
 
 export default async function RootLayout({ children, params }: LayoutProps) {

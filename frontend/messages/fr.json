@@ -1,6 +1,21 @@
 {
   "meta": {
-    "description": "Application de réservation de vols de la compagnie Sky Airlines"
+    "description": "Application de réservation de vols de la compagnie Sky Airlines",
+    "titles": {
+      "flights": "Rechercher un vol",
+      "login": "Connexion",
+      "signup": "Créer un compte",
+      "forgotPassword": "Mot de passe oublié",
+      "setPassword": "Choisir un mot de passe",
+      "offer": "Votre vol",
+      "travellers": "Voyageurs",
+      "booking": "Votre réservation",
+      "pay": "Paiement",
+      "paymentReturn": "Confirmation du paiement",
+      "profile": "Mon profil",
+      "profileTravellers": "Mes voyageurs",
+      "trips": "Mes voyages"
+    }
   },
   "nav": {
     "home": "Accueil",
