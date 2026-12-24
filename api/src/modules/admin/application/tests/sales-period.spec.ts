@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client';
-import { SalesPeriod } from '../../infrastructure/persistence/prisma/sales-period';
+import { SalesPeriod } from '../../infrastructure/persistence/prisma/queries/sales-period';
 
 const amount = (value: string) => new Prisma.Decimal(value);
 

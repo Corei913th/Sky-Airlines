@@ -20,6 +20,7 @@ import type {
 } from '../../domain/payment-gateway';
 import { toGatewayEvent } from './notchpay-event.mapper';
 import { isValidNotchPaySignature } from './notchpay-signature';
+import { MobileMoneyOperator } from '@sky-airlines/contracts';
 
 // NotchPay's answers usually take 2 to 4 seconds, and now and then more than 20: a shorter limit fails payments that would have worked.
 const TIMEOUT_MS = 30_000;
@@ -82,7 +83,9 @@ export class NotchPayGateway extends PaymentGateway {
       });
 
     const sandboxPhone =
-      payer.operator === 'MTN' ? ENV.NOTCHPAY_SANDBOX_MTN_PHONE : ENV.NOTCHPAY_SANDBOX_ORANGE_PHONE;
+      payer.operator === MobileMoneyOperator.MTN
+        ? ENV.NOTCHPAY_SANDBOX_MTN_PHONE
+        : ENV.NOTCHPAY_SANDBOX_ORANGE_PHONE;
     const phone =
       sandboxPhone && ENV.NOTCHPAY_PUBLIC_KEY.startsWith(SANDBOX_KEY_PREFIX)
         ? sandboxPhone

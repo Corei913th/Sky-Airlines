@@ -1,26 +1,13 @@
 import { Prisma } from '@prisma/client';
 import type { AdminBookingDetail, TodoCase } from '@sky-airlines/contracts';
-import { currencyDigits } from '@/modules/shared/money/currency-digits';
-import type { Booking } from '../../../../bookings/domain/booking';
-import { CUSTOMER, toCustomer } from './admin-customer';
+import type { Booking } from '../../../../../bookings/domain/booking';
+import { toCustomer } from './admin-customer.mapper';
+import { money, toAdminPayment } from './admin-payment.mapper';
+import type { BOOKING_DETAIL_INCLUDE } from '../queries/booking-include';
 
-export const BOOKING_INCLUDE = {
-  user: CUSTOMER,
-  passengers: true,
-  services: true,
-  slices: { include: { segments: true } },
-  payments: { include: { attempts: { orderBy: { createdAt: 'asc' } } } },
-  notes: { include: { author: CUSTOMER }, orderBy: { createdAt: 'asc' } },
-} satisfies Prisma.BookingInclude;
+type Row = Prisma.BookingGetPayload<{ include: typeof BOOKING_DETAIL_INCLUDE }>;
 
-export type AdminBookingRecord = Prisma.BookingGetPayload<{ include: typeof BOOKING_INCLUDE }>;
-
-const money = (amount: Prisma.Decimal, currency: string) => ({
-  amount: amount.toFixed(currencyDigits(currency)),
-  currency,
-});
-
-export function toBookingDetail(row: AdminBookingRecord, booking: Booking): AdminBookingDetail {
+export function toBookingDetail(row: Row, booking: Booking): AdminBookingDetail {
   const paid = row.payments.reduce(
     (sum, payment) => sum.plus(payment.amountPaid),
     new Prisma.Decimal(0),
@@ -44,16 +31,10 @@ export function toBookingDetail(row: AdminBookingRecord, booking: Booking): Admi
       traveller: travellers.get(service.passengerId ?? '') ?? null,
       price: money(service.totalAmount, service.currency),
     })),
-    attempts: row.payments
-      .flatMap((payment) => payment.attempts)
-      .map((a) => ({
-        reference: a.attemptReference,
-        method: a.method,
-        status: a.status,
-        amount: money(a.amount, a.currency),
-        failureCode: a.failureCode,
-        createdAt: a.createdAt.toISOString(),
-      })),
+    attempts: row.payments.flatMap((payment) => payment.attempts).map(toAdminPayment),
+    events: row.payments
+      .flatMap((payment) => payment.events)
+      .map(({ type, occurredAt }) => ({ type, occurredAt: occurredAt.toISOString() })),
     notes: row.notes.map((n) => ({
       case: n.todoCase as TodoCase,
       note: n.note,

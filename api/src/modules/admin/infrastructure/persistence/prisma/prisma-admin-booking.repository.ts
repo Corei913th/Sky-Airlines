@@ -8,9 +8,10 @@ import type {
 } from '@sky-airlines/contracts';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { BookingMapper } from '../../../../bookings/infrastructure/persistence/prisma/mappers/booking.mapper';
-import { AdminBookingRepository } from '../../../domain/admin-booking.repository';
-import { toBookingDetail, BOOKING_INCLUDE, type AdminBookingRecord } from './admin-booking-detail';
-import { toCustomer } from './admin-customer';
+import { AdminBookingRepository } from '../../../domain/repositories/admin-booking.repository';
+import { toBookingDetail } from './mappers/admin-booking-detail.mapper';
+import { toCustomer } from './mappers/admin-customer.mapper';
+import { BOOKING_DETAIL_INCLUDE, BOOKING_INCLUDE } from './queries/booking-include';
 
 const ORDER_BY = {
   'createdAt.desc': { createdAt: 'desc' },
@@ -18,6 +19,9 @@ const ORDER_BY = {
   'total.desc': { customerTotalAmount: 'desc' },
   'total.asc': { customerTotalAmount: 'asc' },
 } satisfies Record<AdminBookingsQuery['sort'], Prisma.BookingOrderByWithRelationInput>;
+
+type ListRow = Prisma.BookingGetPayload<{ include: typeof BOOKING_INCLUDE }>;
+
 @Injectable()
 export class PrismaAdminBookingRepository implements AdminBookingRepository {
   constructor(
@@ -51,11 +55,14 @@ export class PrismaAdminBookingRepository implements AdminBookingRepository {
   }
 
   async findById(id: string): Promise<AdminBookingDetail | null> {
-    const row = await this.prisma.booking.findUnique({ where: { id }, include: BOOKING_INCLUDE });
+    const row = await this.prisma.booking.findUnique({
+      where: { id },
+      include: BOOKING_DETAIL_INCLUDE,
+    });
     return row ? toBookingDetail(row, this.bookingMapper.toDomain(row)) : null;
   }
 
-  private toRow(row: AdminBookingRecord): AdminBookingRow {
+  private toRow(row: ListRow): AdminBookingRow {
     const { id, reference, status, payment, total, slices } = this.bookingMapper.toDomain(row);
     return {
       id,

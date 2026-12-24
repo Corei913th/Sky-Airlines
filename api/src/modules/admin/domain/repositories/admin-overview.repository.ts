@@ -1,5 +1,6 @@
 import type { AdminOverview } from '@sky-airlines/contracts';
 
+/** The sales figures of the overview, across every customer. */
 export abstract class AdminOverviewRepository {
   /**
    * Sums up the sales of the last days, today included.

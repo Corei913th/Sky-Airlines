@@ -2,6 +2,7 @@ import { CAMEROON_MOBILE_MONEY_REGEX } from '@sky-airlines/contracts';
 import { LogLevel } from '../../infrastructure/logger/log-level';
 import { NodeEnvironment } from '../node-environment';
 import { z } from 'zod';
+import { TRUE, UNSET } from '../env-text';
 
 // NotchPay prefixes every sandbox public key with pk_test; live keys never carry it.
 const SANDBOX_KEY_PREFIX = 'pk_test';
@@ -82,7 +83,7 @@ const environmentObject = z.object({
   /** SMTP Mail server user account. */
   MAIL_USER: z
     .preprocess(
-      (val) => (typeof val === 'string' && val !== 'null' && val.trim().length > 0 ? val : null),
+      (val) => (typeof val === 'string' && val !== UNSET && val.trim().length > 0 ? val : null),
       z.string().nullable(),
     )
     .default(null),
@@ -90,13 +91,13 @@ const environmentObject = z.object({
   /** SMTP Mail server password. */
   MAIL_PASS: z
     .preprocess(
-      (val) => (typeof val === 'string' && val !== 'null' && val.trim().length > 0 ? val : null),
+      (val) => (typeof val === 'string' && val !== UNSET && val.trim().length > 0 ? val : null),
       z.string().nullable(),
     )
     .default(null),
 
   /** SMTP Mail server TLS/SSL secure flag. */
-  MAIL_SECURE: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(false),
+  MAIL_SECURE: z.preprocess((val) => val === TRUE || val === true, z.boolean()).default(false),
 
   /** Default email sender address header. */
   MAIL_FROM: z.string().default('"SkyAirlines" <noreply@skyairlines.com>'),
@@ -110,7 +111,7 @@ const environmentObject = z.object({
   /** Redis server auth password. */
   REDIS_PASSWORD: z
     .preprocess(
-      (val) => (typeof val === 'string' && val !== 'null' && val.trim().length > 0 ? val : null),
+      (val) => (typeof val === 'string' && val !== UNSET && val.trim().length > 0 ? val : null),
       z.string().nullable(),
     )
     .default(null),

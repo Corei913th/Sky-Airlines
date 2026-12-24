@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import type { AdminOverview } from '@sky-airlines/contracts';
 import { ENV } from '@/config/env';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
-import { AdminOverviewRepository } from '../../../domain/admin-overview.repository';
-import { SalesPeriod, localDay } from './sales-period';
+import { AdminOverviewRepository } from '../../../domain/repositories/admin-overview.repository';
+import { SalesPeriod, localDay } from './queries/sales-period';
 
 const DAY_MS = 24 * 60 * 60_000;
 const TOP_ROUTES = 5;

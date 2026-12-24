@@ -20,6 +20,7 @@ import type { SeatMap } from '../../domain/seat-map';
 import { toFlightOffer, toOfferDetail } from './duffel-offer.mapper';
 import { toDuffelOrder, toFlightOrder } from './duffel-order.mapper';
 import { toSeatMap } from './duffel-seat-map.mapper';
+import { PlaceType } from '@sky-airlines/contracts';
 
 // Bounds how long one search can take: Duffel would otherwise wait for its slowest airline.
 const SUPPLIER_TIMEOUT_MS = 10_000;
@@ -111,7 +112,7 @@ export class DuffelFlightSupplier extends FlightSupplier {
     const { data } = await this.call(() => this.duffel.suggestions.list({ query }));
 
     return data.flatMap((place) =>
-      place.type === 'airport' || place.type === 'city'
+      place.type === PlaceType.AIRPORT || place.type === PlaceType.CITY
         ? [
             {
               type: place.type,

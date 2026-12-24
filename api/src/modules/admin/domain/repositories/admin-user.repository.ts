@@ -1,5 +1,6 @@
 import type { AdminPage, AdminUser, AdminUsersQuery, UserRole } from '@sky-airlines/contracts';
 
+/** Every account and its role: only admin routes may use it. */
 export abstract class AdminUserRepository {
   /**
    * Lists accounts, in the order asked (newest first by default).

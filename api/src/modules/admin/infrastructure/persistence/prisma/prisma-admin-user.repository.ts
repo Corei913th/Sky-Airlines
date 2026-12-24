@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import type { AdminPage, AdminUser, AdminUsersQuery, UserRole } from '@sky-airlines/contracts';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
-import { AdminUserRepository } from '../../../domain/admin-user.repository';
-import { toCustomer } from './admin-customer';
+import { AdminUserRepository } from '../../../domain/repositories/admin-user.repository';
+import { toCustomer } from './mappers/admin-customer.mapper';
 
 const ORDER_BY = {
   'createdAt.desc': [{ createdAt: 'desc' }],

@@ -1,11 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
-import type { AdminTodo, HandleTodoDto, TodoCase } from '@sky-airlines/contracts';
+import {
+  type AdminTodo,
+  type HandleTodoDto,
+  PaymentAttemptStatus,
+  TodoCase,
+} from '@sky-airlines/contracts';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { currencyDigits } from '@/modules/shared/money/currency-digits';
-import { TodoRepository } from '../../../domain/todo.repository';
-import { CUSTOMER, toCustomer } from './admin-customer';
-import { todoRules } from './todo-rules';
+import { TodoRepository } from '../../../domain/repositories/todo.repository';
+import { CUSTOMER, toCustomer } from './mappers/admin-customer.mapper';
+import { todoRules } from './queries/todo-rules';
 
 const INCLUDE = {
   user: CUSTOMER,
@@ -23,7 +28,7 @@ export class PrismaTodoRepository implements TodoRepository {
   async findOpen(): Promise<AdminTodo[]> {
     const twice = await this.prisma.paymentAttempt.groupBy({
       by: ['paymentId'],
-      where: { status: 'SUCCEEDED' },
+      where: { status: PaymentAttemptStatus.SUCCEEDED },
       having: { paymentId: { _count: { gt: 1 } } },
     });
     const rules = todoRules(
@@ -69,8 +74,9 @@ export class PrismaTodoRepository implements TodoRepository {
 // An order case dates from the booking's last change, a money case from the payment.
 function sinceOf(row: Row, todoCase: TodoCase): Date {
   const paidAt = row.payments.find((p) => p.completedAt)?.completedAt;
-  if (todoCase === 'ORDER_UNKNOWN' || todoCase === 'PAID_ORDER_FAILED') return row.updatedAt;
-  if (todoCase === 'PAYMENT_STUCK') {
+  if (todoCase === TodoCase.ORDER_UNKNOWN || todoCase === TodoCase.PAID_ORDER_FAILED)
+    return row.updatedAt;
+  if (todoCase === TodoCase.PAYMENT_STUCK) {
     const attempts = row.payments.flatMap((p) => p.attempts);
     return attempts[attempts.length - 1]?.createdAt ?? row.createdAt;
   }

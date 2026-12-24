@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
-import type { BookingPayment } from '@sky-airlines/contracts';
+import { PaymentStatus, type Prisma, ServiceType } from '@prisma/client';
+import { BookingPayment } from '@sky-airlines/contracts';
 import { currencyDigits } from '@/modules/shared/money/currency-digits';
 import type { FlightSegment, FlightSlice } from '../../../../../flights/domain/flight-offer';
 import type { Booking, BookingToConfirm } from '../../../../domain/booking';
@@ -117,17 +117,17 @@ export class BookingMapper {
 }
 
 function paymentOf({ payments }: BookingRow): BookingPayment {
-  if (payments.some((p) => p.status === 'SUCCEEDED')) return 'PAID';
+  if (payments.some((p) => p.status === PaymentStatus.SUCCEEDED)) return BookingPayment.PAID;
   const attempts = payments.flatMap((p) => p.attempts);
-  if (attempts.some((a) => LIVE_STATUSES.has(a.status))) return 'UNDER_WAY';
-  return attempts.length > 0 ? 'FAILED' : 'NONE';
+  if (attempts.some((a) => LIVE_STATUSES.has(a.status))) return BookingPayment.UNDER_WAY;
+  return attempts.length > 0 ? BookingPayment.FAILED : BookingPayment.NONE;
 }
 
 // The seats of one flight in the travellers' order; the key is absent when there is none.
 function seatsOn(segmentId: string, { passengers, services }: BookingRow) {
   const seats = passengers.flatMap((p) => {
     const seat = services.find(
-      (s) => s.type === 'SEAT' && s.segmentId === segmentId && s.passengerId === p.id,
+      (s) => s.type === ServiceType.SEAT && s.segmentId === segmentId && s.passengerId === p.id,
     );
     return seat?.seatDesignator
       ? [{ traveller: `${p.firstName} ${p.lastName}`, designator: seat.seatDesignator }]

@@ -4,8 +4,8 @@ import { adminOverviewSchema } from '@sky-airlines/contracts';
 import { Roles } from '@/modules/shared/decorators/roles.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
-import { AdminOverviewRepository } from '../../domain/admin-overview.repository';
-import { TodoRepository } from '../../domain/todo.repository';
+import { AdminOverviewRepository } from '../../domain/repositories/admin-overview.repository';
+import { TodoRepository } from '../../domain/repositories/todo.repository';
 
 @Controller('admin/overview')
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)

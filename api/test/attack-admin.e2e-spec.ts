@@ -71,6 +71,7 @@ describe('The administration', () => {
       `/admin/bookings/${bookingId}`,
       `/admin/bookings/${bookingId}/ticket.pdf`,
       '/admin/users',
+      '/admin/payments',
     ];
     for (const path of reads) {
       await client(app).get(path).expect(401);
@@ -84,6 +85,33 @@ describe('The administration', () => {
     await http()
       .patch(`/admin/users/${await idByEmail(customer.email)}/role`, { role: 'SUPER_ADMIN' })
       .expect(403);
+    const anonymous = client(app);
+    await anonymous.post(`/admin/todo/${bookingId}/recheck`).expect(401);
+    await anonymous.post(`/admin/todo/${bookingId}/handle`, {}).expect(401);
+    await anonymous.patch(`/admin/users/nope/role`, { role: 'ADMIN' }).expect(401);
+  });
+
+  /**
+   * Gives the role changes to an ordinary admin.
+   * Objective: only a super admin changes roles, and a forged token opens nothing.
+   */
+  it('keeps role changes for the super admin and refuses a forged token', async () => {
+    const path = `/admin/users/${await idByEmail(customer.email)}/role`;
+    await client(app, admin.token).patch(path, { role: 'ADMIN' }).expect(403);
+    await client(app, `${admin.token}x`).get('/admin/payments').expect(401);
+  });
+
+  /**
+   * Searches the transactions as staff, then asks for filters that do not exist.
+   * Objective: a payment can be traced to its booking; junk answers 400, not 500.
+   */
+  it('traces the payments', async () => {
+    const http = () => client(app, admin.token);
+    await http().get(`/admin/payments?q=${customer.email}`).expect(200);
+    await http().get('/admin/payments?status=SUCCEEDED&method=CARD&sort=amount.asc').expect(200);
+    await http().get('/admin/payments?status=GONE').expect(400);
+    await http().get('/admin/payments?method=CASH').expect(400);
+    await http().get('/admin/payments?sort=idempotencyKey.asc').expect(400);
   });
 
   /**

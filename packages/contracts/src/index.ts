@@ -29,13 +29,13 @@ export type {
 } from './flights/offer';
 export type { Cabin, CabinElement, CabinFeature, Seat, SeatMap, SeatOption } from './flights/seat-map';
 export {
+  Gender,
   GENDERS,
   TITLES,
   createPassengerSchema,
   updatePassengerSchema,
 } from './passengers/passenger.schema';
 export type {
-  Gender,
   PassengerTitle,
   CreatePassengerDto,
   UpdatePassengerDto,
@@ -43,33 +43,39 @@ export type {
 } from './passengers/passenger.schema';
 export { PHONE_REGEX, createBookingSchema } from './bookings/booking.schema';
 export type { CreateBookingDto } from './bookings/booking.schema';
-export { BOOKING_ERROR, MIN_OFFER_LIFE_MS } from './bookings/booking';
+export { BOOKING_ERROR, BookingPayment, BookingStatus, MIN_OFFER_LIFE_MS } from './bookings/booking';
 export type {
-  BookingStatus,
-  BookingPayment,
   BookingTraveller,
   Booking,
 } from './bookings/booking';
 export { CAMEROON_MOBILE_MONEY_REGEX, paySchema } from './payments/pay.schema';
 export type { PayDto } from './payments/pay.schema';
-export { PAYMENT_ERROR } from './payments/pay';
+export {
+  PAYMENT_ERROR,
+  MobileMoneyOperator,
+  PayAction,
+  PaymentAttemptStatus,
+  PaymentMethod,
+} from './payments/pay';
 export { ERROR_CODE } from './errors/error-code';
 export type { ErrorCode } from './errors/error-code';
 export type { PayStarted } from './payments/pay';
-export { EUR_TO_XAF_PEG, DISPLAY_CURRENCIES, convertXafToEur } from './money/xaf-to-eur';
-export type { DisplayCurrency } from './money/xaf-to-eur';
+export { DisplayCurrency, EUR_TO_XAF_PEG, DISPLAY_CURRENCIES, convertXafToEur } from './money/xaf-to-eur';
 export {
-  TODO_CASES,
+  TodoCase,
   adminBookingsSchema,
   adminUsersSchema,
+  adminPaymentsSchema,
   adminOverviewSchema,
   handleTodoSchema,
   changeRoleSchema,
 } from './admin/admin';
 export type {
-  TodoCase,
   AdminBookingsQuery,
   AdminUsersQuery,
+  AdminPaymentsQuery,
+  AdminPayment,
+  AdminPaymentRow,
   HandleTodoDto,
   ChangeRoleDto,
   AdminPage,
@@ -80,3 +86,6 @@ export type {
   AdminOverview,
   AdminUser,
 } from './admin/admin';
+export { PassengerSlotType, PlaceType } from './flights/offer';
+export { CabinElementType } from './flights/seat-map';
+export { Locale } from './i18n/locale';

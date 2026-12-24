@@ -6,8 +6,8 @@ import { CurrentUser } from '@/modules/shared/decorators/current-user.decorator'
 import { Roles } from '@/modules/shared/decorators/roles.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
-import { TodoService } from '../../application/todo.service';
-import { TodoRepository } from '../../domain/todo.repository';
+import { TodoService } from '../../application/services/todo.service';
+import { TodoRepository } from '../../domain/repositories/todo.repository';
 
 @Controller('admin/todo')
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)

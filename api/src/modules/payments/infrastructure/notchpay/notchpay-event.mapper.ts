@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { GatewayEvent, GatewayOutcome } from '../../domain/payment-gateway';
+import { type GatewayEvent, GatewayOutcome } from '../../domain/payment-gateway';
 
 // `reference` is NotchPay's own (`trx.…`); ours comes back as `merchant_reference` and `trxref`. Older payloads name the type `event`.
 const webhookSchema = z.object({
@@ -19,10 +19,10 @@ const webhookSchema = z.object({
 });
 
 const OUTCOMES: Record<string, GatewayOutcome> = {
-  'payment.complete': 'succeeded',
-  'payment.failed': 'failed',
-  'payment.canceled': 'failed',
-  'payment.expired': 'failed',
+  'payment.complete': GatewayOutcome.SUCCEEDED,
+  'payment.failed': GatewayOutcome.FAILED,
+  'payment.canceled': GatewayOutcome.FAILED,
+  'payment.expired': GatewayOutcome.FAILED,
 };
 
 /**
@@ -48,7 +48,7 @@ export function toGatewayEvent(body: unknown): GatewayEvent | null {
   return {
     id: id ?? `${type}:${references.join(',')}`,
     type,
-    outcome: OUTCOMES[type] ?? 'ignored',
+    outcome: OUTCOMES[type] ?? GatewayOutcome.IGNORED,
     references,
     amount: data.amount === undefined ? null : String(data.amount),
     currency: data.currency ?? null,

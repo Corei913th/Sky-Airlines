@@ -1,6 +1,7 @@
 import type { CreateOrder, DuffelPassengerTitle, Order } from '@duffel/api/types';
 import type { FlightOrder, NewFlightOrder, OrderSegmentExtras } from '../../domain/flight-order';
 import type { PassengerTitle } from '../../../passengers/domain/passenger-profile';
+import { Gender } from '@sky-airlines/contracts';
 
 const TITLES: Record<PassengerTitle, DuffelPassengerTitle> = {
   MR: 'mr',
@@ -19,7 +20,7 @@ export function toDuffelOrder(order: NewFlightOrder): CreateOrder {
       id: p.offerPassengerId,
       infant_passenger_id: p.infantOfferPassengerId,
       title: TITLES[p.title],
-      gender: p.gender === 'MALE' ? 'm' : 'f',
+      gender: p.gender === Gender.MALE ? 'm' : 'f',
       given_name: p.firstName,
       family_name: p.lastName,
       born_on: p.dateOfBirth,

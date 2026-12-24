@@ -23,7 +23,7 @@ import { CurrentUser } from '@/modules/shared/decorators/current-user.decorator'
 import { Roles } from '@/modules/shared/decorators/roles.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
-import { AdminUserRepository } from '../../domain/admin-user.repository';
+import { AdminUserRepository } from '../../domain/repositories/admin-user.repository';
 
 @Controller('admin/users')
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)

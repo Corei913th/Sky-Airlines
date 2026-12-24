@@ -55,10 +55,25 @@ export interface FlightOffer {
   slices: FlightSlice[];
 }
 
+/** The traveller an offer expects, in the airline's words. */
+export const PassengerSlotType = {
+  ADULT: 'adult',
+  CHILD: 'child',
+  INFANT: 'infant_without_seat',
+} as const;
+export type PassengerSlotType = (typeof PassengerSlotType)[keyof typeof PassengerSlotType];
+
+/** What a searched place is. */
+export const PlaceType = {
+  AIRPORT: 'airport',
+  CITY: 'city',
+} as const;
+export type PlaceType = (typeof PlaceType)[keyof typeof PlaceType];
+
 /** A traveller slot required by an offer before creating a booking. */
 export interface OfferPassengerSlot {
   id: string;
-  type: 'adult' | 'child' | 'infant_without_seat';
+  type: PassengerSlotType;
   age: number | null;
 }
 
@@ -69,7 +84,7 @@ export interface FlightOfferDetail extends FlightOffer {
 }
 
 export interface Place {
-  type: 'airport' | 'city';
+  type: PlaceType;
   iataCode: string;
   name: string;
   cityName: string | null;

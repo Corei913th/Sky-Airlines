@@ -13,7 +13,7 @@ import { Roles } from '@/modules/shared/decorators/roles.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
 import { TicketPdfService } from '../../../bookings/application/ticket-pdf.service';
-import { AdminBookingRepository } from '../../domain/admin-booking.repository';
+import { AdminBookingRepository } from '../../domain/repositories/admin-booking.repository';
 
 @Controller('admin/bookings')
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)

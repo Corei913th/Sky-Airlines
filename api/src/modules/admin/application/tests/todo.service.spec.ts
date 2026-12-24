@@ -2,9 +2,9 @@ import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { OrderRecoveryService } from '../../../bookings/application/order-recovery.service';
 import { PaymentVerificationService } from '../../../payments/application/payment-verification.service';
-import { AdminBookingRepository } from '../../domain/admin-booking.repository';
-import { TodoRepository } from '../../domain/todo.repository';
-import { TodoService } from '../todo.service';
+import { AdminBookingRepository } from '../../domain/repositories/admin-booking.repository';
+import { TodoRepository } from '../../domain/repositories/todo.repository';
+import { TodoService } from '../services/todo.service';
 
 describe('TodoService', () => {
   const todos = { findOpen: jest.fn(), close: jest.fn() };

@@ -1,5 +1,6 @@
 import type { AdminTodo, HandleTodoDto } from '@sky-airlines/contracts';
 
+/** The cases a person has to settle, and the notes that close them. */
 export abstract class TodoRepository {
   /**
    * Lists the cases where money or a ticket is at risk and no one has noted them as handled.

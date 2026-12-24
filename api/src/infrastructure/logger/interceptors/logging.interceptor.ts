@@ -14,6 +14,9 @@ interface AuthenticatedRequest extends Request {
  * hangs or kills the process is still seen with `LOG_LEVEL=debug`) and one line when it ends: method, path, status and duration.
  * The query string and the body are never logged: they can carry tokens or passwords.
  */
+// Polled by Docker every few seconds: logging it would bury the rest.
+const HEALTH_PATH = '/health';
+
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {
   constructor(private readonly logger: LoggerService) {}
@@ -23,7 +26,7 @@ export class LoggingInterceptor implements NestInterceptor {
     const request = http.getRequest<AuthenticatedRequest>();
     const response = http.getResponse<Response>();
     // Docker probes /health every few seconds: not worth a line.
-    if (request.path === '/health') return next.handle();
+    if (request.path === HEALTH_PATH) return next.handle();
 
     const correlationId = randomUUID();
     const userId = request.user?.id;
