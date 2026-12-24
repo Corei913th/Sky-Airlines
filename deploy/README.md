@@ -12,15 +12,15 @@
    sudo systemctl restart docker
    ```
 
-2. Clone the repository into `/opt/sky-airlines` (branch `main`), owned by the user that deploys:
-   `sudo install -d -o "$USER" -g "$USER" /opt/sky-airlines && git clone <repository URL> /opt/sky-airlines`. For a private repository, add a read-only
+2. Clone the repository into `/opt/Sky-Airlines` (branch `main`), owned by the user that deploys:
+   `sudo install -d -o "$USER" -g "$USER" /opt/Sky-Airlines && git clone <repository URL> /opt/Sky-Airlines`. For a private repository, add a read-only
    [deploy key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys).
 3. `cp deploy/env.example .env && chmod 600 .env`, then fill it in.
 4. `docker compose up -d --build --remove-orphans`, then `docker compose ps`.
 5. Daily backup at 03:00 (`crontab -e`):
 
    ```
-   0 3 * * * sh /opt/sky-airlines/deploy/backup.sh
+   0 3 * * * sh /opt/Sky-Airlines/deploy/backup.sh
    ```
 
    The backups stay on the same disk: copy them off the server from time to time.

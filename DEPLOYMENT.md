@@ -78,9 +78,9 @@ sudo systemctl restart docker
 Pour un dépôt public :
 
 ```sh
-cd ~
-git clone <URL_DU_DEPOT> sky-airlines
-cd sky-airlines
+cd /opt
+git clone <URL_DU_DEPOT> /opt/Sky-Airlines
+cd /opt/Sky-Airlines
 ```
 
 Pour un dépôt privé, utilisez une clé de déploiement GitHub en lecture seule. Ne placez jamais cette clé dans Git ou dans `.env`.
@@ -88,7 +88,7 @@ Pour un dépôt privé, utilisez une clé de déploiement GitHub en lecture seul
 ## 5. Création du `.env` serveur
 
 ```sh
-cd ~/sky-airlines
+cd /opt/Sky-Airlines
 cp deploy/env.example .env
 chmod 600 .env
 ```
@@ -135,7 +135,7 @@ Cette commande doit réussir sans afficher les valeurs secrètes.
 ## 6. Démarrage initial
 
 ```sh
-cd ~/sky-airlines
+cd /opt/Sky-Airlines
 docker compose up -d --build --remove-orphans
 docker compose ps
 docker compose logs --tail=100 caddy api
@@ -216,7 +216,7 @@ crontab -e
 Ajoutez :
 
 ```cron
-0 3 * * * sh $HOME/sky-airlines/deploy/backup.sh
+0 3 * * * sh /opt/Sky-Airlines/deploy/backup.sh
 ```
 
 La sauvegarde quotidienne reste sur le disque du VPS. Copiez régulièrement les dumps PostgreSQL et les archives `storage` vers un stockage hors serveur.
