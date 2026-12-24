@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, '..'),
   images: {
     remotePatterns: [{ protocol: 'https', hostname: 'images.unsplash.com' }],
+    formats: ['image/avif', 'image/webp'],
+    // One day: a photo replaced under the same name reaches everyone by the next day.
+    minimumCacheTTL: 86_400,
   },
 };
 
