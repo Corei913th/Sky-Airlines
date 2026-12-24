@@ -13,7 +13,12 @@ import { BookingMapper } from '../../../../bookings/infrastructure/persistence/p
 import { AdminBookingRepository } from '../../../domain/admin-booking.repository';
 import { CUSTOMER, toCustomer } from './admin-customer';
 
-const PAGE_SIZE = 20;
+const ORDER_BY = {
+  'createdAt.desc': { createdAt: 'desc' },
+  'createdAt.asc': { createdAt: 'asc' },
+  'total.desc': { customerTotalAmount: 'desc' },
+  'total.asc': { customerTotalAmount: 'asc' },
+} satisfies Record<AdminBookingsQuery['sort'], Prisma.BookingOrderByWithRelationInput>;
 const INCLUDE = {
   user: CUSTOMER,
   passengers: true,
@@ -32,7 +37,13 @@ export class PrismaAdminBookingRepository implements AdminBookingRepository {
     private readonly bookingMapper: BookingMapper,
   ) {}
 
-  async list({ page, q, status }: AdminBookingsQuery): Promise<AdminPage<AdminBookingRow>> {
+  async list({
+    page,
+    perPage,
+    sort,
+    q,
+    status,
+  }: AdminBookingsQuery): Promise<AdminPage<AdminBookingRow>> {
     const match = { contains: q, mode: 'insensitive' as const };
     const where: Prisma.BookingWhereInput = {
       status,
@@ -42,13 +53,13 @@ export class PrismaAdminBookingRepository implements AdminBookingRepository {
       this.prisma.booking.findMany({
         where,
         include: INCLUDE,
-        orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * PAGE_SIZE,
-        take: PAGE_SIZE,
+        orderBy: ORDER_BY[sort],
+        skip: (page - 1) * perPage,
+        take: perPage,
       }),
       this.prisma.booking.count({ where }),
     ]);
-    return { items: rows.map((row) => this.toRow(row)), total, pageSize: PAGE_SIZE };
+    return { items: rows.map((row) => this.toRow(row)), total, pageSize: perPage };
   }
 
   async findById(id: string): Promise<AdminBookingDetail | null> {

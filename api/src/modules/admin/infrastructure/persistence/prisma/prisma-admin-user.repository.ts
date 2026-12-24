@@ -5,13 +5,18 @@ import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { AdminUserRepository } from '../../../domain/admin-user.repository';
 import { toCustomer } from './admin-customer';
 
-const PAGE_SIZE = 20;
+const ORDER_BY = {
+  'createdAt.desc': [{ createdAt: 'desc' }],
+  'createdAt.asc': [{ createdAt: 'asc' }],
+  'name.desc': [{ lastName: 'desc' }, { firstName: 'desc' }],
+  'name.asc': [{ lastName: 'asc' }, { firstName: 'asc' }],
+} satisfies Record<AdminUsersQuery['sort'], Prisma.UserOrderByWithRelationInput[]>;
 
 @Injectable()
 export class PrismaAdminUserRepository implements AdminUserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list({ page, q }: AdminUsersQuery): Promise<AdminPage<AdminUser>> {
+  async list({ page, perPage, sort, q }: AdminUsersQuery): Promise<AdminPage<AdminUser>> {
     const match = { contains: q, mode: 'insensitive' as const };
     const where: Prisma.UserWhereInput = q
       ? { OR: [{ email: match }, { firstName: match }, { lastName: match }] }
@@ -28,9 +33,9 @@ export class PrismaAdminUserRepository implements AdminUserRepository {
           createdAt: true,
           _count: { select: { bookings: true } },
         },
-        orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * PAGE_SIZE,
-        take: PAGE_SIZE,
+        orderBy: ORDER_BY[sort],
+        skip: (page - 1) * perPage,
+        take: perPage,
       }),
       this.prisma.user.count({ where }),
     ]);
@@ -40,7 +45,7 @@ export class PrismaAdminUserRepository implements AdminUserRepository {
       createdAt: row.createdAt.toISOString(),
       bookings: row._count.bookings,
     }));
-    return { items, total, pageSize: PAGE_SIZE };
+    return { items, total, pageSize: perPage };
   }
 
   async isSuperAdmin(id: string): Promise<boolean> {

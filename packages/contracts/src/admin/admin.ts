@@ -25,13 +25,25 @@ export type TodoCase = (typeof TODO_CASES)[number];
 
 const page = z.coerce.number().int().min(1).max(10_000).default(1);
 const search = z.string().trim().max(100).optional();
+const perPage = z.coerce.number().int().min(1).max(50).default(20);
 
 export const adminBookingsSchema = z.object({
   page,
+  perPage,
+  sort: z
+    .enum(['createdAt.desc', 'createdAt.asc', 'total.desc', 'total.asc'])
+    .default('createdAt.desc'),
   q: search,
   status: z.enum(BOOKING_STATUSES).optional(),
 });
-export const adminUsersSchema = z.object({ page, q: search });
+export const adminUsersSchema = z.object({
+  page,
+  perPage,
+  q: search,
+  sort: z
+    .enum(['createdAt.desc', 'createdAt.asc', 'name.desc', 'name.asc'])
+    .default('createdAt.desc'),
+});
 export const adminOverviewSchema = z.object({ days: z.enum(['7', '30']).default('7') });
 export const handleTodoSchema = z.object({
   case: z.enum(TODO_CASES),
@@ -91,7 +103,13 @@ export interface AdminOverview {
   failed: number;
   collected: Money;
   fees: Money;
-  daily: Array<{ day: string; amount: string }>;
+  daily: Array<{ day: string; amount: string; confirmed: number }>;
+  /** The same figures over the period just before. */
+  previous: { confirmed: number; failed: number; collected: Money; fees: Money };
+  /** Bookings created over the period, by current status. */
+  statuses: Array<{ status: BookingStatus; count: number }>;
+  /** The most booked routes among confirmed bookings, best first. */
+  routes: Array<{ route: string; count: number }>;
   toHandle: number;
 }
 

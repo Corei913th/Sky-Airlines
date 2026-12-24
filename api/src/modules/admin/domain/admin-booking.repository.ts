@@ -8,7 +8,7 @@ import type {
 /** Reads every customer's bookings: only admin routes may use it. */
 export abstract class AdminBookingRepository {
   /**
-   * Lists bookings, newest first.
+   * Lists bookings, in the order asked (newest first by default).
    *
    * @param query The page, an optional status, and `q` matched on the reference or the customer's e-mail.
    * @returns {Promise<AdminPage<AdminBookingRow>>} One page and the total that matches.

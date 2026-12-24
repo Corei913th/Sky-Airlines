@@ -2,7 +2,7 @@ import type { AdminPage, AdminUser, AdminUsersQuery, UserRole } from '@sky-airli
 
 export abstract class AdminUserRepository {
   /**
-   * Lists accounts, newest first.
+   * Lists accounts, in the order asked (newest first by default).
    *
    * @param query The page, and `q` matched on the name or e-mail.
    * @returns {Promise<AdminPage<AdminUser>>} One page and the total that matches.

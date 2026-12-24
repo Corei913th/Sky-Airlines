@@ -1,60 +1,71 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
 import type { AdminOverview } from '@sky-airlines/contracts';
 import { ENV } from '@/config/env';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
-import { currencyDigits } from '@/modules/shared/money/currency-digits';
 import { AdminOverviewRepository } from '../../../domain/admin-overview.repository';
+import { SalesPeriod, localDay } from './sales-period';
 
 const DAY_MS = 24 * 60 * 60_000;
-// Days are counted in Cameroon's time (UTC+1, no summer time).
-const LOCAL_OFFSET_MS = 60 * 60_000;
-
-const localDay = (date: Date): string =>
-  new Date(date.getTime() + LOCAL_OFFSET_MS).toISOString().slice(0, 10);
+const TOP_ROUTES = 5;
 
 @Injectable()
 export class PrismaAdminOverviewRepository implements AdminOverviewRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async since(days: number): Promise<Omit<AdminOverview, 'toHandle'>> {
-    const now = Date.now();
-    const first = localDay(new Date(now - (days - 1) * DAY_MS));
-    const from = new Date(Date.parse(first) - LOCAL_OFFSET_MS);
-    const currency = ENV.PLATFORM_CURRENCY;
-    const confirmedSince = { currency, confirmedAt: { gte: from } };
+    const first = localDay(new Date(Date.now() - (days - 1) * DAY_MS));
+    const current = new SalesPeriod(first, days, ENV.PLATFORM_CURRENCY);
+    const before = current.previous();
+    const { currency } = current;
 
-    const [payments, confirmed, failed] = await Promise.all([
+    const [payments, bookings, failed, failedBefore, statuses] = await Promise.all([
       this.prisma.payment.findMany({
-        where: { status: 'SUCCEEDED', currency, completedAt: { gte: from } },
+        where: { status: 'SUCCEEDED', currency, completedAt: { gte: before.from } },
         select: { amountPaid: true, completedAt: true },
       }),
-      this.prisma.booking.aggregate({
-        where: confirmedSince,
-        _count: true,
-        _sum: { platformFeeAmount: true },
+      this.prisma.booking.findMany({
+        where: { currency, confirmedAt: { gte: before.from } },
+        select: {
+          confirmedAt: true,
+          platformFeeAmount: true,
+          slices: { select: { originCode: true, destinationCode: true } },
+        },
       }),
-      this.prisma.booking.count({ where: { status: 'FAILED', updatedAt: { gte: from } } }),
+      this.prisma.booking.count({
+        where: { status: 'FAILED', updatedAt: { gte: current.from } },
+      }),
+      this.prisma.booking.count({
+        where: { status: 'FAILED', updatedAt: { gte: before.from, lt: current.from } },
+      }),
+      this.prisma.booking.groupBy({
+        by: ['status'],
+        where: { createdAt: { gte: current.from } },
+        _count: true,
+      }),
     ]);
 
-    const byDay = new Map<string, Prisma.Decimal>();
-    for (let i = 0; i < days; i += 1) {
-      byDay.set(localDay(new Date(from.getTime() + i * DAY_MS)), new Prisma.Decimal(0));
-    }
-    let collected = new Prisma.Decimal(0);
     for (const { amountPaid, completedAt } of payments) {
-      const day = localDay(completedAt ?? from);
-      byDay.set(day, amountPaid.plus(byDay.get(day) ?? 0));
-      collected = collected.plus(amountPaid);
+      for (const period of [current, before]) period.collect(completedAt, amountPaid);
+    }
+    const routes = new Map<string, number>();
+    for (const { confirmedAt, platformFeeAmount, slices } of bookings) {
+      for (const period of [current, before]) period.confirm(confirmedAt, platformFeeAmount);
+      if (!current.includes(confirmedAt)) continue;
+      for (const { originCode, destinationCode } of slices) {
+        const route = `${originCode} → ${destinationCode}`;
+        routes.set(route, (routes.get(route) ?? 0) + 1);
+      }
     }
 
-    const money = (amount: Prisma.Decimal) => amount.toFixed(currencyDigits(currency));
     return {
-      confirmed: confirmed._count,
-      failed,
-      collected: { amount: money(collected), currency },
-      fees: { amount: money(confirmed._sum.platformFeeAmount ?? new Prisma.Decimal(0)), currency },
-      daily: [...byDay].map(([day, amount]) => ({ day, amount: money(amount) })),
+      ...current.figures(failed),
+      daily: current.daily(),
+      previous: before.figures(failedBefore),
+      statuses: statuses.map(({ status, _count }) => ({ status, count: _count })),
+      routes: [...routes]
+        .map(([route, count]) => ({ route, count }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, TOP_ROUTES),
     };
   }
 }

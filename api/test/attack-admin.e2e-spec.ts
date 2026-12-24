@@ -121,6 +121,23 @@ describe('The administration', () => {
   });
 
   /**
+   * Asks both lists to sort on columns they do not offer, or for a huge page.
+   * Objective: nothing but the allowed sorts reaches the database, and a page stays bounded.
+   */
+  it('refuses an unknown sort and an oversized page', async () => {
+    const http = () => client(app, admin.token);
+    for (const list of ['/admin/bookings', '/admin/users']) {
+      await http().get(`${list}?sort=password.desc`).expect(400);
+      await http().get(`${list}?sort=createdAt.desc&sort=total.asc`).expect(400);
+      await http().get(`${list}?perPage=10000`).expect(400);
+      await http().get(`${list}?perPage=0`).expect(400);
+      await http().get(`${list}?sort=createdAt.asc&perPage=50`).expect(200);
+    }
+    await http().get('/admin/bookings?sort=total.desc').expect(200);
+    await http().get('/admin/users?sort=name.asc').expect(200);
+  });
+
+  /**
    * Closes a case without a note, then properly, twice.
    * Objective: it leaves the list only with a note, and the note stays on the booking.
    */
