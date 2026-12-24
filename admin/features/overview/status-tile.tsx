@@ -1,17 +1,17 @@
 import type { AdminOverview } from '@sky-airlines/contracts';
 import { useTranslations } from 'next-intl';
 import { Pie, PieChart } from 'recharts';
+import { STATUS_TONE } from '@/components/status-badge';
+import type { Tone } from '@/components/status-tone';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 
-const COLORS = {
-  CONFIRMED: 'var(--chart-1)',
-  PENDING: 'var(--chart-2)',
-  CONFIRMING: 'var(--chart-3)',
-  FAILED: 'var(--destructive)',
-  CANCELLED: 'var(--chart-4)',
-  EXPIRED: 'var(--muted-foreground)',
-} as const;
+const COLORS: Record<Tone, string> = {
+  success: 'var(--success)',
+  warning: 'var(--warning)',
+  danger: 'var(--destructive)',
+  neutral: 'var(--muted-foreground)',
+};
 
 export function StatusTile({ statuses }: Readonly<{ statuses: AdminOverview['statuses'] }>) {
   const t = useTranslations();
@@ -20,7 +20,7 @@ export function StatusTile({ statuses }: Readonly<{ statuses: AdminOverview['sta
     status,
     name: t(`status.${status}`),
     count,
-    fill: COLORS[status],
+    fill: COLORS[STATUS_TONE[status]],
   }));
 
   return (

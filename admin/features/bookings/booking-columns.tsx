@@ -7,9 +7,9 @@ import { DataTableColumnHeader } from '@/components/data-table/data-table-column
 import { Icons } from '@/components/icons';
 import { PersonAvatar } from '@/components/layout/person-avatar';
 import { PaymentBadge, StatusBadge } from '@/components/status-badge';
-import { buttonVariants } from '@/components/ui/button';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 import { dateTime, flightTime, money } from '@/lib/format';
+import { RowActions } from './row-actions';
 
 const STATUSES = ['PENDING', 'CONFIRMING', 'CONFIRMED', 'FAILED', 'CANCELLED', 'EXPIRED'] as const;
 
@@ -90,15 +90,7 @@ export function useBookingColumns(): ColumnDef<DataTableFeatures, AdminBookingRo
       },
       {
         id: 'actions',
-        cell: ({ row }) => (
-          <Link
-            href={`/bookings/${row.original.id}`}
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
-          >
-            <Icons.arrowRight />
-            {t('bookings.open')}
-          </Link>
-        ),
+        cell: ({ row }) => <RowActions booking={row.original} />,
       },
     ],
     [t, locale],

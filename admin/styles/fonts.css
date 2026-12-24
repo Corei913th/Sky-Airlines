@@ -1,25 +1,8 @@
-/* The themes' fonts, served by the app itself: building it needs no call to Google Fonts. */
-@import '@fontsource-variable/dm-sans';
-@import '@fontsource-variable/fira-code';
+/* The theme's fonts, served by the app itself: building it needs no call to Google Fonts. */
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/jetbrains-mono';
-@import '@fontsource-variable/merriweather';
-@import '@fontsource-variable/outfit';
-@import '@fontsource-variable/playfair-display';
-@import '@fontsource-variable/source-code-pro';
-@import '@fontsource/architects-daughter';
 
 :root {
   --font-sans: 'Geist Variable', sans-serif;
   --font-mono: 'Geist Mono Variable', monospace;
-  --font-dm-sans: 'DM Sans Variable';
-  --font-fira-code: 'Fira Code Variable';
-  --font-inter: 'Inter Variable';
-  --font-jetbrains-mono: 'JetBrains Mono Variable';
-  --font-merriweather: 'Merriweather Variable';
-  --font-outfit: 'Outfit Variable';
-  --font-playfair-display: 'Playfair Display Variable';
-  --font-source-code-pro: 'Source Code Pro Variable';
 }

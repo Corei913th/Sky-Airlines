@@ -7,7 +7,8 @@
     "retry": "Try again",
     "error": "This could not be loaded.",
     "actionFailed": "That did not work. Try again.",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "copied": "Copied."
   },
   "nav": {
     "overview": "Overview",
@@ -98,7 +99,6 @@
     "description": "Every customer booking.",
     "detail": "Detail",
     "open": "Detail",
-    "order": "Duffel order",
     "duration": "{hours} h {minutes} min",
     "seat": "Seat {seat}",
     "born": "Born",
@@ -106,13 +106,19 @@
     "account": "Customer account",
     "paid": "Paid",
     "extras": "Extras bought",
-    "noExtra": "No extra.",
     "history": "History",
     "createdAt": "Created",
     "confirmedAt": "Confirmed",
     "cancelledAt": "Cancelled",
     "expiresAt": "Offer valid until",
-    "operatedBy": "Operated by {carrier}"
+    "operatedBy": "Operated by {carrier}",
+    "back": "Bookings",
+    "handle": "Handle this case",
+    "sendEmail": "E-mail the customer",
+    "call": "Call",
+    "copyReference": "Copy the reference",
+    "copyOrder": "Copy the Duffel order",
+    "actions": "Actions"
   },
   "status": {
     "PENDING": "Pending",
@@ -168,7 +174,6 @@
     "search": "Search...",
     "theme": "Theme",
     "toggleDark": "Light / dark",
-    "nextTheme": "Next theme",
     "light": "Light mode",
     "dark": "Dark mode",
     "navigation": "Navigation",
@@ -206,5 +211,43 @@
     "premium_economy": "Premium economy",
     "business": "Business",
     "first": "First"
+  },
+  "verdict": {
+    "settled": {
+      "title": "Paid and confirmed",
+      "hint": "Nothing to do: the ticket is issued."
+    },
+    "unpaidConfirmed": {
+      "title": "Confirmed with no payment on record",
+      "hint": "Check with NotchPay."
+    },
+    "ordering": {
+      "title": "Order under way",
+      "hint": "The airline has not answered yet."
+    },
+    "refundDue": {
+      "title": "Paid with no ticket: refund due",
+      "hint": "The customer paid and will not fly."
+    },
+    "handled": {
+      "title": "Already handled",
+      "hint": "See the note in the history."
+    },
+    "paidWaiting": {
+      "title": "Paid, waiting for confirmation",
+      "hint": "Confirmation starts by itself."
+    },
+    "paying": {
+      "title": "Payment under way",
+      "hint": "The customer has to approve it with their operator."
+    },
+    "awaitingPayment": {
+      "title": "Waiting for payment",
+      "hint": "Nothing collected yet."
+    },
+    "closed": {
+      "title": "Closed booking",
+      "hint": "Nothing was collected."
+    }
   }
 }

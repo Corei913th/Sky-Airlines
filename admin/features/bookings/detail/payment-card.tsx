@@ -8,21 +8,20 @@ import { Fact } from './fact';
 export function PaymentCard({ booking }: Readonly<{ booking: AdminBookingDetail }>) {
   const t = useTranslations('bookings');
   const locale = useLocale();
-  const amounts = [
-    ['supplier', booking.supplierTotal],
-    ['fee', booking.platformFee],
-    ['total', booking.total],
-    ['paid', booking.paid],
-  ] as const;
+  const paid = Number(booking.paid.amount);
 
   return (
     <DetailCard icon="creditCard" title={t('amounts')}>
       <div className="space-y-2">
-        {amounts.map(([name, value]) => (
-          <Fact key={name} label={t(name)}>
-            <span className="tabular-nums">{money(value, locale)}</span>
-          </Fact>
-        ))}
+        <Fact label={t('paid')} className={paid > 0 ? 'text-success text-lg' : 'text-lg'}>
+          {money(booking.paid, locale)}
+        </Fact>
+        <Fact label={t('supplier')} className="text-muted-foreground font-normal">
+          {money(booking.supplierTotal, locale)}
+        </Fact>
+        <Fact label={t('fee')} className="text-muted-foreground font-normal">
+          {money(booking.platformFee, locale)}
+        </Fact>
       </div>
       <div className="space-y-3 border-t pt-4">
         <h3 className="font-semibold">{t('attempts')}</h3>

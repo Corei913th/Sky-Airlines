@@ -10,7 +10,6 @@ export function ExtrasCard({ services }: Readonly<{ services: AdminBookingDetail
 
   return (
     <DetailCard icon="add" title={t('bookings.extras')}>
-      {services.length === 0 && <p className="text-muted-foreground">{t('bookings.noExtra')}</p>}
       {services.map((service, i) => (
         <Fact
           key={i}

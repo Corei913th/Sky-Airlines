@@ -1,0 +1,37 @@
+import type { AdminBookingDetail } from '@sky-airlines/contracts';
+import type { Tone } from '@/components/status-tone';
+
+type Verdict = {
+  key:
+    | 'settled'
+    | 'unpaidConfirmed'
+    | 'ordering'
+    | 'refundDue'
+    | 'handled'
+    | 'paidWaiting'
+    | 'paying'
+    | 'awaitingPayment'
+    | 'closed';
+  tone: Tone;
+  /** Someone has to do something: the page sends them to the to-handle list. */
+  actionable?: boolean;
+};
+
+/** What a member of staff must understand first: is this booking fine, waiting, or a problem? */
+export function bookingVerdict({ status, payment, notes }: AdminBookingDetail): Verdict {
+  const paid = payment === 'PAID';
+  if (status === 'CONFIRMED') {
+    return paid ? { key: 'settled', tone: 'success' } : { key: 'unpaidConfirmed', tone: 'warning' };
+  }
+  if (status === 'CONFIRMING') return { key: 'ordering', tone: 'warning', actionable: paid };
+  if (paid && status === 'PENDING') return { key: 'paidWaiting', tone: 'warning' };
+  if (paid) {
+    return notes.length > 0
+      ? { key: 'handled', tone: 'neutral' }
+      : { key: 'refundDue', tone: 'danger', actionable: true };
+  }
+  if (status !== 'PENDING') return { key: 'closed', tone: 'neutral' };
+  return payment === 'UNDER_WAY'
+    ? { key: 'paying', tone: 'warning' }
+    : { key: 'awaitingPayment', tone: 'neutral' };
+}

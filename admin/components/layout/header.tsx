@@ -1,7 +1,6 @@
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import SearchInput from '@/components/search-input';
 import { ThemeModeToggle } from '@/components/themes/theme-mode-toggle';
-import { ThemeSelector } from '@/components/themes/theme-selector';
 import { Separator } from '@/components/ui/separator';
 import { LanguageSwitch } from './language-switch';
 import { SidebarToggle } from './sidebar-toggle';
@@ -21,9 +20,6 @@ export function Header() {
         <SearchInput />
         <LanguageSwitch />
         <ThemeModeToggle />
-        <div className="hidden sm:block">
-          <ThemeSelector />
-        </div>
       </div>
     </header>
   );

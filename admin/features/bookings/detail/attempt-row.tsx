@@ -1,9 +1,16 @@
 import type { AdminBookingDetail } from '@sky-airlines/contracts';
 import { useLocale, useTranslations } from 'next-intl';
-import { Badge } from '@/components/ui/badge';
+import type { Tone } from '@/components/status-tone';
+import { ToneBadge } from '@/components/tone-badge';
 import { dateTime, money } from '@/lib/format';
 
 type Attempt = AdminBookingDetail['attempts'][number];
+
+const TONES: Partial<Record<string, Tone>> = {
+  SUCCEEDED: 'success',
+  FAILED: 'danger',
+  CANCELLED: 'neutral',
+};
 
 export function AttemptRow({ attempt }: Readonly<{ attempt: Attempt }>) {
   const t = useTranslations();
@@ -15,9 +22,9 @@ export function AttemptRow({ attempt }: Readonly<{ attempt: Attempt }>) {
         <span className="font-medium">
           {t(`method.${attempt.method}`)} · {money(attempt.amount, locale)}
         </span>
-        <Badge variant={attempt.status === 'FAILED' ? 'destructive' : 'outline'}>
+        <ToneBadge tone={TONES[attempt.status] ?? 'warning'}>
           {t(`attempt.${attempt.status}`)}
-        </Badge>
+        </ToneBadge>
       </div>
       <p className="text-muted-foreground break-all">
         {dateTime(attempt.createdAt, locale)} · {attempt.reference}
