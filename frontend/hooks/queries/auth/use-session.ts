@@ -2,7 +2,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 import type { User } from '@sky-airlines/contracts';
-import { setAccessToken } from '@/lib/api-client';
 import { authService } from '@/lib/auth-service';
 import { AUTH } from '@/constants/queries';
 
@@ -12,21 +11,14 @@ import { AUTH } from '@/constants/queries';
  */
 async function bootstrapSession(): Promise<User | null> {
   const token = await authService.refresh();
-  if (!token) return null;
-
-  try {
-    return await authService.getMe();
-  } catch {
-    setAccessToken(null);
-    return null;
-  }
+  return token ? authService.getMe() : null;
 }
 
 export function useSessionQuery() {
   return useQuery({
     queryKey: AUTH.getProfile,
     queryFn: bootstrapSession,
-    retry: false,
+    retry: 2,
     staleTime: Infinity,
   });
 }

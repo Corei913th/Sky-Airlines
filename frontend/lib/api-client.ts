@@ -1,4 +1,4 @@
-import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import axios, { isAxiosError, type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { ERROR_CODE, type ApiResponse } from '@sky-airlines/contracts';
 import { AUTH_ROUTES } from '@/constants/api-routes';
 import { logger } from './logger';
@@ -39,31 +39,37 @@ export function registerAuthFailureHandler(handler: () => void) {
 
 let refreshPromise: Promise<string | null> | null = null;
 
+async function requestToken(): Promise<string | null> {
+  try {
+    const response = await apiClient.post<ApiResponse<{ accessToken: string }>>(
+      AUTH_ROUTES.refresh,
+    );
+    const token = response.data.data?.accessToken ?? null;
+    setAccessToken(token);
+    return token;
+  } catch (error) {
+    // Only a refused cookie ends the session: a 429, a network cut or a 500 says nothing about it.
+    if (!isAxiosError(error) || error.response?.status !== 401) throw error;
+    setAccessToken(null);
+    return null;
+  }
+}
+
+async function requestInTurn(): Promise<string | null> {
+  if (!('locks' in navigator)) return requestToken();
+  return await navigator.locks.request('auth-refresh', requestToken);
+}
+
 /**
  * Single-flights `/auth/refresh`: the backend rotates the refresh cookie on every call, so two
- * concurrent refreshes (e.g. several 401s at once) would race each other and the loser's cookie
- * would be dead on its next attempt. Everything that needs a fresh token — the response
- * interceptor below and `authService.refresh()` — goes through this, never `apiClient.post`
- * directly. Lives here, not in `auth-service.ts`, so the interceptor can use it without a
- * circular import (`auth-service.ts` already imports this module).
+ * concurrent refreshes would leave one with a dead cookie. The Web Lock makes tabs take turns
+ * (absent over plain HTTP). Resolves to `null` when the session is over, rejects when unknown.
+ * Lives here, not in `auth-service.ts`, to avoid a circular import with the interceptor.
  */
 export function refreshAccessToken(): Promise<string | null> {
-  if (!refreshPromise) {
-    refreshPromise = apiClient
-      .post<ApiResponse<{ accessToken: string }>>(AUTH_ROUTES.refresh)
-      .then((response) => {
-        const token = response.data.data?.accessToken ?? null;
-        setAccessToken(token);
-        return token;
-      })
-      .catch(() => {
-        setAccessToken(null);
-        return null;
-      })
-      .finally(() => {
-        refreshPromise = null;
-      });
-  }
+  refreshPromise ??= requestInTurn().finally(() => {
+    refreshPromise = null;
+  });
   return refreshPromise;
 }
 
@@ -100,13 +106,13 @@ apiClient.interceptors.response.use(
       !refusedWithReason &&
       !original._retried
     ) {
-      const newToken = await refreshAccessToken();
+      const newToken = await refreshAccessToken().catch(() => undefined);
       if (newToken) {
         original._retried = true;
         original.headers.set('Authorization', `Bearer ${newToken}`);
         return apiClient(original);
       }
-      onAuthFailure?.();
+      if (newToken === null) onAuthFailure?.();
     }
 
     return Promise.reject(error);

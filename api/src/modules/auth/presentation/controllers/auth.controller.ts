@@ -44,6 +44,8 @@ import { LocalAuthGuard } from '../guards/local-auth.guard';
 
 const REFRESH_COOKIE = 'refresh_token';
 const strict = { default: { limit: 5, ttl: 60_000 } };
+// Every page load refreshes, and many users can share one IP; the token is too long to guess.
+const frequent = { default: { limit: 60, ttl: 60_000 } };
 const LINK_SENT = 'Si cette adresse existe, un lien de vérification va vous être envoyé.';
 
 @Controller('auth')
@@ -96,6 +98,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle(frequent)
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
