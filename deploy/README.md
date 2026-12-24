@@ -15,7 +15,7 @@
 2. Clone the repository into `~/sky-airlines` (branch `main`). For a private repository, add a read-only
    [deploy key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys).
 3. `cp deploy/env.example .env && chmod 600 .env`, then fill it in.
-4. `docker compose up -d --build`, then `docker compose ps`.
+4. `docker compose up -d --build --remove-orphans`, then `docker compose ps`.
 5. Daily backup at 03:00 (`crontab -e`):
 
    ```
@@ -23,7 +23,7 @@
    ```
 
    The backups stay on the same disk: copy them off the server from time to time.
-6. In the NotchPay dashboard, set the webhook to `https://<address>/api/webhooks/notchpay`.
+6. In the NotchPay dashboard, set the webhook to `https://<api-domain>/api/v1/webhooks/notchpay`.
 
 ## Automatic deployment
 

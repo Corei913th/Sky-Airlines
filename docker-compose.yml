@@ -31,8 +31,8 @@ services:
       DATABASE_URL: postgresql://${DATABASE_USER:?DATABASE_USER is required}:${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}@postgres:5432/${DATABASE_NAME:?DATABASE_NAME is required}?schema=public
       REDIS_HOST: redis
       REDIS_PORT: ${REDIS_PORT:-6379}
-      MAIL_HOST: ${MAIL_HOST:-mailhog}
-      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_HOST: ${MAIL_HOST:?MAIL_HOST is required}
+      MAIL_PORT: ${MAIL_PORT:?MAIL_PORT is required}
       MAIL_USER: ${MAIL_USER:-}
       MAIL_PASS: ${MAIL_PASS:-}
       MAIL_SECURE: ${MAIL_SECURE:-false}
@@ -48,7 +48,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       # Where the mailed links and CORS point: the web app, served by Caddy.
       FRONTEND_URL: ${APP_URL:-http://localhost}
-      REFRESH_COOKIE_PATH: /api/auth
+      REFRESH_COOKIE_PATH: /api/v1/auth
       LOG_LEVEL: ${LOG_LEVEL:-info}
       THROTTLE_TTL: ${THROTTLE_TTL:-60000}
       THROTTLE_LIMIT: ${THROTTLE_LIMIT:-10}
@@ -58,8 +58,6 @@ services:
       migrate:
         condition: service_completed_successfully
       redis:
-        condition: service_healthy
-      mailhog:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
@@ -75,10 +73,13 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-/api}
     restart: unless-stopped
     # Not published: Caddy serves it on the same origin as the API.
     expose:
       - "3000"
+
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/"]
       interval: 15s
@@ -123,21 +124,6 @@ services:
       retries: 5
 
   # =========================================================
-  # MAILHOG LOCAL SMTP & TESTING WEB DASHBOARD
-  # =========================================================
-  mailhog:
-    container_name: mailhog_test
-    image: mailhog/mailhog:v1.0.1
-    pull_policy: missing
-    restart: unless-stopped
-    # The web UI shows every mail, password links included: never publish it here (see the dev override).
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8025"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-
-  # =========================================================
   # CADDY REVERSE PROXY SERVICE
   # =========================================================
   caddy:
@@ -149,8 +135,9 @@ services:
       - "80:80"
       - "443:443"
     environment:
-      # A host name turns HTTPS on (certificate obtained and renewed by Caddy); ":80" serves plain HTTP.
-      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      # Caddy uses these names to obtain and renew HTTPS certificates automatically.
+      FRONTEND_ADDRESS: ${FRONTEND_ADDRESS:-:80}
+      API_ADDRESS: ${API_ADDRESS:-api.localhost}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

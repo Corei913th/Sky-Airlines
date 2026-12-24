@@ -1,7 +1,17 @@
-# docker-compose.override.yml.example — Development override template
-# Copy to docker-compose.override.yml for local database & redis direct access during development
+# docker-compose.override.yml.example — Development-only services and ports
+# Copy to docker-compose.override.yml for local database, Redis, and Mailhog access.
 
 services:
+  api:
+    environment:
+      APP_URL: http://localhost
+      MAIL_HOST: mailhog
+      MAIL_PORT: 1025
+      MAIL_SECURE: "false"
+    depends_on:
+      mailhog:
+        condition: service_healthy
+
   postgres:
     ports:
       - "${DATABASE_PORT:-5432}:5432"
@@ -11,7 +21,24 @@ services:
       - "${REDIS_PORT:-6379}:6379"
 
   mailhog:
+    image: mailhog/mailhog:v1.0.1
+    restart: unless-stopped
     ports:
       - "${MAIL_PORT:-1025}:1025"
       # Dev only: this UI lists every mail, including password links.
       - "127.0.0.1:${MAILHOG_UI_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8025"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      args:
+        NEXT_PUBLIC_API_BASE_URL: /api
+
+  caddy:
+    environment:
+      FRONTEND_ADDRESS: ":80"
+      API_ADDRESS: api.localhost

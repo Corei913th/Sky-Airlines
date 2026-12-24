@@ -1,12 +1,26 @@
-{$SITE_ADDRESS::80} {
-	# /api/... from clients becomes /api/v1/... on the API. /health is therefore never exposed.
+{$FRONTEND_ADDRESS::80} {
+	# Chemin moderne déjà préfixé par le frontend.
+	handle /api/v1/* {
+		reverse_proxy api:5000
+	}
+
+	# Compatibilité avec les anciens builds utilisant /api/*.
 	handle_path /api/* {
 		rewrite * /api/v1{uri}
 		reverse_proxy api:5000
 	}
 
-	# Everything else is the web app.
 	handle {
 		reverse_proxy frontend:3000
+	}
+}
+
+{$API_ADDRESS:api.localhost} {
+	handle /api/* {
+		reverse_proxy api:5000
+	}
+
+	handle {
+		respond 404
 	}
 }

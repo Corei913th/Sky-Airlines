@@ -150,8 +150,8 @@ Money is involved, so a few rules are strict:
 
 You need Docker.
 
-1. Copy `.env.example` to `.env` (never commit it). Set `DUFFEL_ACCESS_TOKEN` to a Duffel test token and
-   `JWT_SECRET` to at least 32 random characters.
+1. Copy `.env.example` to `.env` and `docker-compose.override.yml.example` to `docker-compose.override.yml` (never commit either).
+    Set `DUFFEL_ACCESS_TOKEN` to a Duffel test token and `JWT_SECRET` to at least 32 random characters.
 2. Start the whole stack:
 
    ```bash
@@ -162,8 +162,7 @@ You need Docker.
 
 `docker compose down` stops everything and keeps the data.
 
-To read the mails sent in development, copy `docker-compose.override.yml.example` to
-`docker-compose.override.yml` before starting, then open http://localhost:8025.
+To read the mails sent in development, open http://localhost:8025.
 
 ### Developing with hot reload
 
