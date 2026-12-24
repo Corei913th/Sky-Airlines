@@ -13,22 +13,65 @@ business rules: both sit behind an interface the application owns.
 - [Architecture](#architecture)
 - [The life of a booking](#the-life-of-a-booking)
 - [Getting started](#getting-started)
+- [Deployment](#deployment)
 
 ## What it does
 
+### Account
+
 | Feature | API | Web app |
 | :--- | :---: | :---: |
-| Account: sign up, log in, password set from an e-mailed link | ✅ | ✅ |
-| Flight search, filters, sorting, offer details | ✅ | ✅ |
-| Saved passenger profiles | ✅ | 🧪 |
-| Booking | ✅ | 🧪 |
-| Payment by Mobile Money or card | ✅ | 🧪 |
-| E-ticket (PDF) and departure reminders by e-mail | ✅ | — |
-| My bookings (list of a traveller's bookings) | ✅ | 🧪 |
-| Profile and password change | ✅ | 🧪 |
+| Sign up, log in, stay signed in, log out | ✅ | ✅ |
+| Password chosen or reset from an e-mailed link | ✅ | ✅ |
+| Profile and password change | ✅ | ✅ |
+| Saved traveller profiles | ✅ | ✅ |
 | Google sign-in | ⏳ | ⏳ |
+| Account administration (super admin) | ✅ | ⏳ |
 
-✅ available · 🧪 built, not yet checked end to end in a browser · ⏳ not built yet
+### Search
+
+| Feature | API | Web app |
+| :--- | :---: | :---: |
+| Airports found by city, country or name | ✅ | ✅ |
+| One-way and round-trip search, with several passengers | ✅ | ✅ |
+| Sorting, filters, pagination, offer details, airline logos | ✅ | ✅ |
+| Filter on the flights one Mobile Money payment can carry | ✅ | ✅ |
+| Prices with the service fee, shown in FCFA or euros | ✅ | ✅ |
+| Seat maps and seat choice for each passenger | ✅ | ✅ |
+
+### Booking and payment
+
+| Feature | API | Web app |
+| :--- | :---: | :---: |
+| Booking with a price check, cancellation before payment | ✅ | ✅ |
+| Resume an unfinished booking | ✅ | ✅ |
+| Payment by Mobile Money (MTN, Orange) or card | ✅ | ✅ |
+| Booking status and confirmation | ✅ | ✅ |
+| My trips: upcoming, past, cancelled | ✅ | ✅ |
+| E-ticket (PDF) by e-mail and download | ✅ | ✅ |
+| Reminders 48 hours and 3 hours before departure | ✅ | — |
+
+### Automatic safeguards
+
+| Feature | API |
+| :--- | :---: |
+| Unpaid bookings expire | ✅ |
+| Payments are checked again when the webhook never arrives | ✅ |
+| Paid bookings left pending are confirmed | ✅ |
+| An order whose answer was lost is looked up, never bought twice | ✅ |
+| A booking paid twice raises an alert | ✅ |
+| Expired account links are purged | ✅ |
+
+### Interface
+
+| Feature | Web app |
+| :--- | :---: |
+| French and English | ✅ |
+| Light and dark theme | ✅ |
+| Phone layout with bottom navigation | ✅ |
+| Page titles, social preview, icons, sitemap | ✅ |
+
+✅ available · ⏳ not built yet
 
 ## Architecture
 
@@ -109,7 +152,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Browser --> caddy[Caddy]
+    Browser -->|HTTPS| caddy[Caddy]
     caddy -->|/| web[Next.js web app]
     caddy -->|/api| api[NestJS API]
     api --> postgres[(PostgreSQL)]
@@ -201,9 +244,15 @@ git config core.hooksPath .githooks
 
 GitHub Actions checks every push: a secret scan (Gitleaks), then for the API lint, formatting, types, tests against
 PostgreSQL 15 and the build, and for the web app types, lint and the Next.js build. The web app has no automated
-tests yet. The workflow needs three secrets:
+tests yet, and the API end-to-end tests are not run in CI. The workflow needs three secrets:
 `TEST_DB_USER`, `TEST_DB_PASSWORD` and `DUFFEL_TEST_TOKEN`.
+
+## Deployment
+
+Production is one Ubuntu server running Docker Compose. Caddy obtains the HTTPS certificates, serves the web app on one
+domain and the API on another. When CI passes on `main`, a separate workflow deploys that commit: the new version starts
+beside the old one and replaces it only once healthy. Setup, secrets and backups: [deploy/README.md](deploy/README.md).
 
 ## License
 
-Proprietary and confidential.
+[GNU General Public License v3.0](LICENSE).

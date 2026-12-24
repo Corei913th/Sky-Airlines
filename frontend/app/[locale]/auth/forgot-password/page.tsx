@@ -4,6 +4,9 @@ import { use } from 'react';
 import { Clock, MailCheck, ShieldCheck } from 'lucide-react';
 import { AuthLayout, type AuthBenefit } from '../_components/auth-layout';
 import { ForgotPasswordForm } from './_components/forgot-password-form';
+import { pageMetadata } from '@/lib/page-metadata';
+
+export const generateMetadata = pageMetadata('forgotPassword');
 
 const BENEFITS: AuthBenefit[] = [
   { icon: MailCheck, label: 'link' },

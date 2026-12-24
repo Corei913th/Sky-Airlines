@@ -34,4 +34,4 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           # The commit the CI checked, not whatever main has become since.
-          script: sh sky-airlines/deploy/deploy.sh ${{ github.event.workflow_run.head_sha }}
+          script: sh /opt/Sky-Airlines/deploy/deploy.sh ${{ github.event.workflow_run.head_sha }}

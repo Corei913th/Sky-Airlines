@@ -31,14 +31,39 @@ All routes need a `Bearer` access token unless marked public.
 | `POST /auth/register`, `/auth/forgot-password` | public | Mails a link to choose a password |
 | `POST /auth/set-password`, `/auth/login` | public | Sets the password, opens a session |
 | `POST /auth/refresh`, `/auth/logout` | public (cookie) | Renews or closes the session |
-| `GET /auth/me` | user | Current account |
-| `POST /flights/search`, `GET /flights/offers/:id`, `GET /flights/places` | public | Offers and places |
+| `GET /auth/me`, `PATCH /auth/me` | user | Reads or updates the current account |
+| `POST /auth/change-password` | user | Changes the password, closes the other sessions |
+| `POST /flights/search`, `GET /flights/offers/:id`, `GET /flights/offers/:id/seats`, `GET /flights/places` | public | Offers and places |
 | `/passengers`, `/passengers/:id` | owner | Saved passenger profiles |
-| `POST /bookings`, `GET /bookings/:id`, `POST /bookings/:id/cancel` | owner | Bookings |
+| `POST /bookings`, `GET /bookings`, `GET /bookings/:id`, `POST /bookings/:id/cancel` | owner | Bookings |
 | `GET /bookings/:id/ticket.pdf` | owner | E-ticket |
 | `POST /bookings/:id/pay`, `/bookings/:id/pay/verify` | owner | Payment |
 | `POST /webhooks/notchpay` | public (signed) | Payment provider notifications |
 | `/users`, `/users/:id` | super admin | Account administration |
+
+Account routes are rate limited: 5 calls a minute for those that take a password or send a mail, 60 for
+`/auth/refresh`.
+
+## Responses
+
+Every JSON answer has the same envelope: `{ success, message?, data?, warning?, timestamp }`. Errors the web app must
+tell apart carry a code in `data.code` (`packages/contracts/src/errors`). The e-ticket is returned as a plain file.
+
+## Configuration
+
+`api/.env.example` lists every variable with a comment; `src/config/schemas/environment.schema.ts` validates them and
+stops the start on a bad value. In production `JWT_SECRET` (32 characters at least) and the two NotchPay keys are
+required. `PLATFORM_CURRENCY` and `PLATFORM_FEE_PERCENT` set what customers are charged.
+
+## Scheduled jobs
+
+| Every | Job |
+| :--- | :--- |
+| minute | Confirms paid bookings left pending |
+| 5 minutes | Asks NotchPay about payments with no webhook; looks up orders whose answer was lost |
+| hour | Sends the 48 h and 3 h departure reminders |
+| 5 hours | Expires unpaid bookings |
+| day, 03:00 | Purges stale account links |
 
 ## Layout
 
@@ -66,4 +91,5 @@ pnpm --filter api test
 pnpm --filter api build
 ```
 
-`pnpm --filter api test:e2e` runs the end-to-end tests.
+`pnpm --filter api test:e2e` runs the end-to-end tests. They need PostgreSQL: they use the configured database name plus
+`_test`, and apply the pending migrations to it first. The CI does not run them.

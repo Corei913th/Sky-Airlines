@@ -2,6 +2,9 @@
 
 ## First time
 
+Create two DNS `A` records pointing to the server: one for the web app, one for the API. They are `FRONTEND_ADDRESS`
+and `API_ADDRESS` in `.env`; Caddy cannot obtain the certificates until they resolve.
+
 1. Install Docker, open the firewall, cap container logs:
 
    ```sh
@@ -12,14 +15,15 @@
    sudo systemctl restart docker
    ```
 
-2. Clone the repository into `~/sky-airlines` (branch `main`). For a private repository, add a read-only
+2. Clone the repository into `/opt/Sky-Airlines` (branch `main`), owned by the user that deploys:
+   `sudo install -d -o "$USER" -g "$USER" /opt/Sky-Airlines && git clone <repository URL> /opt/Sky-Airlines`. For a private repository, add a read-only
    [deploy key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys).
 3. `cp deploy/env.example .env && chmod 600 .env`, then fill it in.
 4. `docker compose up -d --build --remove-orphans`, then `docker compose ps`.
 5. Daily backup at 03:00 (`crontab -e`):
 
    ```
-   0 3 * * * sh $HOME/sky-airlines/deploy/backup.sh
+   0 3 * * * sh /opt/Sky-Airlines/deploy/backup.sh
    ```
 
    The backups stay on the same disk: copy them off the server from time to time.
@@ -28,7 +32,11 @@
 ## Automatic deployment
 
 `.github/workflows/deploy.yml` runs after the CI workflow finishes on `main`: if every CI job passed, it runs [`deploy.sh`](deploy.sh) on
-the server for that commit, otherwise it does nothing. In the GitHub repository settings:
+the server for that commit, otherwise it does nothing.
+
+The new API and web containers start beside the old ones ([`rollout.sh`](rollout.sh)), which are removed only once the new ones are
+healthy. A failed build or health check leaves the previous version running. Migrations are applied first and are not rolled back: each
+one must keep the previous version working. In the GitHub repository settings:
 
 | Kind | Name | Value |
 | :-- | :-- | :-- |

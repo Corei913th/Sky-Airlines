@@ -10,13 +10,15 @@ import { cn } from '@/lib/utils';
 import { HeaderBrand } from '@/components/layout/header-brand';
 import { HeaderActions } from '@/components/layout/header-actions';
 import { MobileMenu } from '@/components/layout/mobile-menu';
+import { ModeToggle } from '@/components/mode-toggle';
+import { LanguageSwitch } from '@/components/language-switch';
 import { NAV_LINKS } from '@/components/layout/nav-links';
 import { useNavbarShadow } from '@/components/layout/use-navbar-shadow';
 import { useAuthContext } from '@/providers/auth-provider';
 import { ROUTES } from '@/constants/routes';
 
 const ON_BRAND_STYLES =
-  'bg-[#0b1b3a] text-white [&_a]:text-white [&_a.text-primary]:bg-white/20 [&_a>div.rounded-full]:bg-white [&_a>span]:text-white [&_a:hover]:bg-white/10 [&_button:not(.bg-white):hover]:bg-white/10 [&_button:not(.bg-white):hover]:text-white [&_button[aria-expanded=true]]:bg-white/10 [&_span.text-foreground]:text-white [&_svg.text-foreground]:text-white';
+  'bg-[#0b1b3a] text-white [&_a:not(.bg-white)]:text-white [&_a.text-primary]:bg-white/20 [&_a>div.rounded-full]:bg-white [&_a>span]:text-white [&_a:not(.bg-white):hover]:bg-white/10 [&_button:not(.bg-white):hover]:bg-white/10 [&_button:not(.bg-white):hover]:text-white [&_button[aria-expanded=true]]:bg-white/10 [&_span.text-foreground]:text-white [&_svg.text-foreground]:text-white';
 
 export function Header() {
   const t = useTranslations('header');
@@ -63,14 +65,21 @@ export function Header() {
 
             <HeaderActions onBrand={onBrand} onLogout={handleLogout} />
 
-            <button
-              onClick={() => setMenuOpen(true)}
-              className="flex size-11 items-center justify-center rounded-lg transition-colors hover:bg-accent active:scale-95 active:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:active:scale-100 xl:hidden"
-              aria-label={t('openMenu')}
-              aria-expanded={menuOpen}
-            >
-              <Menu className="size-7 text-foreground" />
-            </button>
+            <div className="flex items-center xl:hidden">
+              {/* From lg up, HeaderActions already shows both. */}
+              <div className="flex lg:hidden">
+                <LanguageSwitch />
+                <ModeToggle />
+              </div>
+              <button
+                onClick={() => setMenuOpen(true)}
+                className="flex size-11 items-center justify-center rounded-lg transition-colors hover:bg-accent active:scale-95 active:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:active:scale-100"
+                aria-label={t('openMenu')}
+                aria-expanded={menuOpen}
+              >
+                <Menu className="size-7 text-foreground" />
+              </button>
+            </div>
           </div>
         </div>
       </nav>

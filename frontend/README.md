@@ -36,7 +36,11 @@ bundle at build time.
 | `/profile`, `/profile/travellers` | My account (name, password) and saved travellers |
 | `/set-password` | Target of the e-mailed link; the API hardcodes this path |
 
-These screens are type-checked and linted but have not yet been walked through end to end in a browser; Google sign-in is not built.
+Google sign-in is not built.
+
+French is served without a prefix, English under `/en`; texts live in `messages/`. Each page has its own title
+(`lib/page-metadata.ts`), private pages are `noindex`, and `app/robots.ts`, `app/sitemap.ts` and `public/og-image.jpg`
+cover search engines and link previews. The public address is in `constants/app.ts`.
 
 ## Layout
 
@@ -47,11 +51,18 @@ hooks/        Shared hooks, and TanStack Query hooks under queries/
 lib/          API client, services and pure functions
 providers/    Session and layout providers
 constants/    Routes, query keys and editorial lists
-public/       Photos and logos
+public/       Photos, logos, icons and the social preview image
+i18n/         Languages and localized navigation
+messages/     French and English texts; a key missing in one of them does not type-check
+fonts/        Self-hosted Inter and Archivo
+types/        Frontend-only types
 ```
 
-- The access token stays in memory; the session is restored from an `httpOnly` refresh cookie.
+- The access token stays in memory (15 min); the session is restored from an `httpOnly` refresh cookie (30 days, renewed
+  at each use). Only a refused cookie signs the user out.
 - Input schemas come from `@sky-airlines/contracts`, shared with the API. Rebuild it after editing it.
+- Prices show in FCFA or euros: FCFA by default on a Cameroon time zone, euros elsewhere, and the choice is remembered.
+  The charge is always in FCFA.
 - Card data never goes through this app or the API: card payment happens on NotchPay's page.
 
 ## Checks
