@@ -15,6 +15,7 @@ import { ENV } from './config/env';
 import { MailModule } from './infrastructure/mail/mail.module';
 import { RedisModule } from './infrastructure/redis/redis.module';
 import { StorageModule } from './infrastructure/storage/storage.module';
+import { AdminModule } from './modules/admin/admin.module';
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { FlightsModule } from './modules/flights/flights.module';
@@ -51,6 +52,7 @@ import { rejectNulBytes } from './modules/shared/middleware/reject-nul-bytes';
     PassengersModule,
     BookingsModule,
     PaymentsModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [

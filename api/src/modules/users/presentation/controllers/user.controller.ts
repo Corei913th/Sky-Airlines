@@ -8,6 +8,7 @@ import {
   Param,
   HttpStatus,
   HttpCode,
+  ForbiddenException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse as SwaggerResponse } from '@nestjs/swagger';
 import { UserService } from '../../application/services/user.service';
@@ -17,6 +18,8 @@ import { ApiResponse } from '@/modules/shared/responses/api-response';
 import { Roles } from '@/modules/shared/decorators/roles.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import { UserRole } from '@prisma/client';
+import type { AuthUser } from '@/modules/shared/auth-user';
+import { CurrentUser } from '@/modules/shared/decorators/current-user.decorator';
 
 /**
  * Controller exposing User management REST API endpoints.
@@ -90,7 +93,9 @@ export class UserController {
     description: 'User account successfully deleted.',
   })
   @SwaggerResponse({ status: HttpStatus.NOT_FOUND, description: 'User not found.' })
-  async remove(@Param('id') id: string): Promise<void> {
+  async remove(@Param('id') id: string, @CurrentUser() user: AuthUser): Promise<void> {
+    // So that the last super admin cannot remove the only way in.
+    if (id === user.id) throw new ForbiddenException('You cannot delete your own account');
     await this.userService.deleteUser(id);
   }
 }

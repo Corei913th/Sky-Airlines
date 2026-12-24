@@ -182,6 +182,7 @@ model User {
   passengerProfiles PassengerProfile[]
   searches          FlightSearch[]
   bookings          Booking[]
+  bookingNotes      BookingNote[]
 
   @@index([role])
 }
@@ -448,6 +449,7 @@ model Booking {
   payments     Payment[]
   changes      BookingChange[]
   cancellation BookingCancellation?
+  notes        BookingNote[]
 
   @@index([userId])
   @@index([status])
@@ -805,4 +807,19 @@ model BookingCancellation {
   confirmedAt DateTime?
 
   booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+}
+
+// Why an admin closed a case on a booking. One per booking and case.
+model BookingNote {
+  id        String   @id @default(uuid())
+  bookingId String
+  authorId  String
+  todoCase  String
+  note      String
+  createdAt DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@unique([bookingId, todoCase])
 }

@@ -58,3 +58,25 @@ export type { ErrorCode } from './errors/error-code';
 export type { PayStarted } from './payments/pay';
 export { EUR_TO_XAF_PEG, DISPLAY_CURRENCIES, convertXafToEur } from './money/xaf-to-eur';
 export type { DisplayCurrency } from './money/xaf-to-eur';
+export {
+  TODO_CASES,
+  adminBookingsSchema,
+  adminUsersSchema,
+  adminOverviewSchema,
+  handleTodoSchema,
+  changeRoleSchema,
+} from './admin/admin';
+export type {
+  TodoCase,
+  AdminBookingsQuery,
+  AdminUsersQuery,
+  HandleTodoDto,
+  ChangeRoleDto,
+  AdminPage,
+  AdminCustomer,
+  AdminBookingRow,
+  AdminBookingDetail,
+  AdminTodo,
+  AdminOverview,
+  AdminUser,
+} from './admin/admin';

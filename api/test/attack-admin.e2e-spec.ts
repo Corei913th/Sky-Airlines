@@ -1,0 +1,147 @@
+/**
+ * Someone who wants into the administration, and an admin who wants more than their role.
+ * Objective: only staff read it, only a super admin changes roles, and no case disappears by mistake.
+ */
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { PrismaService } from '@/infrastructure/prisma/prisma.service';
+import { aBooking, idOf } from './a-booking';
+import { client, signUp, startApp } from './app-under-test';
+
+type Account = Awaited<ReturnType<typeof signUp>>;
+type Data<T> = { data: T };
+
+const dataOf = <T>(response: { body: unknown }) => (response.body as Data<T>).data;
+
+describe('The administration', () => {
+  let app: NestExpressApplication;
+  let customer: Account;
+  let admin: Account;
+  let boss: Account;
+  let bookingId = '';
+
+  async function promote(account: Account, role: 'ADMIN' | 'SUPER_ADMIN') {
+    await app.get(PrismaService).user.update({ where: { email: account.email }, data: { role } });
+    const { email, password } = account;
+    const login = await client(app).post('/auth/login', { email, password }).expect(200);
+    return { ...account, token: dataOf<{ accessToken: string }>(login).accessToken };
+  }
+
+  const idByEmail = async (email: string) =>
+    (await app.get(PrismaService).user.findUniqueOrThrow({ where: { email } })).id;
+
+  beforeAll(async () => {
+    app = await startApp();
+    customer = await signUp(app, 'customer');
+    admin = await promote(await signUp(app, 'staff'), 'ADMIN');
+    boss = await promote(await signUp(app, 'boss'), 'SUPER_ADMIN');
+    const created = await client(app, customer.token).post('/bookings', aBooking(customer.email));
+    bookingId = idOf(created);
+    // Money taken, no ticket: the case the dashboard exists for.
+    await app.get(PrismaService).booking.update({
+      where: { id: bookingId },
+      data: {
+        status: 'FAILED',
+        payments: {
+          create: {
+            paymentReference: `ref_${bookingId}`,
+            status: 'SUCCEEDED',
+            amount: 72156,
+            amountPaid: 72156,
+            currency: 'XAF',
+            completedAt: new Date(),
+          },
+        },
+      },
+    });
+  }, 60_000);
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  /**
+   * Calls every admin route as nobody, then as an ordinary customer.
+   * Objective: 401 then 403 everywhere, including on their own booking.
+   */
+  it('keeps out everyone who is not staff', async () => {
+    const reads = [
+      '/admin/overview',
+      '/admin/todo',
+      '/admin/bookings',
+      `/admin/bookings/${bookingId}`,
+      `/admin/bookings/${bookingId}/ticket.pdf`,
+      '/admin/users',
+    ];
+    for (const path of reads) {
+      await client(app).get(path).expect(401);
+      await client(app, customer.token).get(path).expect(403);
+    }
+    const http = () => client(app, customer.token);
+    await http().post(`/admin/todo/${bookingId}/recheck`).expect(403);
+    await http()
+      .post(`/admin/todo/${bookingId}/handle`, { case: 'PAID_ORDER_FAILED', note: 'hidden' })
+      .expect(403);
+    await http()
+      .patch(`/admin/users/${await idByEmail(customer.email)}/role`, { role: 'SUPER_ADMIN' })
+      .expect(403);
+  });
+
+  /**
+   * An admin promotes themselves; a super admin demotes themselves.
+   * Objective: both refused, so roles only move downwards from a super admin.
+   */
+  it('lets no one change their own way up or lock the last super admin out', async () => {
+    const own = `/admin/users/${await idByEmail(admin.email)}/role`;
+    await client(app, admin.token).patch(own, { role: 'SUPER_ADMIN' }).expect(403);
+    const bosses = `/admin/users/${await idByEmail(boss.email)}/role`;
+    await client(app, boss.token).patch(bosses, { role: 'CLIENT' }).expect(403);
+    await client(app, boss.token).patch('/admin/users/nope/role', { role: 'ADMIN' }).expect(404);
+    await client(app, boss.token).patch(own, { role: 'OWNER' }).expect(400);
+  });
+
+  /**
+   * Reads a customer's booking as staff, by search and by identifier.
+   * Objective: it is found with its owner and amounts; junk filters answer 400, not 500.
+   */
+  it('finds a booking', async () => {
+    const http = () => client(app, admin.token);
+    const list = await http().get(`/admin/bookings?q=${customer.email}`).expect(200);
+    expect(dataOf<{ total: number }>(list).total).toBe(1);
+    const detail = await http().get(`/admin/bookings/${bookingId}`).expect(200);
+    expect(dataOf<object>(detail)).toMatchObject({
+      customer: { email: customer.email },
+      payment: 'PAID',
+    });
+    await http().get('/admin/bookings?page=0').expect(400);
+    await http().get('/admin/bookings?status=LOST').expect(400);
+    await http().get('/admin/overview?days=9999').expect(400);
+    await http().get('/admin/overview?days=30').expect(200);
+    await http().get('/admin/users?q=%25').expect(200);
+    await http().get('/admin/bookings/nope').expect(404);
+  });
+
+  /**
+   * Closes a case without a note, then properly, twice.
+   * Objective: it leaves the list only with a note, and the note stays on the booking.
+   */
+  it('closes a case only with a note, and keeps it', async () => {
+    const http = () => client(app, admin.token);
+    const open = async () => {
+      const todos = await http().get('/admin/todo').expect(200);
+      return dataOf<Array<{ bookingId: string; case: string }>>(todos)
+        .filter((todo) => todo.bookingId === bookingId)
+        .map((todo) => todo.case);
+    };
+    const handle = `/admin/todo/${bookingId}/handle`;
+    expect(await open()).toEqual(['PAID_ORDER_FAILED']);
+
+    await http().post(handle, { case: 'PAID_ORDER_FAILED', note: '   ' }).expect(400);
+    await http().post(handle, { case: 'PAID_TWICE', note: 'not happening' }).expect(404);
+    await http().post(handle, { case: 'PAID_ORDER_FAILED', note: 'Refunded' }).expect(204);
+    await http().post(handle, { case: 'PAID_ORDER_FAILED', note: 'Again' }).expect(404);
+
+    expect(await open()).toEqual([]);
+    const detail = await http().get(`/admin/bookings/${bookingId}`).expect(200);
+    expect(dataOf<{ notes: object[] }>(detail).notes).toMatchObject([{ note: 'Refunded' }]);
+  });
+});

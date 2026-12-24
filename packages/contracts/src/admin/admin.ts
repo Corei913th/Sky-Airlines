@@ -1,0 +1,102 @@
+import { z } from 'zod';
+import type { Booking, BookingPayment, BookingStatus } from '../bookings/booking';
+import type { Money } from '../flights/offer';
+import { UserRole } from '../user';
+
+const BOOKING_STATUSES = [
+  'PENDING',
+  'CONFIRMING',
+  'CONFIRMED',
+  'FAILED',
+  'CANCELLED',
+  'EXPIRED',
+] as const satisfies readonly BookingStatus[];
+
+/** Why a booking needs a human: money or a ticket is at risk. */
+export const TODO_CASES = [
+  'PAID_ORDER_FAILED',
+  'PAID_BOOKING_CLOSED',
+  'PAID_TWICE',
+  'ORDER_UNKNOWN',
+  'PAID_NOT_CONFIRMED',
+  'PAYMENT_STUCK',
+] as const;
+export type TodoCase = (typeof TODO_CASES)[number];
+
+const page = z.coerce.number().int().min(1).max(10_000).default(1);
+const search = z.string().trim().max(100).optional();
+
+export const adminBookingsSchema = z.object({
+  page,
+  q: search,
+  status: z.enum(BOOKING_STATUSES).optional(),
+});
+export const adminUsersSchema = z.object({ page, q: search });
+export const adminOverviewSchema = z.object({ days: z.enum(['7', '30']).default('7') });
+export const handleTodoSchema = z.object({
+  case: z.enum(TODO_CASES),
+  note: z.string().trim().min(3).max(500),
+});
+export const changeRoleSchema = z.object({ role: z.enum(UserRole) });
+
+export type AdminBookingsQuery = z.output<typeof adminBookingsSchema>;
+export type AdminUsersQuery = z.output<typeof adminUsersSchema>;
+export type HandleTodoDto = z.infer<typeof handleTodoSchema>;
+export type ChangeRoleDto = z.infer<typeof changeRoleSchema>;
+
+export interface AdminPage<T> {
+  items: T[];
+  total: number;
+  pageSize: number;
+}
+
+export interface AdminCustomer {
+  id: string;
+  email: string;
+  name: string;
+}
+
+export interface AdminBookingRow {
+  id: string;
+  reference: string | null;
+  customer: AdminCustomer;
+  route: string;
+  departingAt: string | null;
+  total: Money;
+  status: BookingStatus;
+  payment: BookingPayment;
+  createdAt: string;
+}
+
+export interface AdminBookingDetail extends Booking {
+  customer: AdminCustomer;
+  supplierTotal: Money;
+  platformFee: Money;
+  attempts: Array<{ reference: string; method: string; status: string; createdAt: string }>;
+  notes: Array<{ case: TodoCase; note: string; author: string; createdAt: string }>;
+}
+
+export interface AdminTodo {
+  bookingId: string;
+  case: TodoCase;
+  reference: string | null;
+  customer: AdminCustomer;
+  total: Money;
+  /** When the case began. */
+  since: string;
+}
+
+export interface AdminOverview {
+  confirmed: number;
+  failed: number;
+  collected: Money;
+  fees: Money;
+  daily: Array<{ day: string; amount: string }>;
+  toHandle: number;
+}
+
+export interface AdminUser extends AdminCustomer {
+  role: UserRole;
+  createdAt: string;
+  bookings: number;
+}
