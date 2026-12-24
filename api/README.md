@@ -5,7 +5,8 @@ NestJS 11 API for accounts, flight search, bookings and payments. Overview and a
 
 ## Run
 
-Run every command from the repository root. To run the API with the whole stack, use `docker compose up -d --build`.
+Run every command from the repository root. To run the API with the whole stack, copy the development override as
+described in the [project README](../README.md), then use `docker compose up -d --build`.
 
 With hot reload, copy `api/.env.example` to `api/.env` (each variable is explained there), then:
 

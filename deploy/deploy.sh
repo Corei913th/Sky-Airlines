@@ -6,6 +6,7 @@ set -eu
   cd "$(dirname "$0")/.."
   git fetch origin main
   git merge --ff-only "$1"
+  docker compose config -q
   docker compose up -d --build --remove-orphans
   # A single mounted file is only re-read after a restart.
   docker compose restart caddy
