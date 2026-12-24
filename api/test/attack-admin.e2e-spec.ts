@@ -111,6 +111,8 @@ describe('The administration', () => {
     expect(dataOf<object>(detail)).toMatchObject({
       customer: { email: customer.email },
       payment: 'PAID',
+      contact: { email: expect.any(String) as string },
+      paid: { currency: 'XAF' },
     });
     await http().get('/admin/bookings?page=0').expect(400);
     await http().get('/admin/bookings?status=LOST').expect(400);

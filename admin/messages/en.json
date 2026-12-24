@@ -96,7 +96,23 @@
     "ticket": "Download the ticket",
     "contact": "Contact",
     "description": "Every customer booking.",
-    "detail": "Detail"
+    "detail": "Detail",
+    "open": "Detail",
+    "order": "Duffel order",
+    "duration": "{hours} h {minutes} min",
+    "seat": "Seat {seat}",
+    "born": "Born",
+    "phone": "Phone",
+    "account": "Customer account",
+    "paid": "Paid",
+    "extras": "Extras bought",
+    "noExtra": "No extra.",
+    "history": "History",
+    "createdAt": "Created",
+    "confirmedAt": "Confirmed",
+    "cancelledAt": "Cancelled",
+    "expiresAt": "Offer valid until",
+    "operatedBy": "Operated by {carrier}"
   },
   "status": {
     "PENDING": "Pending",
@@ -160,5 +176,35 @@
     "navigate": "navigate",
     "open": "open",
     "close": "close"
+  },
+  "method": {
+    "CARD": "Card",
+    "MOBILE_MONEY": "Mobile Money",
+    "BANK_TRANSFER": "Bank transfer",
+    "BALANCE": "Balance",
+    "OTHER": "Other"
+  },
+  "attempt": {
+    "PENDING": "Pending",
+    "PROCESSING": "Processing",
+    "REQUIRES_ACTION": "Waiting for the payer",
+    "SUCCEEDED": "Succeeded",
+    "FAILED": "Failed",
+    "CANCELLED": "Cancelled"
+  },
+  "service": {
+    "SEAT": "Seat",
+    "BAGGAGE": "Baggage",
+    "MEAL": "Meal",
+    "LOUNGE": "Lounge",
+    "PRIORITY": "Priority",
+    "WIFI": "Wi-Fi",
+    "OTHER": "Other"
+  },
+  "cabin": {
+    "economy": "Economy",
+    "premium_economy": "Premium economy",
+    "business": "Business",
+    "first": "First"
   }
 }

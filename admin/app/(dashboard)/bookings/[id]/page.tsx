@@ -9,7 +9,7 @@ import { Failed, Loading } from '@/components/states';
 import { Button } from '@/components/ui/button';
 import { useBooking } from '@/hooks/queries/bookings/use-booking';
 import { useDownloadTicket } from '@/hooks/queries/bookings/use-download-ticket';
-import { BookingSections } from './booking-sections';
+import { BookingSheet } from '@/features/bookings/detail/booking-sheet';
 
 export default function BookingPage() {
   const t = useTranslations();
@@ -30,6 +30,11 @@ export default function BookingPage() {
               </h1>
               <StatusBadge status={data.status} />
               <PaymentBadge payment={data.payment} />
+              {data.supplierOrderId && (
+                <span className="text-muted-foreground text-sm">
+                  {t('bookings.order')} : {data.supplierOrderId}
+                </span>
+              )}
               {data.status === 'CONFIRMED' && (
                 <Button
                   className="ml-auto"
@@ -41,7 +46,7 @@ export default function BookingPage() {
                 </Button>
               )}
             </div>
-            <BookingSections booking={data} />
+            <BookingSheet booking={data} />
           </>
         )}
       </div>

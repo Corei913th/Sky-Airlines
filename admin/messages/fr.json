@@ -96,7 +96,23 @@
     "ticket": "Télécharger le billet",
     "contact": "Contact",
     "description": "Toutes les réservations des clients.",
-    "detail": "Détail"
+    "detail": "Détail",
+    "open": "Détail",
+    "order": "Commande Duffel",
+    "duration": "{hours} h {minutes} min",
+    "seat": "Siège {seat}",
+    "born": "Né(e) le",
+    "phone": "Téléphone",
+    "account": "Compte client",
+    "paid": "Payé",
+    "extras": "Options achetées",
+    "noExtra": "Aucune option.",
+    "history": "Historique",
+    "createdAt": "Créée",
+    "confirmedAt": "Confirmée",
+    "cancelledAt": "Annulée",
+    "expiresAt": "Offre valable jusqu’au",
+    "operatedBy": "Opéré par {carrier}"
   },
   "status": {
     "PENDING": "En attente",
@@ -160,5 +176,35 @@
     "navigate": "parcourir",
     "open": "ouvrir",
     "close": "fermer"
+  },
+  "method": {
+    "CARD": "Carte",
+    "MOBILE_MONEY": "Mobile Money",
+    "BANK_TRANSFER": "Virement",
+    "BALANCE": "Solde",
+    "OTHER": "Autre"
+  },
+  "attempt": {
+    "PENDING": "En attente",
+    "PROCESSING": "En cours",
+    "REQUIRES_ACTION": "Action du payeur",
+    "SUCCEEDED": "Réussi",
+    "FAILED": "Échoué",
+    "CANCELLED": "Annulé"
+  },
+  "service": {
+    "SEAT": "Siège",
+    "BAGGAGE": "Bagage",
+    "MEAL": "Repas",
+    "LOUNGE": "Salon",
+    "PRIORITY": "Priorité",
+    "WIFI": "Wi-Fi",
+    "OTHER": "Autre"
+  },
+  "cabin": {
+    "economy": "Économique",
+    "premium_economy": "Premium économique",
+    "business": "Affaires",
+    "first": "Première"
   }
 }

@@ -7,6 +7,7 @@ import { DataTableColumnHeader } from '@/components/data-table/data-table-column
 import { Icons } from '@/components/icons';
 import { PersonAvatar } from '@/components/layout/person-avatar';
 import { PaymentBadge, StatusBadge } from '@/components/status-badge';
+import { buttonVariants } from '@/components/ui/button';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 import { dateTime, flightTime, money } from '@/lib/format';
 
@@ -27,7 +28,10 @@ export function useBookingColumns(): ColumnDef<DataTableFeatures, AdminBookingRo
         enableColumnFilter: true,
         meta: { label: t('bookings.search'), variant: 'text', icon: Icons.search },
         cell: ({ row: { original } }) => (
-          <Link href={`/bookings/${original.id}`} className="font-medium hover:underline">
+          <Link
+            href={`/bookings/${original.id}`}
+            className="text-primary font-medium underline underline-offset-4"
+          >
             {original.reference ?? original.id.slice(0, 8).toUpperCase()}
           </Link>
         ),
@@ -83,6 +87,18 @@ export function useBookingColumns(): ColumnDef<DataTableFeatures, AdminBookingRo
           <DataTableColumnHeader column={column} label={t('bookings.created')} />
         ),
         cell: ({ row }) => dateTime(row.original.createdAt, locale),
+      },
+      {
+        id: 'actions',
+        cell: ({ row }) => (
+          <Link
+            href={`/bookings/${row.original.id}`}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            <Icons.arrowRight />
+            {t('bookings.open')}
+          </Link>
+        ),
       },
     ],
     [t, locale],

@@ -84,7 +84,22 @@ export interface AdminBookingDetail extends Booking {
   customer: AdminCustomer;
   supplierTotal: Money;
   platformFee: Money;
-  attempts: Array<{ reference: string; method: string; status: string; createdAt: string }>;
+  contact: { email: string; phone: string };
+  /** The supplier's order, to quote to Duffel; `null` until one is placed. */
+  supplierOrderId: string | null;
+  confirmedAt: string | null;
+  /** What the customer has really paid, zero when nothing. */
+  paid: Money;
+  /** Seats, baggage and other extras bought with the booking. */
+  services: Array<{ type: string; name: string | null; traveller: string | null; price: Money }>;
+  attempts: Array<{
+    reference: string;
+    method: string;
+    status: string;
+    amount: Money;
+    failureCode: string | null;
+    createdAt: string;
+  }>;
   notes: Array<{ case: TodoCase; note: string; author: string; createdAt: string }>;
 }
 

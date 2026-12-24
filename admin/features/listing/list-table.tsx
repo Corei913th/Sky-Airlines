@@ -29,7 +29,11 @@ export function ListTable<TRow extends RowData>({
     pageCount: Math.ceil(total / perPage),
     debounceMs: 400,
     enableMultiSort: false,
-    initialState: { pagination: { pageIndex: 0, pageSize: DEFAULT_PER_PAGE } },
+    // The row's action stays in view however far the table scrolls sideways.
+    initialState: {
+      pagination: { pageIndex: 0, pageSize: DEFAULT_PER_PAGE },
+      columnPinning: { start: [], end: ['actions'] },
+    },
   });
 
   return (
