@@ -2,6 +2,7 @@
   "name": "sky-airlines",
   "version": "0.0.1",
   "private": true,
+  "license": "GPL-3.0-only",
   "packageManager": "pnpm@11.5.2",
   "scripts": {
     "dev": "pnpm --filter @sky-airlines/contracts build && pnpm --recursive --parallel run dev"

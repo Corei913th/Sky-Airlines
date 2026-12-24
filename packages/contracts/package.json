@@ -2,7 +2,7 @@
   "name": "@sky-airlines/contracts",
   "version": "0.0.1",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-only",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": ["dist"],
