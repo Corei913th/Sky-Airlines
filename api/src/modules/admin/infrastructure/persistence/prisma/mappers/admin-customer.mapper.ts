@@ -1,8 +1,6 @@
 import { Prisma } from '@prisma/client';
 import type { AdminCustomer } from '@sky-airlines/contracts';
 
-export const CUSTOMER = { select: { id: true, email: true, firstName: true, lastName: true } };
-
 /** The customer's columns, for a query that joins `"User" u`. */
 export const CUSTOMER_COLUMNS = Prisma.sql`u.id AS "customerId", u.email, u."firstName", u."lastName"`;
 

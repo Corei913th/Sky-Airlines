@@ -17,6 +17,7 @@ type Row = Omit<AdminUser, 'name' | 'createdAt'> & {
   createdAt: Date;
 };
 
+// The only sorts allowed: a column name can never be a bound parameter, so it never comes from the request.
 const ORDER_BY: Record<AdminUsersQuery['sort'], Prisma.Sql> = {
   'createdAt.desc': Prisma.sql`u."createdAt" DESC`,
   'createdAt.asc': Prisma.sql`u."createdAt" ASC`,
@@ -24,6 +25,7 @@ const ORDER_BY: Record<AdminUsersQuery['sort'], Prisma.Sql> = {
   'name.asc': Prisma.sql`u."lastName" ASC, u."firstName" ASC`,
 };
 
+// `q` matches the e-mail, first name or last name.
 const where = ({ q }: AdminUsersQuery) => {
   if (!q) return Prisma.empty;
   const match = likePattern(q);
@@ -31,9 +33,11 @@ const where = ({ q }: AdminUsersQuery) => {
                     OR u."lastName" ILIKE ${match}`;
 };
 
+// Every match, for the pager.
 const userCountSql = (query: AdminUsersQuery) =>
   Prisma.sql`SELECT count(*)::int AS total FROM "User" u ${where(query)}`;
 
+// One page of accounts, each with how many bookings it made.
 const userPageSql = (query: AdminUsersQuery) => Prisma.sql`
   SELECT u.id, u.email, u."firstName", u."lastName", u.role::text AS role, u."createdAt",
          (SELECT count(*)::int FROM "Booking" b WHERE b."userId" = u.id) AS bookings

@@ -115,4 +115,19 @@ describe('The administration lists', () => {
     });
     expect(await open()).toEqual([]);
   });
+
+  /**
+   * Opens the booking's page, then one that does not exist.
+   * Objective: every table's rows reach it, attached to the right payment and leg, and nothing is invented.
+   */
+  it('loads everything about one booking', async () => {
+    const found = await bookings.findById(bookingId);
+    expect(found?.attempts.map((attempt) => attempt.status).sort()).toEqual([
+      'FAILED',
+      'SUCCEEDED',
+    ]);
+    expect(found?.slices.map((slice) => slice.origin)).toEqual(['DLA', 'CDG']);
+    expect(found?.paid).toEqual({ amount: '72156', currency: 'XAF' });
+    await expect(bookings.findById(`${bookingId}' OR '1'='1`)).resolves.toBeNull();
+  });
 });

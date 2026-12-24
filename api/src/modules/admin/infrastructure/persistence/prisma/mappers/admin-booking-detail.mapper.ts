@@ -1,27 +1,39 @@
-import { Prisma } from '@prisma/client';
+import {
+  type Booking,
+  type BookingNote,
+  type BookingPassenger,
+  type BookingSegment,
+  type BookingService,
+  type BookingSlice,
+  type Payment,
+  type PaymentAttempt,
+  type PaymentEvent,
+  Prisma,
+} from '@prisma/client';
 import type { AdminBookingDetail, TodoCase } from '@sky-airlines/contracts';
-import type { Booking } from '../../../../../bookings/domain/booking';
-import { CUSTOMER, toCustomer } from './admin-customer.mapper';
+import type { Booking as DomainBooking } from '../../../../../bookings/domain/booking';
+import { type CustomerRow, customerOf } from './admin-customer.mapper';
 import { money, toAdminPayment } from './admin-payment.mapper';
 
-// One booking by its key, loaded as the domain mapper shared with the customer's side expects it.
-export const BOOKING_DETAIL_INCLUDE = {
-  user: CUSTOMER,
-  passengers: true,
-  services: true,
-  slices: { include: { segments: true } },
-  payments: {
-    include: {
-      attempts: { orderBy: { createdAt: 'asc' } },
-      events: { select: { type: true, occurredAt: true }, orderBy: { occurredAt: 'asc' } },
-    },
-  },
-  notes: { include: { author: CUSTOMER }, orderBy: { createdAt: 'asc' } },
-} satisfies Prisma.BookingInclude;
+/** A booking and everything its page shows, as the repository's queries load it. */
+export type AdminBookingRecord = Booking &
+  CustomerRow & {
+    passengers: BookingPassenger[];
+    services: BookingService[];
+    slices: Array<BookingSlice & { segments: BookingSegment[] }>;
+    payments: Array<
+      Payment & {
+        attempts: PaymentAttempt[];
+        events: Array<Pick<PaymentEvent, 'type' | 'occurredAt'>>;
+      }
+    >;
+    notes: Array<BookingNote & { authorEmail: string }>;
+  };
 
-type Row = Prisma.BookingGetPayload<{ include: typeof BOOKING_DETAIL_INCLUDE }>;
-
-export function toBookingDetail(row: Row, booking: Booking): AdminBookingDetail {
+export function toBookingDetail(
+  row: AdminBookingRecord,
+  booking: DomainBooking,
+): AdminBookingDetail {
   const paid = row.payments.reduce(
     (sum, payment) => sum.plus(payment.amountPaid),
     new Prisma.Decimal(0),
@@ -33,7 +45,7 @@ export function toBookingDetail(row: Row, booking: Booking): AdminBookingDetail 
     createdAt: booking.createdAt.toISOString(),
     cancelledAt: booking.cancelledAt?.toISOString() ?? null,
     confirmedAt: row.confirmedAt?.toISOString() ?? null,
-    customer: toCustomer(row.user),
+    customer: customerOf(row),
     contact: { email: row.passengers[0]?.email ?? '', phone: row.passengers[0]?.phone ?? '' },
     supplierOrderId: row.duffelOrderId,
     supplierTotal: money(row.supplierTotalAmount, row.supplierCurrency ?? row.currency),
@@ -52,7 +64,7 @@ export function toBookingDetail(row: Row, booking: Booking): AdminBookingDetail 
     notes: row.notes.map((n) => ({
       case: n.todoCase as TodoCase,
       note: n.note,
-      author: n.author.email,
+      author: n.authorEmail,
       createdAt: n.createdAt.toISOString(),
     })),
   };

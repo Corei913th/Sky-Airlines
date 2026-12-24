@@ -9,6 +9,7 @@ import { likePattern } from './queries/like-pattern';
 
 type Row = PaymentAttempt & CustomerRow & { bookingId: string; bookingReference: string | null };
 
+// The only sorts allowed: a column name can never be a bound parameter, so it never comes from the request.
 const ORDER_BY: Record<AdminPaymentsQuery['sort'], Prisma.Sql> = {
   'createdAt.desc': Prisma.sql`a."createdAt" DESC`,
   'createdAt.asc': Prisma.sql`a."createdAt" ASC`,
@@ -16,12 +17,14 @@ const ORDER_BY: Record<AdminPaymentsQuery['sort'], Prisma.Sql> = {
   'amount.asc': Prisma.sql`a.amount ASC`,
 };
 
+// An attempt, up to who pays: attempt → payment → booking → customer.
 const FROM = Prisma.sql`
   FROM "PaymentAttempt" a
   JOIN "Payment" p ON p.id = a."paymentId"
   JOIN "Booking" b ON b.id = p."bookingId"
   JOIN "User" u ON u.id = b."userId"`;
 
+// Filters shared by the page and its total; `q` matches either reference, the booking or the e-mail.
 const where = ({ q, status, method }: AdminPaymentsQuery) => {
   const match = q ? likePattern(q) : null;
   return Prisma.sql`
@@ -36,9 +39,11 @@ const where = ({ q, status, method }: AdminPaymentsQuery) => {
     }`;
 };
 
+// Every match, for the pager.
 const paymentCountSql = (query: AdminPaymentsQuery) =>
   Prisma.sql`SELECT count(*)::int AS total ${FROM} ${where(query)}`;
 
+// One page of attempts, each with its booking and customer.
 const paymentPageSql = (query: AdminPaymentsQuery) => Prisma.sql`
   SELECT a.*, b.id AS "bookingId", b."bookingReference", ${CUSTOMER_COLUMNS}
   ${FROM} ${where(query)}

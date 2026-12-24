@@ -30,8 +30,10 @@ const PAID = hasPayment(Prisma.sql`p.status = ${succeeded}`);
 
 // An order case dates from the booking's last change, a money case from the payment.
 const CHANGED = Prisma.sql`b."updatedAt"`;
+// When the money came in.
 const PAID_AT = Prisma.sql`COALESCE(
   (SELECT min(p."completedAt") FROM "Payment" p WHERE p."bookingId" = b.id), b."updatedAt")`;
+// When the payer last tried.
 const LAST_ATTEMPT = Prisma.sql`COALESCE(
   (SELECT max(a."createdAt") FROM "PaymentAttempt" a JOIN "Payment" p ON p.id = a."paymentId"
    WHERE p."bookingId" = b.id), b."createdAt")`;
@@ -88,6 +90,7 @@ const todoRules = (now: number): TodoRule[] => [
 
 const PER_CASE = 100;
 
+// One case: the bookings that are in it and that no one has noted yet.
 const branch = (rule: TodoRule) => Prisma.sql`
   (SELECT ${rule.case} AS "todoCase", ${rule.since} AS since, b.id AS "bookingId",
           b."bookingReference", b."customerTotalAmount", b.currency, ${CUSTOMER_COLUMNS}
@@ -100,6 +103,7 @@ const branch = (rule: TodoRule) => Prisma.sql`
    LIMIT ${PER_CASE})`;
 
 /** Every open case in one query, oldest first. */
+// Every case in one round trip: the six selects glued with UNION ALL, oldest first.
 const openTodosSql = (now: number) => Prisma.sql`
   ${Prisma.join(todoRules(now).map(branch), ' UNION ALL ')}
   ORDER BY since`;
