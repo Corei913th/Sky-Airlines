@@ -1,5 +1,23 @@
 import type { Money } from '@sky-airlines/contracts';
 
+export function formatDate(
+  date: Date | string | number | undefined,
+  opts: Intl.DateTimeFormatOptions = {},
+) {
+  if (!date) return '';
+
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      month: opts.month ?? 'long',
+      day: opts.day ?? 'numeric',
+      year: opts.year ?? 'numeric',
+      ...opts,
+    }).format(new Date(date));
+  } catch {
+    return '';
+  }
+}
+
 export const money = ({ amount, currency }: Money, locale: string) =>
   new Intl.NumberFormat(locale, { style: 'currency', currency }).format(Number(amount));
 

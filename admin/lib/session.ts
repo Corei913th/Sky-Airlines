@@ -1,29 +1,26 @@
-'use client';
-
-import { useQuery } from '@tanstack/react-query';
-import { UserRole, type User } from '@sky-airlines/contracts';
+import { UserRole, type ApiResponse, type User } from '@sky-airlines/contracts';
 import { adminApi } from './admin-api';
-import { apiClient, refreshAccessToken, setAccessToken } from './api-client';
-
-export const SESSION_KEY = ['session'];
+import { apiClient, setAccessToken } from './api-client';
 
 export const isStaff = (user: User) => user.role !== UserRole.CLIENT;
-
-/** The signed-in staff member; `null` when nobody is, or when the account is a customer's. */
-export function useSession() {
-  return useQuery({
-    queryKey: SESSION_KEY,
-    queryFn: async () => {
-      if (!(await refreshAccessToken())) return null;
-      const user = await adminApi.me();
-      return isStaff(user) ? user : null;
-    },
-    staleTime: Infinity,
-  });
-}
 
 export async function signOut() {
   await apiClient.post('/auth/logout').catch(() => undefined);
   setAccessToken(null);
   window.location.assign('/login');
+}
+
+/** Signs a staff member in; `null` for a customer's account, which is signed out at once. */
+export async function signIn(credentials: { email: string; password: string }) {
+  const { data } = await apiClient.post<ApiResponse<{ accessToken: string }>>(
+    '/auth/login',
+    credentials,
+  );
+  setAccessToken(data.data?.accessToken ?? null);
+  const user = await adminApi.me();
+  if (isStaff(user)) return user;
+
+  await apiClient.post('/auth/logout');
+  setAccessToken(null);
+  return null;
 }

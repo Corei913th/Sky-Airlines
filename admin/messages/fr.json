@@ -4,25 +4,18 @@
     "area": "Administration"
   },
   "common": {
-    "close": "Fermer",
     "retry": "Réessayer",
     "error": "Impossible de charger ces informations.",
     "actionFailed": "L'action n'a pas abouti. Réessayez.",
-    "previous": "Précédent",
-    "next": "Suivant",
-    "page": "Page {page} sur {pages}",
-    "search": "Rechercher",
-    "cancel": "Annuler",
-    "confirm": "Confirmer",
-    "theme": "Changer de thème",
-    "language": "English"
+    "confirm": "Confirmer"
   },
   "nav": {
     "overview": "Vue d'ensemble",
     "todo": "À traiter",
     "bookings": "Réservations",
     "users": "Clients",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "group": "Gestion"
   },
   "login": {
     "title": "Administration",
@@ -37,13 +30,18 @@
   "overview": {
     "title": "Vue d'ensemble",
     "days": "{days} jours",
-    "confirmed": "Réservations confirmées",
+    "confirmed": "Confirmées",
     "collected": "Encaissé",
     "fees": "Commission",
-    "failed": "Réservations échouées",
-    "daily": "Encaissé par jour",
-    "todo": "{count, plural, one {# cas à traiter} other {# cas à traiter}}",
-    "nothing": "Rien à traiter."
+    "failed": "Échecs",
+    "description": "Les ventes et ce qui attend une action.",
+    "versus": "contre la période précédente",
+    "toHandle": "À traiter",
+    "see": "Voir",
+    "recent": "Dernières réservations",
+    "statuses": "Réservations par statut",
+    "routes": "Trajets les plus vendus",
+    "none": "Rien sur cette période."
   },
   "todo": {
     "title": "À traiter",
@@ -77,8 +75,6 @@
   "bookings": {
     "title": "Réservations",
     "search": "Référence ou e-mail",
-    "allStatuses": "Tous les statuts",
-    "empty": "Aucune réservation.",
     "reference": "Référence",
     "customer": "Client",
     "route": "Trajet",
@@ -87,7 +83,6 @@
     "status": "Statut",
     "payment": "Paiement",
     "created": "Créée le",
-    "back": "Toutes les réservations",
     "trip": "Voyage",
     "travellers": "Voyageurs",
     "amounts": "Montants",
@@ -99,8 +94,9 @@
     "notes": "Notes",
     "noNote": "Aucune note.",
     "ticket": "Télécharger le billet",
-    "notFound": "Réservation introuvable.",
-    "contact": "Contact"
+    "contact": "Contact",
+    "description": "Toutes les réservations des clients.",
+    "detail": "Détail"
   },
   "status": {
     "PENDING": "En attente",
@@ -119,7 +115,6 @@
   "users": {
     "title": "Clients",
     "search": "Nom ou e-mail",
-    "empty": "Aucun compte.",
     "name": "Nom",
     "email": "E-mail",
     "role": "Rôle",
@@ -127,11 +122,43 @@
     "count": "Réservations",
     "changeTitle": "Changer le rôle ?",
     "changeText": "{email} deviendra « {role} ».",
-    "changed": "Rôle modifié."
+    "changed": "Rôle modifié.",
+    "description": "Les comptes et leurs rôles."
   },
   "roles": {
     "CLIENT": "Client",
     "ADMIN": "Admin",
     "SUPER_ADMIN": "Super admin"
+  },
+  "table": {
+    "total": "{count, plural, one {# résultat} other {# résultats}}",
+    "perPage": "Lignes par page",
+    "page": "Page {page} sur {pages}",
+    "first": "Première page",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "last": "Dernière page",
+    "reset": "Effacer",
+    "columns": "Colonnes",
+    "view": "Affichage",
+    "noResults": "Aucun résultat.",
+    "selected": "{count} choisis",
+    "asc": "Croissant",
+    "desc": "Décroissant",
+    "hide": "Masquer"
+  },
+  "shell": {
+    "language": "English",
+    "search": "Rechercher...",
+    "theme": "Thème",
+    "toggleDark": "Clair / sombre",
+    "nextTheme": "Thème suivant",
+    "light": "Mode clair",
+    "dark": "Mode sombre",
+    "navigation": "Navigation",
+    "goTo": "Aller à {page}",
+    "navigate": "parcourir",
+    "open": "ouvrir",
+    "close": "fermer"
   }
 }

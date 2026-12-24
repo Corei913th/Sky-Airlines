@@ -10,7 +10,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const compat = new FlatCompat({ baseDirectory: __dirname });
 
 const config = [
-  // Copied from the starter as they are.
   { ignores: ['.next', 'node_modules', 'next-env.d.ts'] },
 
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
@@ -44,6 +43,16 @@ const config = [
           endOfLine: 'auto',
         },
       ],
+    },
+  },
+
+  {
+    // The starter's table types extend TanStack's by declaration merging: the type parameters must
+    // keep their names even when unused.
+    files: ['lib/data-table-features.ts', 'lib/data-table-types.ts'],
+    rules: {
+      'unused-imports/no-unused-vars': 'off',
+      '@typescript-eslint/no-empty-object-type': 'off',
     },
   },
 ];

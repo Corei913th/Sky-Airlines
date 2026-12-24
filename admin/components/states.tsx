@@ -1,15 +1,15 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export function Loading() {
   return (
     <div className="space-y-3" aria-busy="true">
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-2/3" />
+      <Skeleton className="h-8 w-64" />
+      <Skeleton className="h-[40vh] w-full rounded-xl" />
     </div>
   );
 }
@@ -17,7 +17,8 @@ export function Loading() {
 export function Failed({ onRetry }: Readonly<{ onRetry: () => void }>) {
   const t = useTranslations('common');
   return (
-    <div role="alert" className="flex flex-col items-start gap-3 rounded-xl border p-6">
+    <div role="alert" className="flex flex-col items-center gap-3 rounded-xl border p-10">
+      <Icons.alertCircle className="text-destructive size-8" />
       <p>{t('error')}</p>
       <Button variant="outline" onClick={onRetry}>
         {t('retry')}
@@ -27,5 +28,10 @@ export function Failed({ onRetry }: Readonly<{ onRetry: () => void }>) {
 }
 
 export function Empty({ text }: Readonly<{ text: string }>) {
-  return <p className="rounded-xl border p-6 text-muted-foreground">{text}</p>;
+  return (
+    <div className="text-muted-foreground flex flex-col items-center gap-3 rounded-xl border border-dashed p-10">
+      <Icons.circleCheck className="size-8" />
+      <p>{text}</p>
+    </div>
+  );
 }

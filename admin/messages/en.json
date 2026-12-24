@@ -4,25 +4,18 @@
     "area": "Administration"
   },
   "common": {
-    "close": "Close",
     "retry": "Try again",
     "error": "This could not be loaded.",
     "actionFailed": "That did not work. Try again.",
-    "previous": "Previous",
-    "next": "Next",
-    "page": "Page {page} of {pages}",
-    "search": "Search",
-    "cancel": "Cancel",
-    "confirm": "Confirm",
-    "theme": "Switch theme",
-    "language": "Français"
+    "confirm": "Confirm"
   },
   "nav": {
     "overview": "Overview",
     "todo": "To handle",
     "bookings": "Bookings",
     "users": "Customers",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "group": "Management"
   },
   "login": {
     "title": "Administration",
@@ -37,13 +30,18 @@
   "overview": {
     "title": "Overview",
     "days": "{days} days",
-    "confirmed": "Confirmed bookings",
+    "confirmed": "Confirmed",
     "collected": "Collected",
     "fees": "Platform fee",
-    "failed": "Failed bookings",
-    "daily": "Collected per day",
-    "todo": "{count, plural, one {# case to handle} other {# cases to handle}}",
-    "nothing": "Nothing to handle."
+    "failed": "Failures",
+    "description": "Sales, and what is waiting for someone.",
+    "versus": "against the period before",
+    "toHandle": "To handle",
+    "see": "See",
+    "recent": "Latest bookings",
+    "statuses": "Bookings by status",
+    "routes": "Best-selling routes",
+    "none": "Nothing over this period."
   },
   "todo": {
     "title": "To handle",
@@ -77,8 +75,6 @@
   "bookings": {
     "title": "Bookings",
     "search": "Reference or e-mail",
-    "allStatuses": "All statuses",
-    "empty": "No booking.",
     "reference": "Reference",
     "customer": "Customer",
     "route": "Route",
@@ -87,7 +83,6 @@
     "status": "Status",
     "payment": "Payment",
     "created": "Created",
-    "back": "All bookings",
     "trip": "Trip",
     "travellers": "Travellers",
     "amounts": "Amounts",
@@ -99,8 +94,9 @@
     "notes": "Notes",
     "noNote": "No note.",
     "ticket": "Download the ticket",
-    "notFound": "Booking not found.",
-    "contact": "Contact"
+    "contact": "Contact",
+    "description": "Every customer booking.",
+    "detail": "Detail"
   },
   "status": {
     "PENDING": "Pending",
@@ -119,7 +115,6 @@
   "users": {
     "title": "Customers",
     "search": "Name or e-mail",
-    "empty": "No account.",
     "name": "Name",
     "email": "E-mail",
     "role": "Role",
@@ -127,11 +122,43 @@
     "count": "Bookings",
     "changeTitle": "Change the role?",
     "changeText": "{email} will become “{role}”.",
-    "changed": "Role changed."
+    "changed": "Role changed.",
+    "description": "Accounts and their roles."
   },
   "roles": {
     "CLIENT": "Customer",
     "ADMIN": "Admin",
     "SUPER_ADMIN": "Super admin"
+  },
+  "table": {
+    "total": "{count, plural, one {# result} other {# results}}",
+    "perPage": "Rows per page",
+    "page": "Page {page} of {pages}",
+    "first": "First page",
+    "previous": "Previous page",
+    "next": "Next page",
+    "last": "Last page",
+    "reset": "Reset",
+    "columns": "Columns",
+    "view": "View",
+    "noResults": "No results.",
+    "selected": "{count} selected",
+    "asc": "Ascending",
+    "desc": "Descending",
+    "hide": "Hide"
+  },
+  "shell": {
+    "language": "Français",
+    "search": "Search...",
+    "theme": "Theme",
+    "toggleDark": "Light / dark",
+    "nextTheme": "Next theme",
+    "light": "Light mode",
+    "dark": "Dark mode",
+    "navigation": "Navigation",
+    "goTo": "Go to {page}",
+    "navigate": "navigate",
+    "open": "open",
+    "close": "close"
   }
 }

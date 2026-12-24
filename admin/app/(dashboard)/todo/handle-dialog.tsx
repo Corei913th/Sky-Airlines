@@ -1,10 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { isAxiosError } from 'axios';
-import { toast } from 'sonner';
 import type { AdminTodo } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,29 +12,17 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { adminApi } from '@/lib/admin-api';
+import { useHandleTodo } from '@/hooks/queries/todo/use-handle-todo';
 
 export function HandleDialog({ todo }: Readonly<{ todo: AdminTodo }>) {
   const t = useTranslations();
-  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
-  const handle = useMutation({
-    mutationFn: () => adminApi.handle(todo.bookingId, { case: todo.case, note }),
-    onSuccess: () => {
-      toast.success(t('todo.handled'));
-      setOpen(false);
-      return queryClient.invalidateQueries({ queryKey: ['todo'] });
-    },
-    onError: (error) => {
-      const tooEarly = isAxiosError(error) && error.response?.status === 409;
-      toast.error(t(tooEarly ? 'todo.tooEarly' : 'common.actionFailed'));
-    },
-  });
+  const handle = useHandleTodo(todo.bookingId);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    handle.mutate();
+    handle.mutate({ case: todo.case, note }, { onSuccess: () => setOpen(false) });
   };
 
   return (

@@ -1,12 +1,12 @@
 'use client';
 
 import { Suspense } from 'react';
-import { BookingsList } from './bookings-list';
+import { BookingsListing } from '@/features/bookings/bookings-listing';
 
 export default function BookingsPage() {
   return (
     <Suspense>
-      <BookingsList />
+      <BookingsListing />
     </Suspense>
   );
 }

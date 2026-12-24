@@ -24,8 +24,13 @@ export const adminApi = {
   recheck: (bookingId: string) => apiClient.post(`/admin/todo/${id(bookingId)}/recheck`),
   handle: (bookingId: string, dto: HandleTodoDto) =>
     apiClient.post(`/admin/todo/${id(bookingId)}/handle`, dto),
-  bookings: (params: { page: number; q?: string; status?: string }) =>
-    get<AdminPage<AdminBookingRow>>('/admin/bookings', params),
+  bookings: (params: {
+    page: number;
+    perPage?: number;
+    sort?: string;
+    q?: string;
+    status?: string;
+  }) => get<AdminPage<AdminBookingRow>>('/admin/bookings', params),
   booking: (bookingId: string) => get<AdminBookingDetail>(`/admin/bookings/${id(bookingId)}`),
   ticket: async (bookingId: string) =>
     (
@@ -33,7 +38,7 @@ export const adminApi = {
         responseType: 'blob',
       })
     ).data,
-  users: (params: { page: number; q?: string }) =>
+  users: (params: { page: number; perPage?: number; sort?: string; q?: string }) =>
     get<AdminPage<AdminUser>>('/admin/users', params),
   setRole: (userId: string, role: UserRole) =>
     apiClient.patch(`/admin/users/${id(userId)}/role`, { role }),

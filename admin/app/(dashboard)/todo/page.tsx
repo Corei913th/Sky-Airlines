@@ -1,25 +1,17 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import PageContainer from '@/components/layout/page-container';
 import { Empty, Failed, Loading } from '@/components/states';
-import { adminApi } from '@/lib/admin-api';
+import { useTodos } from '@/hooks/queries/todo/use-todos';
 import { TodoCard } from './todo-card';
 
 export default function TodoPage() {
   const t = useTranslations('todo');
-  const { data, isError, refetch } = useQuery({
-    queryKey: ['todo'],
-    queryFn: adminApi.todo,
-    refetchOnMount: 'always',
-  });
+  const { data, isError, refetch } = useTodos();
 
   return (
-    <>
-      <div>
-        <h1 className="font-heading text-2xl font-bold">{t('title')}</h1>
-        <p className="text-muted-foreground">{t('text')}</p>
-      </div>
+    <PageContainer pageTitle={t('title')} pageDescription={t('text')}>
       {isError && <Failed onRetry={refetch} />}
       {!data && !isError && <Loading />}
       {data?.length === 0 && <Empty text={t('empty')} />}
@@ -28,6 +20,6 @@ export default function TodoPage() {
           <TodoCard key={`${todo.bookingId}-${todo.case}`} todo={todo} />
         ))}
       </ul>
-    </>
+    </PageContainer>
   );
 }

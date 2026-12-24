@@ -1,0 +1,22 @@
+export const SESSION = {
+  current: ['SESSION'],
+} as const;
+
+export const OVERVIEW = {
+  period: (days: string) => ['OVERVIEW', days] as const,
+};
+
+export const TODO = {
+  list: ['TODO'] as const,
+};
+
+export const BOOKINGS = {
+  all: ['BOOKINGS'] as const,
+  list: (params: object) => ['BOOKINGS', 'LIST', params] as const,
+  detail: (id: string) => ['BOOKINGS', 'DETAIL', id] as const,
+};
+
+export const USERS = {
+  all: ['USERS'] as const,
+  list: (params: object) => ['USERS', 'LIST', params] as const,
+};

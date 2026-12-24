@@ -1,36 +1,31 @@
-'use client';
+import type { CSSProperties, ReactNode } from 'react';
+import { cookies } from 'next/headers';
+import KBar from '@/components/kbar';
+import { AppSidebar } from '@/components/layout/app-sidebar';
+import { Header } from '@/components/layout/header';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { SessionGate } from './session-gate';
 
-import { useEffect, type ReactNode } from 'react';
-import { useRouter } from 'next/navigation';
-import { AppSidebar } from '@/components/app-sidebar';
-import { Preferences } from '@/components/preferences';
-import { Failed, Loading } from '@/components/states';
-import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
-import { useSession } from '@/lib/session';
-
-// The API refuses anyone who is not staff; this only spares them an empty screen.
-export default function DashboardLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const router = useRouter();
-  const { data: user, isError, refetch } = useSession();
-
-  useEffect(() => {
-    if (user === null) router.replace('/login');
-  }, [user, router]);
-
-  if (!user) {
-    return <main className="p-6">{isError ? <Failed onRetry={refetch} /> : <Loading />}</main>;
-  }
+export default async function DashboardLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const defaultOpen = (await cookies()).get('sidebar_state')?.value !== 'false';
 
   return (
-    <SidebarProvider>
-      <AppSidebar email={user.email} />
-      <SidebarInset>
-        <header className="flex h-14 items-center justify-between border-b px-4">
-          <SidebarTrigger />
-          <Preferences />
-        </header>
-        <div className="space-y-6 p-4 md:p-6">{children}</div>
-      </SidebarInset>
-    </SidebarProvider>
+    <SessionGate>
+      <KBar>
+        <SidebarProvider
+          defaultOpen={defaultOpen}
+          className="h-dvh"
+          style={{ '--sidebar-width-icon': '2.375rem' } as CSSProperties}
+        >
+          <AppSidebar />
+          <SidebarInset className="md:ring-foreground/10 min-h-0 min-w-0 overflow-hidden md:ring-1 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-0.5">
+            <Header />
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
+              {children}
+            </div>
+          </SidebarInset>
+        </SidebarProvider>
+      </KBar>
+    </SessionGate>
   );
 }
