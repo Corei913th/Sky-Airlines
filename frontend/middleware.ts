@@ -3,5 +3,7 @@ import { routing } from './i18n/routing';
 
 export default createMiddleware(routing);
 
-// Skips Next's own files and anything with a dot (images, favicon).
-export const config = { matcher: '/((?!_next|_vercel|.*\\..*).*)' };
+// Skips Next's own files and the files served as they are; any other address, dotted or not, is a page.
+export const config = {
+  matcher: '/((?!_next|_vercel|.*\\.(?:ico|png|jpg|jpeg|webp|avif|svg|txt|xml|webmanifest)$).*)',
+};
