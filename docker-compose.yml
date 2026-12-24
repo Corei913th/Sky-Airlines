@@ -17,7 +17,6 @@ services:
   # NESTJS BACKEND API SERVICE
   # =========================================================
   api:
-    container_name: api
     build:
       context: .
       dockerfile: api/Dockerfile
@@ -139,7 +138,8 @@ services:
       FRONTEND_ADDRESS: ${FRONTEND_ADDRESS:-:80}
       API_ADDRESS: ${API_ADDRESS:-api.localhost}
     volumes:
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # The folder, not the file: a reload then sees the file git has replaced.
+      - ./caddy:/etc/caddy:ro
       - caddy_data:/data
     depends_on:
       api:

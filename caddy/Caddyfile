@@ -21,17 +21,26 @@
 
 	# Chemin moderne déjà préfixé par le frontend.
 	handle /api/v1/* {
-		reverse_proxy api:5000
+		reverse_proxy api:5000 {
+			# Retry while a deployment swaps the containers.
+			lb_try_duration 10s
+		}
 	}
 
 	# Compatibilité avec les anciens builds utilisant /api/*.
 	handle_path /api/* {
 		rewrite * /api/v1{uri}
-		reverse_proxy api:5000
+		reverse_proxy api:5000 {
+			# Retry while a deployment swaps the containers.
+			lb_try_duration 10s
+		}
 	}
 
 	handle {
-		reverse_proxy frontend:3000
+		reverse_proxy frontend:3000 {
+			# Retry while a deployment swaps the containers.
+			lb_try_duration 10s
+		}
 	}
 }
 
@@ -40,7 +49,10 @@
 	import block_sensitive_paths
 
 	handle /api/* {
-		reverse_proxy api:5000
+		reverse_proxy api:5000 {
+			# Retry while a deployment swaps the containers.
+			lb_try_duration 10s
+		}
 	}
 
 	handle {
