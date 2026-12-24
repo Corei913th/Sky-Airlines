@@ -1,4 +1,24 @@
+(security_headers) {
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(self), payment=()"
+		Strict-Transport-Security "max-age=31536000"
+	}
+}
+
+(block_sensitive_paths) {
+	@sensitive path_regexp sensitive (?i)(^|/)(\.(env([.]|$)|git(/|$)|svn(/|$)|hg(/|$)|htaccess$|htpasswd$)|[^/]+\.(bak|old|orig|save|swp|sql|dump|pem|key)$)
+	handle @sensitive {
+		respond 404
+	}
+}
+
 {$FRONTEND_ADDRESS::80} {
+	import security_headers
+	import block_sensitive_paths
+
 	# Chemin moderne déjà préfixé par le frontend.
 	handle /api/v1/* {
 		reverse_proxy api:5000
@@ -16,6 +36,9 @@
 }
 
 {$API_ADDRESS:api.localhost} {
+	import security_headers
+	import block_sensitive_paths
+
 	handle /api/* {
 		reverse_proxy api:5000
 	}
