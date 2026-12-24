@@ -1,4 +1,4 @@
-import type { AdminBookingDetail } from '@sky-airlines/contracts';
+import { type AdminBookingDetail, BookingPayment, BookingStatus } from '@sky-airlines/contracts';
 import type { Tone } from '@/components/status-tone';
 
 type Verdict = {
@@ -19,19 +19,20 @@ type Verdict = {
 
 /** What a member of staff must understand first: is this booking fine, waiting, or a problem? */
 export function bookingVerdict({ status, payment, notes }: AdminBookingDetail): Verdict {
-  const paid = payment === 'PAID';
-  if (status === 'CONFIRMED') {
+  const paid = payment === BookingPayment.PAID;
+  if (status === BookingStatus.CONFIRMED) {
     return paid ? { key: 'settled', tone: 'success' } : { key: 'unpaidConfirmed', tone: 'warning' };
   }
-  if (status === 'CONFIRMING') return { key: 'ordering', tone: 'warning', actionable: paid };
-  if (paid && status === 'PENDING') return { key: 'paidWaiting', tone: 'warning' };
+  if (status === BookingStatus.CONFIRMING)
+    return { key: 'ordering', tone: 'warning', actionable: paid };
+  if (paid && status === BookingStatus.PENDING) return { key: 'paidWaiting', tone: 'warning' };
   if (paid) {
     return notes.length > 0
       ? { key: 'handled', tone: 'neutral' }
       : { key: 'refundDue', tone: 'danger', actionable: true };
   }
-  if (status !== 'PENDING') return { key: 'closed', tone: 'neutral' };
-  return payment === 'UNDER_WAY'
+  if (status !== BookingStatus.PENDING) return { key: 'closed', tone: 'neutral' };
+  return payment === BookingPayment.UNDER_WAY
     ? { key: 'paying', tone: 'warning' }
     : { key: 'awaitingPayment', tone: 'neutral' };
 }

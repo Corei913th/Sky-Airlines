@@ -1,7 +1,15 @@
-import axios, { isAxiosError, type InternalAxiosRequestConfig } from 'axios';
+import axios, { HttpStatusCode, isAxiosError, type InternalAxiosRequestConfig } from 'axios';
 import type { ApiResponse } from '@sky-airlines/contracts';
+import { ROUTES } from '@/config/routes';
+import { loginPath } from '@/lib/return-path';
 
 export const apiClient = axios.create({ baseURL: '/api/v1', withCredentials: true });
+
+const AUTH_PATH = '/auth/';
+const ADMIN_PATH = '/admin/';
+const READ_METHOD = 'get';
+const isAdminRead = (request?: InternalAxiosRequestConfig) =>
+  request?.method === READ_METHOD && Boolean(request.url?.startsWith(ADMIN_PATH));
 
 let accessToken: string | null = null;
 export const setAccessToken = (token: string | null) => {
@@ -16,7 +24,7 @@ async function requestToken(): Promise<string | null> {
     accessToken = data.data?.accessToken ?? null;
   } catch (error) {
     // Only a refused cookie ends the session; a network cut or a 500 says nothing about it.
-    if (!isAxiosError(error) || error.response?.status !== 401) throw error;
+    if (!isAxiosError(error) || error.response?.status !== HttpStatusCode.Unauthorized) throw error;
     accessToken = null;
   }
   return accessToken;
@@ -43,11 +51,16 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(undefined, async (error: unknown) => {
   if (!isAxiosError(error)) throw error;
   const original = error.config as (InternalAxiosRequestConfig & { retried?: boolean }) | undefined;
-  const expired = error.response?.status === 401 && !original?.url?.startsWith('/auth/');
+  const status = error.response?.status;
+  // A staff member demoted while signed in: the login page asks who they are now.
+  if (status === HttpStatusCode.Forbidden && isAdminRead(original)) {
+    window.location.assign(ROUTES.login);
+  }
+  const expired = status === HttpStatusCode.Unauthorized && !original?.url?.startsWith(AUTH_PATH);
   if (!expired || !original || original.retried) throw error;
 
   if (!(await refreshAccessToken())) {
-    window.location.assign('/login');
+    window.location.assign(loginPath(`${window.location.pathname}${window.location.search}`));
     throw error;
   }
   original.retried = true;

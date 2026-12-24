@@ -1,4 +1,10 @@
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useSession } from '@/hooks/queries/auth/use-session';
+import { returnPath } from '@/lib/return-path';
 import { Icons } from '@/components/icons';
 import { LanguageSwitch } from '@/components/layout/language-switch';
 import { ThemeModeToggle } from '@/components/themes/theme-mode-toggle';
@@ -9,6 +15,13 @@ import { SignInForm } from './sign-in-form';
 
 export function SignInView() {
   const t = useTranslations();
+  const router = useRouter();
+  const { data: user } = useSession();
+
+  // Already signed in: the form has nothing to ask.
+  useEffect(() => {
+    if (user) router.replace(returnPath(new URLSearchParams(window.location.search).get('next')));
+  }, [user, router]);
 
   return (
     <main className="relative grid min-h-screen overflow-hidden lg:grid-cols-2">

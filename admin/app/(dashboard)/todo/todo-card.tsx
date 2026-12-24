@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import type { AdminTodo } from '@sky-airlines/contracts';
+import { TodoCase, type AdminTodo } from '@sky-airlines/contracts';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,8 +18,8 @@ export function TodoCard({ todo }: Readonly<{ todo: AdminTodo }>) {
   const t = useTranslations();
   const locale = useLocale();
   const canRecheck =
-    todo.case === 'PAYMENT_STUCK' ||
-    (todo.case === 'ORDER_UNKNOWN' && Date.now() - Date.parse(todo.since) < SEARCH_ENDS_MS);
+    todo.case === TodoCase.PAYMENT_STUCK ||
+    (todo.case === TodoCase.ORDER_UNKNOWN && Date.now() - Date.parse(todo.since) < SEARCH_ENDS_MS);
   const recheck = useRecheckTodo(todo.bookingId);
 
   return (

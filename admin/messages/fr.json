@@ -14,9 +14,10 @@
     "overview": "Vue d'ensemble",
     "todo": "À traiter",
     "bookings": "Réservations",
-    "users": "Clients",
     "signOut": "Se déconnecter",
-    "group": "Gestion"
+    "group": "Gestion",
+    "payments": "Paiements",
+    "customers": "Clients"
   },
   "login": {
     "title": "Administration",
@@ -118,7 +119,13 @@
     "call": "Appeler",
     "copyReference": "Copier la référence",
     "copyOrder": "Copier la commande Duffel",
-    "actions": "Actions"
+    "actions": "Actions",
+    "tabs": {
+      "trip": "Voyage",
+      "payments": "Paiements",
+      "history": "Historique"
+    },
+    "events": "Messages du prestataire"
   },
   "status": {
     "PENDING": "En attente",
@@ -145,7 +152,8 @@
     "changeTitle": "Changer le rôle ?",
     "changeText": "{email} deviendra « {role} ».",
     "changed": "Rôle modifié.",
-    "description": "Les comptes et leurs rôles."
+    "description": "Les comptes et leurs rôles.",
+    "bookings": "Ses réservations"
   },
   "roles": {
     "CLIENT": "Client",
@@ -167,7 +175,8 @@
     "selected": "{count} choisis",
     "asc": "Croissant",
     "desc": "Décroissant",
-    "hide": "Masquer"
+    "hide": "Masquer",
+    "all": "Tout"
   },
   "shell": {
     "language": "English",
@@ -249,5 +258,24 @@
       "title": "Réservation close",
       "hint": "Aucun montant encaissé."
     }
+  },
+  "errors": {
+    "crash": "Cet écran a rencontré un problème",
+    "crashHint": "Vos données ne sont pas touchées.",
+    "retry": "Réessayer",
+    "home": "Retour à la vue d'ensemble",
+    "notFound": "Page introuvable",
+    "noBooking": "Réservation introuvable"
+  },
+  "payments": {
+    "title": "Paiements",
+    "description": "Chaque tentative de paiement, avec sa référence chez le prestataire.",
+    "search": "Référence ou e-mail",
+    "transaction": "Transaction",
+    "method": "Moyen",
+    "booking": "Réservation",
+    "date": "Date",
+    "copy": "Copier",
+    "open": "Détail"
   }
 }

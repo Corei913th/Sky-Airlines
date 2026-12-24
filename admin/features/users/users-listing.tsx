@@ -12,7 +12,7 @@ import { useUserColumns } from './user-columns';
 export function UsersListing() {
   const t = useTranslations('users');
   const columns = useUserColumns();
-  const { status: _status, ...params } = useListParams();
+  const { status: _status, method: _method, ...params } = useListParams();
   const { data, isError, isPlaceholderData, refetch } = useUsers(params);
 
   return (

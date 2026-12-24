@@ -29,6 +29,18 @@ const config = [
       ],
 
       'no-console': 'warn',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "BinaryExpression[operator=/^[!=]=/]:not([left.operator='typeof']) > Literal[value=/./]",
+          message: 'Compare with a named value (an enumeration or a constant), never a raw string.',
+        },
+        {
+          selector: 'SwitchCase > Literal[value=/./]',
+          message: 'Switch on an enumeration or a constant, never a raw string.',
+        },
+      ],
 
       'prettier/prettier': [
         'error',
@@ -44,6 +56,18 @@ const config = [
         },
       ],
     },
+  },
+
+  {
+    // Copied from the starter and the component libraries: their strings are those libraries' own types.
+    files: [
+      'components/ui/**',
+      'components/data-table/**',
+      'lib/data-table-*.ts',
+      'hooks/use-data-table.ts',
+      'lib/utils.ts',
+    ],
+    rules: { 'no-restricted-syntax': 'off' },
   },
 
   {

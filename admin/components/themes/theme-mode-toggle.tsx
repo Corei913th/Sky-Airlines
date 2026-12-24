@@ -9,6 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Kbd } from '@/components/ui/kbd';
 import { startThemeTransition } from '@/lib/theme-transition';
+import { ThemeMode } from './theme-mode';
+
+const TOGGLE_KEY = 'd';
 
 export function ThemeModeToggle() {
   const { setTheme, resolvedTheme } = useTheme();
@@ -16,7 +19,7 @@ export function ThemeModeToggle() {
 
   const handleThemeToggle = React.useCallback(
     (e?: React.MouseEvent) => {
-      const newMode = resolvedTheme === 'dark' ? 'light' : 'dark';
+      const newMode = resolvedTheme === ThemeMode.DARK ? ThemeMode.LIGHT : ThemeMode.DARK;
       // Circular reveal from the click point (falls back to center for the
       // keyboard shortcut, which passes no event).
       startThemeTransition(() => setTheme(newMode), e);
@@ -27,7 +30,7 @@ export function ThemeModeToggle() {
   // Cmd/Ctrl+Shift+D toggles the theme; kbar separately handles the 'D D' sequence
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== 'd' || !e.shiftKey || !(e.metaKey || e.ctrlKey)) return;
+      if (e.key.toLowerCase() !== TOGGLE_KEY || !e.shiftKey || !(e.metaKey || e.ctrlKey)) return;
       const target = e.target as HTMLElement | null;
       if (
         target instanceof HTMLInputElement ||

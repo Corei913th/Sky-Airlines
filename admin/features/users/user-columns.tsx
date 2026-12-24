@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import Link from 'next/link';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
 import { UserRole, type AdminUser } from '@sky-airlines/contracts';
@@ -6,6 +7,7 @@ import { DataTableColumnHeader } from '@/components/data-table/data-table-column
 import { Icons } from '@/components/icons';
 import { PersonAvatar } from '@/components/layout/person-avatar';
 import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 import { dateTime } from '@/lib/format';
 import { RoleActions } from './role-actions';
@@ -55,7 +57,20 @@ export function useUserColumns(): ColumnDef<DataTableFeatures, AdminUser>[] {
         header: t('users.count'),
         cell: ({ row }) => <span className="tabular-nums">{row.original.bookings}</span>,
       },
-      { id: 'actions', cell: ({ row }) => <RoleActions user={row.original} /> },
+      {
+        id: 'actions',
+        cell: ({ row }) => (
+          <div className="flex items-center justify-end gap-1">
+            <Link
+              href={`/bookings?q=${encodeURIComponent(row.original.email)}`}
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              {t('users.bookings')}
+            </Link>
+            <RoleActions user={row.original} />
+          </div>
+        ),
+      },
     ],
     [t, locale],
   );

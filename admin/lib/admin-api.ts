@@ -3,6 +3,7 @@ import type {
   AdminBookingRow,
   AdminOverview,
   AdminPage,
+  AdminPaymentRow,
   AdminTodo,
   AdminUser,
   ApiResponse,
@@ -38,6 +39,14 @@ export const adminApi = {
         responseType: 'blob',
       })
     ).data,
+  payments: (params: {
+    page: number;
+    perPage?: number;
+    sort?: string;
+    q?: string;
+    status?: string;
+    method?: string;
+  }) => get<AdminPage<AdminPaymentRow>>('/admin/payments', params),
   users: (params: { page: number; perPage?: number; sort?: string; q?: string }) =>
     get<AdminPage<AdminUser>>('/admin/users', params),
   setRole: (userId: string, role: UserRole) =>

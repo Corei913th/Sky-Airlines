@@ -8,17 +8,20 @@ import { ListTable } from '@/features/listing/list-table';
 import { useListParams } from '@/features/listing/use-list-params';
 import { useBookings } from '@/hooks/queries/bookings/use-bookings';
 import { useBookingColumns } from './booking-columns';
+import { StatusTabs } from '@/features/listing/status-tabs';
+import { BookingStatus } from '@sky-airlines/contracts';
 
 export function BookingsListing() {
   const t = useTranslations('bookings');
   const columns = useBookingColumns();
-  const params = useListParams();
+  const { method: _method, ...params } = useListParams();
   const { data, isError, isPlaceholderData, refetch } = useBookings(params);
 
   return (
     <PageContainer pageTitle={t('title')} pageDescription={t('description')}>
+      <StatusTabs statuses={Object.values(BookingStatus)} labels="status" />
       {isError && <Failed onRetry={refetch} />}
-      {!data && !isError && <DataTableSkeleton columnCount={8} filterCount={2} />}
+      {!data && !isError && <DataTableSkeleton columnCount={8} filterCount={1} />}
       {data && (
         <ListTable
           columns={columns}

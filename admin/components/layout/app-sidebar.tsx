@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useNavGroups } from '@/hooks/use-nav';
 import { NavUser } from './nav-user';
+import { ROUTES } from '@/config/routes';
 
 // Active = soft pill + medium weight + primary-coloured icon, as in the starter.
 const ITEM_CLASS =
@@ -29,7 +30,8 @@ export function AppSidebar() {
   const pathname = usePathname();
   const groups = useNavGroups();
   const { setOpenMobile } = useSidebar();
-  const isActive = (url: string) => (url === '/' ? pathname === url : pathname.startsWith(url));
+  const isActive = (url: string) =>
+    url === ROUTES.overview ? pathname === url : pathname.startsWith(url);
 
   return (
     <Sidebar collapsible="icon" variant="inset">

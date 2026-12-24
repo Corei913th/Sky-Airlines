@@ -6,8 +6,11 @@ import { Header } from '@/components/layout/header';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { SessionGate } from './session-gate';
 
+// The value the sidebar's cookie takes when it was left closed.
+const CLOSED = String(false);
+
 export default async function DashboardLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const defaultOpen = (await cookies()).get('sidebar_state')?.value !== 'false';
+  const defaultOpen = (await cookies()).get('sidebar_state')?.value !== CLOSED;
 
   return (
     <SessionGate>

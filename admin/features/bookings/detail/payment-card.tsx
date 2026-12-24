@@ -1,6 +1,6 @@
 import type { AdminBookingDetail } from '@sky-airlines/contracts';
 import { useLocale, useTranslations } from 'next-intl';
-import { money } from '@/lib/format';
+import { dateTime, money } from '@/lib/format';
 import { AttemptRow } from './attempt-row';
 import { DetailCard } from './detail-card';
 import { Fact } from './fact';
@@ -30,6 +30,16 @@ export function PaymentCard({ booking }: Readonly<{ booking: AdminBookingDetail 
           <AttemptRow key={attempt.reference} attempt={attempt} />
         ))}
       </div>
+      {booking.events.length > 0 && (
+        <div className="space-y-2 border-t pt-4">
+          <h3 className="font-semibold">{t('events')}</h3>
+          {booking.events.map((event, i) => (
+            <Fact key={i} label={dateTime(event.occurredAt, locale)}>
+              <span className="font-mono text-xs">{event.type}</span>
+            </Fact>
+          ))}
+        </div>
+      )}
     </DetailCard>
   );
 }

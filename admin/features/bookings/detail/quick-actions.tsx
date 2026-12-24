@@ -1,10 +1,11 @@
 import Link from 'next/link';
-import type { AdminBookingDetail } from '@sky-airlines/contracts';
+import { type AdminBookingDetail, BookingStatus } from '@sky-airlines/contracts';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useCopy } from '@/hooks/use-copy';
 import { useDownloadTicket } from '@/hooks/queries/bookings/use-download-ticket';
+import { ROUTES } from '@/config/routes';
 
 type QuickActionsProps = Readonly<{ booking: AdminBookingDetail; actionable?: boolean }>;
 
@@ -18,12 +19,12 @@ export function QuickActions({ booking, actionable }: QuickActionsProps) {
   return (
     <div className="bg-muted/40 flex flex-wrap gap-2 border-t px-6 py-3">
       {actionable && (
-        <Link href="/todo" className={buttonVariants()}>
+        <Link href={ROUTES.todo} className={buttonVariants()}>
           <Icons.warning />
           {t('handle')}
         </Link>
       )}
-      {booking.status === 'CONFIRMED' && (
+      {booking.status === BookingStatus.CONFIRMED && (
         <Button disabled={ticket.isPending} onClick={() => ticket.mutate(booking.id)}>
           <Icons.fileTypePdf />
           {t('ticket')}

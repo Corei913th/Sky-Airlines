@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { Locale } from '@sky-airlines/contracts';
 
 export function LanguageSwitch() {
   const t = useTranslations('shell');
@@ -10,7 +11,7 @@ export function LanguageSwitch() {
   const router = useRouter();
 
   const toggle = () => {
-    document.cookie = `locale=${locale === 'fr' ? 'en' : 'fr'}; path=/; max-age=31536000`;
+    document.cookie = `locale=${locale === Locale.FR ? Locale.EN : Locale.FR}; path=/; max-age=31536000`;
     router.refresh();
   };
 

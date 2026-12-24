@@ -8,5 +8,6 @@ export function useBooking(id: string) {
   return useQuery({
     queryKey: BOOKINGS.detail(id),
     queryFn: () => adminApi.booking(id),
+    enabled: id !== '',
   });
 }

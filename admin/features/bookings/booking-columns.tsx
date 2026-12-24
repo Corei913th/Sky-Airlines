@@ -11,8 +11,6 @@ import type { DataTableFeatures } from '@/lib/data-table-features';
 import { dateTime, flightTime, money } from '@/lib/format';
 import { RowActions } from './row-actions';
 
-const STATUSES = ['PENDING', 'CONFIRMING', 'CONFIRMED', 'FAILED', 'CANCELLED', 'EXPIRED'] as const;
-
 export function useBookingColumns(): ColumnDef<DataTableFeatures, AdminBookingRow>[] {
   const t = useTranslations();
   const locale = useLocale();
@@ -66,12 +64,7 @@ export function useBookingColumns(): ColumnDef<DataTableFeatures, AdminBookingRo
         accessorFn: (row) => row.status,
         header: t('bookings.status'),
         enableSorting: false,
-        enableColumnFilter: true,
-        meta: {
-          label: t('bookings.status'),
-          variant: 'select',
-          options: STATUSES.map((value) => ({ value, label: t(`status.${value}`) })),
-        },
+        meta: { label: t('bookings.status') },
         cell: ({ row }) => <StatusBadge status={row.original.status} />,
       },
       {

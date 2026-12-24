@@ -1,13 +1,14 @@
 import { UserRole, type ApiResponse, type User } from '@sky-airlines/contracts';
 import { adminApi } from './admin-api';
 import { apiClient, setAccessToken } from './api-client';
+import { ROUTES } from '@/config/routes';
 
 export const isStaff = (user: User) => user.role !== UserRole.CLIENT;
 
 export async function signOut() {
   await apiClient.post('/auth/logout').catch(() => undefined);
   setAccessToken(null);
-  window.location.assign('/login');
+  window.location.assign(ROUTES.login);
 }
 
 /** Signs a staff member in; `null` for a customer's account, which is signed out at once. */

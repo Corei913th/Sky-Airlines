@@ -14,9 +14,10 @@
     "overview": "Overview",
     "todo": "To handle",
     "bookings": "Bookings",
-    "users": "Customers",
     "signOut": "Sign out",
-    "group": "Management"
+    "group": "Management",
+    "payments": "Payments",
+    "customers": "Customers"
   },
   "login": {
     "title": "Administration",
@@ -118,7 +119,13 @@
     "call": "Call",
     "copyReference": "Copy the reference",
     "copyOrder": "Copy the Duffel order",
-    "actions": "Actions"
+    "actions": "Actions",
+    "tabs": {
+      "trip": "Trip",
+      "payments": "Payments",
+      "history": "History"
+    },
+    "events": "Messages from the provider"
   },
   "status": {
     "PENDING": "Pending",
@@ -145,7 +152,8 @@
     "changeTitle": "Change the role?",
     "changeText": "{email} will become “{role}”.",
     "changed": "Role changed.",
-    "description": "Accounts and their roles."
+    "description": "Accounts and their roles.",
+    "bookings": "Their bookings"
   },
   "roles": {
     "CLIENT": "Customer",
@@ -167,7 +175,8 @@
     "selected": "{count} selected",
     "asc": "Ascending",
     "desc": "Descending",
-    "hide": "Hide"
+    "hide": "Hide",
+    "all": "All"
   },
   "shell": {
     "language": "Français",
@@ -249,5 +258,24 @@
       "title": "Closed booking",
       "hint": "Nothing was collected."
     }
+  },
+  "errors": {
+    "crash": "This screen ran into a problem",
+    "crashHint": "Your data is untouched.",
+    "retry": "Retry",
+    "home": "Back to the overview",
+    "notFound": "Page not found",
+    "noBooking": "Booking not found"
+  },
+  "payments": {
+    "title": "Payments",
+    "description": "Every payment attempt, with its reference at the provider.",
+    "search": "Reference or e-mail",
+    "transaction": "Transaction",
+    "method": "Method",
+    "booking": "Booking",
+    "date": "Date",
+    "copy": "Copy",
+    "open": "Detail"
   }
 }

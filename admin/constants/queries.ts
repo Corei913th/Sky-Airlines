@@ -16,6 +16,10 @@ export const BOOKINGS = {
   detail: (id: string) => ['BOOKINGS', 'DETAIL', id] as const,
 };
 
+export const PAYMENTS = {
+  list: (params: object) => ['PAYMENTS', 'LIST', params] as const,
+};
+
 export const USERS = {
   all: ['USERS'] as const,
   list: (params: object) => ['USERS', 'LIST', params] as const,

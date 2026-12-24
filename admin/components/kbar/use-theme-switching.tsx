@@ -1,13 +1,14 @@
 import { useRegisterActions } from 'kbar';
 import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
+import { ThemeMode } from '@/components/themes/theme-mode';
 
 const useThemeSwitching = () => {
   const { theme, setTheme } = useTheme();
   const t = useTranslations('shell');
 
   const toggleDarkLight = () => {
-    setTheme(theme === 'light' ? 'dark' : 'light');
+    setTheme(theme === ThemeMode.LIGHT ? ThemeMode.DARK : ThemeMode.LIGHT);
   };
 
   const themeActions = [
@@ -22,13 +23,13 @@ const useThemeSwitching = () => {
       id: 'setLightTheme',
       name: t('light'),
       section: t('theme'),
-      perform: () => setTheme('light'),
+      perform: () => setTheme(ThemeMode.LIGHT),
     },
     {
       id: 'setDarkTheme',
       name: t('dark'),
       section: t('theme'),
-      perform: () => setTheme('dark'),
+      perform: () => setTheme(ThemeMode.DARK),
     },
   ];
 
