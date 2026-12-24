@@ -1,10 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { PaymentAttempt } from '@prisma/client';
+import { type PaymentAttempt, Prisma } from '@prisma/client';
 import type { AdminPage, AdminPaymentRow, AdminPaymentsQuery } from '@sky-airlines/contracts';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { AdminPaymentRepository } from '../../../domain/repositories/admin-payment.repository';
 import { toAdminPayment } from './mappers/admin-payment.mapper';
-import { Prisma } from '@prisma/client';
 import { CUSTOMER_COLUMNS, type CustomerRow, customerOf } from './mappers/admin-customer.mapper';
 import { likePattern } from './queries/like-pattern';
 
