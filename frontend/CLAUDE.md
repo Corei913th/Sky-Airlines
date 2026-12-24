@@ -73,18 +73,14 @@ Feature work lives under `app/<feature>/` with its own `_components/` and
 - `lib/auth-service.ts` is the **only** place that calls `/auth/*` — every hook goes through it so
   the `ApiResponse` envelope is unwrapped and errors normalized (`lib/api-error.ts`) in one spot.
   Don't call `apiClient` directly from a hook or component for an auth endpoint.
-- Booking domain state (search/passengers/payment) isn't wired into the provider tree yet —
-  the old app's status enum (`PENDING|CONFIRMED|COMPLETED|CANCELLED`) doesn't match the backend's
-  (`PENDING|CONFIRMING|CONFIRMED|FAILED`); redefine it when the bookings feature is actually built.
 - The old app modeled raw card fields for payment — the backend uses NotchPay (mobile-money
   direct-charge+verify, or a **hosted redirect** for cards). Never pass card data through this
   app's own backend.
 
 ## Known gaps
 
-The product target and delivery order are in `../docs/PRD.md`. Built: home, auth pages, flight results
-(`app/flights`) and offer review (`app/flights/offers/[id]`). Missing: traveller entry, payment, confirmation,
-my trips, profile. Languages: next-intl, pages under `app/[locale]` (French without prefix, `/en`), texts in `messages/`; link and navigate through `@/i18n/navigation`. No Google OAuth UI (not built server-side either).
+The product target and delivery order are in `../docs/PRD.md`. Built: home, auth pages, flight search and
+results, offer review, traveller entry with seat choice, payment, confirmation, my trips and profile. Languages: next-intl, pages under `app/[locale]` (French without prefix, `/en`), texts in `messages/`; link and navigate through `@/i18n/navigation`. No Google OAuth UI (not built server-side either).
 
 ## Project tooling (`.claude/`, scoped to this directory)
 

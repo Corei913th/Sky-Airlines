@@ -2,6 +2,9 @@
 
 ## First time
 
+Create two DNS `A` records pointing to the server: one for the web app, one for the API. They are `FRONTEND_ADDRESS`
+and `API_ADDRESS` in `.env`; Caddy cannot obtain the certificates until they resolve.
+
 1. Install Docker, open the firewall, cap container logs:
 
    ```sh
