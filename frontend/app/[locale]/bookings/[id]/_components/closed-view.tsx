@@ -11,8 +11,16 @@ import { OutcomeBlock } from './outcome-block';
 
 const MAIN = 'h-12 text-base font-bold';
 
+export const ClosedKind = {
+  NOT_FOUND: 'NOT_FOUND',
+  EXPIRED: 'EXPIRED',
+  UNAVAILABLE: 'UNAVAILABLE',
+  CANCELLED: 'CANCELLED',
+} as const;
+export type ClosedKind = (typeof ClosedKind)[keyof typeof ClosedKind];
+
 type ClosedViewProps = {
-  kind: 'NOT_FOUND' | 'EXPIRED' | 'UNAVAILABLE' | 'CANCELLED';
+  kind: ClosedKind;
   booking?: Booking;
   error?: unknown;
   onRetry?: () => void;
@@ -23,7 +31,7 @@ const NOT_FOUND = 404;
 export function ClosedView({ kind, booking, error, onRetry }: Readonly<ClosedViewProps>) {
   const t = useTranslations('booking');
   const common = useTranslations('common');
-  if (kind === 'NOT_FOUND') {
+  if (kind === ClosedKind.NOT_FOUND) {
     const missing = (error as ApiError | undefined)?.status === NOT_FOUND;
     return (
       <OutcomeBlock
@@ -50,7 +58,7 @@ export function ClosedView({ kind, booking, error, onRetry }: Readonly<ClosedVie
     );
   }
 
-  if (kind === 'CANCELLED') {
+  if (kind === ClosedKind.CANCELLED) {
     return (
       <OutcomeBlock
         icon={Ban}
@@ -78,7 +86,7 @@ export function ClosedView({ kind, booking, error, onRetry }: Readonly<ClosedVie
     <OutcomeBlock
       tone="amber"
       icon={TimerOff}
-      title={t(kind === 'UNAVAILABLE' ? 'offerGone' : 'expired')}
+      title={t(kind === ClosedKind.UNAVAILABLE ? 'offerGone' : 'expired')}
       description={t('expiredText')}
     >
       <Button

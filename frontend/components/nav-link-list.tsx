@@ -4,11 +4,14 @@ import { Link } from '@/i18n/navigation';
 import { usePathname } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import type { NAV_LINKS } from '@/components/layout/nav-links';
+import { ROUTES } from '@/constants/routes';
 
 // "/" and "/#section" are the home page: the scroll position says which one is shown.
 export function isActiveLink(href: string, pathname: string, activeSection: string) {
   const [path, section = ''] = href.split('#');
-  return path === '/' ? pathname === '/' && activeSection === section : pathname.startsWith(path);
+  return path === ROUTES.home
+    ? pathname === ROUTES.home && activeSection === section
+    : pathname.startsWith(path);
 }
 
 interface Props {

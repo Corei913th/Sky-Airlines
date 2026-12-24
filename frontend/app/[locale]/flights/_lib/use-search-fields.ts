@@ -6,7 +6,8 @@ import type { AirportValue } from '@/components/airport-combobox';
 import type { PassengerSelection } from '@/components/passenger-selector';
 import { toAirportValue } from '@/lib/airport-search';
 
-export type TripType = 'oneway' | 'roundtrip';
+export const TripType = { ONE_WAY: 'oneway', ROUND_TRIP: 'roundtrip' } as const;
+export type TripType = (typeof TripType)[keyof typeof TripType];
 
 export function useSearchFields(initial: Partial<SearchFlightsDto>) {
   const [origin, setOrigin] = useState<AirportValue>(toAirportValue(initial.origin ?? ''));
@@ -15,7 +16,9 @@ export function useSearchFields(initial: Partial<SearchFlightsDto>) {
   );
   const [departureDate, setDepartureDate] = useState<string | undefined>(initial.departureDate);
   const [returnDate, setReturnDate] = useState<string | undefined>(initial.returnDate);
-  const [tripType, setTripType] = useState<TripType>(initial.returnDate ? 'roundtrip' : 'oneway');
+  const [tripType, setTripType] = useState<TripType>(
+    initial.returnDate ? TripType.ROUND_TRIP : TripType.ONE_WAY,
+  );
   const [passengers, setPassengers] = useState<PassengerSelection>({
     adults: initial.adults ?? 1,
     childAges: initial.childAges ?? [],
@@ -29,7 +32,7 @@ export function useSearchFields(initial: Partial<SearchFlightsDto>) {
 
   function changeTripType(next: TripType) {
     setTripType(next);
-    if (next === 'oneway') setReturnDate(undefined);
+    if (next === TripType.ONE_WAY) setReturnDate(undefined);
   }
 
   function parse() {
@@ -37,7 +40,7 @@ export function useSearchFields(initial: Partial<SearchFlightsDto>) {
       origin: origin.code,
       destination: destination.code,
       departureDate,
-      returnDate: tripType === 'roundtrip' ? returnDate : undefined,
+      returnDate: tripType === TripType.ROUND_TRIP ? returnDate : undefined,
       ...passengers,
     });
   }

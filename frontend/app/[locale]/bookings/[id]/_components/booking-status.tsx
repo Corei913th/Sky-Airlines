@@ -3,13 +3,13 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { useRouter } from '@/i18n/navigation';
-import type { BookingStatus as Status } from '@sky-airlines/contracts';
+import { BookingPayment, BookingStatus as Status } from '@sky-airlines/contracts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ROUTES } from '@/constants/routes';
 import { useBooking } from '@/hooks/queries/bookings/use-booking';
 import { useToast } from '@/hooks/use-toast';
 import { useAuthContext } from '@/providers/auth-provider';
-import { ClosedView } from './closed-view';
+import { ClosedKind, ClosedView } from './closed-view';
 import { ConfirmedView } from './confirmed-view';
 import { ConfirmingView } from './confirming-view';
 import { FailedView } from './failed-view';
@@ -31,7 +31,7 @@ export function BookingStatus({ id }: Readonly<{ id: string }>) {
   }, [isLoadingProfile, isConnected, id, router]);
 
   useEffect(() => {
-    if (status === 'CONFIRMED' && previous.current && previous.current !== 'CONFIRMED') {
+    if (status === Status.CONFIRMED && previous.current && previous.current !== Status.CONFIRMED) {
       toast.success(t('ready'));
     }
     previous.current = status;
@@ -41,21 +41,27 @@ export function BookingStatus({ id }: Readonly<{ id: string }>) {
     <Skeleton className="h-96 w-full rounded-xl motion-reduce:animate-none" aria-busy />
   );
   if (error && !booking)
-    content = <ClosedView kind="NOT_FOUND" error={error} onRetry={() => void refetch()} />;
+    content = (
+      <ClosedView kind={ClosedKind.NOT_FOUND} error={error} onRetry={() => void refetch()} />
+    );
   // Paid, yet closed without a ticket: say the money was received, never that nothing is owed.
-  else if (booking?.payment === 'PAID' && ['CANCELLED', 'EXPIRED'].includes(booking.status))
+  else if (
+    booking?.payment === BookingPayment.PAID &&
+    ([Status.CANCELLED, Status.EXPIRED] as Status[]).includes(booking.status)
+  )
     content = <FailedView bookingId={booking.id} />;
   else if (
-    booking?.status === 'CONFIRMING' ||
-    (booking?.payment === 'PAID' && booking.status === 'PENDING')
+    booking?.status === Status.CONFIRMING ||
+    (booking?.payment === BookingPayment.PAID && booking.status === Status.PENDING)
   )
     content = <ConfirmingView booking={booking} />;
-  else if (booking?.status === 'PENDING') content = <PendingView booking={booking} />;
-  else if (booking?.status === 'CONFIRMED') content = <ConfirmedView booking={booking} />;
-  else if (booking?.status === 'FAILED') content = <FailedView bookingId={booking.id} />;
-  else if (booking?.status === 'CANCELLED')
-    content = <ClosedView kind="CANCELLED" booking={booking} />;
-  else if (booking?.status === 'EXPIRED') content = <ClosedView kind="EXPIRED" booking={booking} />;
+  else if (booking?.status === Status.PENDING) content = <PendingView booking={booking} />;
+  else if (booking?.status === Status.CONFIRMED) content = <ConfirmedView booking={booking} />;
+  else if (booking?.status === Status.FAILED) content = <FailedView bookingId={booking.id} />;
+  else if (booking?.status === Status.CANCELLED)
+    content = <ClosedView kind={ClosedKind.CANCELLED} booking={booking} />;
+  else if (booking?.status === Status.EXPIRED)
+    content = <ClosedView kind={ClosedKind.EXPIRED} booking={booking} />;
 
   return <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">{content}</div>;
 }

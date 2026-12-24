@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import type { AirportValue } from '@/components/airport-combobox';
 import { DateField } from '@/components/date-field';
 import { PassengerSelector } from '@/components/passenger-selector';
-import type { useSearchFields } from '../_lib/use-search-fields';
+import { TripType, type useSearchFields } from '../_lib/use-search-fields';
 import { FIELD_DIVIDER, SearchAirport } from './search-airport';
 import { SwapButton } from './swap-button';
 
@@ -42,7 +42,7 @@ export function SearchFields({
         onOpenChange={onDateOpenChange}
         className={FIELD_DIVIDER}
       />
-      {fields.tripType === 'roundtrip' && (
+      {fields.tripType === TripType.ROUND_TRIP && (
         <DateField
           label={t('return')}
           value={fields.returnDate}

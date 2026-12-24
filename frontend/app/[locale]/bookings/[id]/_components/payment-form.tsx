@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useRef, useState, type FormEvent } from 'react';
-import type { Booking, PayDto } from '@sky-airlines/contracts';
+import { BookingPayment, PaymentMethod, type Booking, type PayDto } from '@sky-airlines/contracts';
 import { FormAlert } from '@/components/form-alert';
 import { CancelBookingDialog } from './cancel-booking-dialog';
 import { CardNotice } from './card-notice';
@@ -12,7 +12,8 @@ import { PayButton } from './pay-button';
 import { PaymentMethodPicker } from './payment-method-picker';
 import { PaymentWaiting } from './payment-waiting';
 import { usePaymentFields } from './use-payment-fields';
-import { useStartPayment, type PayOutcome } from './use-start-payment';
+import { useStartPayment } from './use-start-payment';
+import { PayOutcomeKind, type PayOutcome } from './pay-outcome';
 
 type PaymentFormProps = { booking: Booking; onExpired: () => void };
 
@@ -27,15 +28,15 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
   const { start, pending, redirecting } = useStartPayment(booking.id);
 
   const onOutcome = (outcome: PayOutcome) => {
-    if (outcome.kind === 'waiting') {
+    if (outcome.kind === PayOutcomeKind.WAITING) {
       setAttempt((count) => count + 1);
       setWaiting({ notice: outcome.notice });
       return;
     }
     setWaiting(null);
-    if (outcome.kind === 'expired') onExpired();
-    else if (outcome.kind === 'other-method') setOtherMethod(true);
-    else if (outcome.kind === 'phone-refused') fields.refusePhone();
+    if (outcome.kind === PayOutcomeKind.EXPIRED) onExpired();
+    else if (outcome.kind === PayOutcomeKind.OTHER_METHOD) setOtherMethod(true);
+    else if (outcome.kind === PayOutcomeKind.PHONE_REFUSED) fields.refusePhone();
     else setAlert(outcome.message);
   };
 
@@ -69,7 +70,7 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
         value={fields.method}
         onChange={fields.setMethod}
         content={{
-          MOBILE_MONEY: (
+          [PaymentMethod.MOBILE_MONEY]: (
             <MobileMoneyForm
               operator={fields.operator}
               onOperator={fields.chooseOperator}
@@ -81,17 +82,21 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
               phoneRef={fields.phoneRef}
             />
           ),
-          CARD: <CardNotice />,
+          [PaymentMethod.CARD]: <CardNotice />,
         }}
       />
       {otherMethod && (
         <OtherMethodNotice
           bookingId={booking.id}
-          underWay={fields.method === 'CARD' ? 'MOBILE_MONEY' : 'CARD'}
+          underWay={
+            fields.method === PaymentMethod.CARD ? PaymentMethod.MOBILE_MONEY : PaymentMethod.CARD
+          }
         />
       )}
       {alert && <FormAlert>{alert}</FormAlert>}
-      {booking.payment !== 'UNDER_WAY' && <CancelBookingDialog bookingId={booking.id} />}
+      {booking.payment !== BookingPayment.UNDER_WAY && (
+        <CancelBookingDialog bookingId={booking.id} />
+      )}
       <PayButton total={booking.total} pending={pending} redirecting={redirecting} />
     </form>
   );

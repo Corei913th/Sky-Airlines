@@ -1,5 +1,6 @@
 /* eslint-disable no-console -- the one place allowed to touch console.* directly */
-const isDev = process.env.NODE_ENV !== 'production';
+const PRODUCTION = 'production';
+const isDev = process.env.NODE_ENV !== PRODUCTION;
 
 /**
  * The only place in the app allowed to call `console.*` directly. Swap the bodies below for a

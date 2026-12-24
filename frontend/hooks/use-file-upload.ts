@@ -57,6 +57,8 @@ export type FileUploadActions = {
   };
 };
 
+const ACCEPT_ANY = '*';
+
 function formatBytes(bytes: number, decimals = 2): string {
   if (bytes === 0) return '0 Bytes';
   const k = 1024;
@@ -72,7 +74,7 @@ export function useFileUpload(
   const {
     maxFiles = Infinity,
     maxSize = Infinity,
-    accept = '*',
+    accept = ACCEPT_ANY,
     multiple = false,
     initialFiles = [],
     onFilesChange,
@@ -93,7 +95,7 @@ export function useFileUpload(
         return `File "${file.name}" exceeds the maximum size of ${formatBytes(maxSize)}.`;
       }
 
-      if (accept !== '*') {
+      if (accept !== ACCEPT_ANY) {
         const acceptedTypes = accept.split(',').map((type) => type.trim());
         const fileType = file instanceof File ? file.type || '' : file.type;
         const fileExtension = `.${file.name.split('.').pop()}`;

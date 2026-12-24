@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { pageLocale } from '@/lib/i18n/page-locale';
 import { ChevronDown } from 'lucide-react';
-import type { Booking } from '@sky-airlines/contracts';
+import { type Booking, Locale } from '@sky-airlines/contracts';
 import { AirlineLogo } from '@/components/flight/airline-logo';
 import { formatDay, formatTime } from '@/app/[locale]/flights/_lib/offer-facts';
 import { formatMoney } from '@/lib/format-money';
@@ -13,7 +13,7 @@ const CLOCK_START = 11;
 const CLOCK_END = 16;
 const formatHour = (iso: string) => {
   const time = iso.slice(CLOCK_START, CLOCK_END);
-  return pageLocale() === 'fr' ? time.replace(':', ' h ') : time;
+  return pageLocale() === Locale.FR ? time.replace(':', ' h ') : time;
 };
 
 function SummaryBody({ booking }: Readonly<{ booking: Booking }>) {

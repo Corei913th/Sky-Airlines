@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Cabin, Seat } from '@sky-airlines/contracts';
+import { CabinElementType, type Cabin, type Seat } from '@sky-airlines/contracts';
 import { FeatureCell } from './feature-cell';
 
 type CabinPlanProps = Readonly<{
@@ -25,7 +25,7 @@ export function CabinPlan({ cabins, label, renderSeat }: CabinPlanProps) {
                 {row.sections.map((section, s) => (
                   <div key={s} className="flex gap-1">
                     {section.map((element, e) =>
-                      element.type === 'seat' ? (
+                      element.type === CabinElementType.SEAT ? (
                         <div key={e}>{renderSeat(element)}</div>
                       ) : (
                         <FeatureCell key={e} type={element.type} />

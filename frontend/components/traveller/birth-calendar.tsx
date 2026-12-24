@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { isPossibleBirthDate } from './is-possible-birth-date';
+import { Locale } from '@sky-airlines/contracts';
 
 const OLDEST_BIRTH_YEAR = 1900;
 // The month the calendar opens on when no date is typed yet: January of the expected birth year.
@@ -23,7 +24,7 @@ type BirthCalendarProps = Readonly<{
 export function BirthCalendar({ value, year, onPick }: BirthCalendarProps) {
   const [open, setOpen] = useState(false);
   const t = useTranslations('people');
-  const dates = useLocale() === 'en' ? enGB : fr;
+  const dates = useLocale() === Locale.EN ? enGB : fr;
   const [y, m, d] = (value ?? '').split('-').map(Number);
   const selected = value && isPossibleBirthDate(value) ? new Date(y, m - 1, d) : undefined;
 

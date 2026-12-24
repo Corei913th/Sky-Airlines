@@ -3,9 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { parseAsStringEnum, useQueryState } from 'nuqs';
-import type { PayDto } from '@sky-airlines/contracts';
-import type { Operator } from './mobile-money-form';
-import type { PaymentMethod } from './payment-method-picker';
+import { PaymentMethod, type MobileMoneyOperator, type PayDto } from '@sky-airlines/contracts';
 
 // A Cameroonian mobile number once the +237 prefix is set aside.
 const LOCAL_PHONE = /^6[5-9]\d{7}$/;
@@ -16,10 +14,12 @@ const LOCAL_PHONE_LENGTH = 9;
 export function usePaymentFields() {
   const [method, setMethod] = useQueryState(
     'method',
-    parseAsStringEnum<PaymentMethod>(['MOBILE_MONEY', 'CARD']).withDefault('MOBILE_MONEY'),
+    parseAsStringEnum<PaymentMethod>(Object.values(PaymentMethod)).withDefault(
+      PaymentMethod.MOBILE_MONEY,
+    ),
   );
   const t = useTranslations('pay');
-  const [operator, setOperator] = useState<Operator | null>(null);
+  const [operator, setOperator] = useState<MobileMoneyOperator | null>(null);
   const [phone, setPhone] = useState('');
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [operatorError, setOperatorError] = useState(false);
@@ -28,7 +28,7 @@ export function usePaymentFields() {
   const digits = phone.replace(NON_DIGITS, '');
 
   function validate(): PayDto | null {
-    if (method === 'CARD') return { method };
+    if (method === PaymentMethod.CARD) return { method };
     const phoneValid = LOCAL_PHONE.test(digits);
     setOperatorError(operator === null);
     setPhoneError(phoneValid ? null : t('phoneRule'));
@@ -46,7 +46,7 @@ export function usePaymentFields() {
     method,
     setMethod,
     operator,
-    chooseOperator: (next: Operator) => {
+    chooseOperator: (next: MobileMoneyOperator) => {
       setOperator(next);
       setOperatorError(false);
     },

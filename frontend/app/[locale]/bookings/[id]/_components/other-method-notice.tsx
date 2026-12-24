@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { useVerifyPayment } from '@/hooks/queries/payments/use-verify-payment';
 import { useToast } from '@/hooks/use-toast';
+import { BookingPayment, BookingStatus, type PaymentMethod } from '@sky-airlines/contracts';
 
-type OtherMethodNoticeProps = { bookingId: string; underWay: 'CARD' | 'MOBILE_MONEY' };
+type OtherMethodNoticeProps = { bookingId: string; underWay: PaymentMethod };
 
 export function OtherMethodNotice({ bookingId, underWay }: Readonly<OtherMethodNoticeProps>) {
   const router = useRouter();
@@ -19,7 +20,8 @@ export function OtherMethodNotice({ bookingId, underWay }: Readonly<OtherMethodN
   const verify = () =>
     mutate(bookingId, {
       onSuccess: ({ status, payment }) => {
-        if (status === 'PENDING' && payment !== 'FAILED') toast.info(t('stillPending'));
+        if (status === BookingStatus.PENDING && payment !== BookingPayment.FAILED)
+          toast.info(t('stillPending'));
         else router.replace(ROUTES.booking(bookingId));
       },
       onError: () => toast.error(t('verifyFailed')),

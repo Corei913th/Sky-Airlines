@@ -15,7 +15,7 @@ import { ageProblem } from './age-on';
 import { clearDraft } from './booking-draft';
 import { flightDateOf } from './flight-date';
 import { toBookingDto, travellersToSave, type BookingFormValues } from './booking-form';
-import { outcomeOf, type Outcome } from './booking-outcome';
+import { OutcomeKind, outcomeOf, type Outcome } from './booking-outcome';
 import { useChosenSeats } from './use-chosen-seats';
 import { sortSlots } from './slot-label';
 
@@ -80,7 +80,7 @@ export function useSubmitBooking(
       router.push(ROUTES.payment(booking.id));
     } catch (error) {
       const next = outcomeOf(error, toast.error) ?? undefined;
-      if (next?.kind === 'seat') chosen.reset();
+      if (next?.kind === OutcomeKind.SEAT) chosen.reset();
       setOutcome(next);
       busy.current = false;
     }

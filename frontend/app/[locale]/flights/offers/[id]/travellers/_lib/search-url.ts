@@ -1,4 +1,8 @@
-import type { FlightOffer, OfferPassengerSlot } from '@sky-airlines/contracts';
+import {
+  PassengerSlotType,
+  type FlightOffer,
+  type OfferPassengerSlot,
+} from '@sky-airlines/contracts';
 import { ROUTES } from '@/constants/routes';
 
 type OfferToSearch = Pick<FlightOffer, 'slices'> & { passengers?: OfferPassengerSlot[] };
@@ -6,7 +10,7 @@ type OfferToSearch = Pick<FlightOffer, 'slices'> & { passengers?: OfferPassenger
 /** The flights page address that reruns the search this offer came from. */
 export function searchUrl({ slices, passengers = [] }: OfferToSearch) {
   const [outbound, inbound] = slices;
-  const children = passengers.filter((slot) => slot.type !== 'adult');
+  const children = passengers.filter((slot) => slot.type !== PassengerSlotType.ADULT);
   const params = new URLSearchParams({
     origin: outbound.origin,
     destination: outbound.destination,

@@ -1,6 +1,6 @@
 'use client';
 
-import type { SeatMap } from '@sky-airlines/contracts';
+import { CabinElementType, type SeatMap } from '@sky-airlines/contracts';
 import { Armchair } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
@@ -14,7 +14,9 @@ const hasFreeSeat = (maps: SeatMap[]) =>
     cabins.some(({ rows }) =>
       rows.some(({ sections }) =>
         sections.some((section) =>
-          section.some((element) => element.type === 'seat' && element.options.length > 0),
+          section.some(
+            (element) => element.type === CabinElementType.SEAT && element.options.length > 0,
+          ),
         ),
       ),
     ),

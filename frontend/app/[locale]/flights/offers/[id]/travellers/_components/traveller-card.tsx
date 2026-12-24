@@ -2,7 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { useFormContext, useWatch } from 'react-hook-form';
-import type { OfferPassengerSlot, PassengerProfile } from '@sky-airlines/contracts';
+import {
+  PassengerSlotType,
+  type OfferPassengerSlot,
+  type PassengerProfile,
+} from '@sky-airlines/contracts';
 import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -39,7 +43,7 @@ export function TravellerCard(props: TravellerCardProps) {
 
   return (
     <div className="grid gap-4">
-      {index === 0 && !profile && slot.type === 'adult' && <UseMyInfoButton />}
+      {index === 0 && !profile && slot.type === PassengerSlotType.ADULT && <UseMyInfoButton />}
       {profiles.length > 0 && (
         <SavedTravellerSelect
           index={index}

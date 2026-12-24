@@ -19,7 +19,8 @@ import { TravellersList } from './travellers-list';
 // The API refuses a 21st saved traveller.
 const MAX_TRAVELLERS = 20;
 
-type Editing = PassengerProfile | 'new' | null;
+const NEW_TRAVELLER = 'new';
+type Editing = PassengerProfile | typeof NEW_TRAVELLER | null;
 
 export function TravellersPage() {
   const { data, isLoading, error, refetch } = usePassengers();
@@ -58,7 +59,7 @@ export function TravellersPage() {
           count={data.length}
           atLimit={atLimit}
           limit={MAX_TRAVELLERS}
-          onAdd={() => setEditing('new')}
+          onAdd={() => setEditing(NEW_TRAVELLER)}
         />
       )}
 
@@ -72,7 +73,7 @@ export function TravellersPage() {
 
       {data?.length === 0 && (
         <div ref={empty} tabIndex={-1} className="outline-none">
-          <TravellersEmpty onAdd={() => setEditing('new')} />
+          <TravellersEmpty onAdd={() => setEditing(NEW_TRAVELLER)} />
         </div>
       )}
 
@@ -80,7 +81,7 @@ export function TravellersPage() {
 
       {editing && (
         <TravellerDialog
-          passenger={editing === 'new' ? null : editing}
+          passenger={editing === NEW_TRAVELLER ? null : editing}
           onClose={() => setEditing(null)}
         />
       )}

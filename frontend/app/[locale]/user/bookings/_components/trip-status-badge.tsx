@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { pageLocale } from '@/lib/i18n/page-locale';
 import { Ban, CheckCircle2, Clock, Hourglass, TimerOff, TriangleAlert } from 'lucide-react';
 import { format } from 'date-fns';
-import type { Booking, BookingStatus } from '@sky-airlines/contracts';
+import { BookingStatus, Locale, type Booking } from '@sky-airlines/contracts';
 import { Badge } from '@/components/ui/badge';
 
 // date-fns pattern, e.g. "14 h 05"
@@ -28,12 +28,12 @@ function useDetail({ expiresAt, reference }: Booking, status: BookingStatus) {
   const t = useTranslations('trips');
   const common = useTranslations('common');
 
-  if (status === 'PENDING' && expiresAt) {
+  if (status === BookingStatus.PENDING && expiresAt) {
     return common('validUntil', {
-      time: format(new Date(expiresAt), pageLocale() === 'fr' ? HOUR_FORMAT : 'HH:mm'),
+      time: format(new Date(expiresAt), pageLocale() === Locale.FR ? HOUR_FORMAT : 'HH:mm'),
     });
   }
-  if (status === 'CONFIRMED' && reference) return t('reference', { reference });
+  if (status === BookingStatus.CONFIRMED && reference) return t('reference', { reference });
   return null;
 }
 

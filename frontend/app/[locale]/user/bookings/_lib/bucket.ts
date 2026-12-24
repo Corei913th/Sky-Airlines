@@ -1,15 +1,16 @@
-import type { Booking, BookingStatus } from '@sky-airlines/contracts';
+import { BookingStatus, type Booking } from '@sky-airlines/contracts';
 import { awaitsPayment } from '@/lib/awaits-payment';
 
-export const TABS = ['a-venir', 'passes', 'annules'] as const;
-export type TripTab = (typeof TABS)[number];
+export const TripTab = { UPCOMING: 'a-venir', PAST: 'passes', CANCELLED: 'annules' } as const;
+export type TripTab = (typeof TripTab)[keyof typeof TripTab];
+export const TABS = [TripTab.UPCOMING, TripTab.PAST, TripTab.CANCELLED] as const;
 
-const TAB_OF_STATUS: Record<Exclude<BookingStatus, 'CONFIRMED'>, TripTab> = {
-  PENDING: 'a-venir',
-  CONFIRMING: 'a-venir',
-  FAILED: 'annules',
-  CANCELLED: 'annules',
-  EXPIRED: 'annules',
+const TAB_OF_STATUS: Record<Exclude<BookingStatus, typeof BookingStatus.CONFIRMED>, TripTab> = {
+  PENDING: TripTab.UPCOMING,
+  CONFIRMING: TripTab.UPCOMING,
+  FAILED: TripTab.CANCELLED,
+  CANCELLED: TripTab.CANCELLED,
+  EXPIRED: TripTab.CANCELLED,
 };
 
 const time = (iso: string) => Date.parse(iso);
@@ -19,13 +20,13 @@ const arrivalOf = (booking: Booking) => time(booking.slices[booking.slices.lengt
 /** A `PENDING` booking whose price window is over is shown, and sorted, as `EXPIRED`. */
 export function effectiveStatus(booking: Booking, now: number): BookingStatus {
   const lapsed = booking.expiresAt !== null && time(booking.expiresAt) <= now;
-  return awaitsPayment(booking) && lapsed ? 'EXPIRED' : booking.status;
+  return awaitsPayment(booking) && lapsed ? BookingStatus.EXPIRED : booking.status;
 }
 
 export function tabOf(booking: Booking, now: number): TripTab {
   const status = effectiveStatus(booking, now);
-  if (status !== 'CONFIRMED') return TAB_OF_STATUS[status];
-  return arrivalOf(booking) >= now ? 'a-venir' : 'passes';
+  if (status !== BookingStatus.CONFIRMED) return TAB_OF_STATUS[status];
+  return arrivalOf(booking) >= now ? TripTab.UPCOMING : TripTab.PAST;
 }
 
 const ORDER: Record<TripTab, (a: Booking, b: Booking) => number> = {

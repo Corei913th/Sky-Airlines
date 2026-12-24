@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { TripType } from '../_lib/use-search-fields';
+import { TripType } from '../_lib/use-search-fields';
 
 export function TripTypeSelect({
   value,
@@ -19,8 +19,8 @@ export function TripTypeSelect({
         <SelectValue>{(v: TripType) => t(v)}</SelectValue>
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="oneway">{t('oneway')}</SelectItem>
-        <SelectItem value="roundtrip">{t('roundtrip')}</SelectItem>
+        <SelectItem value={TripType.ONE_WAY}>{t('oneway')}</SelectItem>
+        <SelectItem value={TripType.ROUND_TRIP}>{t('roundtrip')}</SelectItem>
       </SelectContent>
     </Select>
   );

@@ -1,12 +1,12 @@
 import { pageLocale } from '@/lib/i18n/page-locale';
 import { format } from 'date-fns';
 import { enGB, fr } from 'date-fns/locale';
-import type { FlightSlice } from '@sky-airlines/contracts';
+import { type FlightSlice, Locale } from '@sky-airlines/contracts';
 import { AirlineLogo } from './airline-logo';
 import { findDestination } from './find-destination';
 
 const formatDay = (iso: string) =>
-  format(new Date(iso), 'd MMM yyyy', { locale: pageLocale() === 'en' ? enGB : fr });
+  format(new Date(iso), 'd MMM yyyy', { locale: pageLocale() === Locale.EN ? enGB : fr });
 
 export function DestinationBanner({ slices }: Readonly<{ slices: FlightSlice[] }>) {
   const [outbound, inbound] = slices;

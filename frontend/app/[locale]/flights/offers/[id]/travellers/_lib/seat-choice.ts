@@ -1,10 +1,15 @@
-import type { Seat, SeatMap, SeatOption } from '@sky-airlines/contracts';
+import {
+  CabinElementType,
+  type Seat,
+  type SeatMap,
+  type SeatOption,
+} from '@sky-airlines/contracts';
 
 // A choice is the list of chosen service ids: each one already names a seat, a passenger and a flight.
 export const seatsOf = (map: SeatMap): Seat[] =>
   map.cabins
     .flatMap((cabin) => cabin.rows.flatMap((row) => row.sections.flat()))
-    .filter((element): element is Seat => element.type === 'seat');
+    .filter((element): element is Seat => element.type === CabinElementType.SEAT);
 
 export const chosenOptions = (maps: SeatMap[], chosen: string[]): SeatOption[] =>
   maps

@@ -29,6 +29,18 @@ const config = [
       ],
 
       'no-console': 'warn',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "BinaryExpression[operator=/^[!=]=/]:not([left.operator='typeof']) > Literal[value=/./]",
+          message: 'Compare with a named value (an enumeration or a constant), never a raw string.',
+        },
+        {
+          selector: 'SwitchCase > Literal[value=/./]',
+          message: 'Switch on an enumeration or a constant, never a raw string.',
+        },
+      ],
 
       'prettier/prettier': [
         'error',
@@ -45,6 +57,8 @@ const config = [
       ],
     },
   },
+  // Copied third-party UI (shadcn): kept as published, so it can be regenerated.
+  { files: ['components/ui/**'], rules: { 'no-restricted-syntax': 'off' } },
 ];
 
 export default config;

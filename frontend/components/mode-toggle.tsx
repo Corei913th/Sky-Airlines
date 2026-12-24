@@ -7,6 +7,9 @@ import { Button } from '@/components/ui/button';
 import { startThemeTransition } from '@/lib/theme-transition';
 import { cn } from '@/lib/utils';
 
+const Theme = { LIGHT: 'light', DARK: 'dark' } as const;
+type Theme = (typeof Theme)[keyof typeof Theme];
+
 export function ModeToggle({ labelled = false }: Readonly<{ labelled?: boolean }>) {
   // `resolvedTheme` also answers when the theme still follows the system.
   const t = useTranslations('header');
@@ -16,7 +19,10 @@ export function ModeToggle({ labelled = false }: Readonly<{ labelled?: boolean }
     <Button
       variant={labelled ? 'outline' : 'ghost'}
       onClick={(event) =>
-        startThemeTransition(() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark'), event)
+        startThemeTransition(
+          () => setTheme(resolvedTheme === Theme.DARK ? Theme.LIGHT : Theme.DARK),
+          event,
+        )
       }
       className={cn(
         'active:bg-muted',

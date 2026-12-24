@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { CreditCard, Hourglass } from 'lucide-react';
-import { MIN_OFFER_LIFE_MS, type Booking } from '@sky-airlines/contracts';
+import { BookingPayment, MIN_OFFER_LIFE_MS, type Booking } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
 import { StickyActionBar } from '@/components/sticky-action-bar';
 import { ROUTES } from '@/constants/routes';
@@ -14,7 +14,7 @@ import { formatClock } from '../_lib/format-clock';
 import { isExpired } from '../_lib/is-expired';
 import { BookingTrip } from './booking-trip';
 import { CancelBookingDialog } from './cancel-booking-dialog';
-import { ClosedView } from './closed-view';
+import { ClosedKind, ClosedView } from './closed-view';
 import { DeadlineBadge } from './deadline-badge';
 import { DebitNotice } from './debit-notice';
 import { UnderWayView } from './under-way-view';
@@ -33,11 +33,11 @@ export function PendingView({ booking }: Readonly<{ booking: Booking }>) {
   }, []);
 
   // Money on its way comes first: an offer running out must not invite a second booking.
-  if (booking.payment === 'UNDER_WAY') return <UnderWayView booking={booking} />;
+  if (booking.payment === BookingPayment.UNDER_WAY) return <UnderWayView booking={booking} />;
   if (isExpired(booking.expiresAt, MIN_OFFER_LIFE_MS)) {
-    return <ClosedView kind="UNAVAILABLE" booking={booking} />;
+    return <ClosedView kind={ClosedKind.UNAVAILABLE} booking={booking} />;
   }
-  const failed = booking.payment === 'FAILED';
+  const failed = booking.payment === BookingPayment.FAILED;
   const left = booking.expiresAt
     ? Math.max(0, Math.floor((Date.parse(booking.expiresAt) - now) / CLOCK_TICK_MS))
     : null;

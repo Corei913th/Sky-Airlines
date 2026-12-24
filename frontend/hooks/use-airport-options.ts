@@ -4,6 +4,7 @@ import { useSearchPlaces } from '@/hooks/queries/flights/use-search-places';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { searchAirports } from '@/lib/airport-search';
 import { countryName } from '@/lib/i18n/country-name';
+import { PlaceType } from '@sky-airlines/contracts';
 
 const SUGGESTED = ['DLA', 'NSI', 'CDG', 'BRU', 'IST', 'DXB', 'ABJ', 'DSS', 'CMN'];
 
@@ -31,7 +32,7 @@ export function useAirportOptions(query: string) {
       city: place.cityName ?? place.name,
       title: place.name,
       detail: `${place.cityName ?? place.name} · ${place.iataCode}`,
-      isCity: place.type === 'city',
+      isCity: place.type === PlaceType.CITY,
     }));
   return { options: [...local, ...remote], isFetching, isError };
 }
