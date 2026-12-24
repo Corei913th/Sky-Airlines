@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
 import type {
   AdminBookingDetail,
   AdminBookingRow,
@@ -9,18 +8,92 @@ import type {
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { BookingMapper } from '../../../../bookings/infrastructure/persistence/prisma/mappers/booking.mapper';
 import { AdminBookingRepository } from '../../../domain/repositories/admin-booking.repository';
-import { toBookingDetail } from './mappers/admin-booking-detail.mapper';
-import { toCustomer } from './mappers/admin-customer.mapper';
-import { BOOKING_DETAIL_INCLUDE, BOOKING_INCLUDE } from './queries/booking-include';
+import { BOOKING_DETAIL_INCLUDE, toBookingDetail } from './mappers/admin-booking-detail.mapper';
+import { PaymentStatus, Prisma } from '@prisma/client';
+import { BookingPayment, type BookingStatus } from '@sky-airlines/contracts';
+import { currencyDigits } from '@/modules/shared/money/currency-digits';
+import { LIVE_ATTEMPT_STATUSES } from '../../../../payments/infrastructure/persistence/prisma/live-attempt';
+import { CUSTOMER_COLUMNS, type CustomerRow, customerOf } from './mappers/admin-customer.mapper';
+import { likePattern } from './queries/like-pattern';
 
-const ORDER_BY = {
-  'createdAt.desc': { createdAt: 'desc' },
-  'createdAt.asc': { createdAt: 'asc' },
-  'total.desc': { customerTotalAmount: 'desc' },
-  'total.asc': { customerTotalAmount: 'asc' },
-} satisfies Record<AdminBookingsQuery['sort'], Prisma.BookingOrderByWithRelationInput>;
+/** A row of `bookingPageSql`. */
+interface BookingListRecord extends CustomerRow {
+  id: string;
+  bookingReference: string | null;
+  status: BookingStatus;
+  payment: BookingPayment;
+  customerTotalAmount: Prisma.Decimal;
+  currency: string;
+  createdAt: Date;
+  route: string | null;
+  departingAt: Date | null;
+}
 
-type ListRow = Prisma.BookingGetPayload<{ include: typeof BOOKING_INCLUDE }>;
+const toBookingRow = (row: BookingListRecord): AdminBookingRow => ({
+  id: row.id,
+  reference: row.bookingReference,
+  status: row.status,
+  payment: row.payment,
+  total: {
+    amount: row.customerTotalAmount.toFixed(currencyDigits(row.currency)),
+    currency: row.currency,
+  },
+  customer: customerOf(row),
+  route: row.route ?? '',
+  // The airport's local time, stored as if it were UTC: it carries no offset.
+  departingAt: row.departingAt?.toISOString().slice(0, 19) ?? null,
+  createdAt: row.createdAt.toISOString(),
+});
+
+const ORDER_BY: Record<AdminBookingsQuery['sort'], Prisma.Sql> = {
+  'createdAt.desc': Prisma.sql`b."createdAt" DESC`,
+  'createdAt.asc': Prisma.sql`b."createdAt" ASC`,
+  'total.desc': Prisma.sql`b."customerTotalAmount" DESC`,
+  'total.asc': Prisma.sql`b."customerTotalAmount" ASC`,
+};
+
+// Paid wins over an attempt under way, which wins over refused attempts.
+const PAYMENT_STATE = Prisma.sql`
+  CASE
+    WHEN EXISTS (SELECT 1 FROM "Payment" p WHERE p."bookingId" = b.id
+                 AND p.status = ${PaymentStatus.SUCCEEDED}::"PaymentStatus") THEN ${BookingPayment.PAID}
+    WHEN EXISTS (SELECT 1 FROM "Payment" p JOIN "PaymentAttempt" a ON a."paymentId" = p.id
+                 WHERE p."bookingId" = b.id AND a.status::text IN (${Prisma.join(LIVE_ATTEMPT_STATUSES)}))
+      THEN ${BookingPayment.UNDER_WAY}
+    WHEN EXISTS (SELECT 1 FROM "Payment" p JOIN "PaymentAttempt" a ON a."paymentId" = p.id
+                 WHERE p."bookingId" = b.id) THEN ${BookingPayment.FAILED}
+    ELSE ${BookingPayment.NONE}
+  END`;
+
+const ITINERARY = Prisma.sql`
+  LEFT JOIN LATERAL (
+    SELECT string_agg(s."originCode" || ' → ' || s."destinationCode", ', ' ORDER BY s."departureAt") AS route,
+           min(s."departureAt") AS "departingAt"
+    FROM "BookingSlice" s WHERE s."bookingId" = b.id
+  ) itinerary ON TRUE`;
+
+const where = ({ q, status }: AdminBookingsQuery) => {
+  const match = q ? likePattern(q) : null;
+  return Prisma.sql`
+    WHERE TRUE
+    ${status ? Prisma.sql`AND b.status = ${status}::"BookingStatus"` : Prisma.empty}
+    ${match ? Prisma.sql`AND (b."bookingReference" ILIKE ${match} OR u.email ILIKE ${match})` : Prisma.empty}`;
+};
+
+const bookingCountSql = (query: AdminBookingsQuery) =>
+  Prisma.sql`SELECT count(*)::int AS total
+  FROM "Booking" b JOIN "User" u ON u.id = b."userId" ${where(query)}`;
+
+const bookingPageSql = (query: AdminBookingsQuery) => Prisma.sql`
+  SELECT b.id, b."bookingReference", b.status::text AS status, b."customerTotalAmount", b.currency,
+         b."createdAt", ${CUSTOMER_COLUMNS}, ${PAYMENT_STATE} AS payment,
+         itinerary.route, itinerary."departingAt"
+  FROM "Booking" b
+  JOIN "User" u ON u.id = b."userId"
+  ${ITINERARY}
+  ${where(query)}
+  ORDER BY ${ORDER_BY[query.sort]}, b.id
+  LIMIT ${query.perPage} OFFSET ${(query.page - 1) * query.perPage}`;
 
 @Injectable()
 export class PrismaAdminBookingRepository implements AdminBookingRepository {
@@ -29,29 +102,12 @@ export class PrismaAdminBookingRepository implements AdminBookingRepository {
     private readonly bookingMapper: BookingMapper,
   ) {}
 
-  async list({
-    page,
-    perPage,
-    sort,
-    q,
-    status,
-  }: AdminBookingsQuery): Promise<AdminPage<AdminBookingRow>> {
-    const match = { contains: q, mode: 'insensitive' as const };
-    const where: Prisma.BookingWhereInput = {
-      status,
-      ...(q && { OR: [{ bookingReference: match }, { user: { email: match } }] }),
-    };
-    const [rows, total] = await Promise.all([
-      this.prisma.booking.findMany({
-        where,
-        include: BOOKING_INCLUDE,
-        orderBy: ORDER_BY[sort],
-        skip: (page - 1) * perPage,
-        take: perPage,
-      }),
-      this.prisma.booking.count({ where }),
+  async list(query: AdminBookingsQuery): Promise<AdminPage<AdminBookingRow>> {
+    const [rows, [{ total }]] = await Promise.all([
+      this.prisma.$queryRaw<BookingListRecord[]>(bookingPageSql(query)),
+      this.prisma.$queryRaw<[{ total: number }]>(bookingCountSql(query)),
     ]);
-    return { items: rows.map((row) => this.toRow(row)), total, pageSize: perPage };
+    return { items: rows.map(toBookingRow), total, pageSize: query.perPage };
   }
 
   async findById(id: string): Promise<AdminBookingDetail | null> {
@@ -60,20 +116,5 @@ export class PrismaAdminBookingRepository implements AdminBookingRepository {
       include: BOOKING_DETAIL_INCLUDE,
     });
     return row ? toBookingDetail(row, this.bookingMapper.toDomain(row)) : null;
-  }
-
-  private toRow(row: ListRow): AdminBookingRow {
-    const { id, reference, status, payment, total, slices } = this.bookingMapper.toDomain(row);
-    return {
-      id,
-      reference,
-      status,
-      payment,
-      total,
-      customer: toCustomer(row.user),
-      route: slices.map((slice) => `${slice.origin} → ${slice.destination}`).join(', '),
-      departingAt: slices[0]?.departingAt ?? null,
-      createdAt: row.createdAt.toISOString(),
-    };
   }
 }

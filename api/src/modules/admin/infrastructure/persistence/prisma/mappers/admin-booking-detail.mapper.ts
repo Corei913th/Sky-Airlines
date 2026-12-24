@@ -1,9 +1,23 @@
 import { Prisma } from '@prisma/client';
 import type { AdminBookingDetail, TodoCase } from '@sky-airlines/contracts';
 import type { Booking } from '../../../../../bookings/domain/booking';
-import { toCustomer } from './admin-customer.mapper';
+import { CUSTOMER, toCustomer } from './admin-customer.mapper';
 import { money, toAdminPayment } from './admin-payment.mapper';
-import type { BOOKING_DETAIL_INCLUDE } from '../queries/booking-include';
+
+// One booking by its key, loaded as the domain mapper shared with the customer's side expects it.
+export const BOOKING_DETAIL_INCLUDE = {
+  user: CUSTOMER,
+  passengers: true,
+  services: true,
+  slices: { include: { segments: true } },
+  payments: {
+    include: {
+      attempts: { orderBy: { createdAt: 'asc' } },
+      events: { select: { type: true, occurredAt: true }, orderBy: { occurredAt: 'asc' } },
+    },
+  },
+  notes: { include: { author: CUSTOMER }, orderBy: { createdAt: 'asc' } },
+} satisfies Prisma.BookingInclude;
 
 type Row = Prisma.BookingGetPayload<{ include: typeof BOOKING_DETAIL_INCLUDE }>;
 

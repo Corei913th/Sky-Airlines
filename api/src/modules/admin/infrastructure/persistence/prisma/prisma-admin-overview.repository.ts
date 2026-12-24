@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { AdminOverview } from '@sky-airlines/contracts';
+import { PaymentStatus, Prisma } from '@prisma/client';
+import { type AdminOverview, BookingStatus } from '@sky-airlines/contracts';
 import { ENV } from '@/config/env';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { AdminOverviewRepository } from '../../../domain/repositories/admin-overview.repository';
@@ -7,6 +8,16 @@ import { SalesPeriod, localDay } from './queries/sales-period';
 
 const DAY_MS = 24 * 60 * 60_000;
 const TOP_ROUTES = 5;
+
+/** The routes of the bookings confirmed since `from`, most booked first. */
+const topRoutesSql = (from: Date, currency: string, limit: number) => Prisma.sql`
+  SELECT s."originCode" || ' → ' || s."destinationCode" AS route, count(*)::int AS count
+  FROM "BookingSlice" s
+  JOIN "Booking" b ON b.id = s."bookingId"
+  WHERE b.currency = ${currency} AND b."confirmedAt" >= ${from}
+  GROUP BY route
+  ORDER BY count DESC, route
+  LIMIT ${limit}`;
 
 @Injectable()
 export class PrismaAdminOverviewRepository implements AdminOverviewRepository {
@@ -18,24 +29,23 @@ export class PrismaAdminOverviewRepository implements AdminOverviewRepository {
     const before = current.previous();
     const { currency } = current;
 
-    const [payments, bookings, failed, failedBefore, statuses] = await Promise.all([
+    const [payments, bookings, routes, failed, failedBefore, statuses] = await Promise.all([
       this.prisma.payment.findMany({
-        where: { status: 'SUCCEEDED', currency, completedAt: { gte: before.from } },
+        where: { status: PaymentStatus.SUCCEEDED, currency, completedAt: { gte: before.from } },
         select: { amountPaid: true, completedAt: true },
       }),
       this.prisma.booking.findMany({
         where: { currency, confirmedAt: { gte: before.from } },
-        select: {
-          confirmedAt: true,
-          platformFeeAmount: true,
-          slices: { select: { originCode: true, destinationCode: true } },
-        },
+        select: { confirmedAt: true, platformFeeAmount: true },
+      }),
+      this.prisma.$queryRaw<AdminOverview['routes']>(
+        topRoutesSql(current.from, currency, TOP_ROUTES),
+      ),
+      this.prisma.booking.count({
+        where: { status: BookingStatus.FAILED, updatedAt: { gte: current.from } },
       }),
       this.prisma.booking.count({
-        where: { status: 'FAILED', updatedAt: { gte: current.from } },
-      }),
-      this.prisma.booking.count({
-        where: { status: 'FAILED', updatedAt: { gte: before.from, lt: current.from } },
+        where: { status: BookingStatus.FAILED, updatedAt: { gte: before.from, lt: current.from } },
       }),
       this.prisma.booking.groupBy({
         by: ['status'],
@@ -47,14 +57,8 @@ export class PrismaAdminOverviewRepository implements AdminOverviewRepository {
     for (const { amountPaid, completedAt } of payments) {
       for (const period of [current, before]) period.collect(completedAt, amountPaid);
     }
-    const routes = new Map<string, number>();
-    for (const { confirmedAt, platformFeeAmount, slices } of bookings) {
+    for (const { confirmedAt, platformFeeAmount } of bookings) {
       for (const period of [current, before]) period.confirm(confirmedAt, platformFeeAmount);
-      if (!current.includes(confirmedAt)) continue;
-      for (const { originCode, destinationCode } of slices) {
-        const route = `${originCode} → ${destinationCode}`;
-        routes.set(route, (routes.get(route) ?? 0) + 1);
-      }
     }
 
     return {
@@ -62,10 +66,7 @@ export class PrismaAdminOverviewRepository implements AdminOverviewRepository {
       daily: current.daily(),
       previous: before.figures(failedBefore),
       statuses: statuses.map(({ status, _count }) => ({ status, count: _count })),
-      routes: [...routes]
-        .map(([route, count]) => ({ route, count }))
-        .sort((a, b) => b.count - a.count)
-        .slice(0, TOP_ROUTES),
+      routes,
     };
   }
 }

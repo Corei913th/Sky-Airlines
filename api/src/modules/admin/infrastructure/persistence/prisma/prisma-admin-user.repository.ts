@@ -1,55 +1,67 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
-import type { AdminPage, AdminUser, AdminUsersQuery, UserRole } from '@sky-airlines/contracts';
+import {
+  type AdminPage,
+  type AdminUser,
+  type AdminUsersQuery,
+  UserRole,
+} from '@sky-airlines/contracts';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { AdminUserRepository } from '../../../domain/repositories/admin-user.repository';
 import { toCustomer } from './mappers/admin-customer.mapper';
+import { Prisma } from '@prisma/client';
+import { likePattern } from './queries/like-pattern';
 
-const ORDER_BY = {
-  'createdAt.desc': [{ createdAt: 'desc' }],
-  'createdAt.asc': [{ createdAt: 'asc' }],
-  'name.desc': [{ lastName: 'desc' }, { firstName: 'desc' }],
-  'name.asc': [{ lastName: 'asc' }, { firstName: 'asc' }],
-} satisfies Record<AdminUsersQuery['sort'], Prisma.UserOrderByWithRelationInput[]>;
+type Row = Omit<AdminUser, 'name' | 'createdAt'> & {
+  firstName: string | null;
+  lastName: string | null;
+  createdAt: Date;
+};
+
+const ORDER_BY: Record<AdminUsersQuery['sort'], Prisma.Sql> = {
+  'createdAt.desc': Prisma.sql`u."createdAt" DESC`,
+  'createdAt.asc': Prisma.sql`u."createdAt" ASC`,
+  'name.desc': Prisma.sql`u."lastName" DESC, u."firstName" DESC`,
+  'name.asc': Prisma.sql`u."lastName" ASC, u."firstName" ASC`,
+};
+
+const where = ({ q }: AdminUsersQuery) => {
+  if (!q) return Prisma.empty;
+  const match = likePattern(q);
+  return Prisma.sql`WHERE u.email ILIKE ${match} OR u."firstName" ILIKE ${match}
+                    OR u."lastName" ILIKE ${match}`;
+};
+
+const userCountSql = (query: AdminUsersQuery) =>
+  Prisma.sql`SELECT count(*)::int AS total FROM "User" u ${where(query)}`;
+
+const userPageSql = (query: AdminUsersQuery) => Prisma.sql`
+  SELECT u.id, u.email, u."firstName", u."lastName", u.role::text AS role, u."createdAt",
+         (SELECT count(*)::int FROM "Booking" b WHERE b."userId" = u.id) AS bookings
+  FROM "User" u
+  ${where(query)}
+  ORDER BY ${ORDER_BY[query.sort]}, u.id
+  LIMIT ${query.perPage} OFFSET ${(query.page - 1) * query.perPage}`;
 
 @Injectable()
 export class PrismaAdminUserRepository implements AdminUserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list({ page, perPage, sort, q }: AdminUsersQuery): Promise<AdminPage<AdminUser>> {
-    const match = { contains: q, mode: 'insensitive' as const };
-    const where: Prisma.UserWhereInput = q
-      ? { OR: [{ email: match }, { firstName: match }, { lastName: match }] }
-      : {};
-    const [rows, total] = await Promise.all([
-      this.prisma.user.findMany({
-        where,
-        select: {
-          id: true,
-          email: true,
-          firstName: true,
-          lastName: true,
-          role: true,
-          createdAt: true,
-          _count: { select: { bookings: true } },
-        },
-        orderBy: ORDER_BY[sort],
-        skip: (page - 1) * perPage,
-        take: perPage,
-      }),
-      this.prisma.user.count({ where }),
+  async list(query: AdminUsersQuery): Promise<AdminPage<AdminUser>> {
+    const [rows, [{ total }]] = await Promise.all([
+      this.prisma.$queryRaw<Row[]>(userPageSql(query)),
+      this.prisma.$queryRaw<[{ total: number }]>(userCountSql(query)),
     ]);
     const items = rows.map((row) => ({
       ...toCustomer(row),
       role: row.role,
       createdAt: row.createdAt.toISOString(),
-      bookings: row._count.bookings,
+      bookings: row.bookings,
     }));
-    return { items, total, pageSize: perPage };
+    return { items, total, pageSize: query.perPage };
   }
 
   async isSuperAdmin(id: string): Promise<boolean> {
-    return (await this.prisma.user.count({ where: { id, role: 'SUPER_ADMIN' } })) > 0;
+    return (await this.prisma.user.count({ where: { id, role: UserRole.SUPER_ADMIN } })) > 0;
   }
 
   async setRole(id: string, role: UserRole): Promise<boolean> {
