@@ -40,7 +40,8 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link href="/" />}>
-              <Logo className="size-8 shrink-0" />
+              {/* The button shrinks every svg to 16px: these sizes have to win. */}
+              <Logo className="size-9! shrink-0 group-data-[collapsible=icon]:size-8!" />
               <span className="grid leading-tight">
                 <span className="truncate font-semibold">{t('name')}</span>
                 <span className="text-muted-foreground truncate text-xs">{t('area')}</span>
