@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { BookingsModule } from '../bookings/bookings.module';
 import { PaymentsModule } from '../payments/payments.module';
 import { BookingMapper } from '../bookings/infrastructure/persistence/prisma/mappers/booking.mapper';
+import { SuperAdminService } from './application/services/super-admin.service';
 import { TodoService } from './application/services/todo.service';
 import { AdminBookingRepository } from './domain/repositories/admin-booking.repository';
 import { AdminOverviewRepository } from './domain/repositories/admin-overview.repository';
@@ -32,6 +33,7 @@ import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
   providers: [
     BookingMapper,
     TodoService,
+    SuperAdminService,
     SendTodoAlertsJob,
     { provide: AdminBookingRepository, useClass: PrismaAdminBookingRepository },
     { provide: AdminOverviewRepository, useClass: PrismaAdminOverviewRepository },

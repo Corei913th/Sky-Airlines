@@ -54,7 +54,6 @@ export class PrismaUserRepository extends PrismaRepository<PrismaUser> implement
         emailVerified: data.emailVerified,
         firstName: data.firstName,
         lastName: data.lastName,
-        role: data.role,
       },
     });
 

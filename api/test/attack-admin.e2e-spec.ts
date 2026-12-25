@@ -2,8 +2,11 @@
  * Someone who wants into the administration, and an admin who wants more than their role.
  * Objective: only staff read it, only a super admin changes roles, and no case disappears by mistake.
  */
+import { ERROR_CODE } from '@sky-airlines/contracts';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { ENV } from '@/config/env';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
+import { SuperAdminService } from '@/modules/admin/application/services/super-admin.service';
 import { aBooking, idOf } from './a-booking';
 import { client, signUp, startApp } from './app-under-test';
 
@@ -22,7 +25,7 @@ describe('The administration', () => {
   async function promote(account: Account, role: 'ADMIN' | 'SUPER_ADMIN') {
     await app.get(PrismaService).user.update({ where: { email: account.email }, data: { role } });
     const { email, password } = account;
-    const login = await client(app).post('/auth/login', { email, password }).expect(200);
+    const login = await client(app).post('/auth/admin/login', { email, password }).expect(200);
     return { ...account, token: dataOf<{ accessToken: string }>(login).accessToken };
   }
 
@@ -190,5 +193,80 @@ describe('The administration', () => {
     expect(await open()).toEqual([]);
     const detail = await http().get(`/admin/bookings/${bookingId}`).expect(200);
     expect(dataOf<{ notes: object[] }>(detail).notes).toMatchObject([{ note: 'Refunded' }]);
+  });
+
+  /**
+   * Staff try the public sign-in, a customer tries the administration's.
+   * Objective: each door refuses the other side, with the answer a wrong password gets.
+   */
+  it('keeps each side behind its own sign-in', async () => {
+    const refused = async (path: string, account: Account, password = account.password) => {
+      const answer = await client(app).post(path, { email: account.email, password }).expect(401);
+      expect(answer.body).toMatchObject({ data: { code: ERROR_CODE.INVALID_CREDENTIALS } });
+      expect(answer.headers['set-cookie']).toBeUndefined();
+    };
+    await refused('/auth/login', admin);
+    await refused('/auth/login', boss);
+    await refused('/auth/admin/login', customer);
+    await refused('/auth/admin/login', admin, 'wrong-one-1');
+  });
+
+  /**
+   * Staff try to buy, and the super admin tries to hire a customer who has booked.
+   * Objective: no account is ever both.
+   */
+  it('never lets an account be both staff and customer', async () => {
+    for (const staff of [admin, boss]) {
+      const http = () => client(app, staff.token);
+      await http().post('/bookings', aBooking(staff.email)).expect(403);
+      await http().get('/bookings').expect(403);
+      await http().post(`/bookings/${bookingId}/pay`, { method: 'CARD' }).expect(403);
+      await http().get('/passengers').expect(403);
+    }
+    const path = `/admin/users/${await idByEmail(customer.email)}/role`;
+    await client(app, boss.token).patch(path, { role: 'ADMIN' }).expect(409);
+    await client(app, boss.token).patch(path, { role: 'SUPER_ADMIN' }).expect(400);
+  });
+
+  /**
+   * The server is configured with a super admin, after an admin had made a booking.
+   * Objective: that account signs in, is the only super admin, and no one who booked stays staff.
+   */
+  it('sets up the only super admin and sends buyers back to being customers', async () => {
+    const db = app.get(PrismaService);
+    const roleOf = async (email: string) =>
+      (await db.user.findUniqueOrThrow({ where: { email } })).role;
+    await db.user.update({ where: { email: customer.email }, data: { role: 'ADMIN' } });
+    const setUp = async (email: string, password: string) => {
+      Object.assign(ENV, { SUPER_ADMIN_EMAIL: email, SUPER_ADMIN_PASSWORD: password });
+      await app.get(SuperAdminService).onApplicationBootstrap();
+    };
+    const email = `root.${Date.now()}@example.com`;
+
+    await setUp(customer.email, 'Root-passw0rd!');
+    await expect(roleOf(customer.email)).resolves.toBe('ADMIN');
+    await setUp(email.toUpperCase(), 'short');
+    await expect(db.user.count({ where: { email } })).resolves.toBe(0);
+
+    await setUp(email.toUpperCase(), 'Root-passw0rd!');
+    const signIn = (password: string) => client(app).post('/auth/admin/login', { email, password });
+    await signIn('Root-passw0rd!').expect(200);
+    await expect(roleOf(customer.email)).resolves.toBe('CLIENT');
+    await expect(roleOf(boss.email)).resolves.toBe('ADMIN');
+    await expect(roleOf(admin.email)).resolves.toBe('ADMIN');
+
+    // The password is the server's: it cannot be changed from the application.
+    const opened = dataOf<{ accessToken: string }>(await signIn('Root-passw0rd!'));
+    await client(app, opened.accessToken)
+      .post('/auth/change-password', {
+        currentPassword: 'Root-passw0rd!',
+        newPassword: 'Mine-passw0rd!',
+      })
+      .expect(403);
+
+    await setUp(email, 'Other-passw0rd!');
+    await signIn('Root-passw0rd!').expect(401);
+    await signIn('Other-passw0rd!').expect(200);
+    Object.assign(ENV, { SUPER_ADMIN_EMAIL: '', SUPER_ADMIN_PASSWORD: '' });
   });
 });

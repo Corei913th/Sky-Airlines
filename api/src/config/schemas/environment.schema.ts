@@ -68,6 +68,10 @@ const environmentObject = z.object({
   /** Public address of the administration app, for the links in its alert e-mails. */
   ADMIN_URL: z.string().default('http://localhost:3001'),
 
+  /** The only super admin, created or updated at startup. Both or neither. */
+  SUPER_ADMIN_EMAIL: z.string().default(''),
+  SUPER_ADMIN_PASSWORD: z.string().default(''),
+
   /** Path scope of the refresh cookie (`/api/auth` behind the reverse proxy). */
   REFRESH_COOKIE_PATH: z.string().default('/api/v1/auth'),
 

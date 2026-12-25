@@ -51,7 +51,8 @@ export const handleTodoSchema = z.object({
   case: z.enum(TodoCase),
   note: z.string().trim().min(3).max(500),
 });
-export const changeRoleSchema = z.object({ role: z.enum(UserRole) });
+// The super admin is named by the server's configuration: no request can create one.
+export const changeRoleSchema = z.object({ role: z.enum([UserRole.CLIENT, UserRole.ADMIN]) });
 
 export type AdminBookingsQuery = z.output<typeof adminBookingsSchema>;
 export type AdminUsersQuery = z.output<typeof adminUsersSchema>;

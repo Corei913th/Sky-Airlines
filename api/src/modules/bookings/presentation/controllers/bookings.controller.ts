@@ -1,3 +1,5 @@
+import { UserRole } from '@prisma/client';
+import { Roles } from '@/modules/shared/decorators/roles.decorator';
 import {
   Body,
   Controller,
@@ -24,6 +26,7 @@ import { TicketPdfService } from '../../application/ticket-pdf.service';
 const WRITE = { default: { limit: 10, ttl: 60_000 } };
 const READ = { default: { limit: 60, ttl: 60_000 } };
 
+@Roles(UserRole.CLIENT)
 @Controller('bookings')
 @UseGuards(ThrottlerGuard)
 export class BookingsController {

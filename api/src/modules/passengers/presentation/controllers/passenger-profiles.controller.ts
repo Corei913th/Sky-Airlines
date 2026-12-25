@@ -1,3 +1,5 @@
+import { UserRole } from '@prisma/client';
+import { Roles } from '@/modules/shared/decorators/roles.decorator';
 import {
   Body,
   Controller,
@@ -22,6 +24,7 @@ import { ApiResponse } from '@/modules/shared/responses/api-response';
 import { PassengerProfileService } from '../../application/passenger-profile.service';
 
 // Any signed-in user: the JWT guard is global, and the service only ever sees the caller's own profiles.
+@Roles(UserRole.CLIENT)
 @Controller('passengers')
 export class PassengerProfilesController {
   constructor(private readonly profiles: PassengerProfileService) {}

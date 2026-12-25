@@ -1,5 +1,6 @@
 import {
   Body,
+  ConflictException,
   Controller,
   ForbiddenException,
   Get,
@@ -50,6 +51,9 @@ export class AdminUsersController {
     if (id === user.id) throw new ForbiddenException('You cannot change your own role');
     // A demoted super admin still holds a token saying otherwise for a few minutes.
     if (!(await this.users.isSuperAdmin(user.id))) throw new ForbiddenException();
+    if (role !== UserRole.CLIENT && (await this.users.hasBookings(id))) {
+      throw new ConflictException('A customer with bookings cannot join the team');
+    }
     if (!(await this.users.setRole(id, role))) throw new NotFoundException('User not found');
     this.logger.info('A role was changed', { by: user.id, of: id, role });
   }
