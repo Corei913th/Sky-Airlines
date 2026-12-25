@@ -18,6 +18,7 @@ import { AdminOverviewController } from './presentation/controllers/admin-overvi
 import { AdminTodoController } from './presentation/controllers/admin-todo.controller';
 import { AdminPaymentsController } from './presentation/controllers/admin-payments.controller';
 import { AdminUsersController } from './presentation/controllers/admin-users.controller';
+import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
 
 @Module({
   imports: [BookingsModule, PaymentsModule],
@@ -31,6 +32,7 @@ import { AdminUsersController } from './presentation/controllers/admin-users.con
   providers: [
     BookingMapper,
     TodoService,
+    SendTodoAlertsJob,
     { provide: AdminBookingRepository, useClass: PrismaAdminBookingRepository },
     { provide: AdminOverviewRepository, useClass: PrismaAdminOverviewRepository },
     { provide: AdminPaymentRepository, useClass: PrismaAdminPaymentRepository },

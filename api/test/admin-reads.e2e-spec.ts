@@ -130,4 +130,17 @@ describe('The administration lists', () => {
     expect(found?.paid).toEqual({ amount: '72156', currency: 'XAF' });
     await expect(bookings.findById(`${bookingId}' OR '1'='1`)).resolves.toBeNull();
   });
+
+  /**
+   * Records the same alert twice, as two instances could during a deploy.
+   * Objective: the real database keeps one, without an error, and the case counts as sent.
+   */
+  it('remembers a sent alert once', async () => {
+    const todos = app.get(TodoRepository);
+    const sent = () => todos.alertSent(bookingId, TodoCase.PAID_TWICE);
+    await expect(sent()).resolves.toBe(false);
+    const record = () => todos.recordAlert(bookingId, TodoCase.PAID_TWICE);
+    await Promise.all([record(), record()]);
+    await expect(sent()).resolves.toBe(true);
+  });
 });

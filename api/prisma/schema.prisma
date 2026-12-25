@@ -450,6 +450,7 @@ model Booking {
   changes      BookingChange[]
   cancellation BookingCancellation?
   notes        BookingNote[]
+  alerts       BookingAlert[]
 
   @@index([userId])
   @@index([status])
@@ -820,6 +821,18 @@ model BookingNote {
 
   booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
   author  User    @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@unique([bookingId, todoCase])
+}
+
+// The e-mails already sent to the admins: one per booking and case.
+model BookingAlert {
+  id        String   @id @default(uuid())
+  bookingId String
+  todoCase  String
+  sentAt    DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
   @@unique([bookingId, todoCase])
 }

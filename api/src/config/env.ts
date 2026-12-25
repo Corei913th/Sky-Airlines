@@ -33,6 +33,7 @@ export const ENV: EnvironmentVariables = parsedEnv.success
       JWT_EXPIRATION: String(process.env['JWT_EXPIRATION'] || '15m'),
       REFRESH_TOKEN_TTL: Number(process.env['REFRESH_TOKEN_TTL']) || 2592000,
       FRONTEND_URL: String(process.env['FRONTEND_URL'] || 'http://localhost:5173'),
+      ADMIN_URL: String(process.env['ADMIN_URL'] || 'http://localhost:3001'),
       REFRESH_COOKIE_PATH: String(process.env['REFRESH_COOKIE_PATH'] || '/api/v1/auth'),
       THROTTLE_TTL: Number(process.env['THROTTLE_TTL']) || 60000,
       THROTTLE_LIMIT: Number(process.env['THROTTLE_LIMIT']) || 10,

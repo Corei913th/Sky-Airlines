@@ -3,7 +3,7 @@ import type { AdminTodo, HandleTodoDto } from '@sky-airlines/contracts';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { currencyDigits } from '@/modules/shared/money/currency-digits';
 import { TodoRepository } from '../../../domain/repositories/todo.repository';
-import { PaymentStatus, Prisma } from '@prisma/client';
+import { PaymentStatus, Prisma, UserRole } from '@prisma/client';
 import { BookingStatus, TodoCase } from '@sky-airlines/contracts';
 import { LIVE_ATTEMPT_STATUSES } from '../../../../payments/infrastructure/persistence/prisma/live-attempt';
 import { CUSTOMER_COLUMNS, type CustomerRow, customerOf } from './mappers/admin-customer.mapper';
@@ -130,6 +130,25 @@ export class PrismaTodoRepository implements TodoRepository {
   async close(bookingId: string, authorId: string, dto: HandleTodoDto): Promise<void> {
     await this.prisma.bookingNote.createMany({
       data: [{ bookingId, authorId, todoCase: dto.case, note: dto.note }],
+      skipDuplicates: true,
+    });
+  }
+
+  async alertRecipients(): Promise<string[]> {
+    const admins = await this.prisma.user.findMany({
+      where: { role: { in: [UserRole.ADMIN, UserRole.SUPER_ADMIN] } },
+      select: { email: true },
+    });
+    return admins.map((admin) => admin.email);
+  }
+
+  async alertSent(bookingId: string, todoCase: TodoCase): Promise<boolean> {
+    return (await this.prisma.bookingAlert.count({ where: { bookingId, todoCase } })) > 0;
+  }
+
+  async recordAlert(bookingId: string, todoCase: TodoCase): Promise<void> {
+    await this.prisma.bookingAlert.createMany({
+      data: [{ bookingId, todoCase }],
       skipDuplicates: true,
     });
   }
