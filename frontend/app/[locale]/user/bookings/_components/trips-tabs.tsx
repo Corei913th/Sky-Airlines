@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useBookings } from '@/hooks/queries/bookings/use-bookings';
-import { groupTrips, TABS, type TripTab } from '../_lib/bucket';
+import { groupTrips, TABS, TripTab } from '../_lib/bucket';
 import { useRefetchOnFocus } from '../_lib/use-refetch-on-focus';
 import { TripCard } from './trip-card';
 import { TripsEmpty } from './trips-empty';
@@ -26,7 +26,7 @@ export function TripsTabs() {
   const common = useTranslations('common');
   const [tab, setTab] = useQueryState(
     'tab',
-    tabParser.withDefault('a-venir').withOptions({ history: 'push' }),
+    tabParser.withDefault(TripTab.UPCOMING).withOptions({ history: 'push' }),
   );
   useRefetchOnFocus(query);
   const listRef = useRef<HTMLDivElement>(null);

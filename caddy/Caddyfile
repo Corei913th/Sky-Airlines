@@ -59,3 +59,23 @@
 		respond 404
 	}
 }
+
+{$ADMIN_ADDRESS:admin.localhost} {
+	import security_headers
+	import block_sensitive_paths
+
+	# Same origin as the admin app: its session cookie is its own, and no CORS is needed.
+	handle /api/v1/* {
+		reverse_proxy api:5000 {
+			# Retry while a deployment swaps the containers.
+			lb_try_duration 10s
+		}
+	}
+
+	handle {
+		reverse_proxy admin:3001 {
+			# Retry while a deployment swaps the containers.
+			lb_try_duration 10s
+		}
+	}
+}

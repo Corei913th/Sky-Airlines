@@ -1,0 +1,146 @@
+/**
+ * The administration's lists, read with hand-written SQL, on a real database.
+ * Objective: the figures staff act on stay right, and a search box can neither widen a result nor reach the query.
+ */
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { BookingPayment, TodoCase } from '@sky-airlines/contracts';
+import { PrismaService } from '@/infrastructure/prisma/prisma.service';
+import { AdminBookingRepository } from '@/modules/admin/domain/repositories/admin-booking.repository';
+import { TodoRepository } from '@/modules/admin/domain/repositories/todo.repository';
+import { startApp } from './app-under-test';
+
+describe('The administration lists', () => {
+  const tag = `reads${Date.now()}`;
+  const email = `${tag}_a%b@example.com`;
+  const bookingId = `${tag}-booking`;
+  const page = { page: 1, perPage: 20, sort: 'createdAt.desc' } as const;
+  let app: NestExpressApplication;
+  let bookings: AdminBookingRepository;
+
+  const leg = (from: string, to: string, hoursAhead: number) => ({
+    originCode: from,
+    originName: from,
+    destinationCode: to,
+    destinationName: to,
+    departureAt: new Date(Date.now() + hoursAhead * 3_600_000),
+    arrivalAt: new Date(Date.now() + (hoursAhead + 6) * 3_600_000),
+    durationMinutes: 360,
+  });
+
+  beforeAll(async () => {
+    app = await startApp();
+    bookings = app.get(AdminBookingRepository);
+    const db = app.get(PrismaService);
+    const user = await db.user.create({ data: { email } });
+    // A cancelled round trip, return leg stored first, with one refused attempt and one that paid.
+    await db.booking.create({
+      data: {
+        id: bookingId,
+        userId: user.id,
+        status: 'CANCELLED',
+        supplierBaseAmount: 100,
+        supplierTaxAmount: 0,
+        supplierServiceAmount: 0,
+        supplierTotalAmount: 100,
+        customerTotalAmount: 72156,
+        currency: 'XAF',
+        slices: { create: [leg('CDG', 'DLA', 200), leg('DLA', 'CDG', 100)] },
+        payments: {
+          create: {
+            paymentReference: tag,
+            status: 'SUCCEEDED',
+            amount: 72156,
+            amountPaid: 72156,
+            currency: 'XAF',
+            completedAt: new Date(),
+            attempts: {
+              create: (['FAILED', 'SUCCEEDED'] as const).map((status) => ({
+                attemptReference: `${tag}-${status}`,
+                idempotencyKey: `${tag}-${status}`,
+                status,
+                provider: 'NOTCHPAY' as const,
+                method: 'CARD' as const,
+                amount: 72156,
+                currency: 'XAF',
+              })),
+            },
+          },
+        },
+      },
+    });
+  }, 60_000);
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  /**
+   * Reads a round trip that was paid on the second attempt.
+   * Objective: one line, the legs in flying order, and money taken wins over the refusal before it.
+   */
+  it('sums a booking up in one line', async () => {
+    const { items, total } = await bookings.list({ ...page, q: tag });
+    expect(total).toBe(1);
+    expect(items[0]).toMatchObject({
+      id: bookingId,
+      route: 'DLA → CDG, CDG → DLA',
+      payment: BookingPayment.PAID,
+      total: { amount: '72156', currency: 'XAF' },
+    });
+  });
+
+  /**
+   * Types SQL and wildcards in the search box.
+   * Objective: they are only text, so nothing matches that does not contain them, and the tables survive.
+   */
+  it('takes the search as text only', async () => {
+    for (const q of [`' OR '1'='1`, `'; DROP TABLE "Booking"; --`, `${tag}%example`, `${tag}_%_`]) {
+      await expect(bookings.list({ ...page, q })).resolves.toMatchObject({ total: 0 });
+    }
+    await expect(bookings.list({ ...page, q: `${tag}_a%b` })).resolves.toMatchObject({ total: 1 });
+  });
+
+  /**
+   * Cancels a booking the customer paid for, then notes the refund.
+   * Objective: it is listed once until a person closes it, then never again.
+   */
+  it('keeps a case open until it is noted', async () => {
+    const todos = app.get(TodoRepository);
+    const open = async () => (await todos.findOpen()).filter((t) => t.bookingId === bookingId);
+    expect((await open()).map((t) => t.case)).toEqual([TodoCase.PAID_BOOKING_CLOSED]);
+    const author = await app.get(PrismaService).user.findUniqueOrThrow({ where: { email } });
+    await todos.close(bookingId, author.id, {
+      case: TodoCase.PAID_BOOKING_CLOSED,
+      note: 'refunded',
+    });
+    expect(await open()).toEqual([]);
+  });
+
+  /**
+   * Opens the booking's page, then one that does not exist.
+   * Objective: every table's rows reach it, attached to the right payment and leg, and nothing is invented.
+   */
+  it('loads everything about one booking', async () => {
+    const found = await bookings.findById(bookingId);
+    expect(found?.attempts.map((attempt) => attempt.status).sort()).toEqual([
+      'FAILED',
+      'SUCCEEDED',
+    ]);
+    expect(found?.slices.map((slice) => slice.origin)).toEqual(['DLA', 'CDG']);
+    expect(found?.paid).toEqual({ amount: '72156', currency: 'XAF' });
+    await expect(bookings.findById(`${bookingId}' OR '1'='1`)).resolves.toBeNull();
+  });
+
+  /**
+   * Records the same alert twice, as two instances could during a deploy.
+   * Objective: the real database keeps one, without an error, and the case counts as sent.
+   */
+  it('remembers a sent alert once', async () => {
+    const todos = app.get(TodoRepository);
+    const sent = () => todos.alertSent(bookingId, TodoCase.PAID_TWICE);
+    await expect(sent()).resolves.toBe(false);
+    const record = () => todos.recordAlert(bookingId, TodoCase.PAID_TWICE);
+    await Promise.all([record(), record()]);
+    await expect(sent()).resolves.toBe(true);
+  });
+});

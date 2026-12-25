@@ -47,6 +47,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       # Where the mailed links and CORS point: the web app, served by Caddy.
       FRONTEND_URL: ${APP_URL:-http://localhost}
+      ADMIN_URL: https://${ADMIN_ADDRESS:-admin.localhost}
       REFRESH_COOKIE_PATH: /api/v1/auth
       LOG_LEVEL: ${LOG_LEVEL:-info}
       THROTTLE_TTL: ${THROTTLE_TTL:-60000}
@@ -123,6 +124,24 @@ services:
       retries: 5
 
   # =========================================================
+  # ADMINISTRATION (its own app, on its own subdomain)
+  # =========================================================
+  admin:
+    build:
+      context: .
+      dockerfile: admin/Dockerfile
+    restart: unless-stopped
+    # Not published: Caddy serves it on the same origin as the API.
+    expose:
+      - "3001"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3001/login"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  # =========================================================
   # CADDY REVERSE PROXY SERVICE
   # =========================================================
   caddy:
@@ -137,6 +156,7 @@ services:
       # Caddy uses these names to obtain and renew HTTPS certificates automatically.
       FRONTEND_ADDRESS: ${FRONTEND_ADDRESS:-:80}
       API_ADDRESS: ${API_ADDRESS:-api.localhost}
+      ADMIN_ADDRESS: ${ADMIN_ADDRESS:-admin.localhost}
     volumes:
       # The folder, not the file: a reload then sees the file git has replaced.
       - ./caddy:/etc/caddy:ro
@@ -145,6 +165,8 @@ services:
       api:
         condition: service_healthy
       frontend:
+        condition: service_healthy
+      admin:
         condition: service_healthy
 
 volumes:

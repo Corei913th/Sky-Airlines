@@ -2,13 +2,16 @@
 
 import { useRef, type MouseEvent, type PointerEvent } from 'react';
 
+const PointerKind = { MOUSE: 'mouse' } as const;
+type PointerKind = (typeof PointerKind)[keyof typeof PointerKind];
+
 // Mouse only: touch screens already swipe natively.
 export function useDragScroll() {
   const drag = useRef({ x: 0, left: 0, moved: false, active: false });
 
   return {
     onPointerDown(event: PointerEvent<HTMLElement>) {
-      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      if (event.pointerType !== PointerKind.MOUSE || event.button !== 0) return;
       const left = event.currentTarget.scrollLeft;
       drag.current = { x: event.clientX, left, moved: false, active: true };
     },

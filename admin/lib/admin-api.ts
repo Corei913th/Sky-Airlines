@@ -1,0 +1,54 @@
+import type {
+  AdminBookingDetail,
+  AdminBookingRow,
+  AdminOverview,
+  AdminPage,
+  AdminPaymentRow,
+  AdminTodo,
+  AdminUser,
+  ApiResponse,
+  HandleTodoDto,
+  User,
+  UserRole,
+} from '@sky-airlines/contracts';
+import { apiClient } from './api-client';
+
+const get = async <T>(url: string, params?: object): Promise<T> =>
+  (await apiClient.get<ApiResponse<T>>(url, { params })).data.data as T;
+
+const id = encodeURIComponent;
+
+export const adminApi = {
+  me: () => get<User>('/auth/me'),
+  overview: (days: string) => get<AdminOverview>('/admin/overview', { days }),
+  todo: () => get<AdminTodo[]>('/admin/todo'),
+  recheck: (bookingId: string) => apiClient.post(`/admin/todo/${id(bookingId)}/recheck`),
+  handle: (bookingId: string, dto: HandleTodoDto) =>
+    apiClient.post(`/admin/todo/${id(bookingId)}/handle`, dto),
+  bookings: (params: {
+    page: number;
+    perPage?: number;
+    sort?: string;
+    q?: string;
+    status?: string;
+  }) => get<AdminPage<AdminBookingRow>>('/admin/bookings', params),
+  booking: (bookingId: string) => get<AdminBookingDetail>(`/admin/bookings/${id(bookingId)}`),
+  ticket: async (bookingId: string) =>
+    (
+      await apiClient.get<Blob>(`/admin/bookings/${id(bookingId)}/ticket.pdf`, {
+        responseType: 'blob',
+      })
+    ).data,
+  payments: (params: {
+    page: number;
+    perPage?: number;
+    sort?: string;
+    q?: string;
+    status?: string;
+    method?: string;
+  }) => get<AdminPage<AdminPaymentRow>>('/admin/payments', params),
+  users: (params: { page: number; perPage?: number; sort?: string; q?: string }) =>
+    get<AdminPage<AdminUser>>('/admin/users', params),
+  setRole: (userId: string, role: UserRole) =>
+    apiClient.patch(`/admin/users/${id(userId)}/role`, { role }),
+};

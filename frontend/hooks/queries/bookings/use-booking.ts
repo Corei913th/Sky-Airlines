@@ -3,6 +3,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { BOOKINGS } from '@/constants/queries';
 import { bookingService } from '@/lib/booking-service';
+import { BookingStatus } from '@sky-airlines/contracts';
+import { VisibilityState } from '@/constants/visibility-state';
 
 export function useBooking(id: string, options?: { poll?: boolean }) {
   const poll = options?.poll ?? false;
@@ -14,9 +16,10 @@ export function useBooking(id: string, options?: { poll?: boolean }) {
     refetchIntervalInBackground: false,
     refetchInterval: (query) => {
       if (!poll) return false;
-      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return false;
+      if (typeof document !== 'undefined' && document.visibilityState === VisibilityState.HIDDEN)
+        return false;
       const status = query.state.data?.status;
-      return status === 'PENDING' || status === 'CONFIRMING' ? 4000 : false;
+      return status === BookingStatus.PENDING || status === BookingStatus.CONFIRMING ? 4000 : false;
     },
   });
 }

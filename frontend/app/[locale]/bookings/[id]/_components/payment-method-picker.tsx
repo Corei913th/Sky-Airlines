@@ -2,12 +2,11 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { CreditCard, Smartphone } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-export type PaymentMethod = 'MOBILE_MONEY' | 'CARD';
+import { PaymentMethod } from '@sky-airlines/contracts';
 
 const OPTIONS = [
-  { value: 'MOBILE_MONEY', label: 'Mobile Money', icon: Smartphone },
-  { value: 'CARD', label: 'card', icon: CreditCard },
+  { value: PaymentMethod.MOBILE_MONEY, label: 'Mobile Money', icon: Smartphone },
+  { value: PaymentMethod.CARD, label: null, icon: CreditCard },
 ] as const;
 
 type PaymentMethodPickerProps = {
@@ -48,7 +47,7 @@ export function PaymentMethodPicker({
               <span className="size-3 scale-0 rounded-full bg-primary transition-transform duration-200 motion-reduce:transition-none" />
             </span>
             <Icon aria-hidden className="size-6 text-primary" />
-            {label === 'card' ? t('card') : label}
+            {label ?? t('card')}
           </label>
           {value === option && <div className="px-4 pb-4">{content[option]}</div>}
         </div>

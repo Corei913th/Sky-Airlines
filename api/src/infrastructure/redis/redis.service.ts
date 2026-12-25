@@ -7,6 +7,8 @@ import { LoggerService } from '@/infrastructure/logger/logger';
 /**
  * Concrete implementation of the AbstractRedisService port wrapping ioredis client.
  */
+const REDIS_STATUS = { WAITING: 'wait', READY: 'ready' } as const;
+
 @Injectable()
 export class RedisService extends AbstractRedisService implements OnModuleInit, OnModuleDestroy {
   private isClientConnected = false;
@@ -41,7 +43,7 @@ export class RedisService extends AbstractRedisService implements OnModuleInit, 
       this.isClientConnected = false;
     });
 
-    if (this.client.status === 'wait') {
+    if (this.client.status === REDIS_STATUS.WAITING) {
       await this.client.connect().catch((err: Error) => {
         this.logger.error('[Redis] Connection attempt failed:', err.stack);
       });
@@ -61,7 +63,7 @@ export class RedisService extends AbstractRedisService implements OnModuleInit, 
    * Checks if Redis client is currently connected and ready.
    */
   isConnected(): boolean {
-    return this.isClientConnected || this.client.status === 'ready';
+    return this.isClientConnected || this.client.status === REDIS_STATUS.READY;
   }
 
   /**

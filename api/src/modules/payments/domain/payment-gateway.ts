@@ -1,4 +1,5 @@
 import type { Money } from '../../flights/domain/flight-offer';
+import type { MobileMoneyOperator } from '@sky-airlines/contracts';
 
 export interface NewGatewayPayment {
   /** Ours, unique per attempt: the gateway echoes it back on its webhook. */
@@ -19,13 +20,18 @@ export interface GatewayPayment {
 
 /** A mobile-money account to charge directly. */
 export interface MobileMoneyPayer {
-  operator: 'MTN' | 'ORANGE';
+  operator: MobileMoneyOperator;
   /** International format, e.g. `+237670000000`. */
   phone: string;
 }
 
 /** What a webhook means for us: the payment went through, it will not, or it is not worth acting on. */
-export type GatewayOutcome = 'succeeded' | 'failed' | 'ignored';
+export const GatewayOutcome = {
+  SUCCEEDED: 'succeeded',
+  FAILED: 'failed',
+  IGNORED: 'ignored',
+} as const;
+export type GatewayOutcome = (typeof GatewayOutcome)[keyof typeof GatewayOutcome];
 
 export interface GatewayEvent {
   /** Identifies the event, so that one delivered twice is processed once. */

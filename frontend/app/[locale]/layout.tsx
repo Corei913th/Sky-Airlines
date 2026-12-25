@@ -13,6 +13,7 @@ import { Footer } from '@/components/layout/footer';
 import { NavigationProgress } from '@/components/navigation-progress';
 import { Suspense } from 'react';
 import { APP_NAME, METADATA } from '@/constants/app';
+import { Locale } from '@sky-airlines/contracts';
 
 // The font files are part of the project (fonts/), not downloaded at build time: a build
 // no longer depends on the network. One variable file per family covers every weight.
@@ -50,7 +51,7 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
     openGraph: {
       type: 'website',
       siteName: APP_NAME,
-      locale: locale === 'fr' ? 'fr_CM' : 'en_US',
+      locale: locale === Locale.FR ? 'fr_CM' : 'en_US',
       images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: APP_NAME }],
     },
     twitter: { card: 'summary_large_image' },

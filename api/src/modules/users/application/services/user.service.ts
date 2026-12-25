@@ -35,7 +35,6 @@ export class UserService {
       email: dto.email,
       firstName: dto.firstName,
       lastName: dto.lastName,
-      role: dto.role,
     });
 
     const saved = await this.userRepository.save(userEntity);
@@ -82,9 +81,6 @@ export class UserService {
     }
 
     user.updateProfile(dto.firstName, dto.lastName);
-    if (dto.role) {
-      user.changeRole(dto.role);
-    }
 
     const updated = await this.userRepository.save(user);
     return this.userDtoMapper.toResponseDto(updated);

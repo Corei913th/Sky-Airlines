@@ -60,6 +60,14 @@ export class MailLayoutHelper {
 </html>`.trim();
   }
 
+  /** One paragraph per line; lines are plain text, escaped here because customers type some of them. */
+  static paragraphs(lines: string[]): string {
+    return lines
+      .map((line) => line.replace(/[&<>"']/g, (c) => `&#${c.codePointAt(0)};`))
+      .map((line) => `<p style="margin: 0 0 8px;">${line}</p>`)
+      .join('');
+  }
+
   /** A call-to-action button that renders the same in Gmail, Outlook and Apple Mail. */
   static button(label: string, href: string): string {
     return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 24px 0;"><tr><td bgcolor="${COLORS.PRIMARY}" style="border-radius: 8px;"><a href="${href}" style="display: inline-block; padding: 14px 28px; ${FONT} font-size: 16px; font-weight: 700; color: ${COLORS.TEXT_ON_PRIMARY}; text-decoration: none;">${label}</a></td></tr></table>`;

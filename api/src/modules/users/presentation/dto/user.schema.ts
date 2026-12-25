@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { UserRole } from '@prisma/client';
 
 /**
  * Zod validation schema for creating a user.
@@ -8,7 +7,6 @@ export const createUserSchema = z.object({
   email: z.email('Invalid email address'),
   firstName: z.string().min(1).optional(),
   lastName: z.string().min(1).optional(),
-  role: z.enum(UserRole).optional().default(UserRole.CLIENT),
 });
 
 /**
@@ -22,7 +20,6 @@ export type CreateUserDto = z.input<typeof createUserSchema>;
 export const updateUserSchema = z.object({
   firstName: z.string().min(1).optional(),
   lastName: z.string().min(1).optional(),
-  role: z.enum(UserRole).optional(),
 });
 
 /**

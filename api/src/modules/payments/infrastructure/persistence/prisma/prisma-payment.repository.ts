@@ -6,6 +6,8 @@ import type { PayMethod, StartedAttempt } from '../../../domain/payment-attempt'
 import type { GatewayPayment } from '../../../domain/payment-gateway';
 import { PaymentRepository } from '../../../domain/payment.repository';
 import { LIVE_ATTEMPT } from './live-attempt';
+import { PaymentMethod as PrismaMethod, PaymentStatus } from '@prisma/client';
+import { PaymentMethod } from '@sky-airlines/contracts';
 
 @Injectable()
 export class PrismaPaymentRepository implements PaymentRepository {
@@ -32,7 +34,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
         skipDuplicates: true,
       });
       const payment = await tx.payment.findUniqueOrThrow({ where: { paymentReference } });
-      if (payment.status === 'SUCCEEDED') return null;
+      if (payment.status === PaymentStatus.SUCCEEDED) return null;
 
       const reference = randomUUID();
       const { count } = await tx.paymentAttempt.createMany({
@@ -55,7 +57,10 @@ export class PrismaPaymentRepository implements PaymentRepository {
       return {
         id: attempt.id,
         reference: attempt.attemptReference,
-        method: attempt.method === 'MOBILE_MONEY' ? 'MOBILE_MONEY' : 'CARD',
+        method:
+          attempt.method === PrismaMethod.MOBILE_MONEY
+            ? PaymentMethod.MOBILE_MONEY
+            : PaymentMethod.CARD,
         authorizationUrl: readAuthorizationUrl(attempt.metadata),
         created: count === 1,
       };

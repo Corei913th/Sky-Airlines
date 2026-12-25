@@ -3,6 +3,7 @@ import type { EnvironmentVariables } from './schemas/environment.schema';
 import { environmentSchema } from './schemas/environment.schema';
 import { LogLevel } from '../infrastructure/logger/log-level';
 import { NodeEnvironment } from './node-environment';
+import { TRUE, UNSET } from './env-text';
 
 /**
  * Global static environment variables object.
@@ -32,26 +33,26 @@ export const ENV: EnvironmentVariables = parsedEnv.success
       JWT_EXPIRATION: String(process.env['JWT_EXPIRATION'] || '15m'),
       REFRESH_TOKEN_TTL: Number(process.env['REFRESH_TOKEN_TTL']) || 2592000,
       FRONTEND_URL: String(process.env['FRONTEND_URL'] || 'http://localhost:5173'),
+      ADMIN_URL: String(process.env['ADMIN_URL'] || 'http://localhost:3001'),
       REFRESH_COOKIE_PATH: String(process.env['REFRESH_COOKIE_PATH'] || '/api/v1/auth'),
       THROTTLE_TTL: Number(process.env['THROTTLE_TTL']) || 60000,
       THROTTLE_LIMIT: Number(process.env['THROTTLE_LIMIT']) || 10,
       MAIL_HOST: String(process.env['MAIL_HOST'] || 'localhost'),
       MAIL_PORT: Number(process.env['MAIL_PORT']) || 1025,
       MAIL_USER:
-        typeof process.env['MAIL_USER'] === 'string' && process.env['MAIL_USER'] !== 'null'
+        typeof process.env['MAIL_USER'] === 'string' && process.env['MAIL_USER'] !== UNSET
           ? process.env['MAIL_USER']
           : null,
       MAIL_PASS:
-        typeof process.env['MAIL_PASS'] === 'string' && process.env['MAIL_PASS'] !== 'null'
+        typeof process.env['MAIL_PASS'] === 'string' && process.env['MAIL_PASS'] !== UNSET
           ? process.env['MAIL_PASS']
           : null,
-      MAIL_SECURE: process.env['MAIL_SECURE'] === 'true',
+      MAIL_SECURE: process.env['MAIL_SECURE'] === TRUE,
       MAIL_FROM: String(process.env['MAIL_FROM'] || '"SkyAirlines" <noreply@skyairlines.com>'),
       REDIS_HOST: String(process.env['REDIS_HOST'] || 'localhost'),
       REDIS_PORT: Number(process.env['REDIS_PORT']) || 6379,
       REDIS_PASSWORD:
-        typeof process.env['REDIS_PASSWORD'] === 'string' &&
-        process.env['REDIS_PASSWORD'] !== 'null'
+        typeof process.env['REDIS_PASSWORD'] === 'string' && process.env['REDIS_PASSWORD'] !== UNSET
           ? process.env['REDIS_PASSWORD']
           : null,
       REDIS_DB: Number(process.env['REDIS_DB']) || 0,

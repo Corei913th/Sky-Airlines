@@ -3,8 +3,11 @@ import type { Prisma } from '@prisma/client';
 import { currencyDigits } from '@/modules/shared/money/currency-digits';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import type { AttemptToSettle } from '../../../domain/payment-attempt';
-import type { GatewayEvent, GatewayOutcome } from '../../../domain/payment-gateway';
-import { PaymentSettlementRepository } from '../../../domain/payment-settlement.repository';
+import { GatewayOutcome, type GatewayEvent } from '../../../domain/payment-gateway';
+import {
+  PaymentSettlementRepository,
+  Settlement,
+} from '../../../domain/payment-settlement.repository';
 import { LIVE_ATTEMPT } from './live-attempt';
 
 @Injectable()
@@ -32,10 +35,7 @@ export class PrismaPaymentSettlementRepository implements PaymentSettlementRepos
     };
   }
 
-  apply(
-    event: GatewayEvent,
-    attempt: AttemptToSettle,
-  ): Promise<GatewayOutcome | 'duplicate' | 'paid_twice'> {
+  apply(event: GatewayEvent, attempt: AttemptToSettle): Promise<Settlement> {
     return this.prisma.$transaction(async (tx) => {
       // The event is recorded in the same transaction as its effect: a crash between the two cannot lose it.
       const { count } = await tx.paymentEvent.createMany({
@@ -51,23 +51,23 @@ export class PrismaPaymentSettlementRepository implements PaymentSettlementRepos
         ],
         skipDuplicates: true,
       });
-      if (count === 0) return 'duplicate';
+      if (count === 0) return Settlement.DUPLICATE;
 
       const now = new Date();
-      if (event.outcome === 'succeeded') {
+      if (event.outcome === GatewayOutcome.SUCCEEDED) {
         const settled = await tx.paymentAttempt.updateMany({
           where: { id: attempt.id, status: { not: 'SUCCEEDED' } },
           data: { status: 'SUCCEEDED', completedAt: now },
         });
-        if (settled.count === 0) return 'ignored';
+        if (settled.count === 0) return Settlement.IGNORED;
 
         // One statement: of two successes arriving together, only one settles the payment.
         const paid = await tx.payment.updateMany({
           where: { id: attempt.paymentId, status: { not: 'SUCCEEDED' } },
           data: { status: 'SUCCEEDED', amountPaid: attempt.amount.amount, completedAt: now },
         });
-        if (paid.count === 0) return 'paid_twice';
-      } else if (event.outcome === 'failed') {
+        if (paid.count === 0) return Settlement.PAID_TWICE;
+      } else if (event.outcome === GatewayOutcome.FAILED) {
         await tx.paymentAttempt.updateMany({
           where: { id: attempt.id, ...LIVE_ATTEMPT },
           data: { status: 'FAILED', failureCode: event.type, completedAt: now },

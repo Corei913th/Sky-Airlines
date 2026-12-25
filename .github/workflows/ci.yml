@@ -108,6 +108,12 @@ jobs:
         env:
           NEXT_PUBLIC_API_BASE_URL: /api
 
+      - name: check-admin-app
+        run: |
+          pnpm --filter admin typecheck
+          pnpm --filter admin lint
+          pnpm --filter admin build
+
   # =========================================================
   # AUTOMATED TESTS (JEST & POSTGRESQL)
   # =========================================================

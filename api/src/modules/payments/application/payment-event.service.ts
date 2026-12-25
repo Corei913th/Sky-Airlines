@@ -3,8 +3,8 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { LoggerService } from '@/infrastructure/logger/logger';
 import type { AttemptToSettle } from '../domain/payment-attempt';
 import { PaymentSucceeded } from '../domain/events/payment-succeeded.event';
-import type { GatewayEvent } from '../domain/payment-gateway';
-import { PaymentSettlementRepository } from '../domain/payment-settlement.repository';
+import { type GatewayEvent, GatewayOutcome } from '../domain/payment-gateway';
+import { PaymentSettlementRepository, Settlement } from '../domain/payment-settlement.repository';
 
 /** What is done with an event about a payment, whether the provider pushed it (webhook) or we asked for it (reconciliation). */
 @Injectable()
@@ -28,10 +28,10 @@ export class PaymentEventService {
     }
 
     const outcome = await this.settlements.apply(this.checked(event, attempt), attempt);
-    if (outcome === 'succeeded') {
+    if (outcome === Settlement.SUCCEEDED) {
       this.events.emit(PaymentSucceeded.name, new PaymentSucceeded(attempt.bookingId));
     }
-    if (outcome === 'paid_twice') {
+    if (outcome === Settlement.PAID_TWICE) {
       this.logger.error('A booking was paid twice: refund this payment by hand', undefined, {
         bookingId: attempt.bookingId,
         references: event.references,
@@ -45,7 +45,7 @@ export class PaymentEventService {
     const covers =
       event.currency === attempt.amount.currency &&
       Number(event.amount) >= Number(attempt.amount.amount);
-    if (event.outcome !== 'succeeded' || covers) return event;
+    if (event.outcome !== GatewayOutcome.SUCCEEDED || covers) return event;
 
     this.logger.error('A payment does not cover the booking price', undefined, {
       references: event.references,
@@ -53,6 +53,6 @@ export class PaymentEventService {
       currency: event.currency,
       due: attempt.amount,
     });
-    return { ...event, outcome: 'ignored' };
+    return { ...event, outcome: GatewayOutcome.IGNORED };
   }
 }

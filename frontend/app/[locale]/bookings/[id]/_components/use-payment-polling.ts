@@ -6,6 +6,8 @@ import { useRouter } from '@/i18n/navigation';
 import { ROUTES } from '@/constants/routes';
 import { useVerifyPayment } from '@/hooks/queries/payments/use-verify-payment';
 import { useToast } from '@/hooks/use-toast';
+import { BookingPayment, BookingStatus } from '@sky-airlines/contracts';
+import { VisibilityState } from '@/constants/visibility-state';
 
 const VERIFY_EVERY_MS = 4000;
 // A tick that fires a little late must not make the next one skip.
@@ -34,8 +36,9 @@ export function usePaymentPolling(bookingId: string, timeoutSeconds: number) {
         onSuccess: ({ status, payment }) => {
           setFailures(0);
           // A failed payment ends the wait: the booking page says so and offers to pay again.
-          if (status === 'PENDING' && payment !== 'FAILED') return;
-          if (status === 'CONFIRMING' || status === 'CONFIRMED') toast.success(t('received'));
+          if (status === BookingStatus.PENDING && payment !== BookingPayment.FAILED) return;
+          if (status === BookingStatus.CONFIRMING || status === BookingStatus.CONFIRMED)
+            toast.success(t('received'));
           router.replace(ROUTES.booking(bookingId));
         },
       });
@@ -45,7 +48,7 @@ export function usePaymentPolling(bookingId: string, timeoutSeconds: number) {
   const verifyNow = useCallback(() => verify(true), [verify]);
 
   useEffect(() => {
-    const visible = () => document.visibilityState === 'visible';
+    const visible = () => document.visibilityState === VisibilityState.VISIBLE;
     const poll = setInterval(() => visible() && verify(false), VERIFY_EVERY_MS);
     const clock = setInterval(() => visible() && setSeconds((s) => s + 1), CLOCK_TICK_MS);
     const onShow = () => visible() && verify(false);

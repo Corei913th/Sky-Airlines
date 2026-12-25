@@ -15,14 +15,9 @@ export function buildFlightReminderMail(reminder: DueReminder, hoursBefore: numb
   return {
     subject,
     text: lines.join('\n'),
-    html: MailLayoutHelper.wrap(
-      subject,
-      lines.map((line) => `<p style="margin: 0 0 8px;">${escape(line)}</p>`).join(''),
-    ),
+    html: MailLayoutHelper.wrap(subject, MailLayoutHelper.paragraphs(lines)),
   };
 }
-
-const escape = (text: string): string => text.replace(/[&<>"']/g, (c) => `&#${c.codePointAt(0)};`);
 
 // Flight times are the airport's local time: read them as UTC so no time zone shifts them.
 const localDate = (date: Date): string =>

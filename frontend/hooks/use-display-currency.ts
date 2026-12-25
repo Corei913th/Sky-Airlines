@@ -1,18 +1,18 @@
 'use client';
 
 import { useCallback, useSyncExternalStore } from 'react';
-import type { DisplayCurrency } from '@sky-airlines/contracts';
+import { DisplayCurrency } from '@sky-airlines/contracts';
 import { getItem, setItem } from '@/lib/storage';
 
 const STORAGE_KEY = 'display-currency';
 const CAMEROON_TIME_ZONE = 'Africa/Douala';
-const DEFAULT_CURRENCY: DisplayCurrency = 'XAF';
+const DEFAULT_CURRENCY: DisplayCurrency = DisplayCurrency.XAF;
 
 const listeners = new Set<() => void>();
 let memoryChoice: DisplayCurrency | null = null;
 
 function isDisplayCurrency(value: string | null): value is DisplayCurrency {
-  return value === 'XAF' || value === 'EUR';
+  return value === DisplayCurrency.XAF || value === DisplayCurrency.EUR;
 }
 
 function readStoredChoice(): DisplayCurrency | null {
@@ -27,7 +27,7 @@ function readStoredChoice(): DisplayCurrency | null {
 function detectCurrency(): DisplayCurrency {
   try {
     const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    return timeZone === CAMEROON_TIME_ZONE ? 'XAF' : 'EUR';
+    return timeZone === CAMEROON_TIME_ZONE ? DisplayCurrency.XAF : DisplayCurrency.EUR;
   } catch {
     return DEFAULT_CURRENCY;
   }

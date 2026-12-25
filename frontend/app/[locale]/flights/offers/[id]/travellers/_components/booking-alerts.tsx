@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import type { Money } from '@sky-airlines/contracts';
 import { FormAlert } from '@/components/form-alert';
-import type { Outcome } from '../_lib/booking-outcome';
+import { OutcomeKind, type Outcome } from '../_lib/booking-outcome';
 import { PriceChangedNotice } from './price-changed-notice';
 
 type BookingAlertsProps = Readonly<{
@@ -20,7 +20,7 @@ export function BookingAlerts({
   onAccept,
 }: BookingAlertsProps) {
   const t = useTranslations('travellers');
-  if (outcome?.kind === 'price') {
+  if (outcome?.kind === OutcomeKind.PRICE) {
     const next = outcome.total;
     return (
       <PriceChangedNotice
@@ -32,13 +32,13 @@ export function BookingAlerts({
       />
     );
   }
-  if (outcome?.kind === 'mismatch') {
+  if (outcome?.kind === OutcomeKind.MISMATCH) {
     return <FormAlert>{t('mismatch')}</FormAlert>;
   }
-  if (outcome?.kind === 'seat') {
+  if (outcome?.kind === OutcomeKind.SEAT) {
     return <FormAlert>{t('seatTaken')}</FormAlert>;
   }
-  if (outcome?.kind === 'failed') {
+  if (outcome?.kind === OutcomeKind.FAILED) {
     return <FormAlert>{t('failed')}</FormAlert>;
   }
   return null;

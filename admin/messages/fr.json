@@ -1,0 +1,281 @@
+{
+  "app": {
+    "name": "Sky Airlines",
+    "area": "Administration"
+  },
+  "common": {
+    "retry": "Réessayer",
+    "error": "Impossible de charger ces informations.",
+    "actionFailed": "L'action n'a pas abouti. Réessayez.",
+    "confirm": "Confirmer",
+    "copied": "Copié."
+  },
+  "nav": {
+    "overview": "Vue d'ensemble",
+    "todo": "À traiter",
+    "bookings": "Réservations",
+    "signOut": "Se déconnecter",
+    "group": "Gestion",
+    "payments": "Paiements",
+    "customers": "Clients"
+  },
+  "login": {
+    "title": "Administration",
+    "text": "Réservé à l'équipe Sky Airlines.",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "refused": "E-mail ou mot de passe incorrect.",
+    "tooMany": "Trop d'essais. Attendez une minute.",
+    "notStaff": "Ce compte n'a pas accès à l'administration."
+  },
+  "overview": {
+    "title": "Vue d'ensemble",
+    "days": "{days} jours",
+    "confirmed": "Confirmées",
+    "collected": "Encaissé",
+    "fees": "Commission",
+    "failed": "Échecs",
+    "description": "Les ventes et ce qui attend une action.",
+    "versus": "contre la période précédente",
+    "toHandle": "À traiter",
+    "see": "Voir",
+    "recent": "Dernières réservations",
+    "statuses": "Réservations par statut",
+    "routes": "Trajets les plus vendus",
+    "none": "Rien sur cette période."
+  },
+  "todo": {
+    "title": "À traiter",
+    "text": "Les cas où de l'argent ou un billet est en jeu, les plus anciens d'abord.",
+    "empty": "Rien à traiter.",
+    "recheck": "Revérifier",
+    "rechecked": "Statut redemandé. Si le cas reste, vérifiez chez le prestataire avant de rembourser.",
+    "handle": "Marquer comme traité",
+    "note": "Ce qui a été fait",
+    "notePlaceholder": "Ex. : remboursé par Mobile Money le 24/12",
+    "handled": "Cas clôturé.",
+    "since": "Depuis",
+    "tooEarly": "Duffel n'a pas fini de chercher : clôture possible 24 h après le paiement."
+  },
+  "cases": {
+    "PAID_ORDER_FAILED": "Payé, commande refusée",
+    "PAID_BOOKING_CLOSED": "Payé, réservation fermée",
+    "PAID_TWICE": "Payé deux fois",
+    "ORDER_UNKNOWN": "Commande sans réponse",
+    "PAID_NOT_CONFIRMED": "Payé, non confirmé",
+    "PAYMENT_STUCK": "Paiement bloqué"
+  },
+  "advice": {
+    "PAID_ORDER_FAILED": "Rembourser le client.",
+    "PAID_BOOKING_CLOSED": "Rembourser le client.",
+    "PAID_TWICE": "Rembourser l'un des deux paiements.",
+    "ORDER_UNKNOWN": "Vérifier la commande chez Duffel. Ne pas rembourser avant 24 h.",
+    "PAID_NOT_CONFIRMED": "Vérifier chez Duffel avant tout remboursement : la confirmation se relance toute seule.",
+    "PAYMENT_STUCK": "Revérifier, puis vérifier chez NotchPay."
+  },
+  "bookings": {
+    "title": "Réservations",
+    "search": "Référence ou e-mail",
+    "reference": "Référence",
+    "customer": "Client",
+    "route": "Trajet",
+    "departure": "Départ",
+    "amount": "Montant",
+    "status": "Statut",
+    "payment": "Paiement",
+    "created": "Créée le",
+    "trip": "Voyage",
+    "travellers": "Voyageurs",
+    "amounts": "Montants",
+    "supplier": "Prix compagnie",
+    "fee": "Commission",
+    "total": "Total client",
+    "attempts": "Essais de paiement",
+    "noAttempt": "Aucun essai.",
+    "notes": "Notes",
+    "noNote": "Aucune note.",
+    "ticket": "Télécharger le billet",
+    "contact": "Contact",
+    "description": "Toutes les réservations des clients.",
+    "detail": "Détail",
+    "open": "Détail",
+    "duration": "{hours} h {minutes} min",
+    "seat": "Siège {seat}",
+    "born": "Né(e) le",
+    "phone": "Téléphone",
+    "account": "Compte client",
+    "paid": "Payé",
+    "extras": "Options achetées",
+    "history": "Historique",
+    "createdAt": "Créée",
+    "confirmedAt": "Confirmée",
+    "cancelledAt": "Annulée",
+    "expiresAt": "Offre valable jusqu’au",
+    "operatedBy": "Opéré par {carrier}",
+    "back": "Réservations",
+    "handle": "Traiter ce cas",
+    "sendEmail": "Écrire au client",
+    "call": "Appeler",
+    "copyReference": "Copier la référence",
+    "copyOrder": "Copier la commande Duffel",
+    "actions": "Actions",
+    "tabs": {
+      "trip": "Voyage",
+      "payments": "Paiements",
+      "history": "Historique"
+    },
+    "events": "Messages du prestataire"
+  },
+  "status": {
+    "PENDING": "En attente",
+    "CONFIRMING": "En confirmation",
+    "CONFIRMED": "Confirmée",
+    "FAILED": "Échouée",
+    "CANCELLED": "Annulée",
+    "EXPIRED": "Expirée"
+  },
+  "payment": {
+    "NONE": "Aucun",
+    "UNDER_WAY": "En cours",
+    "FAILED": "Échoué",
+    "PAID": "Payé"
+  },
+  "users": {
+    "title": "Clients",
+    "search": "Nom ou e-mail",
+    "name": "Nom",
+    "email": "E-mail",
+    "role": "Rôle",
+    "since": "Inscrit le",
+    "count": "Réservations",
+    "changeTitle": "Changer le rôle ?",
+    "changeText": "{email} deviendra « {role} ».",
+    "changed": "Rôle modifié.",
+    "description": "Les comptes et leurs rôles.",
+    "bookings": "Ses réservations"
+  },
+  "roles": {
+    "CLIENT": "Client",
+    "ADMIN": "Admin",
+    "SUPER_ADMIN": "Super admin"
+  },
+  "table": {
+    "total": "{count, plural, one {# résultat} other {# résultats}}",
+    "perPage": "Lignes par page",
+    "page": "Page {page} sur {pages}",
+    "first": "Première page",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "last": "Dernière page",
+    "reset": "Effacer",
+    "columns": "Colonnes",
+    "view": "Affichage",
+    "noResults": "Aucun résultat.",
+    "selected": "{count} choisis",
+    "asc": "Croissant",
+    "desc": "Décroissant",
+    "hide": "Masquer",
+    "all": "Tout"
+  },
+  "shell": {
+    "language": "English",
+    "search": "Rechercher...",
+    "theme": "Thème",
+    "toggleDark": "Clair / sombre",
+    "light": "Mode clair",
+    "dark": "Mode sombre",
+    "navigation": "Navigation",
+    "goTo": "Aller à {page}",
+    "navigate": "parcourir",
+    "open": "ouvrir",
+    "close": "fermer"
+  },
+  "method": {
+    "CARD": "Carte",
+    "MOBILE_MONEY": "Mobile Money",
+    "BANK_TRANSFER": "Virement",
+    "BALANCE": "Solde",
+    "OTHER": "Autre"
+  },
+  "attempt": {
+    "PENDING": "En attente",
+    "PROCESSING": "En cours",
+    "REQUIRES_ACTION": "Action du payeur",
+    "SUCCEEDED": "Réussi",
+    "FAILED": "Échoué",
+    "CANCELLED": "Annulé"
+  },
+  "service": {
+    "SEAT": "Siège",
+    "BAGGAGE": "Bagage",
+    "MEAL": "Repas",
+    "LOUNGE": "Salon",
+    "PRIORITY": "Priorité",
+    "WIFI": "Wi-Fi",
+    "OTHER": "Autre"
+  },
+  "cabin": {
+    "economy": "Économique",
+    "premium_economy": "Premium économique",
+    "business": "Affaires",
+    "first": "Première"
+  },
+  "verdict": {
+    "settled": {
+      "title": "Payée et confirmée",
+      "hint": "Rien à faire : le billet est émis."
+    },
+    "unpaidConfirmed": {
+      "title": "Confirmée sans paiement enregistré",
+      "hint": "Vérifier chez NotchPay."
+    },
+    "ordering": {
+      "title": "Commande en cours",
+      "hint": "La compagnie n’a pas encore répondu."
+    },
+    "refundDue": {
+      "title": "Payée mais sans billet : à rembourser",
+      "hint": "Le client a payé et ne voyagera pas."
+    },
+    "handled": {
+      "title": "Cas déjà traité",
+      "hint": "Voir la note dans l’historique."
+    },
+    "paidWaiting": {
+      "title": "Payée, confirmation en attente",
+      "hint": "La confirmation se lance automatiquement."
+    },
+    "paying": {
+      "title": "Paiement en cours",
+      "hint": "Le client doit valider chez son opérateur."
+    },
+    "awaitingPayment": {
+      "title": "En attente de paiement",
+      "hint": "Aucun montant encaissé pour le moment."
+    },
+    "closed": {
+      "title": "Réservation close",
+      "hint": "Aucun montant encaissé."
+    }
+  },
+  "errors": {
+    "crash": "Cet écran a rencontré un problème",
+    "crashHint": "Vos données ne sont pas touchées.",
+    "retry": "Réessayer",
+    "home": "Retour à la vue d'ensemble",
+    "notFound": "Page introuvable",
+    "noBooking": "Réservation introuvable"
+  },
+  "payments": {
+    "title": "Paiements",
+    "description": "Chaque tentative de paiement, avec sa référence chez le prestataire.",
+    "search": "Référence ou e-mail",
+    "transaction": "Transaction",
+    "method": "Moyen",
+    "booking": "Réservation",
+    "date": "Date",
+    "copy": "Copier",
+    "open": "Détail"
+  }
+}

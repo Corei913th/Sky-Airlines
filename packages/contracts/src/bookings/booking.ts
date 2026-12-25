@@ -1,16 +1,25 @@
 import type { FlightSlice, Money } from '../flights/offer';
 import type { Gender, PassengerTitle } from '../passengers/passenger.schema';
 
-export type BookingStatus =
-  | 'PENDING'
-  | 'CONFIRMING'
-  | 'CONFIRMED'
-  | 'FAILED'
-  | 'CANCELLED'
-  | 'EXPIRED';
+/** Where a booking stands. `CONFIRMING`: the airline has been asked, its answer is not known yet. */
+export const BookingStatus = {
+  PENDING: 'PENDING',
+  CONFIRMING: 'CONFIRMING',
+  CONFIRMED: 'CONFIRMED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED',
+  EXPIRED: 'EXPIRED',
+} as const;
+export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus];
 
 /** Where the money is. Only `NONE` and `FAILED` may be paid; never ask twice while `UNDER_WAY` or `PAID`. */
-export type BookingPayment = 'NONE' | 'UNDER_WAY' | 'FAILED' | 'PAID';
+export const BookingPayment = {
+  NONE: 'NONE',
+  UNDER_WAY: 'UNDER_WAY',
+  FAILED: 'FAILED',
+  PAID: 'PAID',
+} as const;
+export type BookingPayment = (typeof BookingPayment)[keyof typeof BookingPayment];
 
 /** An offer closer to its end than this can no longer be paid: a mobile-money prompt takes minutes. */
 export const MIN_OFFER_LIFE_MS = 10 * 60_000;

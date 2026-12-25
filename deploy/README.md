@@ -2,8 +2,8 @@
 
 ## First time
 
-Create two DNS `A` records pointing to the server: one for the web app, one for the API. They are `FRONTEND_ADDRESS`
-and `API_ADDRESS` in `.env`; Caddy cannot obtain the certificates until they resolve.
+Create three DNS `A` records pointing to the server: the web app, the API and the administration. They are
+`FRONTEND_ADDRESS`, `API_ADDRESS` and `ADMIN_ADDRESS` in `.env`; Caddy cannot obtain the certificates until they resolve.
 
 1. Install Docker, open the firewall, cap container logs:
 
@@ -27,7 +27,9 @@ and `API_ADDRESS` in `.env`; Caddy cannot obtain the certificates until they res
    ```
 
    The backups stay on the same disk: copy them off the server from time to time.
-6. In the NotchPay dashboard, set the webhook to `https://<api-domain>/api/v1/webhooks/notchpay`.
+6. Create your account on the web app, then make it the first super admin:
+   `docker compose exec api node dist/src/grant-super-admin.js you@example.com`.
+7. In the NotchPay dashboard, set the webhook to `https://<api-domain>/api/v1/webhooks/notchpay`.
 
 ## Automatic deployment
 

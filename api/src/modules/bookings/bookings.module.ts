@@ -29,7 +29,7 @@ import { SendBookingConfirmationMailListener } from './presentation/listeners/se
     ThrottlerModule.forRoot([{ ttl: ENV.THROTTLE_TTL, limit: ENV.THROTTLE_LIMIT }]),
   ],
   controllers: [BookingsController],
-  exports: [BookingService, BookingConfirmationService],
+  exports: [BookingService, BookingConfirmationService, OrderRecoveryService, TicketPdfService],
   providers: [
     BookingMapper,
     BookingRowsMapper,

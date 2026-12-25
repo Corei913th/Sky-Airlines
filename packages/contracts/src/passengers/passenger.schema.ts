@@ -1,8 +1,13 @@
 import { z } from 'zod';
 
-export const GENDERS = ['MALE', 'FEMALE'] as const;
+/** As airlines ask for it. */
+export const Gender = {
+  MALE: 'MALE',
+  FEMALE: 'FEMALE',
+} as const;
+export type Gender = (typeof Gender)[keyof typeof Gender];
+export const GENDERS = [Gender.MALE, Gender.FEMALE] as const;
 export const TITLES = ['MR', 'MRS', 'MS', 'MISS', 'DR'] as const;
-export type Gender = (typeof GENDERS)[number];
 export type PassengerTitle = (typeof TITLES)[number];
 
 // Duffel takes letters, spaces, hyphens and apostrophes, 20 characters at most: better to refuse here than when ordering.

@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
-import { PAYMENT_ERROR, type Money, type PayDto } from '@sky-airlines/contracts';
+import {
+  PAYMENT_ERROR,
+  PayAction,
+  PaymentMethod,
+  type Money,
+  type PayDto,
+} from '@sky-airlines/contracts';
 import { ROUTES } from '@/constants/routes';
 import { usePay } from '@/hooks/queries/payments/use-pay';
 import { useToast } from '@/hooks/use-toast';
@@ -10,13 +16,7 @@ import { errorData, getFriendlyErrorMessage, type ApiError } from '@/lib/api-err
 import { formatMoney } from '@/lib/format-money';
 import { translate } from '@/lib/i18n/translate';
 import { isNotchPayUrl } from '../_lib/redirect-guard';
-
-export type PayOutcome =
-  | { kind: 'waiting'; notice?: string }
-  | { kind: 'phone-refused' }
-  | { kind: 'other-method' }
-  | { kind: 'expired' }
-  | { kind: 'error'; message: string };
+import { PayOutcomeKind, type PayOutcome } from './pay-outcome';
 
 const TOO_MANY_REQUESTS = 429;
 
@@ -31,7 +31,7 @@ const refusedField = (error: ApiError, field: string) =>
 // With Mobile Money the number and the operator are what the provider can refuse.
 const refusedMobileMoney = (error: ApiError, dto: PayDto) =>
   error.code === PAYMENT_ERROR.PROVIDER_REFUSED &&
-  dto.method === 'MOBILE_MONEY' &&
+  dto.method === PaymentMethod.MOBILE_MONEY &&
   !refusedField(error, 'amount');
 const SERVER_ERROR = 500;
 
@@ -54,30 +54,31 @@ export function useStartPayment(bookingId: string) {
       const unreachable = !error.status || error.status >= SERVER_ERROR;
       if (error.code === PAYMENT_ERROR.ALREADY_PAID || error.code === PAYMENT_ERROR.NOT_PENDING) {
         router.replace(ROUTES.booking(bookingId));
-      } else if (error.code === PAYMENT_ERROR.OFFER_EXPIRING) onOutcome({ kind: 'expired' });
+      } else if (error.code === PAYMENT_ERROR.OFFER_EXPIRING)
+        onOutcome({ kind: PayOutcomeKind.EXPIRED });
       else if (error.code === PAYMENT_ERROR.AMOUNT_TOO_HIGH) {
         onOutcome({
-          kind: 'error',
+          kind: PayOutcomeKind.ERROR,
           message: amountTooHigh(errorData<{ max?: Money }>(error)?.max),
         });
       } else if (error.code === PAYMENT_ERROR.OTHER_METHOD_UNDER_WAY)
-        onOutcome({ kind: 'other-method' });
+        onOutcome({ kind: PayOutcomeKind.OTHER_METHOD });
       else if (error.code === PAYMENT_ERROR.PHONE_REFUSED || refusedMobileMoney(error, dto)) {
-        onOutcome({ kind: 'phone-refused' });
+        onOutcome({ kind: PayOutcomeKind.PHONE_REFUSED });
       } else if (error.code === PAYMENT_ERROR.PROVIDER_REFUSED) {
         const key = refusedField(error, 'amount') ? 'amountRefused' : 'cardRefused';
-        onOutcome({ kind: 'error', message: translate(`payment.${key}`) });
+        onOutcome({ kind: PayOutcomeKind.ERROR, message: translate(`payment.${key}`) });
       } else if (error.code === PAYMENT_ERROR.PAYMENT_STARTING) {
         toast.info(translate('PAYMENT_STARTING'));
       } else if (error.status === TOO_MANY_REQUESTS) {
         toast.error(translate('TOO_MANY_REQUESTS'));
-      } else if (unreachable && dto.method === 'MOBILE_MONEY') {
-        onOutcome({ kind: 'waiting', notice: translate('payment.unsureSent') });
+      } else if (unreachable && dto.method === PaymentMethod.MOBILE_MONEY) {
+        onOutcome({ kind: PayOutcomeKind.WAITING, notice: translate('payment.unsureSent') });
       } else {
         const message = unreachable
           ? translate('failed.payment')
           : getFriendlyErrorMessage(raw, 'failed.payment');
-        onOutcome({ kind: 'error', message });
+        onOutcome({ kind: PayOutcomeKind.ERROR, message });
       }
     };
 
@@ -86,9 +87,10 @@ export function useStartPayment(bookingId: string) {
       {
         onError,
         onSuccess: ({ action, authorizationUrl }) => {
-          if (action === 'CONFIRM_ON_PHONE') return onOutcome({ kind: 'waiting' });
+          if (action === PayAction.CONFIRM_ON_PHONE)
+            return onOutcome({ kind: PayOutcomeKind.WAITING });
           if (!isNotchPayUrl(authorizationUrl)) {
-            return onOutcome({ kind: 'error', message: translate('failed.payment') });
+            return onOutcome({ kind: PayOutcomeKind.ERROR, message: translate('failed.payment') });
           }
           setRedirecting(true);
           window.location.assign(authorizationUrl);

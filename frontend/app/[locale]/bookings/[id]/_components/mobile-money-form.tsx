@@ -4,17 +4,26 @@ import Image from 'next/image';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-
-export type Operator = 'MTN' | 'ORANGE';
+import { MobileMoneyOperator } from '@sky-airlines/contracts';
 
 const OPERATORS = [
-  { value: 'MTN', label: 'MTN MoMo', logo: '/logos/mtn-momo.webp', tile: 'bg-yellow-400' },
-  { value: 'ORANGE', label: 'Orange Money', logo: '/logos/orange-money.webp', tile: 'bg-black' },
+  {
+    value: MobileMoneyOperator.MTN,
+    label: 'MTN MoMo',
+    logo: '/logos/mtn-momo.webp',
+    tile: 'bg-yellow-400',
+  },
+  {
+    value: MobileMoneyOperator.ORANGE,
+    label: 'Orange Money',
+    logo: '/logos/orange-money.webp',
+    tile: 'bg-black',
+  },
 ] as const;
 
 type MobileMoneyFormProps = {
-  operator: Operator | null;
-  onOperator: (operator: Operator) => void;
+  operator: MobileMoneyOperator | null;
+  onOperator: (operator: MobileMoneyOperator) => void;
   phone: string;
   onPhone: (phone: string) => void;
   operatorError: boolean;

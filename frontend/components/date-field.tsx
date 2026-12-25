@@ -8,6 +8,7 @@ import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+import { Locale } from '@sky-airlines/contracts';
 
 interface DateFieldProps {
   label: string;
@@ -30,7 +31,7 @@ export function DateField({
 }: Readonly<DateFieldProps>) {
   const [ownOpen, setOwnOpen] = useState(false);
   const t = useTranslations('search');
-  const dates = useLocale() === 'en' ? enGB : fr;
+  const dates = useLocale() === Locale.EN ? enGB : fr;
   const open = controlledOpen ?? ownOpen;
   const setOpen = onOpenChange ?? setOwnOpen;
 

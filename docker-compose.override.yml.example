@@ -42,3 +42,4 @@ services:
     environment:
       FRONTEND_ADDRESS: ":80"
       API_ADDRESS: api.localhost
+      ADMIN_ADDRESS: http://admin.localhost

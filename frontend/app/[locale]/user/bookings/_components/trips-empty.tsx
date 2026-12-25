@@ -6,20 +6,20 @@ import { Ban, History, Plane, Search } from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
-import type { TripTab } from '../_lib/bucket';
+import { TripTab } from '../_lib/bucket';
 
 const EMPTY = {
-  'a-venir': {
+  [TripTab.UPCOMING]: {
     icon: Plane,
     title: 'upcoming',
     description: 'upcomingText',
   },
-  passes: {
+  [TripTab.PAST]: {
     icon: History,
     title: 'past',
     description: 'pastText',
   },
-  annules: {
+  [TripTab.CANCELLED]: {
     icon: Ban,
     title: 'cancelled',
     description: 'cancelledText',
@@ -32,7 +32,7 @@ export function TripsEmpty({ tab }: Readonly<{ tab: TripTab }>) {
   const { icon, title, description } = EMPTY[tab];
   return (
     <EmptyState icon={icon} title={t(title)} description={t(description)}>
-      {tab === 'a-venir' && (
+      {tab === TripTab.UPCOMING && (
         <Button
           className="h-12 w-full px-4 text-base font-bold sm:w-auto"
           nativeButton={false}

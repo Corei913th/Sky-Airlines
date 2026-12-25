@@ -28,6 +28,7 @@ import { ConfirmPaidBookingListener } from './presentation/listeners/confirm-pai
     ThrottlerModule.forRoot([{ ttl: ENV.THROTTLE_TTL, limit: ENV.THROTTLE_LIMIT }]),
   ],
   controllers: [PaymentsController, NotchPayWebhookController],
+  exports: [PaymentVerificationService],
   providers: [
     PaymentService,
     PaymentEventService,

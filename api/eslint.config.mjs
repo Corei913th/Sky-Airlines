@@ -73,6 +73,18 @@ export default [
 
       eqeqeq: ['error', 'smart'],
       'prefer-const': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "BinaryExpression[operator=/^[!=]=/]:not([left.operator='typeof']) > Literal[value=/./]",
+          message: 'Compare with a named value (an enumeration or a constant), never a raw string.',
+        },
+        {
+          selector: 'SwitchCase > Literal[value=/./]',
+          message: 'Switch on an enumeration or a constant, never a raw string.',
+        },
+      ],
       'no-console': 'warn',
 
       'prettier/prettier': [

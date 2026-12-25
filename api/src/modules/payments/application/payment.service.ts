@@ -4,7 +4,14 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { MIN_OFFER_LIFE_MS, type PayDto } from '@sky-airlines/contracts';
+import {
+  BookingStatus,
+  MIN_OFFER_LIFE_MS,
+  PAYMENT_ERROR,
+  PayAction,
+  type PayDto,
+  PaymentMethod,
+} from '@sky-airlines/contracts';
 import { UserRepository } from '@/modules/users/domain/repositories/user.repository';
 import { BookingService } from '../../bookings/application/booking.service';
 import type { Booking } from '../../bookings/domain/booking';
@@ -31,7 +38,7 @@ export class PaymentService {
     if (!payer) throw new NotFoundException('User not found');
 
     const attempt = await this.payments.startAttempt(booking.id, booking.total, choice.method);
-    if (!attempt) throw conflict('This booking is already paid', 'ALREADY_PAID');
+    if (!attempt) throw conflict('This booking is already paid', PAYMENT_ERROR.ALREADY_PAID);
     if (!attempt.created) return underWay(attempt, choice);
 
     // Nothing has been asked of the payer until the payment is started, so a failure up to here ends the attempt.
@@ -49,8 +56,8 @@ export class PaymentService {
       throw error;
     }
 
-    if (choice.method === 'CARD') {
-      return { action: 'REDIRECT', authorizationUrl: started.authorizationUrl };
+    if (choice.method === PaymentMethod.CARD) {
+      return { action: PayAction.REDIRECT, authorizationUrl: started.authorizationUrl };
     }
 
     try {
@@ -62,12 +69,12 @@ export class PaymentService {
         await this.payments.failAttempt(attempt.id, 'The gateway refused the charge');
         throw new UnprocessableEntityException({
           message: 'The payment provider refused this number',
-          data: { code: 'PHONE_REFUSED' },
+          data: { code: PAYMENT_ERROR.PHONE_REFUSED },
         });
       }
       throw error;
     }
-    return { action: 'CONFIRM_ON_PHONE', authorizationUrl: null };
+    return { action: PayAction.CONFIRM_ON_PHONE, authorizationUrl: null };
   }
 }
 
@@ -76,16 +83,19 @@ function underWay(attempt: StartedAttempt, choice: PayDto): PayStarted {
   if (attempt.method !== choice.method) {
     throw conflict(
       'A payment by another method is under way: wait for it to end, or check it',
-      'OTHER_METHOD_UNDER_WAY',
+      PAYMENT_ERROR.OTHER_METHOD_UNDER_WAY,
     );
   }
-  if (attempt.method === 'MOBILE_MONEY') {
-    return { action: 'CONFIRM_ON_PHONE', authorizationUrl: null };
+  if (attempt.method === PaymentMethod.MOBILE_MONEY) {
+    return { action: PayAction.CONFIRM_ON_PHONE, authorizationUrl: null };
   }
   if (attempt.authorizationUrl) {
-    return { action: 'REDIRECT', authorizationUrl: attempt.authorizationUrl };
+    return { action: PayAction.REDIRECT, authorizationUrl: attempt.authorizationUrl };
   }
-  throw conflict('A payment is being started, try again in a moment', 'PAYMENT_STARTING');
+  throw conflict(
+    'A payment is being started, try again in a moment',
+    PAYMENT_ERROR.PAYMENT_STARTING,
+  );
 }
 
 function conflict(message: string, code: string): ConflictException {
@@ -93,10 +103,13 @@ function conflict(message: string, code: string): ConflictException {
 }
 
 function assertPayable(booking: Booking): void {
-  if (booking.status !== 'PENDING') {
-    throw conflict('Only a pending booking can be paid', 'NOT_PENDING');
+  if (booking.status !== BookingStatus.PENDING) {
+    throw conflict('Only a pending booking can be paid', PAYMENT_ERROR.NOT_PENDING);
   }
   if (booking.expiresAt && booking.expiresAt.getTime() - Date.now() < MIN_OFFER_LIFE_MS) {
-    throw conflict('The offer is about to expire: search and book again', 'OFFER_EXPIRING');
+    throw conflict(
+      'The offer is about to expire: search and book again',
+      PAYMENT_ERROR.OFFER_EXPIRING,
+    );
   }
 }

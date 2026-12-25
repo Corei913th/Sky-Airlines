@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { pageLocale } from '@/lib/i18n/page-locale';
 import { ArrowRight, Clock, Hourglass, Armchair } from 'lucide-react';
-import type { FlightSlice } from '@sky-airlines/contracts';
+import { type FlightSlice, Locale } from '@sky-airlines/contracts';
 import {
   daysLater,
   formatDay,
@@ -10,7 +10,7 @@ import {
 } from '@/app/[locale]/flights/_lib/offer-facts';
 
 const hour = (iso: string) =>
-  pageLocale() === 'fr' ? formatTime(iso).replace(':', ' h ') : formatTime(iso);
+  pageLocale() === Locale.FR ? formatTime(iso).replace(':', ' h ') : formatTime(iso);
 
 function End({ code, name, iso }: Readonly<{ code: string; name: string; iso: string }>) {
   return (

@@ -1,5 +1,13 @@
 import type { AttemptToSettle } from './payment-attempt';
-import type { GatewayEvent, GatewayOutcome } from './payment-gateway';
+import { type GatewayEvent, GatewayOutcome } from './payment-gateway';
+
+/** What recording an event did: a gateway outcome, or one of two cases only our records can tell. */
+export const Settlement = {
+  ...GatewayOutcome,
+  DUPLICATE: 'duplicate',
+  PAID_TWICE: 'paid_twice',
+} as const;
+export type Settlement = (typeof Settlement)[keyof typeof Settlement];
 
 /** Persistence of what the gateway reports: webhook events and the outcome of the attempts. Not scoped to a user. */
 export abstract class PaymentSettlementRepository {
@@ -17,14 +25,11 @@ export abstract class PaymentSettlementRepository {
    *
    * @param event The event, whose outcome is what to apply.
    * @param attempt The attempt it is about.
-   * @returns {Promise<GatewayOutcome | 'duplicate' | 'paid_twice'>} What was applied, `'duplicate'` when the event was already
+   * @returns {Promise<Settlement>} What was applied, `'duplicate'` when the event was already
    * recorded, `'ignored'` when it changed nothing (including a success for an attempt already settled), and `'paid_twice'`
    * when another attempt had already paid: that money is owed back.
    */
-  abstract apply(
-    event: GatewayEvent,
-    attempt: AttemptToSettle,
-  ): Promise<GatewayOutcome | 'duplicate' | 'paid_twice'>;
+  abstract apply(event: GatewayEvent, attempt: AttemptToSettle): Promise<Settlement>;
 
   /**
    * Finds the payment of a booking that is still under way.

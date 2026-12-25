@@ -3,8 +3,13 @@ import type { Money } from '../flights/offer';
 // Fixed CFA franc / euro treaty peg: 1 EUR = 655.957 XAF, exact.
 export const EUR_TO_XAF_PEG = '655.957';
 
-export const DISPLAY_CURRENCIES = ['XAF', 'EUR'] as const;
-export type DisplayCurrency = (typeof DISPLAY_CURRENCIES)[number];
+/** The currencies a price can be shown in. */
+export const DisplayCurrency = {
+  XAF: 'XAF',
+  EUR: 'EUR',
+} as const;
+export type DisplayCurrency = (typeof DisplayCurrency)[keyof typeof DisplayCurrency];
+export const DISPLAY_CURRENCIES = [DisplayCurrency.XAF, DisplayCurrency.EUR] as const;
 
 const EUR_DECIMALS = 2;
 const DECIMAL_BASE = 10n;
@@ -26,8 +31,8 @@ function formatEurCents(cents: bigint): string {
  * @throws {Error} When `money.currency` is neither `XAF` nor `EUR`.
  */
 export function convertXafToEur(money: Money): Money {
-  if (money.currency === 'EUR') return money;
-  if (money.currency !== 'XAF') {
+  if (money.currency === DisplayCurrency.EUR) return money;
+  if (money.currency !== DisplayCurrency.XAF) {
     throw new Error(`No exchange rate from ${money.currency} to EUR`);
   }
 

@@ -26,7 +26,7 @@ business rules: both sit behind an interface the application owns.
 | Profile and password change | ✅ | ✅ |
 | Saved traveller profiles | ✅ | ✅ |
 | Google sign-in | ⏳ | ⏳ |
-| Account administration (super admin) | ✅ | ⏳ |
+| Administration: bookings, cases to handle, figures, roles (`admin/`) | ✅ | ✅ |
 
 ### Search
 
@@ -219,6 +219,7 @@ docker compose up -d postgres redis mailhog
 pnpm --filter api exec prisma migrate dev
 pnpm --filter api start:dev
 pnpm --filter frontend dev     # in another terminal
+pnpm --filter admin dev        # administration, on http://localhost:3001
 ```
 
 The web app is then on http://localhost:3000 and the API on http://localhost:5000/api/v1.
@@ -246,6 +247,29 @@ GitHub Actions checks every push: a secret scan (Gitleaks), then for the API lin
 PostgreSQL 15 and the build, and for the web app types, lint and the Next.js build. The web app has no automated
 tests yet, and the API end-to-end tests are not run in CI. The workflow needs three secrets:
 `TEST_DB_USER`, `TEST_DB_PASSWORD` and `DUFFEL_TEST_TOKEN`.
+
+## Writing SQL
+
+Single-table reads and writes use Prisma's syntax. A read that joins several tables is SQL, written in
+the repository that needs it, run with `$queryRaw`. It is Prisma's form of `pool.query`:
+
+```ts
+// node-postgres
+pool.query('SELECT * FROM "Payment" WHERE "bookingId" = $1', [id]);
+// here
+this.prisma.$queryRaw<Payment[]>`SELECT * FROM "Payment" WHERE "bookingId" = ${id}`;
+```
+
+`${...}` is **not** pasted into the text: it becomes `$1`, `$2`… and is sent apart, so it cannot change the query.
+
+| Piece | Meaning |
+| :-- | :-- |
+| `` Prisma.sql`...` `` | A fragment to put inside another query; its values stay parameters |
+| `Prisma.empty` | Nothing, for a filter that is not asked |
+| `Prisma.join(list)` | `$1, $2, $3` for an `IN (...)`; with a second argument, glues fragments |
+| `${value}::"BookingStatus"` | Casts a parameter to a PostgreSQL enum |
+
+Never use `$queryRawUnsafe` or `Prisma.raw` with anything a user typed.
 
 ## Deployment
 

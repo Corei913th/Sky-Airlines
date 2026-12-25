@@ -59,12 +59,13 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     }
 
     // Log the error for server-side tracking
+    const path = request.url.split('?')[0];
     this.logger.error(
-      `${request.method} ${request.url} - Error: ${message}`,
+      `${request.method} ${path} - Error: ${message}`,
       exception instanceof Error ? exception.stack : String(exception),
       {
         statusCode: status,
-        path: request.url,
+        path,
         timestamp: new Date().toISOString(),
       },
     );

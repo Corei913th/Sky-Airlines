@@ -24,6 +24,7 @@ import { PassengerSection } from './passenger-section';
 import { SeatSection } from './seat-section';
 import { FormHeader } from './form-header';
 import { TripSummary } from './trip-summary';
+import { OutcomeKind } from '../_lib/booking-outcome';
 
 type TravellerFormProps = Readonly<{ offer: FlightOfferDetail; email: string }>;
 
@@ -55,8 +56,8 @@ export function TravellerForm({ offer, email }: TravellerFormProps) {
     setKept(false);
   }
 
-  if (outcome?.kind === 'documents') return <DocumentsRequired searchHref={search} />;
-  if (outcome?.kind === 'gone') return <OfferGone searchHref={search} />;
+  if (outcome?.kind === OutcomeKind.DOCUMENTS) return <DocumentsRequired searchHref={search} />;
+  if (outcome?.kind === OutcomeKind.GONE) return <OfferGone searchHref={search} />;
 
   return (
     <div className="space-y-6">
