@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { PaymentStatus, Prisma } from '@prisma/client';
-import { type AdminOverview, BookingStatus } from '@sky-airlines/contracts';
+import { PaymentStatus, Prisma, UserRole } from '@prisma/client';
+import { type AdminOverview, type AdminTotals, BookingStatus } from '@sky-airlines/contracts';
 import { ENV } from '@/config/env';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
+import { currencyDigits } from '@/modules/shared/money/currency-digits';
+import { LIVE_ATTEMPT_STATUSES } from '../../../../payments/infrastructure/persistence/prisma/live-attempt';
 import { AdminOverviewRepository } from '../../../domain/repositories/admin-overview.repository';
 import { SalesPeriod, localDay } from './queries/sales-period';
 
@@ -11,13 +13,52 @@ const TOP_ROUTES = 5;
 
 /** The routes of the bookings confirmed since `from`, most booked first. */
 const topRoutesSql = (from: Date, currency: string, limit: number) => Prisma.sql`
-  SELECT s."originCode" || ' → ' || s."destinationCode" AS route, count(*)::int AS count
+  SELECT s."originCode" || ' → ' || s."destinationCode" AS route,
+         min(s."originName" || ' → ' || s."destinationName") AS airports, count(*)::int AS count
   FROM "BookingSlice" s
   JOIN "Booking" b ON b.id = s."bookingId"
   WHERE b.currency = ${currency} AND b."confirmedAt" >= ${from}
   GROUP BY route
   ORDER BY count DESC, route
   LIMIT ${limit}`;
+
+interface Totals {
+  all: number;
+  confirmed: number;
+  waiting: number;
+  failed: number;
+  collected: Prisma.Decimal;
+  succeeded: number;
+  underWay: number;
+  refused: number;
+  customers: number;
+  buyers: number;
+  team: number;
+}
+
+/** Every counter of the lists in one round trip. */
+const totalsSql = (currency: string) => {
+  const bookings = (status: BookingStatus[]) => Prisma.sql`
+    (SELECT count(*)::int FROM "Booking" WHERE status::text IN (${Prisma.join(status)}))`;
+  const attempts = (condition: Prisma.Sql) => Prisma.sql`
+    (SELECT count(*)::int FROM "PaymentAttempt" WHERE ${condition})`;
+  const live = Prisma.sql`status::text IN (${Prisma.join(LIVE_ATTEMPT_STATUSES)})`;
+  const succeeded = Prisma.sql`status::text = ${PaymentStatus.SUCCEEDED}`;
+
+  return Prisma.sql`
+    SELECT (SELECT count(*)::int FROM "Booking") AS "all",
+           ${bookings([BookingStatus.CONFIRMED])} AS confirmed,
+           ${bookings([BookingStatus.PENDING, BookingStatus.CONFIRMING])} AS waiting,
+           ${bookings([BookingStatus.FAILED])} AS failed,
+           (SELECT COALESCE(sum("amountPaid"), 0) FROM "Payment"
+            WHERE ${succeeded} AND currency = ${currency}) AS collected,
+           ${attempts(succeeded)} AS succeeded,
+           ${attempts(live)} AS "underWay",
+           ${attempts(Prisma.sql`NOT (${succeeded}) AND NOT (${live})`)} AS refused,
+           (SELECT count(*)::int FROM "User" WHERE role::text = ${UserRole.CLIENT}) AS customers,
+           (SELECT count(DISTINCT "userId")::int FROM "Booking") AS buyers,
+           (SELECT count(*)::int FROM "User" WHERE role::text <> ${UserRole.CLIENT}) AS team`;
+};
 
 @Injectable()
 export class PrismaAdminOverviewRepository implements AdminOverviewRepository {
@@ -67,6 +108,22 @@ export class PrismaAdminOverviewRepository implements AdminOverviewRepository {
       previous: before.figures(failedBefore),
       statuses: statuses.map(({ status, _count }) => ({ status, count: _count })),
       routes,
+    };
+  }
+
+  async totals(): Promise<AdminTotals> {
+    const currency = ENV.PLATFORM_CURRENCY;
+    const [row] = await this.prisma.$queryRaw<[Totals]>(totalsSql(currency));
+    const { all, confirmed, waiting, failed, succeeded, underWay, customers, buyers, team } = row;
+    return {
+      bookings: { all, confirmed, waiting, failed },
+      payments: {
+        collected: { amount: row.collected.toFixed(currencyDigits(currency)), currency },
+        succeeded,
+        underWay,
+        failed: row.refused,
+      },
+      accounts: { customers, buyers, team },
     };
   }
 }

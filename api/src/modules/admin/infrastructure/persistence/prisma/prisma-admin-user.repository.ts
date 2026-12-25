@@ -46,6 +46,15 @@ const userPageSql = (query: AdminUsersQuery) => Prisma.sql`
   ORDER BY ${ORDER_BY[query.sort]}, u.id
   LIMIT ${query.perPage} OFFSET ${(query.page - 1) * query.perPage}`;
 
+async function signOutAndSetRole(
+  db: Prisma.TransactionClient,
+  where: Prisma.UserWhereInput,
+  role: UserRole,
+) {
+  await db.userSession.updateMany({ where: { user: where }, data: { isRevoked: true } });
+  await db.user.updateMany({ where, data: { role } });
+}
+
 @Injectable()
 export class PrismaAdminUserRepository implements AdminUserRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -69,7 +78,56 @@ export class PrismaAdminUserRepository implements AdminUserRepository {
   }
 
   async setRole(id: string, role: UserRole): Promise<boolean> {
-    const { count } = await this.prisma.user.updateMany({ where: { id }, data: { role } });
+    const [{ count }] = await this.prisma.$transaction([
+      this.prisma.user.updateMany({ where: { id }, data: { role } }),
+      // They sign in again, on the side their new role belongs to.
+      this.prisma.userSession.updateMany({ where: { userId: id }, data: { isRevoked: true } }),
+    ]);
     return count > 0;
+  }
+
+  async hasBookings(id: string): Promise<boolean> {
+    return (await this.prisma.booking.count({ where: { userId: id } })) > 0;
+  }
+
+  async passwordHashOf(email: string): Promise<string | null> {
+    const found = await this.prisma.passwordCredential.findFirst({ where: { user: { email } } });
+    return found?.passwordHash ?? null;
+  }
+
+  async installSuperAdmin(email: string, newPasswordHash: string | null): Promise<boolean> {
+    return this.prisma.$transaction(async (db) => {
+      if ((await db.booking.count({ where: { user: { email } } })) > 0) return false;
+
+      const data = { role: UserRole.SUPER_ADMIN, emailVerified: true };
+      const before = await db.user.findUnique({ where: { email }, select: { role: true } });
+      const boss = await db.user.upsert({
+        where: { email },
+        create: { email, ...data },
+        update: data,
+      });
+      if (newPasswordHash) {
+        const credential = { passwordHash: newPasswordHash };
+        await db.passwordCredential.upsert({
+          where: { userId: boss.id },
+          create: { userId: boss.id, ...credential },
+          update: credential,
+        });
+      }
+      // A new password, or a new role: sessions opened before do not inherit it.
+      if (newPasswordHash || before?.role !== UserRole.SUPER_ADMIN) {
+        await db.userSession.updateMany({ where: { userId: boss.id }, data: { isRevoked: true } });
+      }
+      // A reset link sent earlier must not replace the configured password.
+      await db.authToken.updateMany({
+        where: { userId: boss.id, usedAt: null },
+        data: { usedAt: new Date() },
+      });
+      const staff = { in: [UserRole.ADMIN, UserRole.SUPER_ADMIN] };
+      await signOutAndSetRole(db, { role: staff, bookings: { some: {} } }, UserRole.CLIENT);
+      const others = { role: UserRole.SUPER_ADMIN, id: { not: boss.id } };
+      await signOutAndSetRole(db, others, UserRole.ADMIN);
+      return true;
+    });
   }
 }

@@ -2,6 +2,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import SearchInput from '@/components/search-input';
 import { ThemeModeToggle } from '@/components/themes/theme-mode-toggle';
 import { Separator } from '@/components/ui/separator';
+import { AlertsMenu } from './alerts-menu';
 import { LanguageSwitch } from './language-switch';
 import { SidebarToggle } from './sidebar-toggle';
 
@@ -18,6 +19,7 @@ export function Header() {
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <SearchInput />
+        <AlertsMenu />
         <LanguageSwitch />
         <ThemeModeToggle />
       </div>

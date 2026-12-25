@@ -20,8 +20,7 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "dev": "nest start --watch",
-    "admin:grant": "node dist/src/grant-super-admin.js"
+    "dev": "nest start --watch"
   },
   "dependencies": {
     "@duffel/api": "^4.28.0",

@@ -2,6 +2,7 @@ import type {
   AdminBookingDetail,
   AdminBookingRow,
   AdminOverview,
+  AdminTotals,
   AdminPage,
   AdminPaymentRow,
   AdminTodo,
@@ -21,6 +22,7 @@ const id = encodeURIComponent;
 export const adminApi = {
   me: () => get<User>('/auth/me'),
   overview: (days: string) => get<AdminOverview>('/admin/overview', { days }),
+  totals: () => get<AdminTotals>('/admin/overview/totals'),
   todo: () => get<AdminTodo[]>('/admin/todo'),
   recheck: (bookingId: string) => apiClient.post(`/admin/todo/${id(bookingId)}/recheck`),
   handle: (bookingId: string, dto: HandleTodoDto) =>

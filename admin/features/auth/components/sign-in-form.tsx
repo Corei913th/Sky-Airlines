@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { isAxiosError } from 'axios';
+import { Logo } from '@/components/layout/logo';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LoadingButton } from '@/components/ui/loading-button';
@@ -24,10 +25,10 @@ export function SignInForm() {
   };
 
   const status = isAxiosError(login.error) ? login.error.response?.status : undefined;
-  const notStaff = login.isSuccess && !login.data;
 
   return (
     <form onSubmit={submit} className="w-full max-w-sm space-y-4">
+      <Logo className="mx-auto size-14" />
       <h1 className="text-center text-2xl font-semibold tracking-tight">{t('title')}</h1>
       {FIELDS.map(({ name, autoComplete }) => (
         <div key={name} className="space-y-2">
@@ -42,9 +43,9 @@ export function SignInForm() {
           />
         </div>
       ))}
-      {(login.isError || notStaff) && (
+      {login.isError && (
         <p role="alert" className="text-destructive text-sm">
-          {t(notStaff ? 'notStaff' : status === 429 ? 'tooMany' : 'refused')}
+          {t(status === 429 ? 'tooMany' : 'refused')}
         </p>
       )}
       <LoadingButton type="submit" loading={login.isPending} className="w-full">

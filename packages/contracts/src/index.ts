@@ -84,6 +84,7 @@ export type {
   AdminBookingDetail,
   AdminTodo,
   AdminOverview,
+  AdminTotals,
   AdminUser,
 } from './admin/admin';
 export { PassengerSlotType, PlaceType } from './flights/offer';

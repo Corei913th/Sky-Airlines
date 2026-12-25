@@ -20,11 +20,13 @@ export class PrismaPasswordLinkRepository implements PasswordLinkRepository {
     return this.prisma.$transaction(async (tx) => {
       await tx.user.createMany({ data: [{ email, ...names }], skipDuplicates: true });
       // A real write locks the row: concurrent requests for one address are counted one after the other.
-      const { id } = await tx.user.update({
+      const { id, role } = await tx.user.update({
         where: { email },
         data: { updatedAt: new Date() },
-        select: { id: true },
+        select: { id: true, role: true },
       });
+      // The super admin's password lives in the server's configuration only.
+      if (role === UserRole.SUPER_ADMIN) return false;
       const pending = await tx.authToken.count({
         where: {
           userId: id,

@@ -26,8 +26,7 @@
     "password": "Mot de passe",
     "submit": "Se connecter",
     "refused": "E-mail ou mot de passe incorrect.",
-    "tooMany": "Trop d'essais. Attendez une minute.",
-    "notStaff": "Ce compte n'a pas accès à l'administration."
+    "tooMany": "Trop d'essais. Attendez une minute."
   },
   "overview": {
     "title": "Vue d'ensemble",
@@ -125,7 +124,8 @@
       "payments": "Paiements",
       "history": "Historique"
     },
-    "events": "Messages du prestataire"
+    "events": "Messages du prestataire",
+    "airlines": "Compagnie"
   },
   "status": {
     "PENDING": "En attente",
@@ -142,6 +142,7 @@
     "PAID": "Payé"
   },
   "users": {
+    "hasBookings": "Ce client a des réservations : il ne peut pas rejoindre l'équipe.",
     "title": "Clients",
     "search": "Nom ou e-mail",
     "name": "Nom",
@@ -277,5 +278,22 @@
     "date": "Date",
     "copy": "Copier",
     "open": "Détail"
+  },
+  "stats": {
+    "collected": "Encaissé",
+    "succeeded": "Paiements réussis",
+    "underWay": "En cours",
+    "refused": "Échoués",
+    "bookings": "Réservations",
+    "confirmed": "Confirmées",
+    "waiting": "En attente",
+    "failed": "Échouées",
+    "customers": "Clients",
+    "buyers": "Clients avec réservation",
+    "team": "Équipe"
+  },
+  "alerts": {
+    "title": "{count, plural, =0 {Aucune alerte} one {# alerte} other {# alertes}}",
+    "all": "Voir tout ce qui est à traiter"
   }
 }

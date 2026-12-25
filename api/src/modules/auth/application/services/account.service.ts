@@ -1,9 +1,11 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { UserRole } from '@prisma/client';
 import { HashingService } from '@/infrastructure/security/ports/hashing.service';
 import { hashToken } from '@/infrastructure/security/opaque-token';
 import { UserRepository } from '@/modules/users/domain/repositories/user.repository';
@@ -33,6 +35,10 @@ export class AccountService {
     dto: ChangePasswordDto,
     refreshToken: string | undefined,
   ): Promise<void> {
+    // The super admin's password lives in the server's configuration only.
+    if ((await this.users.findById(userId))?.role === UserRole.SUPER_ADMIN) {
+      throw new ForbiddenException('This password is set on the server');
+    }
     const hash = await this.accounts.getPasswordHash(userId);
     if (!hash) {
       throw new ConflictException({ message: 'No password set', data: { code: 'NO_PASSWORD' } });

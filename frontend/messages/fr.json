@@ -225,6 +225,7 @@
     "heading": "Rechercher un vol"
   },
   "validation": {
+    "emailRequired": "Veuillez saisir votre adresse email.",
     "emailInvalid": "Adresse email invalide.",
     "passwordRequired": "Le mot de passe est requis.",
     "currentPasswordRequired": "Le mot de passe actuel est requis.",

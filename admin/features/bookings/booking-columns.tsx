@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
 import type { AdminBookingRow } from '@sky-airlines/contracts';
+import { AirlineLogo } from '@/components/airline-logo';
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
 import { Icons } from '@/components/icons';
 import { PersonAvatar } from '@/components/layout/person-avatar';
@@ -24,7 +25,11 @@ export function useBookingColumns(): ColumnDef<DataTableFeatures, AdminBookingRo
         enableSorting: false,
         enableHiding: false,
         enableColumnFilter: true,
-        meta: { label: t('bookings.search'), variant: 'text', icon: Icons.search },
+        meta: {
+          label: t('bookings.search'),
+          variant: 'text',
+          icon: Icons.search,
+        },
         cell: ({ row: { original } }) => (
           <Link
             href={`/bookings/${original.id}`}
@@ -41,7 +46,30 @@ export function useBookingColumns(): ColumnDef<DataTableFeatures, AdminBookingRo
           <PersonAvatar name={row.original.customer.name} detail={row.original.customer.email} />
         ),
       },
-      { id: 'route', header: t('bookings.route'), cell: ({ row }) => row.original.route },
+      {
+        id: 'route',
+        header: t('bookings.route'),
+        cell: ({ row: { original } }) => (
+          <span className="grid min-w-48 whitespace-normal">
+            <span className="font-medium">{original.route}</span>
+            <span className="text-muted-foreground text-xs">{original.airports}</span>
+          </span>
+        ),
+      },
+      {
+        id: 'airlines',
+        header: t('bookings.airlines'),
+        cell: ({ row }) => (
+          <span className="grid gap-1">
+            {row.original.airlines.map((airline) => (
+              <span key={airline.code} className="flex items-center gap-2">
+                <AirlineLogo airline={airline} className="size-7" />
+                {airline.name}
+              </span>
+            ))}
+          </span>
+        ),
+      },
       {
         id: 'departure',
         header: t('bookings.departure'),

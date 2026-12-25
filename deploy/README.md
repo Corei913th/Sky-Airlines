@@ -27,8 +27,8 @@ Create three DNS `A` records pointing to the server: the web app, the API and th
    ```
 
    The backups stay on the same disk: copy them off the server from time to time.
-6. Create your account on the web app, then make it the first super admin:
-   `docker compose exec api node dist/src/grant-super-admin.js you@example.com`.
+6. Set `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD` in `.env` before starting: the API sets that account up at
+   startup. Use an address that never booked on the web app.
 7. In the NotchPay dashboard, set the webhook to `https://<api-domain>/api/v1/webhooks/notchpay`.
 
 ## Automatic deployment

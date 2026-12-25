@@ -12,6 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { UserRole } from '@prisma/client';
 import type { Request, Response } from 'express';
 import { ENV } from '@/config/env';
 import { NodeEnvironment } from '@/config/node-environment';
@@ -22,6 +23,7 @@ import { Public } from '@/modules/shared/decorators/public.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import type { User } from '@/modules/users/domain/entities/user.entity';
 import { UserService } from '@/modules/users/application/services/user.service';
+import { invalidCredentials } from '../../application/services/auth.service';
 import { AccountService } from '../../application/services/account.service';
 import { PasswordLinkService } from '../../application/services/password-link.service';
 import { SessionService } from '../../application/services/session.service';
@@ -90,6 +92,24 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Req() req: Request & { user: User }, @Res({ passthrough: true }) res: Response) {
+    if (req.user.role !== UserRole.CLIENT) throw invalidCredentials();
+    return this.signIn(req, res);
+  }
+
+  @Public()
+  @Throttle(strict)
+  @UseGuards(LocalAuthGuard)
+  @Post('admin/login')
+  @HttpCode(HttpStatus.OK)
+  async adminLogin(
+    @Req() req: Request & { user: User },
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    if (req.user.role === UserRole.CLIENT) throw invalidCredentials();
+    return this.signIn(req, res);
+  }
+
+  private async signIn(req: Request & { user: User }, res: Response) {
     const tokens = await this.sessions.open(req.user, {
       userAgent: req.headers['user-agent'],
       ipAddress: req.ip,

@@ -1,3 +1,5 @@
+import { UserRole } from '@prisma/client';
+import { Roles } from '@/modules/shared/decorators/roles.decorator';
 import { Body, Controller, HttpCode, HttpStatus, Param, Post, UseGuards } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { paySchema, type PayDto } from '@sky-airlines/contracts';
@@ -9,6 +11,7 @@ import { PaymentVerificationService } from '../../application/payment-verificati
 import { PaymentService } from '../../application/payment.service';
 
 // Any signed-in user, for their own bookings only. Both routes cost a call to the payment provider.
+@Roles(UserRole.CLIENT)
 @Controller('bookings')
 @UseGuards(ThrottlerGuard)
 @Throttle({ default: { limit: 5, ttl: 60_000 } })

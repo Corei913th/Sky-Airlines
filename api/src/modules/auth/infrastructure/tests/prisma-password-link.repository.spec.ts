@@ -53,8 +53,22 @@ describe('PrismaPasswordLinkRepository', () => {
       expect(tx.user.update).toHaveBeenCalledWith({
         where: { email: 'ada@example.com' },
         data: { updatedAt: expect.any(Date) },
-        select: { id: true },
+        select: { id: true, role: true },
       });
+    });
+
+    /**
+     * Someone asks for a reset link for the super admin.
+     * Objective: no link is created, so the mailbox cannot override the server's password.
+     */
+    it('sends no link to the super admin', async () => {
+      tx.user.update.mockResolvedValue({ id: 'u1', role: 'SUPER_ADMIN' });
+
+      await expect(repository.issue('root@example.com', {}, 'hash', future, 3)).resolves.toBe(
+        false,
+      );
+
+      expect(tx.authToken.create).not.toHaveBeenCalled();
     });
 
     it('counts only unused, unexpired links of the user', async () => {

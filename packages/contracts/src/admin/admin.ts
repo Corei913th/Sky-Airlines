@@ -1,3 +1,4 @@
+import type { Airline } from '../flights/offer';
 import { z } from 'zod';
 import { type Booking, type BookingPayment, BookingStatus } from '../bookings/booking';
 import { PaymentAttemptStatus, PaymentMethod } from '../payments/pay';
@@ -51,7 +52,8 @@ export const handleTodoSchema = z.object({
   case: z.enum(TodoCase),
   note: z.string().trim().min(3).max(500),
 });
-export const changeRoleSchema = z.object({ role: z.enum(UserRole) });
+// The super admin is named by the server's configuration: no request can create one.
+export const changeRoleSchema = z.object({ role: z.enum([UserRole.CLIENT, UserRole.ADMIN]) });
 
 export type AdminBookingsQuery = z.output<typeof adminBookingsSchema>;
 export type AdminUsersQuery = z.output<typeof adminUsersSchema>;
@@ -78,7 +80,12 @@ export interface AdminBookingRow {
   id: string;
   reference: string | null;
   customer: AdminCustomer;
+  /** Airport codes, one leg after the other. */
   route: string;
+  /** The same legs with the airports' full names. */
+  airports: string;
+  /** Who flies it, each airline once. */
+  airlines: Airline[];
   departingAt: string | null;
   total: Money;
   status: BookingStatus;
@@ -148,8 +155,15 @@ export interface AdminOverview {
   /** Bookings created over the period, by current status. */
   statuses: Array<{ status: BookingStatus; count: number }>;
   /** The most booked routes among confirmed bookings, best first. */
-  routes: Array<{ route: string; count: number }>;
+  routes: Array<{ route: string; airports: string; count: number }>;
   toHandle: number;
+}
+
+/** `GET /admin/overview/totals`: the counts above the lists, since the start. */
+export interface AdminTotals {
+  bookings: { all: number; confirmed: number; waiting: number; failed: number };
+  payments: { collected: Money; succeeded: number; underWay: number; failed: number };
+  accounts: { customers: number; buyers: number; team: number };
 }
 
 /** A line of `GET /admin/users`. */

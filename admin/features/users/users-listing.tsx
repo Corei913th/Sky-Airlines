@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { DataTableSkeleton } from '@/components/data-table/data-table-skeleton';
 import PageContainer from '@/components/layout/page-container';
+import { AccountStats } from './account-stats';
 import { Failed } from '@/components/states';
 import { ListTable } from '@/features/listing/list-table';
 import { useListParams } from '@/features/listing/use-list-params';
@@ -17,6 +18,7 @@ export function UsersListing() {
 
   return (
     <PageContainer pageTitle={t('title')} pageDescription={t('description')}>
+      <AccountStats />
       {isError && <Failed onRetry={refetch} />}
       {!data && !isError && <DataTableSkeleton columnCount={6} filterCount={1} />}
       {data && (

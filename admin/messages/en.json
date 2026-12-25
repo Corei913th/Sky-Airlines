@@ -26,8 +26,7 @@
     "password": "Password",
     "submit": "Sign in",
     "refused": "Wrong e-mail or password.",
-    "tooMany": "Too many attempts. Wait a minute.",
-    "notStaff": "This account has no access to the administration."
+    "tooMany": "Too many attempts. Wait a minute."
   },
   "overview": {
     "title": "Overview",
@@ -125,7 +124,8 @@
       "payments": "Payments",
       "history": "History"
     },
-    "events": "Messages from the provider"
+    "events": "Messages from the provider",
+    "airlines": "Airline"
   },
   "status": {
     "PENDING": "Pending",
@@ -142,6 +142,7 @@
     "PAID": "Paid"
   },
   "users": {
+    "hasBookings": "This customer has bookings and cannot join the team.",
     "title": "Customers",
     "search": "Name or e-mail",
     "name": "Name",
@@ -277,5 +278,22 @@
     "date": "Date",
     "copy": "Copy",
     "open": "Detail"
+  },
+  "stats": {
+    "collected": "Collected",
+    "succeeded": "Successful payments",
+    "underWay": "Under way",
+    "refused": "Failed",
+    "bookings": "Bookings",
+    "confirmed": "Confirmed",
+    "waiting": "Waiting",
+    "failed": "Failed",
+    "customers": "Customers",
+    "buyers": "Customers who booked",
+    "team": "Team"
+  },
+  "alerts": {
+    "title": "{count, plural, =0 {No alert} one {# alert} other {# alerts}}",
+    "all": "See everything to handle"
   }
 }

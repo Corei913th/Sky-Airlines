@@ -9,5 +9,7 @@ export function useTodos() {
     queryKey: TODO.list,
     queryFn: adminApi.todo,
     refetchOnMount: 'always',
+    // The bell must notice a new case without a reload.
+    refetchInterval: 60_000,
   });
 }

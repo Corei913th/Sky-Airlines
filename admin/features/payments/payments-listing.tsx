@@ -9,6 +9,7 @@ import { ListTable } from '@/features/listing/list-table';
 import { StatusTabs } from '@/features/listing/status-tabs';
 import { useListParams } from '@/features/listing/use-list-params';
 import { usePayments } from '@/hooks/queries/payments/use-payments';
+import { PaymentStats } from './payment-stats';
 import { usePaymentColumns } from './payment-columns';
 
 export function PaymentsListing() {
@@ -19,6 +20,7 @@ export function PaymentsListing() {
 
   return (
     <PageContainer pageTitle={t('title')} pageDescription={t('description')}>
+      <PaymentStats />
       <StatusTabs statuses={Object.values(PaymentAttemptStatus)} labels="attempt" />
       {isError && <Failed onRetry={refetch} />}
       {!data && !isError && <DataTableSkeleton columnCount={8} filterCount={2} />}

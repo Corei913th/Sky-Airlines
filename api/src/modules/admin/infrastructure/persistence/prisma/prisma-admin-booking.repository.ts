@@ -18,7 +18,7 @@ import {
   PaymentStatus,
   Prisma,
 } from '@prisma/client';
-import { BookingPayment, type BookingStatus } from '@sky-airlines/contracts';
+import { type Airline, BookingPayment, type BookingStatus } from '@sky-airlines/contracts';
 import { currencyDigits } from '@/modules/shared/money/currency-digits';
 import { LIVE_ATTEMPT_STATUSES } from '../../../../payments/infrastructure/persistence/prisma/live-attempt';
 import { CUSTOMER_COLUMNS, type CustomerRow, customerOf } from './mappers/admin-customer.mapper';
@@ -34,6 +34,8 @@ interface BookingListRecord extends CustomerRow {
   currency: string;
   createdAt: Date;
   route: string | null;
+  airports: string | null;
+  airlines: Airline[] | null;
   departingAt: Date | null;
 }
 
@@ -48,6 +50,8 @@ const toBookingRow = (row: BookingListRecord): AdminBookingRow => ({
   },
   customer: customerOf(row),
   route: row.route ?? '',
+  airports: row.airports ?? '',
+  airlines: row.airlines ?? [],
   // The airport's local time, stored as if it were UTC: it carries no offset.
   departingAt: row.departingAt?.toISOString().slice(0, 19) ?? null,
   createdAt: row.createdAt.toISOString(),
@@ -74,12 +78,18 @@ const PAYMENT_STATE = Prisma.sql`
     ELSE ${BookingPayment.NONE}
   END`;
 
-// Columns `route` ("DLA → CDG, CDG → DLA") and `departingAt`, in flying order.
+// Columns `route` ("DLA → CDG, CDG → DLA"), `airports`, `airlines` and `departingAt`, in flying order.
 // LATERAL: computed per booking, so a round trip stays on one line.
 const ITINERARY = Prisma.sql`
   LEFT JOIN LATERAL (
     SELECT string_agg(s."originCode" || ' → ' || s."destinationCode", ', ' ORDER BY s."departureAt") AS route,
-           min(s."departureAt") AS "departingAt"
+           string_agg(s."originName" || ' → ' || s."destinationName", ', ' ORDER BY s."departureAt") AS airports,
+           min(s."departureAt") AS "departingAt",
+           (SELECT json_agg(DISTINCT jsonb_build_object(
+                     'code', g."marketingCarrierCode",
+                     'name', COALESCE(g."marketingCarrierName", g."marketingCarrierCode")))
+            FROM "BookingSegment" g JOIN "BookingSlice" x ON x.id = g."sliceId"
+            WHERE x."bookingId" = b.id) AS airlines
     FROM "BookingSlice" s WHERE s."bookingId" = b.id
   ) itinerary ON TRUE`;
 
@@ -101,7 +111,7 @@ const bookingCountSql = (query: AdminBookingsQuery) =>
 const bookingPageSql = (query: AdminBookingsQuery) => Prisma.sql`
   SELECT b.id, b."bookingReference", b.status::text AS status, b."customerTotalAmount", b.currency,
          b."createdAt", ${CUSTOMER_COLUMNS}, ${PAYMENT_STATE} AS payment,
-         itinerary.route, itinerary."departingAt"
+         itinerary.route, itinerary.airports, itinerary.airlines, itinerary."departingAt"
   FROM "Booking" b
   JOIN "User" u ON u.id = b."userId"
   ${ITINERARY}

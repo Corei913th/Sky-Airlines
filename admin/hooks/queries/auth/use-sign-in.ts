@@ -12,7 +12,6 @@ export function useSignIn() {
     onSuccess: async (user) => {
       // A session check still in flight must not overwrite the person who just signed in.
       await queryClient.cancelQueries({ queryKey: SESSION.current });
-      if (!user) return;
       queryClient.setQueryData(SESSION.current, user);
     },
   });
