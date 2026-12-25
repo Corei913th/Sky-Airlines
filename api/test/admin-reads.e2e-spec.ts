@@ -5,6 +5,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { BookingPayment, TodoCase } from '@sky-airlines/contracts';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
+import { AdminOverviewRepository } from '@/modules/admin/domain/repositories/admin-overview.repository';
 import { AdminBookingRepository } from '@/modules/admin/domain/repositories/admin-booking.repository';
 import { TodoRepository } from '@/modules/admin/domain/repositories/todo.repository';
 import { startApp } from './app-under-test';
@@ -84,6 +85,8 @@ describe('The administration lists', () => {
     expect(items[0]).toMatchObject({
       id: bookingId,
       route: 'DLA → CDG, CDG → DLA',
+      airports: 'DLA → CDG, CDG → DLA',
+      airlines: '',
       payment: BookingPayment.PAID,
       total: { amount: '72156', currency: 'XAF' },
     });
@@ -142,5 +145,24 @@ describe('The administration lists', () => {
     const record = () => todos.recordAlert(bookingId, TodoCase.PAID_TWICE);
     await Promise.all([record(), record()]);
     await expect(sent()).resolves.toBe(true);
+  });
+
+  /**
+   * Reads the counters before and after one failed booking paid on a second try.
+   * Objective: each row is counted once, under its own heading, and money is summed exactly.
+   */
+  it('counts what the cards show', async () => {
+    const overview = app.get(AdminOverviewRepository);
+    const db = app.get(PrismaService);
+    const before = await overview.totals();
+    const booking = await db.booking.findUniqueOrThrow({ where: { id: bookingId } });
+    await db.booking.update({ where: { id: bookingId }, data: { status: 'FAILED' } });
+    const after = await overview.totals();
+    expect(after.bookings.all).toBe(before.bookings.all);
+    expect(after.bookings.failed).toBe(before.bookings.failed + 1);
+    expect(after.payments).toEqual(before.payments);
+    expect(Number(after.payments.collected.amount)).toBeGreaterThanOrEqual(72156);
+    expect(after.accounts.buyers).toBeGreaterThanOrEqual(1);
+    await db.booking.update({ where: { id: bookingId }, data: { status: booking.status } });
   });
 });

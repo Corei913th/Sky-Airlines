@@ -23,4 +23,9 @@ export class AdminOverviewController {
     ]);
     return ApiResponse.success({ ...figures, toHandle: open.length });
   }
+
+  @Get('totals')
+  async totals() {
+    return ApiResponse.success(await this.overview.totals());
+  }
 }
