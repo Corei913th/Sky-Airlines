@@ -1,3 +1,4 @@
+import type { Airline } from '../flights/offer';
 import { z } from 'zod';
 import { type Booking, type BookingPayment, BookingStatus } from '../bookings/booking';
 import { PaymentAttemptStatus, PaymentMethod } from '../payments/pay';
@@ -84,7 +85,7 @@ export interface AdminBookingRow {
   /** The same legs with the airports' full names. */
   airports: string;
   /** Who flies it, each airline once. */
-  airlines: string;
+  airlines: Airline[];
   departingAt: string | null;
   total: Money;
   status: BookingStatus;

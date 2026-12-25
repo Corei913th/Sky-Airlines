@@ -18,7 +18,7 @@ import {
   PaymentStatus,
   Prisma,
 } from '@prisma/client';
-import { BookingPayment, type BookingStatus } from '@sky-airlines/contracts';
+import { type Airline, BookingPayment, type BookingStatus } from '@sky-airlines/contracts';
 import { currencyDigits } from '@/modules/shared/money/currency-digits';
 import { LIVE_ATTEMPT_STATUSES } from '../../../../payments/infrastructure/persistence/prisma/live-attempt';
 import { CUSTOMER_COLUMNS, type CustomerRow, customerOf } from './mappers/admin-customer.mapper';
@@ -35,7 +35,7 @@ interface BookingListRecord extends CustomerRow {
   createdAt: Date;
   route: string | null;
   airports: string | null;
-  airlines: string | null;
+  airlines: Airline[] | null;
   departingAt: Date | null;
 }
 
@@ -51,7 +51,7 @@ const toBookingRow = (row: BookingListRecord): AdminBookingRow => ({
   customer: customerOf(row),
   route: row.route ?? '',
   airports: row.airports ?? '',
-  airlines: row.airlines ?? '',
+  airlines: row.airlines ?? [],
   // The airport's local time, stored as if it were UTC: it carries no offset.
   departingAt: row.departingAt?.toISOString().slice(0, 19) ?? null,
   createdAt: row.createdAt.toISOString(),
@@ -85,7 +85,9 @@ const ITINERARY = Prisma.sql`
     SELECT string_agg(s."originCode" || ' → ' || s."destinationCode", ', ' ORDER BY s."departureAt") AS route,
            string_agg(s."originName" || ' → ' || s."destinationName", ', ' ORDER BY s."departureAt") AS airports,
            min(s."departureAt") AS "departingAt",
-           (SELECT string_agg(DISTINCT COALESCE(g."marketingCarrierName", g."marketingCarrierCode"), ', ')
+           (SELECT json_agg(DISTINCT jsonb_build_object(
+                     'code', g."marketingCarrierCode",
+                     'name', COALESCE(g."marketingCarrierName", g."marketingCarrierCode")))
             FROM "BookingSegment" g JOIN "BookingSlice" x ON x.id = g."sliceId"
             WHERE x."bookingId" = b.id) AS airlines
     FROM "BookingSlice" s WHERE s."bookingId" = b.id
