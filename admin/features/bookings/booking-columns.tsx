@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
 import type { AdminBookingRow } from '@sky-airlines/contracts';
+import { AirlineLogo } from '@/components/airline-logo';
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
 import { Icons } from '@/components/icons';
 import { PersonAvatar } from '@/components/layout/person-avatar';
@@ -58,7 +59,16 @@ export function useBookingColumns(): ColumnDef<DataTableFeatures, AdminBookingRo
       {
         id: 'airlines',
         header: t('bookings.airlines'),
-        cell: ({ row }) => row.original.airlines,
+        cell: ({ row }) => (
+          <span className="grid gap-1">
+            {row.original.airlines.map((airline) => (
+              <span key={airline.code} className="flex items-center gap-2">
+                <AirlineLogo airline={airline} className="size-7" />
+                {airline.name}
+              </span>
+            ))}
+          </span>
+        ),
       },
       {
         id: 'departure',

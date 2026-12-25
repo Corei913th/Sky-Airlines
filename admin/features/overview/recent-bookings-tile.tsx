@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
+import { AirlineLogo } from '@/components/airline-logo';
 import { Icons } from '@/components/icons';
 import { PersonAvatar } from '@/components/layout/person-avatar';
 import { buttonVariants } from '@/components/ui/button';
@@ -35,10 +36,12 @@ export function RecentBookingsTile() {
             href={`/bookings/${booking.id}`}
             className="hover:bg-accent/50 -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-1"
           >
-            <PersonAvatar
-              name={booking.customer.name}
-              detail={`${booking.route} · ${booking.airlines}`}
-            />
+            <PersonAvatar name={booking.customer.name} detail={booking.route} />
+            <span className="ml-auto flex gap-1">
+              {booking.airlines.map((airline) => (
+                <AirlineLogo key={airline.code} airline={airline} className="size-6" />
+              ))}
+            </span>
             <span className="text-sm font-medium tabular-nums">{money(booking.total, locale)}</span>
           </Link>
         ))}
