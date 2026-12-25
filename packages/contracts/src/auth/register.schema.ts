@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { emailField } from './login.schema';
 
 export const registerSchema = z.object({
-  email: z.email('emailInvalid'),
+  email: emailField,
   firstName: z.string().min(1, 'firstNameEmpty').optional(),
   lastName: z.string().min(1, 'lastNameEmpty').optional(),
 });

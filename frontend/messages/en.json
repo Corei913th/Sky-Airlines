@@ -225,6 +225,7 @@
     "heading": "Search for a flight"
   },
   "validation": {
+    "emailRequired": "Enter your email address.",
     "emailInvalid": "Invalid email address.",
     "passwordRequired": "Enter your password.",
     "currentPasswordRequired": "Enter your current password.",

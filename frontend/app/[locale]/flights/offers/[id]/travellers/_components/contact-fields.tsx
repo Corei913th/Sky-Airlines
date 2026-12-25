@@ -18,7 +18,7 @@ export function ContactFields() {
     control,
     name: 'email',
     rules: {
-      required: 'emailInvalid',
+      required: 'emailRequired',
       pattern: { value: EMAIL_PATTERN, message: 'email' },
     },
   });
