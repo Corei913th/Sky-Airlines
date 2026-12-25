@@ -24,6 +24,7 @@ export function PaymentActions({ payment }: Readonly<{ payment: AdminPaymentRow 
         className={buttonVariants({ variant: 'outline', size: 'sm' })}
       >
         {t('open')}
+        <Icons.arrowRight />
       </Link>
     </div>
   );

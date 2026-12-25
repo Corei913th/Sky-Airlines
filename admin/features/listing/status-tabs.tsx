@@ -21,7 +21,7 @@ export function StatusTabs({ statuses, labels }: StatusTabsProps) {
       onValueChange={(value) =>
         setUrl({ status: value === ALL ? null : String(value), page: null })
       }
-      className="mb-4 max-w-full overflow-x-auto"
+      className="mb-4 max-w-full overflow-x-auto overflow-y-hidden"
     >
       <TabsList>
         {[ALL, ...statuses].map((value) => (

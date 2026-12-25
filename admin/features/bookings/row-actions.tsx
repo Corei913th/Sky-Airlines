@@ -20,6 +20,7 @@ export function RowActions({ booking }: Readonly<{ booking: AdminBookingRow }>) 
     <div className="flex items-center justify-end gap-1">
       <Link href={`/bookings/${id}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
         {t('open')}
+        <Icons.arrowRight />
       </Link>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger render={<Button variant="ghost" className="size-8 p-0" />}>
