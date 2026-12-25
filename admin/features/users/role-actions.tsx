@@ -26,6 +26,8 @@ export function RoleActions({ user }: Readonly<{ user: AdminUser }>) {
   // Only a super admin changes roles, and never their own.
   if (me?.role !== UserRole.SUPER_ADMIN || me.id === user.id) return null;
 
+  const isCustomerWithBookings = user.role === UserRole.CLIENT && user.bookings > 0;
+
   return (
     <>
       <DropdownMenu modal={false}>
@@ -36,13 +38,20 @@ export function RoleActions({ user }: Readonly<{ user: AdminUser }>) {
         <DropdownMenuContent align="end" className="w-44">
           <DropdownMenuGroup>
             <DropdownMenuLabel>{t('users.role')}</DropdownMenuLabel>
-            {Object.values(UserRole)
-              .filter((role) => role !== user.role)
-              .map((role) => (
-                <DropdownMenuItem key={role} onClick={() => setChosen(role)}>
-                  {t(`roles.${role}`)}
-                </DropdownMenuItem>
-              ))}
+            {isCustomerWithBookings ? (
+              <DropdownMenuItem disabled className="whitespace-normal">
+                {t('users.hasBookings')}
+              </DropdownMenuItem>
+            ) : (
+              // The super admin comes from the server's configuration, never from this menu.
+              Object.values(UserRole)
+                .filter((role) => role !== user.role && role !== UserRole.SUPER_ADMIN)
+                .map((role) => (
+                  <DropdownMenuItem key={role} onClick={() => setChosen(role)}>
+                    {t(`roles.${role}`)}
+                  </DropdownMenuItem>
+                ))
+            )}
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>

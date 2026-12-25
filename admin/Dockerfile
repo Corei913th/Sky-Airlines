@@ -20,6 +20,7 @@ ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3001
 RUN addgroup -S nodejs && adduser -S nextjs -G nodejs
 COPY --from=builder --chown=nextjs:nodejs /app/admin/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/admin/.next/static ./admin/.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/admin/public ./admin/public
 USER nextjs
 EXPOSE 3001
 CMD ["node", "admin/server.js"]

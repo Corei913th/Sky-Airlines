@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
+import { Logo } from '@/components/layout/logo';
 import {
   Sidebar,
   SidebarContent,
@@ -39,9 +40,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link href="/" />}>
-              <span className="bg-primary text-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                <Icons.send className="size-4" />
-              </span>
+              <Logo className="size-8 shrink-0" />
               <span className="grid leading-tight">
                 <span className="truncate font-semibold">{t('name')}</span>
                 <span className="text-muted-foreground truncate text-xs">{t('area')}</span>

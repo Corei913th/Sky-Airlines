@@ -26,8 +26,7 @@
     "password": "Mot de passe",
     "submit": "Se connecter",
     "refused": "E-mail ou mot de passe incorrect.",
-    "tooMany": "Trop d'essais. Attendez une minute.",
-    "notStaff": "Ce compte n'a pas accès à l'administration."
+    "tooMany": "Trop d'essais. Attendez une minute."
   },
   "overview": {
     "title": "Vue d'ensemble",
@@ -142,6 +141,7 @@
     "PAID": "Payé"
   },
   "users": {
+    "hasBookings": "Ce client a des réservations : il ne peut pas rejoindre l'équipe.",
     "title": "Clients",
     "search": "Nom ou e-mail",
     "name": "Nom",

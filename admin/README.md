@@ -27,6 +27,12 @@ Addresses are written once, in `config/routes.ts`.
 The API is what protects the data: every `/admin/*` route checks the role. `SessionGate` only spares a
 visitor an empty screen. Changing a role is for a super admin.
 
+An account is either a customer's or the team's:
+
+- the only super admin is named by `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD` (API's `.env`), set up at each start;
+- staff sign in here (`POST /auth/admin/login`), never on the public site, and cannot book, pay or save travellers;
+- a customer who has booked cannot join the team; a staff account that had booked becomes a customer again.
+
 ## Errors
 
 A screen that crashes shows a message and a retry button, never the error (`app/error.tsx`,

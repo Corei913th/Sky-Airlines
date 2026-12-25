@@ -11,17 +11,12 @@ export async function signOut() {
   window.location.assign(ROUTES.login);
 }
 
-/** Signs a staff member in; `null` for a customer's account, which is signed out at once. */
+/** Signs a staff member in; the API refuses a customer's account as it does a wrong password. */
 export async function signIn(credentials: { email: string; password: string }) {
   const { data } = await apiClient.post<ApiResponse<{ accessToken: string }>>(
-    '/auth/login',
+    '/auth/admin/login',
     credentials,
   );
   setAccessToken(data.data?.accessToken ?? null);
-  const user = await adminApi.me();
-  if (isStaff(user)) return user;
-
-  await apiClient.post('/auth/logout');
-  setAccessToken(null);
-  return null;
+  return adminApi.me();
 }

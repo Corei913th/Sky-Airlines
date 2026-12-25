@@ -26,8 +26,7 @@
     "password": "Password",
     "submit": "Sign in",
     "refused": "Wrong e-mail or password.",
-    "tooMany": "Too many attempts. Wait a minute.",
-    "notStaff": "This account has no access to the administration."
+    "tooMany": "Too many attempts. Wait a minute."
   },
   "overview": {
     "title": "Overview",
@@ -142,6 +141,7 @@
     "PAID": "Paid"
   },
   "users": {
+    "hasBookings": "This customer has bookings and cannot join the team.",
     "title": "Customers",
     "search": "Name or e-mail",
     "name": "Name",
