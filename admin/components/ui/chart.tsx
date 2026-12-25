@@ -69,7 +69,8 @@ function ChartContainer({
         {...props}
       >
         <ChartStyle id={chartId} config={config} />
-        <RechartsPrimitive.ResponsiveContainer initialDimension={initialDimension}>
+        {/* Debounced: a chart being removed measures 0 × 0 for an instant, which recharts reports. */}
+        <RechartsPrimitive.ResponsiveContainer initialDimension={initialDimension} debounce={50}>
           {children}
         </RechartsPrimitive.ResponsiveContainer>
       </div>

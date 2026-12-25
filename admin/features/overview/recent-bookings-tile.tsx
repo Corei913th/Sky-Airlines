@@ -35,7 +35,10 @@ export function RecentBookingsTile() {
             href={`/bookings/${booking.id}`}
             className="hover:bg-accent/50 -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-1"
           >
-            <PersonAvatar name={booking.customer.name} detail={booking.route} />
+            <PersonAvatar
+              name={booking.customer.name}
+              detail={`${booking.route} · ${booking.airlines}`}
+            />
             <span className="text-sm font-medium tabular-nums">{money(booking.total, locale)}</span>
           </Link>
         ))}

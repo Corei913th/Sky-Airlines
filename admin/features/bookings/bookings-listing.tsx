@@ -7,6 +7,7 @@ import { Failed } from '@/components/states';
 import { ListTable } from '@/features/listing/list-table';
 import { useListParams } from '@/features/listing/use-list-params';
 import { useBookings } from '@/hooks/queries/bookings/use-bookings';
+import { BookingStats } from './booking-stats';
 import { useBookingColumns } from './booking-columns';
 import { StatusTabs } from '@/features/listing/status-tabs';
 import { BookingStatus } from '@sky-airlines/contracts';
@@ -19,6 +20,7 @@ export function BookingsListing() {
 
   return (
     <PageContainer pageTitle={t('title')} pageDescription={t('description')}>
+      <BookingStats />
       <StatusTabs statuses={Object.values(BookingStatus)} labels="status" />
       {isError && <Failed onRetry={refetch} />}
       {!data && !isError && <DataTableSkeleton columnCount={8} filterCount={1} />}

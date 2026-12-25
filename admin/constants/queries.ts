@@ -6,6 +6,10 @@ export const OVERVIEW = {
   period: (days: string) => ['OVERVIEW', days] as const,
 };
 
+export const TOTALS = {
+  all: ['TOTALS'] as const,
+};
+
 export const TODO = {
   list: ['TODO'] as const,
 };

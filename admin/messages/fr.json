@@ -124,7 +124,8 @@
       "payments": "Paiements",
       "history": "Historique"
     },
-    "events": "Messages du prestataire"
+    "events": "Messages du prestataire",
+    "airlines": "Compagnie"
   },
   "status": {
     "PENDING": "En attente",
@@ -277,5 +278,22 @@
     "date": "Date",
     "copy": "Copier",
     "open": "Détail"
+  },
+  "stats": {
+    "collected": "Encaissé",
+    "succeeded": "Paiements réussis",
+    "underWay": "En cours",
+    "refused": "Échoués",
+    "bookings": "Réservations",
+    "confirmed": "Confirmées",
+    "waiting": "En attente",
+    "failed": "Échouées",
+    "customers": "Clients",
+    "buyers": "Clients avec réservation",
+    "team": "Équipe"
+  },
+  "alerts": {
+    "title": "{count, plural, =0 {Aucune alerte} one {# alerte} other {# alertes}}",
+    "all": "Voir tout ce qui est à traiter"
   }
 }

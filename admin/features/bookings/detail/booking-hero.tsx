@@ -44,6 +44,11 @@ export function BookingHero({ booking }: Readonly<{ booking: AdminBookingDetail 
           <h1 className="text-3xl font-bold tracking-tight">
             {booking.slices.map((slice) => `${slice.origin} → ${slice.destination}`).join(' · ')}
           </h1>
+          <p className="text-muted-foreground text-sm">
+            {booking.slices
+              .map((slice) => `${slice.originName} → ${slice.destinationName}`)
+              .join(' · ')}
+          </p>
           <p className="font-medium">
             {first && flightTime(first.departingAt, locale)} · {booking.customer.name}
           </p>

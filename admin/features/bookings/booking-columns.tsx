@@ -24,7 +24,11 @@ export function useBookingColumns(): ColumnDef<DataTableFeatures, AdminBookingRo
         enableSorting: false,
         enableHiding: false,
         enableColumnFilter: true,
-        meta: { label: t('bookings.search'), variant: 'text', icon: Icons.search },
+        meta: {
+          label: t('bookings.search'),
+          variant: 'text',
+          icon: Icons.search,
+        },
         cell: ({ row: { original } }) => (
           <Link
             href={`/bookings/${original.id}`}
@@ -41,7 +45,21 @@ export function useBookingColumns(): ColumnDef<DataTableFeatures, AdminBookingRo
           <PersonAvatar name={row.original.customer.name} detail={row.original.customer.email} />
         ),
       },
-      { id: 'route', header: t('bookings.route'), cell: ({ row }) => row.original.route },
+      {
+        id: 'route',
+        header: t('bookings.route'),
+        cell: ({ row: { original } }) => (
+          <span className="grid min-w-48 whitespace-normal">
+            <span className="font-medium">{original.route}</span>
+            <span className="text-muted-foreground text-xs">{original.airports}</span>
+          </span>
+        ),
+      },
+      {
+        id: 'airlines',
+        header: t('bookings.airlines'),
+        cell: ({ row }) => row.original.airlines,
+      },
       {
         id: 'departure',
         header: t('bookings.departure'),
