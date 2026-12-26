@@ -74,6 +74,7 @@ describe('The administration', () => {
       `/admin/bookings/${bookingId}`,
       `/admin/bookings/${bookingId}/ticket.pdf`,
       '/admin/users',
+      `/admin/users/anyone`,
       '/admin/payments',
     ];
     for (const path of reads) {
@@ -268,5 +269,58 @@ describe('The administration', () => {
     await signIn('Root-passw0rd!').expect(401);
     await signIn('Other-passw0rd!').expect(200);
     Object.assign(ENV, { SUPER_ADMIN_EMAIL: '', SUPER_ADMIN_PASSWORD: '' });
+  });
+
+  /**
+   * Closes a customer's account while they are signed in, then reopens it.
+   * Objective: no sign-in, session or mailed link survives; the bookings stay; staff cannot be closed.
+   */
+  it('closes and reopens a customer account, never a staff one', async () => {
+    const db = app.get(PrismaService);
+    const id = await idByEmail(customer.email);
+    const { email, password } = customer;
+    const path = `/admin/users/${id}/active`;
+    await client(app, customer.token).patch(path, { active: false }).expect(403);
+    await client(app, admin.token)
+      .patch(`/admin/users/${await idByEmail(boss.email)}/active`, { active: false })
+      .expect(404);
+
+    await client(app, admin.token).patch(path, { active: false }).expect(204);
+    await client(app).post('/auth/login', { email, password }).expect(401);
+    expect(await db.userSession.count({ where: { userId: id, isRevoked: false } })).toBe(0);
+    await client(app).post('/auth/forgot-password', { email }).expect(202);
+    expect(await db.authToken.count({ where: { userId: id, usedAt: null } })).toBe(0);
+    const closed = dataOf<{ deactivatedAt: string | null; bookings: number; totalPaid: object }>(
+      await client(app, admin.token).get(`/admin/users/${id}`).expect(200),
+    );
+    expect(closed.deactivatedAt).not.toBeNull();
+    expect(closed.bookings).toBeGreaterThanOrEqual(1);
+    expect(closed.totalPaid).toEqual({ amount: '72156', currency: 'XAF' });
+
+    await client(app, admin.token).patch(path, { active: true }).expect(204);
+    await client(app).post('/auth/login', { email, password }).expect(200);
+  });
+
+  /**
+   * Looks one customer up by the phone of a traveller, then lists only their lines.
+   * Objective: the search finds them, and the customer filter shows nobody else's money.
+   */
+  it('finds a customer by phone and lists only their lines', async () => {
+    const id = await idByEmail(customer.email);
+    const get = async (path: string) =>
+      dataOf<{ total: number; items: Array<{ id?: string; customer?: { id: string } }> }>(
+        await client(app, admin.token).get(path).expect(200),
+      );
+    const { phone } = await app
+      .get(PrismaService)
+      .bookingPassenger.findFirstOrThrow({ where: { bookingId, phone: { not: null } } });
+    const found = await get(`/admin/users?q=${encodeURIComponent(phone ?? '')}&perPage=50`);
+    expect(found.total).toBeGreaterThanOrEqual(1);
+
+    for (const path of ['/admin/bookings', '/admin/payments']) {
+      const { items } = await get(`${path}?customerId=${id}&perPage=50`);
+      expect(items.every(({ customer: owner }) => owner?.id === id)).toBe(true);
+      expect((await get(`${path}?customerId=nobody`)).total).toBe(0);
+    }
   });
 });

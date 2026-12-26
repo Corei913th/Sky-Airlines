@@ -7,8 +7,9 @@ export class PrismaAccountRepository implements AccountRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async getPasswordHash(userId: string): Promise<string | null> {
-    const credential = await this.prisma.passwordCredential.findUnique({
-      where: { userId },
+    // A deactivated account reads as having no password: it is refused like a wrong one.
+    const credential = await this.prisma.passwordCredential.findFirst({
+      where: { userId, user: { deactivatedAt: null } },
       select: { passwordHash: true },
     });
     return credential?.passwordHash ?? null;

@@ -24,6 +24,7 @@ describe('UserMapper', () => {
       firstName: 'Jane',
       lastName: 'Doe',
       role: UserRole.CLIENT,
+      deactivatedAt: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };

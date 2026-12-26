@@ -112,12 +112,13 @@ const firstLeg = ({ from, to, destination }: AdminBookingsQuery) => {
 
 // Filters shared by the page and its total; nothing asked means no condition.
 const where = (query: AdminBookingsQuery) => {
-  const { q, status } = query;
+  const { q, status, customerId } = query;
   const match = q ? likePattern(q) : null;
   return Prisma.sql`
     WHERE TRUE
     ${status ? Prisma.sql`AND b.status = ${status}::"BookingStatus"` : Prisma.empty}
     ${match ? Prisma.sql`AND (b."bookingReference" ILIKE ${match} OR u.email ILIKE ${match})` : Prisma.empty}
+    ${customerId ? Prisma.sql`AND b."userId" = ${customerId}` : Prisma.empty}
     ${firstLeg(query)}`;
 };
 

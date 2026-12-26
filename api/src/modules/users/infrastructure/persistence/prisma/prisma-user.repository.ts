@@ -6,11 +6,14 @@ import { UserRepository } from '../../../domain/repositories/user.repository';
 import { User } from '../../../domain/entities/user.entity';
 import { UserMapper } from './mappers/user.mapper';
 
+// Only the admin module reads and writes the deactivation date.
+type Account = Omit<PrismaUser, 'deactivatedAt'>;
+
 /**
  * Concrete Prisma implementation of the UserRepository domain contract.
  */
 @Injectable()
-export class PrismaUserRepository extends PrismaRepository<PrismaUser> implements UserRepository {
+export class PrismaUserRepository extends PrismaRepository<Account> implements UserRepository {
   constructor(
     prisma: PrismaService,
     private readonly userMapper: UserMapper,

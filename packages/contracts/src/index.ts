@@ -84,6 +84,7 @@ export {
   adminOverviewSchema,
   handleTodoSchema,
   changeRoleSchema,
+  setActiveSchema,
 } from './admin/admin';
 export type {
   AdminBookingsQuery,
@@ -101,6 +102,8 @@ export type {
   AdminOverview,
   AdminActivity,
   AdminDestination,
+  AdminUserDetail,
+  SetActiveDto,
   AdminFigures,
   AdminTotals,
   AdminUser,

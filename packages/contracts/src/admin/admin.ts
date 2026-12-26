@@ -26,6 +26,9 @@ const IATA_CODE = /^[A-Z]{3}$/;
 const FIRST_DAY = '2000-01-01';
 const day = z.iso.date().refine((value) => value >= FIRST_DAY);
 
+// One customer's lines only, on their page.
+const customerId = z.string().trim().max(50).optional();
+
 export const adminBookingsSchema = z.object({
   page,
   perPage,
@@ -34,6 +37,7 @@ export const adminBookingsSchema = z.object({
     .default('createdAt.desc'),
   q: search,
   status: z.enum(BookingStatus).optional(),
+  customerId,
   // The first departure's day, both ends included.
   from: day.optional(),
   to: day.optional(),
@@ -53,6 +57,7 @@ export const adminPaymentsSchema = z.object({
   perPage,
   q: search,
   status: z.enum(PaymentAttemptStatus).optional(),
+  customerId,
   method: z.enum(PaymentMethod).optional(),
   sort: z
     .enum(['createdAt.desc', 'createdAt.asc', 'amount.desc', 'amount.asc'])
@@ -61,6 +66,7 @@ export const adminPaymentsSchema = z.object({
 export const adminOverviewSchema = z.object({
   days: z.enum(['7', '30']).default('7'),
 });
+export const setActiveSchema = z.object({ active: z.boolean() });
 export const handleTodoSchema = z.object({
   case: z.enum(TodoCase),
   note: z.string().trim().min(3).max(500),
@@ -74,6 +80,7 @@ export type AdminBookingsQuery = z.output<typeof adminBookingsSchema>;
 export type AdminUsersQuery = z.output<typeof adminUsersSchema>;
 export type AdminPaymentsQuery = z.output<typeof adminPaymentsSchema>;
 export type HandleTodoDto = z.infer<typeof handleTodoSchema>;
+export type SetActiveDto = z.infer<typeof setActiveSchema>;
 export type ChangeRoleDto = z.infer<typeof changeRoleSchema>;
 
 /** One page of an admin list; `total` counts every match, not only this page. */
@@ -241,4 +248,15 @@ export interface AdminUser extends AdminCustomer {
   role: UserRole;
   createdAt: string;
   bookings: number;
+  /** When an admin closed the account; `null` while it is usable. */
+  deactivatedAt: string | null;
+}
+
+/** `GET /admin/users/:id`: an account and what it did with us. */
+export interface AdminUserDetail extends AdminUser {
+  /** The phone given for the latest trip. */
+  phone: string | null;
+  /** Confirmed bookings. */
+  trips: number;
+  totalPaid: Money;
 }

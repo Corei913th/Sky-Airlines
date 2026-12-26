@@ -165,6 +165,8 @@ model User {
   firstName     String?
   lastName      String?
   role          UserRole @default(CLIENT)
+  // Set by an admin: the account keeps its bookings but can no longer sign in.
+  deactivatedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

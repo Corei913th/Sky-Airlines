@@ -15,6 +15,8 @@ import { UserRole } from '@prisma/client';
 import {
   adminUsersSchema,
   changeRoleSchema,
+  setActiveSchema,
+  type SetActiveDto,
   type AdminUsersQuery,
   type ChangeRoleDto,
 } from '@sky-airlines/contracts';
@@ -37,6 +39,24 @@ export class AdminUsersController {
   @Get()
   async list(@Query(new ZodValidationPipe(adminUsersSchema)) query: AdminUsersQuery) {
     return ApiResponse.success(await this.users.list(query));
+  }
+
+  @Get(':id')
+  async get(@Param('id') id: string) {
+    const user = await this.users.findById(id);
+    if (!user) throw new NotFoundException('User not found');
+    return ApiResponse.success(user);
+  }
+
+  @Patch(':id/active')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async setActive(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodValidationPipe(setActiveSchema)) { active }: SetActiveDto,
+  ) {
+    if (!(await this.users.setActive(id, active))) throw new NotFoundException('User not found');
+    this.logger.info('An account was opened or closed', { by: user.id, of: id, active });
   }
 
   @Patch(':id/role')

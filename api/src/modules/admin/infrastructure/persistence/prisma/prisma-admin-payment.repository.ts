@@ -25,10 +25,11 @@ const FROM = Prisma.sql`
   JOIN "User" u ON u.id = b."userId"`;
 
 // Filters shared by the page and its total; `q` matches either reference, the booking or the e-mail.
-const where = ({ q, status, method }: AdminPaymentsQuery) => {
+const where = ({ q, status, method, customerId }: AdminPaymentsQuery) => {
   const match = q ? likePattern(q) : null;
   return Prisma.sql`
     WHERE TRUE
+    ${customerId ? Prisma.sql`AND b."userId" = ${customerId}` : Prisma.empty}
     ${status ? Prisma.sql`AND a.status = ${status}::"PaymentAttemptStatus"` : Prisma.empty}
     ${method ? Prisma.sql`AND a.method = ${method}::"PaymentMethod"` : Prisma.empty}
     ${

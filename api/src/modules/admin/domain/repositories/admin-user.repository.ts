@@ -1,14 +1,37 @@
-import type { AdminPage, AdminUser, AdminUsersQuery, UserRole } from '@sky-airlines/contracts';
+import type {
+  AdminPage,
+  AdminUser,
+  AdminUserDetail,
+  AdminUsersQuery,
+  UserRole,
+} from '@sky-airlines/contracts';
 
 /** Every account and its role: only admin routes may use it. */
 export abstract class AdminUserRepository {
   /**
    * Lists accounts, in the order asked (newest first by default).
    *
-   * @param query The page, and `q` matched on the name or e-mail.
+   * @param query The page, and `q` matched on the name, e-mail or a trip's phone.
    * @returns {Promise<AdminPage<AdminUser>>} One page and the total that matches.
    */
   abstract list(query: AdminUsersQuery): Promise<AdminPage<AdminUser>>;
+
+  /**
+   * Finds one account with what it did.
+   *
+   * @param id The account's identifier.
+   * @returns {Promise<AdminUserDetail | null>} `null` when it does not exist; `totalPaid` is in the platform's currency.
+   */
+  abstract findById(id: string): Promise<AdminUserDetail | null>;
+
+  /**
+   * Closes or reopens a customer's account, atomically. Closing ends its sessions and voids its links.
+   *
+   * @param id The account's identifier.
+   * @param active Whether it can be used.
+   * @returns {Promise<boolean>} `false`, changing nothing, when it is not a customer's account.
+   */
+  abstract setActive(id: string, active: boolean): Promise<boolean>;
 
   /**
    * Reads the role as it is now, not as an access token still says it.
