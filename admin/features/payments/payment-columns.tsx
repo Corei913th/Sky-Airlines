@@ -27,7 +27,12 @@ export function usePaymentColumns(): ColumnDef<DataTableFeatures, AdminPaymentRo
         meta: { label: t('payments.search'), variant: 'text', icon: Icons.search },
         cell: ({ row: { original } }) => (
           <span className="grid font-mono text-xs">
-            <span>{original.reference}</span>
+            <Link
+              href={`/payments/${encodeURIComponent(original.reference)}`}
+              className="text-primary font-medium underline underline-offset-4"
+            >
+              {original.reference}
+            </Link>
             <span className="text-muted-foreground">{original.providerReference}</span>
           </span>
         ),

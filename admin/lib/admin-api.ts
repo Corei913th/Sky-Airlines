@@ -6,6 +6,7 @@ import type {
   AdminTotals,
   AdminPage,
   AdminPaymentRow,
+  AdminPaymentDetail,
   AdminTodo,
   AdminUser,
   AdminUserDetail,
@@ -55,8 +56,10 @@ export const adminApi = {
     q?: string;
     status?: string;
     method?: string;
+    mismatch?: boolean;
     customerId?: string;
   }) => get<AdminPage<AdminPaymentRow>>('/admin/payments', params),
+  payment: (reference: string) => get<AdminPaymentDetail>(`/admin/payments/${id(reference)}`),
   users: (params: { page: number; perPage?: number; sort?: string; q?: string }) =>
     get<AdminPage<AdminUser>>('/admin/users', params),
   user: (userId: string) => get<AdminUserDetail>(`/admin/users/${id(userId)}`),

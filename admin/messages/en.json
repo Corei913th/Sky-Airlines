@@ -291,7 +291,16 @@
     "booking": "Booking",
     "date": "Date",
     "copy": "Copy",
-    "open": "Detail"
+    "open": "Detail",
+    "mismatch": "Do not match the booking",
+    "mismatchText": "The money and the booking disagree: paid but not confirmed, or confirmed but not paid.",
+    "completed": "Completed on",
+    "received": "Amount received",
+    "events": "Messages from the provider",
+    "noEvent": "No message received.",
+    "others": "Other attempts",
+    "noOther": "No other attempt.",
+    "missing": "This transaction does not exist."
   },
   "stats": {
     "collected": "Collected",

@@ -291,7 +291,16 @@
     "booking": "Réservation",
     "date": "Date",
     "copy": "Copier",
-    "open": "Détail"
+    "open": "Détail",
+    "mismatch": "Écarts avec les réservations",
+    "mismatchText": "L’argent et la réservation ne concordent pas : payé sans être confirmé, ou confirmé sans paiement.",
+    "completed": "Terminé le",
+    "received": "Montant reçu",
+    "events": "Messages du prestataire",
+    "noEvent": "Aucun message reçu.",
+    "others": "Autres essais",
+    "noOther": "Aucun autre essai.",
+    "missing": "Cette transaction n’existe pas."
   },
   "stats": {
     "collected": "Encaissé",

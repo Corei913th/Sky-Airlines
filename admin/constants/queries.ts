@@ -22,6 +22,7 @@ export const BOOKINGS = {
 };
 
 export const PAYMENTS = {
+  detail: (reference: string) => ['PAYMENTS', 'DETAIL', reference] as const,
   list: (params: object) => ['PAYMENTS', 'LIST', params] as const,
 };
 
