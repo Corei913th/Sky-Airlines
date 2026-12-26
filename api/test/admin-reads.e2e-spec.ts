@@ -274,4 +274,43 @@ describe('The administration lists', () => {
     expect(await found({ mismatch: 'true' })).toEqual(['SUCCEEDED']);
     expect(await found({ mismatch: 'false' })).toHaveLength(2);
   });
+
+  /**
+   * Walks one booking through the states a payment can leave it in.
+   * Objective: a ticket being issued is left alone; a short payment and a double one are flagged.
+   */
+  it('flags what a person must check, and only that', async () => {
+    const payments = app.get(AdminPaymentRepository);
+    const db = app.get(PrismaService);
+    const flagged = async () =>
+      (await payments.list(adminPaymentsSchema.parse({ q: email, mismatch: 'true' }))).items
+        .map(({ reference }) => reference.replace(`${tag}-`, ''))
+        .sort();
+
+    await db.booking.update({ where: { id: bookingId }, data: { status: 'CONFIRMING' } });
+    expect(await flagged()).toEqual([]);
+
+    const attempt = await db.paymentAttempt.findUniqueOrThrow({
+      where: { attemptReference: `${tag}-FAILED` },
+    });
+    await db.paymentEvent.create({
+      data: {
+        paymentId: attempt.paymentId,
+        attemptId: attempt.id,
+        type: 'payment.complete',
+        payload: {},
+        occurredAt: new Date(),
+      },
+    });
+    expect(await flagged()).toEqual(['FAILED']);
+
+    await db.booking.update({ where: { id: bookingId }, data: { status: 'CONFIRMED' } });
+    await db.paymentAttempt.update({ where: { id: attempt.id }, data: { status: 'SUCCEEDED' } });
+    expect(await flagged()).toEqual(['FAILED', 'SUCCEEDED']);
+    expect((await payments.findByReference(`${tag}-SUCCEEDED`))?.paid.amount).toBe('144312');
+
+    await db.paymentAttempt.update({ where: { id: attempt.id }, data: { status: 'FAILED' } });
+    await db.paymentEvent.deleteMany({ where: { attemptId: attempt.id } });
+    await db.booking.update({ where: { id: bookingId }, data: { status: 'CANCELLED' } });
+  });
 });

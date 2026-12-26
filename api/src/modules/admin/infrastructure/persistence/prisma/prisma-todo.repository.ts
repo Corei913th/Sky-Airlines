@@ -6,6 +6,7 @@ import { TodoRepository } from '../../../domain/repositories/todo.repository';
 import { PaymentStatus, Prisma, UserRole } from '@prisma/client';
 import { BookingStatus, TodoCase } from '@sky-airlines/contracts';
 import { LIVE_ATTEMPT_STATUSES } from '../../../../payments/infrastructure/persistence/prisma/live-attempt';
+import { ORDER_UNKNOWN_MS, UNCONFIRMED_MS } from './queries/case-delays';
 import { CUSTOMER_COLUMNS, type CustomerRow, customerOf } from './mappers/admin-customer.mapper';
 
 interface Row extends CustomerRow {
@@ -17,9 +18,7 @@ interface Row extends CustomerRow {
   currency: string;
 }
 
-// Duffel may take two hours to show an order; a confirmation takes minutes; a payer has an hour.
-const ORDER_UNKNOWN_MS = 2 * 60 * 60_000;
-const UNCONFIRMED_MS = 10 * 60_000;
+// A payer has an hour to finish paying.
 const STUCK_MS = 60 * 60_000;
 
 const succeeded = Prisma.sql`${PaymentStatus.SUCCEEDED}::"PaymentStatus"`;

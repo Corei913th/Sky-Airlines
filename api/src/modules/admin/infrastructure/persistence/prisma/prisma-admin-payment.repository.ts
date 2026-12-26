@@ -12,6 +12,7 @@ import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { AdminPaymentRepository } from '../../../domain/repositories/admin-payment.repository';
 import { money, toAdminPayment } from './mappers/admin-payment.mapper';
 import { CUSTOMER_COLUMNS, type CustomerRow, customerOf } from './mappers/admin-customer.mapper';
+import { ORDER_UNKNOWN_MS, UNCONFIRMED_MS } from './queries/case-delays';
 import { likePattern } from './queries/like-pattern';
 
 type Row = PaymentAttempt & CustomerRow & { bookingId: string; bookingReference: string | null };
@@ -31,19 +32,41 @@ const FROM = Prisma.sql`
   JOIN "Booking" b ON b.id = p."bookingId"
   JOIN "User" u ON u.id = b."userId"`;
 
-// Money taken for a booking that is not confirmed, or a confirmed booking nobody paid.
-const MISMATCH = Prisma.sql`(
-  (a.status::text = ${PaymentAttemptStatus.SUCCEEDED} AND b.status::text <> ${BookingStatus.CONFIRMED})
-  OR (b.status::text = ${BookingStatus.CONFIRMED} AND NOT EXISTS (
-        SELECT 1 FROM "Payment" s
-        WHERE s."bookingId" = b.id AND s.status::text = ${PaymentStatus.SUCCEEDED})))`;
+// NotchPay's word for "the money was taken".
+const CAPTURED_EVENT = 'payment.complete';
+
+const taken = (attempt: Prisma.Sql) =>
+  Prisma.sql`${attempt}.status::text = ${PaymentAttemptStatus.SUCCEEDED}`;
+
+/**
+ * Where an attempt's money and its booking disagree. A booking being confirmed is given the same
+ * delays as the to-do list, so a ticket being issued is not flagged.
+ */
+const mismatchSql = (now: number) => {
+  const booking = (...statuses: BookingStatus[]) =>
+    Prisma.sql`b.status::text IN (${Prisma.join(statuses)})`;
+  const closed = booking(BookingStatus.FAILED, BookingStatus.CANCELLED, BookingStatus.EXPIRED);
+  const late = Prisma.sql`(
+    (${booking(BookingStatus.PENDING)} AND a."completedAt" < ${new Date(now - UNCONFIRMED_MS)})
+    OR (${booking(BookingStatus.CONFIRMING)} AND b."updatedAt" < ${new Date(now - ORDER_UNKNOWN_MS)}))`;
+  const twice = Prisma.sql`EXISTS (SELECT 1 FROM "PaymentAttempt" o
+    WHERE o."paymentId" = a."paymentId" AND o.id <> a.id AND ${taken(Prisma.sql`o`)})`;
+  // Taken according to the provider, refused by us: too little, or the wrong currency.
+  const refused = Prisma.sql`EXISTS (SELECT 1 FROM "PaymentEvent" e
+    WHERE e."attemptId" = a.id AND e.type = ${CAPTURED_EVENT})`;
+
+  return Prisma.sql`(
+    (${taken(Prisma.sql`a`)} AND (${closed} OR ${late} OR ${twice}))
+    OR (NOT (${taken(Prisma.sql`a`)}) AND ${refused})
+    OR (${booking(BookingStatus.CONFIRMED)} AND p.status::text <> ${PaymentStatus.SUCCEEDED}))`;
+};
 
 // Filters shared by the page and its total; `q` matches either reference, the booking or the e-mail.
 const where = ({ q, status, method, customerId, mismatch }: AdminPaymentsQuery) => {
   const match = q ? likePattern(q) : null;
   return Prisma.sql`
     WHERE TRUE
-    ${mismatch ? Prisma.sql`AND ${MISMATCH}` : Prisma.empty}
+    ${mismatch ? Prisma.sql`AND ${mismatchSql(Date.now())}` : Prisma.empty}
     ${customerId ? Prisma.sql`AND b."userId" = ${customerId}` : Prisma.empty}
     ${status ? Prisma.sql`AND a.status = ${status}::"PaymentAttemptStatus"` : Prisma.empty}
     ${method ? Prisma.sql`AND a.method = ${method}::"PaymentMethod"` : Prisma.empty}
@@ -69,8 +92,10 @@ const paymentPageSql = (query: AdminPaymentsQuery) => Prisma.sql`
 // One attempt with its booking, the money received and whether the two agree.
 const paymentDetailSql = (reference: string) => Prisma.sql`
   SELECT a.*, b.id AS "bookingId", b."bookingReference", b.status::text AS "bookingStatus",
-         b."customerTotalAmount" AS total, b.currency AS "bookingCurrency", p."amountPaid",
-         ${MISMATCH} AS mismatch, ${CUSTOMER_COLUMNS}
+         b."customerTotalAmount" AS total, b.currency AS "bookingCurrency",
+         (SELECT COALESCE(sum(o.amount), 0) FROM "PaymentAttempt" o
+          WHERE o."paymentId" = p.id AND ${taken(Prisma.sql`o`)}) AS received,
+         ${mismatchSql(Date.now())} AS mismatch, ${CUSTOMER_COLUMNS}
   ${FROM}
   WHERE a."attemptReference" = ${reference}`;
 
@@ -78,7 +103,7 @@ interface DetailRow extends Row {
   bookingStatus: BookingStatus;
   total: Prisma.Decimal;
   bookingCurrency: string;
-  amountPaid: Prisma.Decimal;
+  received: Prisma.Decimal;
   mismatch: boolean;
 }
 
@@ -106,7 +131,7 @@ export class PrismaAdminPaymentRepository implements AdminPaymentRepository {
     if (!row) return null;
     const [events, others] = await Promise.all([
       this.prisma.paymentEvent.findMany({
-        where: { paymentId: row.paymentId },
+        where: { attemptId: row.id },
         select: { type: true, occurredAt: true },
         orderBy: { occurredAt: 'asc' },
       }),
@@ -119,7 +144,7 @@ export class PrismaAdminPaymentRepository implements AdminPaymentRepository {
       ...toRow(row),
       completedAt: row.completedAt?.toISOString() ?? null,
       booking: { status: row.bookingStatus, total: money(row.total, row.bookingCurrency) },
-      paid: money(row.amountPaid, row.bookingCurrency),
+      paid: money(row.received, row.bookingCurrency),
       mismatch: row.mismatch,
       events: events.map((event) => ({
         type: event.type,

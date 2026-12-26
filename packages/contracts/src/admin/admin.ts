@@ -144,9 +144,9 @@ export interface AdminPaymentDetail extends AdminPaymentRow {
   booking: { status: BookingStatus; total: Money };
   /** What has really been paid on the booking, zero when nothing. */
   paid: Money;
-  /** Paid but not confirmed, or confirmed but not paid. */
+  /** Money taken and no ticket to show for it, taken twice, or a ticket nobody paid. */
   mismatch: boolean;
-  /** What the provider told us about the payment, oldest first. */
+  /** What the provider told us about this attempt, oldest first. */
   events: Array<{ type: string; occurredAt: string }>;
   /** The other tries at paying the same booking, newest first. */
   others: AdminPayment[];
