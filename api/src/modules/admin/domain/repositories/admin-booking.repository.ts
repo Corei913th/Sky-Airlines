@@ -1,4 +1,5 @@
 import type {
+  AdminDestination,
   AdminBookingDetail,
   AdminBookingRow,
   AdminBookingsQuery,
@@ -10,10 +11,18 @@ export abstract class AdminBookingRepository {
   /**
    * Lists bookings, in the order asked (newest first by default).
    *
-   * @param query The page, an optional status, and `q` matched on the reference or the customer's e-mail.
+   * @param query The page, an optional status, `q` matched on the reference or the customer's e-mail, and the
+   * first leg's departure days (`from`, `to`, included) and `destination`.
    * @returns {Promise<AdminPage<AdminBookingRow>>} One page and the total that matches.
    */
   abstract list(query: AdminBookingsQuery): Promise<AdminPage<AdminBookingRow>>;
+
+  /**
+   * Lists the airports the bookings fly to.
+   *
+   * @returns {Promise<AdminDestination[]>} Each first leg's destination once, by name.
+   */
+  abstract destinations(): Promise<AdminDestination[]>;
 
   /**
    * Finds any booking, with its amounts, payment attempts and notes.

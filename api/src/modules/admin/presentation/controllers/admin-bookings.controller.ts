@@ -28,6 +28,11 @@ export class AdminBookingsController {
     return ApiResponse.success(await this.bookings.list(query));
   }
 
+  @Get('destinations')
+  async destinations() {
+    return ApiResponse.success(await this.bookings.destinations());
+  }
+
   @Get(':id')
   async get(@Param('id') id: string) {
     return ApiResponse.success(await this.find(id));

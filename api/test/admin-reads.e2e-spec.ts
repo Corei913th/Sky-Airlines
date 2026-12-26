@@ -3,7 +3,7 @@
  * Objective: the figures staff act on stay right, and a search box can neither widen a result nor reach the query.
  */
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { BookingPayment, TodoCase } from '@sky-airlines/contracts';
+import { adminBookingsSchema, BookingPayment, TodoCase } from '@sky-airlines/contracts';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { AdminOverviewRepository } from '@/modules/admin/domain/repositories/admin-overview.repository';
 import { AdminBookingRepository } from '@/modules/admin/domain/repositories/admin-booking.repository';
@@ -186,5 +186,56 @@ describe('The administration lists', () => {
     expect(Number(after.payments.collected.amount)).toBeGreaterThanOrEqual(72156);
     expect(after.accounts.buyers).toBeGreaterThanOrEqual(1);
     await db.booking.update({ where: { id: bookingId }, data: { status: booking.status } });
+  });
+
+  /**
+   * Filters on the first leg (DLA → CDG) of the round trip, then on its return and on the wrong days.
+   * Objective: the dates and destination of the way out decide; the way back never matches.
+   */
+  it('filters on where and when the trip starts', async () => {
+    const db = app.get(PrismaService);
+    const [first] = await db.bookingSlice.findMany({
+      where: { bookingId },
+      orderBy: { departureAt: 'asc' },
+      take: 1,
+    });
+    const day = first.departureAt.toISOString().slice(0, 10);
+    const found = async (filters: object) => {
+      const query = adminBookingsSchema.parse({ q: email, ...filters });
+      return (await bookings.list(query)).total;
+    };
+
+    expect(await found({ from: day, to: day, destination: 'cdg' })).toBe(1);
+    expect(await found({ destination: 'DLA' })).toBe(0);
+    expect(await found({ to: '2000-01-01' })).toBe(0);
+    expect(await found({ from: '2999-01-01' })).toBe(0);
+    expect(await bookings.destinations()).toContainEqual({ code: 'CDG', name: 'CDG' });
+  });
+
+  /**
+   * Sends days and codes that are not ones.
+   * Objective: the request is refused before any query is built.
+   */
+  it('refuses a filter that is not a day or an airport', () => {
+    for (const filters of [{ from: '2026-13-01' }, { to: "x' OR 1=1" }, { destination: 'PARIS' }]) {
+      expect(adminBookingsSchema.safeParse(filters).success).toBe(false);
+    }
+  });
+
+  /**
+   * Reads the overview after a booking was created and paid.
+   * Objective: the figures add up and both events are listed, newest first.
+   */
+  it('tells what happened', async () => {
+    const figures = await app.get(AdminOverviewRepository).since(7);
+    expect(figures.paid).toBeGreaterThanOrEqual(1);
+    expect(figures.refused).toBeGreaterThanOrEqual(1);
+    expect(figures.conversion).toBeGreaterThanOrEqual(0);
+    expect(figures.conversion).toBeLessThanOrEqual(100);
+    expect(figures.daily.reduce((sum, { created }) => sum + created, 0)).toBeGreaterThanOrEqual(1);
+    const times = figures.activity.map(({ at }) => at);
+    expect(times).toEqual([...times].sort().reverse());
+    expect(times.length).toBeGreaterThan(0);
+    expect(times.length).toBeLessThanOrEqual(10);
   });
 });

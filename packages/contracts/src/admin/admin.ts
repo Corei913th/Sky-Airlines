@@ -1,18 +1,22 @@
-import type { Airline } from '../flights/offer';
-import { z } from 'zod';
-import { type Booking, type BookingPayment, BookingStatus } from '../bookings/booking';
-import { PaymentAttemptStatus, PaymentMethod } from '../payments/pay';
-import type { Money } from '../flights/offer';
-import { UserRole } from '../user';
+import type { Airline } from "../flights/offer";
+import { z } from "zod";
+import {
+  type Booking,
+  type BookingPayment,
+  BookingStatus,
+} from "../bookings/booking";
+import { PaymentAttemptStatus, PaymentMethod } from "../payments/pay";
+import type { Money } from "../flights/offer";
+import { UserRole } from "../user";
 
 /** Why a booking needs a human: money or a ticket is at risk. */
 export const TodoCase = {
-  PAID_ORDER_FAILED: 'PAID_ORDER_FAILED',
-  PAID_BOOKING_CLOSED: 'PAID_BOOKING_CLOSED',
-  PAID_TWICE: 'PAID_TWICE',
-  ORDER_UNKNOWN: 'ORDER_UNKNOWN',
-  PAID_NOT_CONFIRMED: 'PAID_NOT_CONFIRMED',
-  PAYMENT_STUCK: 'PAYMENT_STUCK',
+  PAID_ORDER_FAILED: "PAID_ORDER_FAILED",
+  PAID_BOOKING_CLOSED: "PAID_BOOKING_CLOSED",
+  PAID_TWICE: "PAID_TWICE",
+  ORDER_UNKNOWN: "ORDER_UNKNOWN",
+  PAID_NOT_CONFIRMED: "PAID_NOT_CONFIRMED",
+  PAYMENT_STUCK: "PAYMENT_STUCK",
 } as const;
 export type TodoCase = (typeof TodoCase)[keyof typeof TodoCase];
 
@@ -24,18 +28,23 @@ export const adminBookingsSchema = z.object({
   page,
   perPage,
   sort: z
-    .enum(['createdAt.desc', 'createdAt.asc', 'total.desc', 'total.asc'])
-    .default('createdAt.desc'),
+    .enum(["createdAt.desc", "createdAt.asc", "total.desc", "total.asc"])
+    .default("createdAt.desc"),
   q: search,
   status: z.enum(BookingStatus).optional(),
+  // The first departure's day, both ends included.
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+  /** Where the first leg lands. */
+  destination: z.string().trim().length(3).toUpperCase().optional(),
 });
 export const adminUsersSchema = z.object({
   page,
   perPage,
   q: search,
   sort: z
-    .enum(['createdAt.desc', 'createdAt.asc', 'name.desc', 'name.asc'])
-    .default('createdAt.desc'),
+    .enum(["createdAt.desc", "createdAt.asc", "name.desc", "name.asc"])
+    .default("createdAt.desc"),
 });
 export const adminPaymentsSchema = z.object({
   page,
@@ -44,16 +53,20 @@ export const adminPaymentsSchema = z.object({
   status: z.enum(PaymentAttemptStatus).optional(),
   method: z.enum(PaymentMethod).optional(),
   sort: z
-    .enum(['createdAt.desc', 'createdAt.asc', 'amount.desc', 'amount.asc'])
-    .default('createdAt.desc'),
+    .enum(["createdAt.desc", "createdAt.asc", "amount.desc", "amount.asc"])
+    .default("createdAt.desc"),
 });
-export const adminOverviewSchema = z.object({ days: z.enum(['7', '30']).default('7') });
+export const adminOverviewSchema = z.object({
+  days: z.enum(["7", "30"]).default("7"),
+});
 export const handleTodoSchema = z.object({
   case: z.enum(TodoCase),
   note: z.string().trim().min(3).max(500),
 });
 // The super admin is named by the server's configuration: no request can create one.
-export const changeRoleSchema = z.object({ role: z.enum([UserRole.CLIENT, UserRole.ADMIN]) });
+export const changeRoleSchema = z.object({
+  role: z.enum([UserRole.CLIENT, UserRole.ADMIN]),
+});
 
 export type AdminBookingsQuery = z.output<typeof adminBookingsSchema>;
 export type AdminUsersQuery = z.output<typeof adminUsersSchema>;
@@ -125,11 +138,21 @@ export interface AdminBookingDetail extends Booking {
   /** What the customer has really paid, zero when nothing. */
   paid: Money;
   /** Seats, baggage and other extras bought with the booking. */
-  services: Array<{ type: string; name: string | null; traveller: string | null; price: Money }>;
+  services: Array<{
+    type: string;
+    name: string | null;
+    traveller: string | null;
+    price: Money;
+  }>;
   attempts: AdminPayment[];
   /** What the payment provider told us, oldest first. */
   events: Array<{ type: string; occurredAt: string }>;
-  notes: Array<{ case: TodoCase; note: string; author: string; createdAt: string }>;
+  notes: Array<{
+    case: TodoCase;
+    note: string;
+    author: string;
+    createdAt: string;
+  }>;
 }
 
 /** A case of `GET /admin/todo`: money or a ticket is at risk. */
@@ -143,15 +166,49 @@ export interface AdminTodo {
   since: string;
 }
 
-/** `GET /admin/overview`: the figures of the last days. */
-export interface AdminOverview {
+/** What happened to a booking, as the overview lists it. */
+export const ActivityKind = {
+  CREATED: "CREATED",
+  PAID: "PAID",
+  CONFIRMED: "CONFIRMED",
+  FAILED: "FAILED",
+  CANCELLED: "CANCELLED",
+} as const;
+export type ActivityKind = (typeof ActivityKind)[keyof typeof ActivityKind];
+
+export interface AdminActivity {
+  bookingId: string;
+  kind: ActivityKind;
+  reference: string | null;
+  customer: AdminCustomer;
+  at: string;
+}
+
+/** A period's sales; `paid` and `refused` count payment attempts. */
+export interface AdminFigures {
   confirmed: number;
   failed: number;
+  cancelled: number;
+  paid: number;
+  refused: number;
+  /** Percentage of the bookings created in the period that are confirmed. */
+  conversion: number;
   collected: Money;
   fees: Money;
-  daily: Array<{ day: string; amount: string; confirmed: number }>;
+}
+
+/** `GET /admin/overview`: the figures of the last days. */
+export interface AdminOverview extends AdminFigures {
+  daily: Array<{
+    day: string;
+    amount: string;
+    confirmed: number;
+    created: number;
+  }>;
   /** The same figures over the period just before. */
-  previous: { confirmed: number; failed: number; collected: Money; fees: Money };
+  previous: AdminFigures;
+  /** The latest events, newest first, whatever the period. */
+  activity: AdminActivity[];
   /** Bookings created over the period, by current status. */
   statuses: Array<{ status: BookingStatus; count: number }>;
   /** The most booked routes among confirmed bookings, best first. */
@@ -159,10 +216,21 @@ export interface AdminOverview {
   toHandle: number;
 }
 
+/** An airport some booking flies to. */
+export interface AdminDestination {
+  code: string;
+  name: string;
+}
+
 /** `GET /admin/overview/totals`: the counts above the lists, since the start. */
 export interface AdminTotals {
   bookings: { all: number; confirmed: number; waiting: number; failed: number };
-  payments: { collected: Money; succeeded: number; underWay: number; failed: number };
+  payments: {
+    collected: Money;
+    succeeded: number;
+    underWay: number;
+    failed: number;
+  };
   accounts: { customers: number; buyers: number; team: number };
 }
 

@@ -18,7 +18,12 @@ import {
   PaymentStatus,
   Prisma,
 } from '@prisma/client';
-import { type Airline, BookingPayment, type BookingStatus } from '@sky-airlines/contracts';
+import {
+  type Airline,
+  type AdminDestination,
+  BookingPayment,
+  type BookingStatus,
+} from '@sky-airlines/contracts';
 import { currencyDigits } from '@/modules/shared/money/currency-digits';
 import { LIVE_ATTEMPT_STATUSES } from '../../../../payments/infrastructure/persistence/prisma/live-attempt';
 import { CUSTOMER_COLUMNS, type CustomerRow, customerOf } from './mappers/admin-customer.mapper';
@@ -93,14 +98,36 @@ const ITINERARY = Prisma.sql`
     FROM "BookingSlice" s WHERE s."bookingId" = b.id
   ) itinerary ON TRUE`;
 
-// Filters shared by the page and its total; no status or search means no condition.
-const where = ({ q, status }: AdminBookingsQuery) => {
+// A booking's first leg: when it leaves and where it goes, as the list's columns read.
+const firstLeg = ({ from, to, destination }: AdminBookingsQuery) => {
+  if (!from && !to && !destination) return Prisma.empty;
+  return Prisma.sql`AND EXISTS (
+    SELECT 1 FROM (SELECT "destinationCode", "departureAt" FROM "BookingSlice"
+                   WHERE "bookingId" = b.id ORDER BY "departureAt" LIMIT 1) f
+    WHERE TRUE
+    ${from ? Prisma.sql`AND f."departureAt" >= ${from}::date` : Prisma.empty}
+    ${to ? Prisma.sql`AND f."departureAt" < ${to}::date + 1` : Prisma.empty}
+    ${destination ? Prisma.sql`AND f."destinationCode" = ${destination}` : Prisma.empty})`;
+};
+
+// Filters shared by the page and its total; nothing asked means no condition.
+const where = (query: AdminBookingsQuery) => {
+  const { q, status } = query;
   const match = q ? likePattern(q) : null;
   return Prisma.sql`
     WHERE TRUE
     ${status ? Prisma.sql`AND b.status = ${status}::"BookingStatus"` : Prisma.empty}
-    ${match ? Prisma.sql`AND (b."bookingReference" ILIKE ${match} OR u.email ILIKE ${match})` : Prisma.empty}`;
+    ${match ? Prisma.sql`AND (b."bookingReference" ILIKE ${match} OR u.email ILIKE ${match})` : Prisma.empty}
+    ${firstLeg(query)}`;
 };
+
+// Where any booking's first leg lands, each airport once.
+const DESTINATIONS = Prisma.sql`
+  SELECT f.code, min(f.name) AS name
+  FROM (SELECT DISTINCT ON ("bookingId") "destinationCode" AS code, "destinationName" AS name
+        FROM "BookingSlice" ORDER BY "bookingId", "departureAt") f
+  GROUP BY f.code
+  ORDER BY name`;
 
 // Every match, for the pager.
 const bookingCountSql = (query: AdminBookingsQuery) =>
@@ -132,6 +159,10 @@ export class PrismaAdminBookingRepository implements AdminBookingRepository {
       this.prisma.$queryRaw<[{ total: number }]>(bookingCountSql(query)),
     ]);
     return { items: rows.map(toBookingRow), total, pageSize: query.perPage };
+  }
+
+  destinations(): Promise<AdminDestination[]> {
+    return this.prisma.$queryRaw<AdminDestination[]>(DESTINATIONS);
   }
 
   async findById(id: string): Promise<AdminBookingDetail | null> {

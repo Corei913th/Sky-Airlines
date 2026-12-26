@@ -1,15 +1,79 @@
 import { Injectable } from '@nestjs/common';
 import { PaymentStatus, Prisma, UserRole } from '@prisma/client';
-import { type AdminOverview, type AdminTotals, BookingStatus } from '@sky-airlines/contracts';
+import {
+  ActivityKind,
+  type AdminActivity,
+  type AdminOverview,
+  type AdminTotals,
+  BookingStatus,
+  PaymentAttemptStatus,
+} from '@sky-airlines/contracts';
 import { ENV } from '@/config/env';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { currencyDigits } from '@/modules/shared/money/currency-digits';
 import { LIVE_ATTEMPT_STATUSES } from '../../../../payments/infrastructure/persistence/prisma/live-attempt';
 import { AdminOverviewRepository } from '../../../domain/repositories/admin-overview.repository';
-import { SalesPeriod, localDay } from './queries/sales-period';
+import { CUSTOMER_COLUMNS, type CustomerRow, customerOf } from './mappers/admin-customer.mapper';
+import { type PeriodCounts, SalesPeriod, localDay } from './queries/sales-period';
 
 const DAY_MS = 24 * 60 * 60_000;
 const TOP_ROUTES = 5;
+const LATEST = 10;
+
+/** The period's counts. Conversion follows the bookings created in it, whenever they were paid. */
+const periodCountsSql = ({ from, until }: SalesPeriod) => {
+  const created = Prisma.sql`"createdAt" >= ${from} AND "createdAt" < ${until}`;
+  const succeeded = Prisma.sql`status::text = ${PaymentAttemptStatus.SUCCEEDED}`;
+  const live = Prisma.sql`status::text IN (${Prisma.join(LIVE_ATTEMPT_STATUSES)})`;
+
+  return Prisma.sql`
+    SELECT (SELECT count(*)::int FROM "Booking" WHERE status::text = ${BookingStatus.FAILED}
+              AND "updatedAt" >= ${from} AND "updatedAt" < ${until}) AS failed,
+           (SELECT count(*)::int FROM "Booking"
+              WHERE "cancelledAt" >= ${from} AND "cancelledAt" < ${until}) AS cancelled,
+           (SELECT count(*)::int FROM "PaymentAttempt" WHERE ${created} AND ${succeeded}) AS paid,
+           (SELECT count(*)::int FROM "PaymentAttempt"
+              WHERE ${created} AND NOT (${succeeded}) AND NOT (${live})) AS refused,
+           (SELECT COALESCE(round(100.0 * count(*) FILTER (
+                     WHERE status::text = ${BookingStatus.CONFIRMED}) / NULLIF(count(*), 0), 1), 0)::float
+              FROM "Booking" WHERE ${created}) AS conversion`;
+};
+
+interface ActivityRecord extends CustomerRow {
+  bookingId: string;
+  kind: ActivityKind;
+  reference: string | null;
+  at: Date;
+}
+
+/** Each thing that happened to a booking, from the dates the tables keep; newest first. */
+const activitySql = (limit: number) => Prisma.sql`
+  SELECT e."bookingId", e.kind, e.at, b."bookingReference" AS reference, ${CUSTOMER_COLUMNS}
+  FROM (
+    SELECT id AS "bookingId", ${ActivityKind.CREATED}::text AS kind, "createdAt" AS at FROM "Booking"
+    UNION ALL
+    SELECT id, ${ActivityKind.CONFIRMED}, "confirmedAt" FROM "Booking" WHERE "confirmedAt" IS NOT NULL
+    UNION ALL
+    SELECT id, ${ActivityKind.CANCELLED}, "cancelledAt" FROM "Booking" WHERE "cancelledAt" IS NOT NULL
+    UNION ALL
+    SELECT id, ${ActivityKind.FAILED}, "updatedAt" FROM "Booking"
+    WHERE status::text = ${BookingStatus.FAILED}
+    UNION ALL
+    SELECT "bookingId", ${ActivityKind.PAID}, "completedAt" FROM "Payment"
+    WHERE status::text = ${PaymentStatus.SUCCEEDED} AND "completedAt" IS NOT NULL
+  ) e
+  JOIN "Booking" b ON b.id = e."bookingId"
+  JOIN "User" u ON u.id = b."userId"
+  ORDER BY e.at DESC, e."bookingId"
+  LIMIT ${limit}`;
+
+const toActivity = (row: ActivityRecord): AdminActivity => ({
+  bookingId: row.bookingId,
+  kind: row.kind,
+  reference: row.reference,
+  customer: customerOf(row),
+  at: row.at.toISOString(),
+});
 
 /** The routes of the bookings confirmed since `from`, most booked first. */
 const topRoutesSql = (from: Date, currency: string, limit: number) => Prisma.sql`
@@ -70,30 +134,32 @@ export class PrismaAdminOverviewRepository implements AdminOverviewRepository {
     const before = current.previous();
     const { currency } = current;
 
-    const [payments, bookings, routes, failed, failedBefore, statuses] = await Promise.all([
-      this.prisma.payment.findMany({
-        where: { status: PaymentStatus.SUCCEEDED, currency, completedAt: { gte: before.from } },
-        select: { amountPaid: true, completedAt: true },
-      }),
-      this.prisma.booking.findMany({
-        where: { currency, confirmedAt: { gte: before.from } },
-        select: { confirmedAt: true, platformFeeAmount: true },
-      }),
-      this.prisma.$queryRaw<AdminOverview['routes']>(
-        topRoutesSql(current.from, currency, TOP_ROUTES),
-      ),
-      this.prisma.booking.count({
-        where: { status: BookingStatus.FAILED, updatedAt: { gte: current.from } },
-      }),
-      this.prisma.booking.count({
-        where: { status: BookingStatus.FAILED, updatedAt: { gte: before.from, lt: current.from } },
-      }),
-      this.prisma.booking.groupBy({
-        by: ['status'],
-        where: { createdAt: { gte: current.from } },
-        _count: true,
-      }),
-    ]);
+    const [payments, bookings, created, routes, statuses, activity, [counts], [countsBefore]] =
+      await Promise.all([
+        this.prisma.payment.findMany({
+          where: { status: PaymentStatus.SUCCEEDED, currency, completedAt: { gte: before.from } },
+          select: { amountPaid: true, completedAt: true },
+        }),
+        this.prisma.booking.findMany({
+          where: { currency, confirmedAt: { gte: before.from } },
+          select: { confirmedAt: true, platformFeeAmount: true },
+        }),
+        this.prisma.booking.findMany({
+          where: { createdAt: { gte: current.from } },
+          select: { createdAt: true },
+        }),
+        this.prisma.$queryRaw<AdminOverview['routes']>(
+          topRoutesSql(current.from, currency, TOP_ROUTES),
+        ),
+        this.prisma.booking.groupBy({
+          by: ['status'],
+          where: { createdAt: { gte: current.from } },
+          _count: true,
+        }),
+        this.prisma.$queryRaw<ActivityRecord[]>(activitySql(LATEST)),
+        this.prisma.$queryRaw<[PeriodCounts]>(periodCountsSql(current)),
+        this.prisma.$queryRaw<[PeriodCounts]>(periodCountsSql(before)),
+      ]);
 
     for (const { amountPaid, completedAt } of payments) {
       for (const period of [current, before]) period.collect(completedAt, amountPaid);
@@ -101,13 +167,15 @@ export class PrismaAdminOverviewRepository implements AdminOverviewRepository {
     for (const { confirmedAt, platformFeeAmount } of bookings) {
       for (const period of [current, before]) period.confirm(confirmedAt, platformFeeAmount);
     }
+    for (const { createdAt } of created) current.create(createdAt);
 
     return {
-      ...current.figures(failed),
+      ...current.figures(counts),
       daily: current.daily(),
-      previous: before.figures(failedBefore),
+      previous: before.figures(countsBefore),
       statuses: statuses.map(({ status, _count }) => ({ status, count: _count })),
       routes,
+      activity: activity.map(toActivity),
     };
   }
 
