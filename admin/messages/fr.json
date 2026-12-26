@@ -332,6 +332,7 @@
     "closeText": "{email} ne pourra plus se connecter. Ses réservations sont conservées.",
     "reopenText": "{email} pourra de nouveau se connecter.",
     "closed": "Compte désactivé.",
-    "reopened": "Compte réactivé."
+    "reopened": "Compte réactivé.",
+    "latest": "Les {count} plus récents."
   }
 }

@@ -14,7 +14,6 @@ import {
 import { LoadingButton } from '@/components/ui/loading-button';
 import { useSetActive } from '@/hooks/queries/users/use-set-active';
 
-/** Closes a customer's account, or reopens it, after a confirmation. */
 export function ActiveButton({ user }: Readonly<{ user: AdminUserDetail }>) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);

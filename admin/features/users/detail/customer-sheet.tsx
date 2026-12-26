@@ -1,4 +1,4 @@
-import type { AdminUserDetail } from '@sky-airlines/contracts';
+import { type AdminUserDetail, UserRole } from '@sky-airlines/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { PersonAvatar } from '@/components/layout/person-avatar';
 import { StatCards } from '@/components/stat-cards';
@@ -7,7 +7,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { dateTime, money } from '@/lib/format';
 import { ActiveButton } from './active-button';
 import { CustomerHistory } from './customer-history';
-import { UserRole } from '@sky-airlines/contracts';
 
 export function CustomerSheet({ user }: Readonly<{ user: AdminUserDetail }>) {
   const t = useTranslations();

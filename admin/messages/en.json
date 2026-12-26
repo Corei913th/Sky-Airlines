@@ -332,6 +332,7 @@
     "closeText": "{email} will no longer be able to sign in. Their bookings are kept.",
     "reopenText": "{email} will be able to sign in again.",
     "closed": "Account deactivated.",
-    "reopened": "Account reactivated."
+    "reopened": "Account reactivated.",
+    "latest": "The latest {count}."
   }
 }
