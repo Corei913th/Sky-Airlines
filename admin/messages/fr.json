@@ -158,7 +158,7 @@
   "users": {
     "hasBookings": "Ce client a des réservations : il ne peut pas rejoindre l'équipe.",
     "title": "Clients",
-    "search": "Nom ou e-mail",
+    "search": "Nom, e-mail ou téléphone",
     "name": "Nom",
     "email": "E-mail",
     "role": "Rôle",
@@ -168,7 +168,7 @@
     "changeText": "{email} deviendra « {role} ».",
     "changed": "Rôle modifié.",
     "description": "Les comptes et leurs rôles.",
-    "bookings": "Ses réservations"
+    "open": "Voir la fiche"
   },
   "roles": {
     "CLIENT": "Client",
@@ -316,5 +316,22 @@
     "CONFIRMED": "Réservation confirmée",
     "FAILED": "Réservation échouée",
     "CANCELLED": "Réservation annulée"
+  },
+  "customer": {
+    "missing": "Ce compte n’existe pas.",
+    "noPhone": "Pas de téléphone",
+    "trips": "Voyages",
+    "booked": "Réservations",
+    "paid": "Total payé",
+    "bookings": "Historique des réservations",
+    "payments": "Historique des paiements",
+    "none": "Rien pour le moment.",
+    "deactivated": "Désactivé",
+    "close": "Désactiver le compte",
+    "reopen": "Réactiver le compte",
+    "closeText": "{email} ne pourra plus se connecter. Ses réservations sont conservées.",
+    "reopenText": "{email} pourra de nouveau se connecter.",
+    "closed": "Compte désactivé.",
+    "reopened": "Compte réactivé."
   }
 }

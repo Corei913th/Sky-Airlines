@@ -27,5 +27,6 @@ export const PAYMENTS = {
 
 export const USERS = {
   all: ['USERS'] as const,
+  detail: (id: string) => ['USERS', 'DETAIL', id] as const,
   list: (params: object) => ['USERS', 'LIST', params] as const,
 };

@@ -8,6 +8,7 @@ import type {
   AdminPaymentRow,
   AdminTodo,
   AdminUser,
+  AdminUserDetail,
   ApiResponse,
   HandleTodoDto,
   User,
@@ -37,6 +38,7 @@ export const adminApi = {
     from?: string;
     to?: string;
     destination?: string;
+    customerId?: string;
   }) => get<AdminPage<AdminBookingRow>>('/admin/bookings', params),
   destinations: () => get<AdminDestination[]>('/admin/bookings/destinations'),
   booking: (bookingId: string) => get<AdminBookingDetail>(`/admin/bookings/${id(bookingId)}`),
@@ -53,9 +55,13 @@ export const adminApi = {
     q?: string;
     status?: string;
     method?: string;
+    customerId?: string;
   }) => get<AdminPage<AdminPaymentRow>>('/admin/payments', params),
   users: (params: { page: number; perPage?: number; sort?: string; q?: string }) =>
     get<AdminPage<AdminUser>>('/admin/users', params),
+  user: (userId: string) => get<AdminUserDetail>(`/admin/users/${id(userId)}`),
+  setActive: (userId: string, active: boolean) =>
+    apiClient.patch(`/admin/users/${id(userId)}/active`, { active }),
   setRole: (userId: string, role: UserRole) =>
     apiClient.patch(`/admin/users/${id(userId)}/role`, { role }),
 };
