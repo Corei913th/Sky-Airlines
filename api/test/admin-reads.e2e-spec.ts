@@ -217,7 +217,13 @@ describe('The administration lists', () => {
    * Objective: the request is refused before any query is built.
    */
   it('refuses a filter that is not a day or an airport', () => {
-    for (const filters of [{ from: '2026-13-01' }, { to: "x' OR 1=1" }, { destination: 'PARIS' }]) {
+    for (const filters of [
+      { from: '2026-13-01' },
+      { to: "x' OR 1=1" },
+      { destination: 'PARIS' },
+      { from: '0000-01-01' },
+      { destination: 'A\0B' },
+    ]) {
       expect(adminBookingsSchema.safeParse(filters).success).toBe(false);
     }
   });

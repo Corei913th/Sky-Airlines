@@ -1,14 +1,12 @@
 import { Prisma } from '@prisma/client';
+import type { AdminFigures } from '@sky-airlines/contracts';
 import { currencyDigits } from '@/modules/shared/money/currency-digits';
 
 /** The counts of a period that are not summed day by day. */
-export interface PeriodCounts {
-  failed: number;
-  cancelled: number;
-  paid: number;
-  refused: number;
-  conversion: number;
-}
+export type PeriodCounts = Pick<
+  AdminFigures,
+  'failed' | 'cancelled' | 'paid' | 'refused' | 'conversion'
+>;
 
 const DAY_MS = 24 * 60 * 60_000;
 // Days are counted in Cameroon's time (UTC+1, no summer time).

@@ -1,22 +1,18 @@
-import type { Airline } from "../flights/offer";
-import { z } from "zod";
-import {
-  type Booking,
-  type BookingPayment,
-  BookingStatus,
-} from "../bookings/booking";
-import { PaymentAttemptStatus, PaymentMethod } from "../payments/pay";
-import type { Money } from "../flights/offer";
-import { UserRole } from "../user";
+import type { Airline } from '../flights/offer';
+import { z } from 'zod';
+import { type Booking, type BookingPayment, BookingStatus } from '../bookings/booking';
+import { PaymentAttemptStatus, PaymentMethod } from '../payments/pay';
+import type { Money } from '../flights/offer';
+import { UserRole } from '../user';
 
 /** Why a booking needs a human: money or a ticket is at risk. */
 export const TodoCase = {
-  PAID_ORDER_FAILED: "PAID_ORDER_FAILED",
-  PAID_BOOKING_CLOSED: "PAID_BOOKING_CLOSED",
-  PAID_TWICE: "PAID_TWICE",
-  ORDER_UNKNOWN: "ORDER_UNKNOWN",
-  PAID_NOT_CONFIRMED: "PAID_NOT_CONFIRMED",
-  PAYMENT_STUCK: "PAYMENT_STUCK",
+  PAID_ORDER_FAILED: 'PAID_ORDER_FAILED',
+  PAID_BOOKING_CLOSED: 'PAID_BOOKING_CLOSED',
+  PAID_TWICE: 'PAID_TWICE',
+  ORDER_UNKNOWN: 'ORDER_UNKNOWN',
+  PAID_NOT_CONFIRMED: 'PAID_NOT_CONFIRMED',
+  PAYMENT_STUCK: 'PAYMENT_STUCK',
 } as const;
 export type TodoCase = (typeof TodoCase)[keyof typeof TodoCase];
 
@@ -24,27 +20,33 @@ const page = z.coerce.number().int().min(1).max(10_000).default(1);
 const search = z.string().trim().max(100).optional();
 const perPage = z.coerce.number().int().min(1).max(50).default(20);
 
+// An airport's three-letter code.
+const IATA_CODE = /^[A-Z]{3}$/;
+// Before any booking: Postgres refuses year 0, which the date format allows.
+const FIRST_DAY = '2000-01-01';
+const day = z.iso.date().refine((value) => value >= FIRST_DAY);
+
 export const adminBookingsSchema = z.object({
   page,
   perPage,
   sort: z
-    .enum(["createdAt.desc", "createdAt.asc", "total.desc", "total.asc"])
-    .default("createdAt.desc"),
+    .enum(['createdAt.desc', 'createdAt.asc', 'total.desc', 'total.asc'])
+    .default('createdAt.desc'),
   q: search,
   status: z.enum(BookingStatus).optional(),
   // The first departure's day, both ends included.
-  from: z.iso.date().optional(),
-  to: z.iso.date().optional(),
+  from: day.optional(),
+  to: day.optional(),
   /** Where the first leg lands. */
-  destination: z.string().trim().length(3).toUpperCase().optional(),
+  destination: z.string().trim().toUpperCase().regex(IATA_CODE).optional(),
 });
 export const adminUsersSchema = z.object({
   page,
   perPage,
   q: search,
   sort: z
-    .enum(["createdAt.desc", "createdAt.asc", "name.desc", "name.asc"])
-    .default("createdAt.desc"),
+    .enum(['createdAt.desc', 'createdAt.asc', 'name.desc', 'name.asc'])
+    .default('createdAt.desc'),
 });
 export const adminPaymentsSchema = z.object({
   page,
@@ -53,11 +55,11 @@ export const adminPaymentsSchema = z.object({
   status: z.enum(PaymentAttemptStatus).optional(),
   method: z.enum(PaymentMethod).optional(),
   sort: z
-    .enum(["createdAt.desc", "createdAt.asc", "amount.desc", "amount.asc"])
-    .default("createdAt.desc"),
+    .enum(['createdAt.desc', 'createdAt.asc', 'amount.desc', 'amount.asc'])
+    .default('createdAt.desc'),
 });
 export const adminOverviewSchema = z.object({
-  days: z.enum(["7", "30"]).default("7"),
+  days: z.enum(['7', '30']).default('7'),
 });
 export const handleTodoSchema = z.object({
   case: z.enum(TodoCase),
@@ -168,11 +170,11 @@ export interface AdminTodo {
 
 /** What happened to a booking, as the overview lists it. */
 export const ActivityKind = {
-  CREATED: "CREATED",
-  PAID: "PAID",
-  CONFIRMED: "CONFIRMED",
-  FAILED: "FAILED",
-  CANCELLED: "CANCELLED",
+  CREATED: 'CREATED',
+  PAID: 'PAID',
+  CONFIRMED: 'CONFIRMED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED',
 } as const;
 export type ActivityKind = (typeof ActivityKind)[keyof typeof ActivityKind];
 

@@ -20,20 +20,22 @@ const DAY_MS = 24 * 60 * 60_000;
 const TOP_ROUTES = 5;
 const LATEST = 10;
 
+// A payment attempt that took the money, and one still under way; any other was refused.
+const SUCCEEDED = Prisma.sql`status::text = ${PaymentAttemptStatus.SUCCEEDED}`;
+const LIVE = Prisma.sql`status::text IN (${Prisma.join(LIVE_ATTEMPT_STATUSES)})`;
+
 /** The period's counts. Conversion follows the bookings created in it, whenever they were paid. */
 const periodCountsSql = ({ from, until }: SalesPeriod) => {
   const created = Prisma.sql`"createdAt" >= ${from} AND "createdAt" < ${until}`;
-  const succeeded = Prisma.sql`status::text = ${PaymentAttemptStatus.SUCCEEDED}`;
-  const live = Prisma.sql`status::text IN (${Prisma.join(LIVE_ATTEMPT_STATUSES)})`;
 
   return Prisma.sql`
     SELECT (SELECT count(*)::int FROM "Booking" WHERE status::text = ${BookingStatus.FAILED}
               AND "updatedAt" >= ${from} AND "updatedAt" < ${until}) AS failed,
            (SELECT count(*)::int FROM "Booking"
               WHERE "cancelledAt" >= ${from} AND "cancelledAt" < ${until}) AS cancelled,
-           (SELECT count(*)::int FROM "PaymentAttempt" WHERE ${created} AND ${succeeded}) AS paid,
+           (SELECT count(*)::int FROM "PaymentAttempt" WHERE ${created} AND ${SUCCEEDED}) AS paid,
            (SELECT count(*)::int FROM "PaymentAttempt"
-              WHERE ${created} AND NOT (${succeeded}) AND NOT (${live})) AS refused,
+              WHERE ${created} AND NOT (${SUCCEEDED}) AND NOT (${LIVE})) AS refused,
            (SELECT COALESCE(round(100.0 * count(*) FILTER (
                      WHERE status::text = ${BookingStatus.CONFIRMED}) / NULLIF(count(*), 0), 1), 0)::float
               FROM "Booking" WHERE ${created}) AS conversion`;
@@ -106,8 +108,6 @@ const totalsSql = (currency: string) => {
     (SELECT count(*)::int FROM "Booking" WHERE status::text IN (${Prisma.join(status)}))`;
   const attempts = (condition: Prisma.Sql) => Prisma.sql`
     (SELECT count(*)::int FROM "PaymentAttempt" WHERE ${condition})`;
-  const live = Prisma.sql`status::text IN (${Prisma.join(LIVE_ATTEMPT_STATUSES)})`;
-  const succeeded = Prisma.sql`status::text = ${PaymentStatus.SUCCEEDED}`;
 
   return Prisma.sql`
     SELECT (SELECT count(*)::int FROM "Booking") AS "all",
@@ -115,10 +115,10 @@ const totalsSql = (currency: string) => {
            ${bookings([BookingStatus.PENDING, BookingStatus.CONFIRMING])} AS waiting,
            ${bookings([BookingStatus.FAILED])} AS failed,
            (SELECT COALESCE(sum("amountPaid"), 0) FROM "Payment"
-            WHERE ${succeeded} AND currency = ${currency}) AS collected,
-           ${attempts(succeeded)} AS succeeded,
-           ${attempts(live)} AS "underWay",
-           ${attempts(Prisma.sql`NOT (${succeeded}) AND NOT (${live})`)} AS refused,
+            WHERE ${SUCCEEDED} AND currency = ${currency}) AS collected,
+           ${attempts(SUCCEEDED)} AS succeeded,
+           ${attempts(LIVE)} AS "underWay",
+           ${attempts(Prisma.sql`NOT (${SUCCEEDED}) AND NOT (${LIVE})`)} AS refused,
            (SELECT count(*)::int FROM "User" WHERE role::text = ${UserRole.CLIENT}) AS customers,
            (SELECT count(DISTINCT "userId")::int FROM "Booking") AS buyers,
            (SELECT count(*)::int FROM "User" WHERE role::text <> ${UserRole.CLIENT}) AS team`;
