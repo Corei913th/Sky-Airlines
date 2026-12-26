@@ -16,7 +16,6 @@ import { useBookingFilters } from './use-booking-filters';
 
 const DAYS = ['from', 'to'] as const;
 
-/** Where the trip goes and when it leaves. */
 export function BookingFilters() {
   const t = useTranslations('bookings.filters');
   const { filters, setFilter } = useBookingFilters();

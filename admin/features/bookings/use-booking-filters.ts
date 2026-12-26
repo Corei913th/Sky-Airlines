@@ -5,7 +5,6 @@ import { adminBookingsSchema } from '@sky-airlines/contracts';
 
 const { from, to, destination } = adminBookingsSchema.shape;
 
-/** The departure days and destination written in the URL; a hand-written bad value is ignored. */
 export function useBookingFilters() {
   const [url, setUrl] = useQueryStates({
     from: parseAsString,

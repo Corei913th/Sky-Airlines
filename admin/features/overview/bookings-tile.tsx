@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/chart';
 import { shortDay } from '@/lib/format';
 
-/** Bookings made each day, beside those confirmed that day. */
 export function BookingsTile({ daily }: Readonly<{ daily: AdminOverview['daily'] }>) {
   const t = useTranslations('overview');
   const config = {
