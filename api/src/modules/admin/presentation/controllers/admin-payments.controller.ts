@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, NotFoundException, Param, Query } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
 import { adminPaymentsSchema, type AdminPaymentsQuery } from '@sky-airlines/contracts';
 import { Roles } from '@/modules/shared/decorators/roles.decorator';
@@ -14,5 +14,12 @@ export class AdminPaymentsController {
   @Get()
   async list(@Query(new ZodValidationPipe(adminPaymentsSchema)) query: AdminPaymentsQuery) {
     return ApiResponse.success(await this.payments.list(query));
+  }
+
+  @Get(':reference')
+  async get(@Param('reference') reference: string) {
+    const payment = await this.payments.findByReference(reference);
+    if (!payment) throw new NotFoundException('Payment not found');
+    return ApiResponse.success(payment);
   }
 }

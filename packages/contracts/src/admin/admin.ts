@@ -59,6 +59,8 @@ export const adminPaymentsSchema = z.object({
   status: z.enum(PaymentAttemptStatus).optional(),
   customerId,
   method: z.enum(PaymentMethod).optional(),
+  /** Only the lines where the money and the booking disagree. */
+  mismatch: z.stringbool().optional(),
   sort: z
     .enum(['createdAt.desc', 'createdAt.asc', 'amount.desc', 'amount.asc'])
     .default('createdAt.desc'),
@@ -133,6 +135,21 @@ export interface AdminPaymentRow extends AdminPayment {
   bookingId: string;
   bookingReference: string | null;
   customer: AdminCustomer;
+}
+
+/** `GET /admin/payments/:reference`: one attempt, set against what it pays. */
+export interface AdminPaymentDetail extends AdminPaymentRow {
+  completedAt: string | null;
+  /** The booking as it stands. */
+  booking: { status: BookingStatus; total: Money };
+  /** What has really been paid on the booking, zero when nothing. */
+  paid: Money;
+  /** Paid but not confirmed, or confirmed but not paid. */
+  mismatch: boolean;
+  /** What the provider told us about the payment, oldest first. */
+  events: Array<{ type: string; occurredAt: string }>;
+  /** The other tries at paying the same booking, newest first. */
+  others: AdminPayment[];
 }
 
 /** `GET /admin/bookings/:id`: the booking, its money and what happened to it. */

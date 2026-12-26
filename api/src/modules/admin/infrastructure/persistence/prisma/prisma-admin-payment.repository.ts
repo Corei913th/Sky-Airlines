@@ -1,9 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { type PaymentAttempt, Prisma } from '@prisma/client';
-import type { AdminPage, AdminPaymentRow, AdminPaymentsQuery } from '@sky-airlines/contracts';
+import { type PaymentAttempt, PaymentStatus, Prisma } from '@prisma/client';
+import {
+  type AdminPage,
+  type AdminPaymentDetail,
+  type AdminPaymentRow,
+  type AdminPaymentsQuery,
+  BookingStatus,
+  PaymentAttemptStatus,
+} from '@sky-airlines/contracts';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { AdminPaymentRepository } from '../../../domain/repositories/admin-payment.repository';
-import { toAdminPayment } from './mappers/admin-payment.mapper';
+import { money, toAdminPayment } from './mappers/admin-payment.mapper';
 import { CUSTOMER_COLUMNS, type CustomerRow, customerOf } from './mappers/admin-customer.mapper';
 import { likePattern } from './queries/like-pattern';
 
@@ -24,11 +31,19 @@ const FROM = Prisma.sql`
   JOIN "Booking" b ON b.id = p."bookingId"
   JOIN "User" u ON u.id = b."userId"`;
 
+// Money taken for a booking that is not confirmed, or a confirmed booking nobody paid.
+const MISMATCH = Prisma.sql`(
+  (a.status::text = ${PaymentAttemptStatus.SUCCEEDED} AND b.status::text <> ${BookingStatus.CONFIRMED})
+  OR (b.status::text = ${BookingStatus.CONFIRMED} AND NOT EXISTS (
+        SELECT 1 FROM "Payment" s
+        WHERE s."bookingId" = b.id AND s.status::text = ${PaymentStatus.SUCCEEDED})))`;
+
 // Filters shared by the page and its total; `q` matches either reference, the booking or the e-mail.
-const where = ({ q, status, method, customerId }: AdminPaymentsQuery) => {
+const where = ({ q, status, method, customerId, mismatch }: AdminPaymentsQuery) => {
   const match = q ? likePattern(q) : null;
   return Prisma.sql`
     WHERE TRUE
+    ${mismatch ? Prisma.sql`AND ${MISMATCH}` : Prisma.empty}
     ${customerId ? Prisma.sql`AND b."userId" = ${customerId}` : Prisma.empty}
     ${status ? Prisma.sql`AND a.status = ${status}::"PaymentAttemptStatus"` : Prisma.empty}
     ${method ? Prisma.sql`AND a.method = ${method}::"PaymentMethod"` : Prisma.empty}
@@ -51,6 +66,29 @@ const paymentPageSql = (query: AdminPaymentsQuery) => Prisma.sql`
   ORDER BY ${ORDER_BY[query.sort]}, a.id
   LIMIT ${query.perPage} OFFSET ${(query.page - 1) * query.perPage}`;
 
+// One attempt with its booking, the money received and whether the two agree.
+const paymentDetailSql = (reference: string) => Prisma.sql`
+  SELECT a.*, b.id AS "bookingId", b."bookingReference", b.status::text AS "bookingStatus",
+         b."customerTotalAmount" AS total, b.currency AS "bookingCurrency", p."amountPaid",
+         ${MISMATCH} AS mismatch, ${CUSTOMER_COLUMNS}
+  ${FROM}
+  WHERE a."attemptReference" = ${reference}`;
+
+interface DetailRow extends Row {
+  bookingStatus: BookingStatus;
+  total: Prisma.Decimal;
+  bookingCurrency: string;
+  amountPaid: Prisma.Decimal;
+  mismatch: boolean;
+}
+
+const toRow = (row: Row): AdminPaymentRow => ({
+  ...toAdminPayment(row),
+  bookingId: row.bookingId,
+  bookingReference: row.bookingReference,
+  customer: customerOf(row),
+});
+
 @Injectable()
 export class PrismaAdminPaymentRepository implements AdminPaymentRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -60,12 +98,34 @@ export class PrismaAdminPaymentRepository implements AdminPaymentRepository {
       this.prisma.$queryRaw<Row[]>(paymentPageSql(query)),
       this.prisma.$queryRaw<[{ total: number }]>(paymentCountSql(query)),
     ]);
-    const items = rows.map((row) => ({
-      ...toAdminPayment(row),
-      bookingId: row.bookingId,
-      bookingReference: row.bookingReference,
-      customer: customerOf(row),
-    }));
-    return { items, total, pageSize: query.perPage };
+    return { items: rows.map(toRow), total, pageSize: query.perPage };
+  }
+
+  async findByReference(reference: string): Promise<AdminPaymentDetail | null> {
+    const [row] = await this.prisma.$queryRaw<DetailRow[]>(paymentDetailSql(reference));
+    if (!row) return null;
+    const [events, others] = await Promise.all([
+      this.prisma.paymentEvent.findMany({
+        where: { paymentId: row.paymentId },
+        select: { type: true, occurredAt: true },
+        orderBy: { occurredAt: 'asc' },
+      }),
+      this.prisma.paymentAttempt.findMany({
+        where: { paymentId: row.paymentId, id: { not: row.id } },
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
+    return {
+      ...toRow(row),
+      completedAt: row.completedAt?.toISOString() ?? null,
+      booking: { status: row.bookingStatus, total: money(row.total, row.bookingCurrency) },
+      paid: money(row.amountPaid, row.bookingCurrency),
+      mismatch: row.mismatch,
+      events: events.map((event) => ({
+        type: event.type,
+        occurredAt: event.occurredAt.toISOString(),
+      })),
+      others: others.map(toAdminPayment),
+    };
   }
 }

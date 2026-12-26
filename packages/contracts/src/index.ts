@@ -103,6 +103,7 @@ export type {
   AdminActivity,
   AdminDestination,
   AdminUserDetail,
+  AdminPaymentDetail,
   SetActiveDto,
   AdminFigures,
   AdminTotals,

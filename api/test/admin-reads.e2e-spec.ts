@@ -3,8 +3,14 @@
  * Objective: the figures staff act on stay right, and a search box can neither widen a result nor reach the query.
  */
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { adminBookingsSchema, BookingPayment, TodoCase } from '@sky-airlines/contracts';
+import {
+  adminBookingsSchema,
+  adminPaymentsSchema,
+  BookingPayment,
+  TodoCase,
+} from '@sky-airlines/contracts';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
+import { AdminPaymentRepository } from '@/modules/admin/domain/repositories/admin-payment.repository';
 import { AdminOverviewRepository } from '@/modules/admin/domain/repositories/admin-overview.repository';
 import { AdminBookingRepository } from '@/modules/admin/domain/repositories/admin-booking.repository';
 import { TodoRepository } from '@/modules/admin/domain/repositories/todo.repository';
@@ -243,5 +249,29 @@ describe('The administration lists', () => {
     expect(times).toEqual([...times].sort().reverse());
     expect(times.length).toBeGreaterThan(0);
     expect(times.length).toBeLessThanOrEqual(10);
+  });
+
+  /**
+   * Opens the paid attempt of the cancelled booking, then asks for the disagreements.
+   * Objective: money on a booking that is not confirmed is flagged, and no payload leaks.
+   */
+  it('flags money on a booking that is not confirmed', async () => {
+    const payments = app.get(AdminPaymentRepository);
+    const detail = await payments.findByReference(`${tag}-SUCCEEDED`);
+    expect(detail).toMatchObject({
+      mismatch: true,
+      booking: { status: 'CANCELLED', total: { amount: '72156', currency: 'XAF' } },
+      paid: { amount: '72156', currency: 'XAF' },
+      others: [{ reference: `${tag}-FAILED` }],
+    });
+    expect(await payments.findByReference("x' OR '1'='1")).toBeNull();
+
+    const found = async (filters: object) => {
+      const query = adminPaymentsSchema.parse({ q: email, ...filters });
+      return (await payments.list(query)).items.map(({ status }) => status);
+    };
+    // Only the attempt that took the money disagrees: the refused one is normal.
+    expect(await found({ mismatch: 'true' })).toEqual(['SUCCEEDED']);
+    expect(await found({ mismatch: 'false' })).toHaveLength(2);
   });
 });
