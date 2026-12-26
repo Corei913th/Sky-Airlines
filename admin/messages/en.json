@@ -42,7 +42,14 @@
     "recent": "Latest bookings",
     "statuses": "Bookings by status",
     "routes": "Best-selling routes",
-    "none": "Nothing over this period."
+    "none": "Nothing over this period.",
+    "created": "Created",
+    "curve": "Bookings per day",
+    "activity": "Recent activity",
+    "conversion": "Conversion rate",
+    "paid": "Successful payments",
+    "refused": "Failed payments",
+    "cancelled": "Cancelled"
   },
   "todo": {
     "title": "To handle",
@@ -125,7 +132,14 @@
       "history": "History"
     },
     "events": "Messages from the provider",
-    "airlines": "Airline"
+    "airlines": "Airline",
+    "filters": {
+      "from": "Departing from",
+      "to": "to",
+      "destination": "Destination",
+      "anywhere": "Any destination",
+      "clear": "Clear"
+    }
   },
   "status": {
     "PENDING": "Pending",
@@ -295,5 +309,12 @@
   "alerts": {
     "title": "{count, plural, =0 {No alert} one {# alert} other {# alerts}}",
     "all": "See everything to handle"
+  },
+  "activity": {
+    "CREATED": "Booking created",
+    "PAID": "Payment received",
+    "CONFIRMED": "Booking confirmed",
+    "FAILED": "Booking failed",
+    "CANCELLED": "Booking cancelled"
   }
 }

@@ -42,7 +42,14 @@
     "recent": "Dernières réservations",
     "statuses": "Réservations par statut",
     "routes": "Trajets les plus vendus",
-    "none": "Rien sur cette période."
+    "none": "Rien sur cette période.",
+    "created": "Créées",
+    "curve": "Réservations par jour",
+    "activity": "Activité récente",
+    "conversion": "Taux de conversion",
+    "paid": "Paiements réussis",
+    "refused": "Paiements échoués",
+    "cancelled": "Annulées"
   },
   "todo": {
     "title": "À traiter",
@@ -125,7 +132,14 @@
       "history": "Historique"
     },
     "events": "Messages du prestataire",
-    "airlines": "Compagnie"
+    "airlines": "Compagnie",
+    "filters": {
+      "from": "Départ du",
+      "to": "au",
+      "destination": "Destination",
+      "anywhere": "Toutes les destinations",
+      "clear": "Effacer"
+    }
   },
   "status": {
     "PENDING": "En attente",
@@ -295,5 +309,12 @@
   "alerts": {
     "title": "{count, plural, =0 {Aucune alerte} one {# alerte} other {# alertes}}",
     "all": "Voir tout ce qui est à traiter"
+  },
+  "activity": {
+    "CREATED": "Réservation créée",
+    "PAID": "Paiement reçu",
+    "CONFIRMED": "Réservation confirmée",
+    "FAILED": "Réservation échouée",
+    "CANCELLED": "Réservation annulée"
   }
 }

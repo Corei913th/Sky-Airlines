@@ -16,6 +16,7 @@ export const TODO = {
 
 export const BOOKINGS = {
   all: ['BOOKINGS'] as const,
+  destinations: ['BOOKINGS', 'DESTINATIONS'] as const,
   list: (params: object) => ['BOOKINGS', 'LIST', params] as const,
   detail: (id: string) => ['BOOKINGS', 'DETAIL', id] as const,
 };

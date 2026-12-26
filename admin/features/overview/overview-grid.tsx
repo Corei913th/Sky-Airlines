@@ -1,6 +1,8 @@
 import type { AdminOverview } from '@sky-airlines/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { money } from '@/lib/format';
+import { ActivityTile } from './activity-tile';
+import { BookingsTile } from './bookings-tile';
 import { KpiTile } from './kpi-tile';
 import { RecentBookingsTile } from './recent-bookings-tile';
 import { RevenueTile, type Period } from './revenue-tile';
@@ -49,6 +51,42 @@ export function OverviewGrid({ overview, days, onDays }: GridProps) {
         lessIsBetter
       />
       <TodoTile count={overview.toHandle} />
+      <KpiTile
+        icon="trendingUp"
+        label={t('conversion')}
+        value={`${overview.conversion} %`}
+        now={overview.conversion}
+        before={previous.conversion}
+      />
+      <KpiTile
+        icon="checks"
+        label={t('paid')}
+        value={String(overview.paid)}
+        now={overview.paid}
+        before={previous.paid}
+      />
+      <KpiTile
+        icon="alertCircle"
+        label={t('refused')}
+        value={String(overview.refused)}
+        now={overview.refused}
+        before={previous.refused}
+        lessIsBetter
+      />
+      <KpiTile
+        icon="minus"
+        label={t('cancelled')}
+        value={String(overview.cancelled)}
+        now={overview.cancelled}
+        before={previous.cancelled}
+        lessIsBetter
+      />
+      <div className="md:col-span-2">
+        <BookingsTile daily={daily} />
+      </div>
+      <div className="md:col-span-2">
+        <ActivityTile activity={overview.activity} />
+      </div>
       <div className="md:col-span-2">
         <RecentBookingsTile />
       </div>

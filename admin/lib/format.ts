@@ -39,3 +39,6 @@ export const flightTime = (value: string, locale: string) =>
 // A date without a time (a birth date): no time zone to shift it.
 export const calendarDay = (value: string, locale: string) =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value));
+
+/** `2026-12-25` as `25/12`, under a chart's axis. */
+export const shortDay = (day: string) => `${day.slice(8)}/${day.slice(5, 7)}`;

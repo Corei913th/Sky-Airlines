@@ -1,6 +1,7 @@
 import type {
   AdminBookingDetail,
   AdminBookingRow,
+  AdminDestination,
   AdminOverview,
   AdminTotals,
   AdminPage,
@@ -33,7 +34,11 @@ export const adminApi = {
     sort?: string;
     q?: string;
     status?: string;
+    from?: string;
+    to?: string;
+    destination?: string;
   }) => get<AdminPage<AdminBookingRow>>('/admin/bookings', params),
+  destinations: () => get<AdminDestination[]>('/admin/bookings/destinations'),
   booking: (bookingId: string) => get<AdminBookingDetail>(`/admin/bookings/${id(bookingId)}`),
   ticket: async (bookingId: string) =>
     (

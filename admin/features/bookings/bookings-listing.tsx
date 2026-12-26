@@ -7,6 +7,8 @@ import { Failed } from '@/components/states';
 import { ListTable } from '@/features/listing/list-table';
 import { useListParams } from '@/features/listing/use-list-params';
 import { useBookings } from '@/hooks/queries/bookings/use-bookings';
+import { BookingFilters } from './booking-filters';
+import { useBookingFilters } from './use-booking-filters';
 import { BookingStats } from './booking-stats';
 import { useBookingColumns } from './booking-columns';
 import { StatusTabs } from '@/features/listing/status-tabs';
@@ -16,12 +18,14 @@ export function BookingsListing() {
   const t = useTranslations('bookings');
   const columns = useBookingColumns();
   const { method: _method, ...params } = useListParams();
-  const { data, isError, isPlaceholderData, refetch } = useBookings(params);
+  const { filters } = useBookingFilters();
+  const { data, isError, isPlaceholderData, refetch } = useBookings({ ...params, ...filters });
 
   return (
     <PageContainer pageTitle={t('title')} pageDescription={t('description')}>
       <BookingStats />
       <StatusTabs statuses={Object.values(BookingStatus)} labels="status" />
+      <BookingFilters />
       {isError && <Failed onRetry={refetch} />}
       {!data && !isError && <DataTableSkeleton columnCount={8} filterCount={1} />}
       {data && (
