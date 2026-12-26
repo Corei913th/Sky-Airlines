@@ -293,14 +293,15 @@
     "copy": "Copy",
     "open": "Detail",
     "mismatch": "Do not match the booking",
-    "mismatchText": "The money and the booking disagree: paid but not confirmed, or confirmed but not paid.",
+    "mismatchText": "The money and the booking disagree. Check before doing anything.",
     "completed": "Completed on",
     "received": "Amount received",
     "events": "Messages from the provider",
     "noEvent": "No message received.",
     "others": "Other attempts",
     "noOther": "No other attempt.",
-    "missing": "This transaction does not exist."
+    "missing": "This transaction does not exist.",
+    "ourReference": "Our reference"
   },
   "stats": {
     "collected": "Collected",

@@ -28,6 +28,9 @@ export function PaymentSheet({ payment }: Readonly<{ payment: AdminPaymentDetail
       <div className="grid gap-4 lg:grid-cols-2">
         <DetailCard icon="creditCard" title={t('payments.transaction')}>
           <AttemptRow attempt={payment} />
+          <Fact label={t('payments.ourReference')} className="font-mono">
+            {payment.reference}
+          </Fact>
           {payment.completedAt && (
             <Fact label={t('payments.completed')}>{dateTime(payment.completedAt, locale)}</Fact>
           )}
