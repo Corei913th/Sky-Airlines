@@ -87,6 +87,8 @@ export class PrismaPasswordLinkRepository implements PasswordLinkRepository {
         where: {
           role: UserRole.CLIENT,
           emailVerified: false,
+          // A closed account is kept, or its address could open a new one.
+          deactivatedAt: null,
           createdAt: { lt: new Date(now.getTime() - UNVERIFIED_ACCOUNT_TTL_MS) },
           passwordCredential: null,
           accounts: { none: {} },

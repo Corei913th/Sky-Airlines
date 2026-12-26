@@ -116,12 +116,14 @@ export class PrismaAdminUserRepository implements AdminUserRepository {
   }
 
   async setActive(id: string, active: boolean): Promise<boolean> {
-    const where = { id, role: UserRole.CLIENT };
     return this.prisma.$transaction(async (db) => {
       const deactivatedAt = active ? null : new Date();
-      const { count } = await db.user.updateMany({ where, data: { deactivatedAt } });
-      if (count === 0 || active) return count > 0;
-      // Signed out everywhere, and no link already mailed opens the account again.
+      const { count } = await db.user.updateMany({
+        where: { id, role: UserRole.CLIENT },
+        data: { deactivatedAt },
+      });
+      if (count === 0) return false;
+      // Signed out everywhere, on closing as on reopening, and no link already mailed still works.
       await db.userSession.updateMany({ where: { userId: id }, data: { isRevoked: true } });
       await db.authToken.updateMany({
         where: { userId: id, usedAt: null },
@@ -137,7 +139,8 @@ export class PrismaAdminUserRepository implements AdminUserRepository {
 
   async setRole(id: string, role: UserRole): Promise<boolean> {
     const [{ count }] = await this.prisma.$transaction([
-      this.prisma.user.updateMany({ where: { id }, data: { role } }),
+      // A deactivated account keeps its role: in the team, nobody could reopen it.
+      this.prisma.user.updateMany({ where: { id, deactivatedAt: null }, data: { role } }),
       // They sign in again, on the side their new role belongs to.
       this.prisma.userSession.updateMany({ where: { userId: id }, data: { isRevoked: true } }),
     ]);
@@ -157,7 +160,7 @@ export class PrismaAdminUserRepository implements AdminUserRepository {
     return this.prisma.$transaction(async (db) => {
       if ((await db.booking.count({ where: { user: { email } } })) > 0) return false;
 
-      const data = { role: UserRole.SUPER_ADMIN, emailVerified: true };
+      const data = { role: UserRole.SUPER_ADMIN, emailVerified: true, deactivatedAt: null };
       const before = await db.user.findUnique({ where: { email }, select: { role: true } });
       const boss = await db.user.upsert({
         where: { email },

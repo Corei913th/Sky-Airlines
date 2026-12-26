@@ -14,7 +14,7 @@ export abstract class SessionRepository {
    * Finds a session by the hash of its refresh token. Expiry and revocation are the caller's concern.
    *
    * @param tokenHash The SHA-256 of the refresh token.
-   * @returns {Promise<Session | null>} The matching session, or `null`.
+   * @returns {Promise<Session | null>} The matching session; `null` also when its account is deactivated.
    */
   abstract findByTokenHash(tokenHash: string): Promise<Session | null>;
 

@@ -5,6 +5,8 @@
 import { ERROR_CODE } from '@sky-airlines/contracts';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ENV } from '@/config/env';
+import { hashToken } from '@/infrastructure/security/opaque-token';
+import { SessionRepository } from '@/modules/auth/domain/repositories/session.repository';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { SuperAdminService } from '@/modules/admin/application/services/super-admin.service';
 import { aBooking, idOf } from './a-booking';
@@ -297,7 +299,19 @@ describe('The administration', () => {
     expect(closed.bookings).toBeGreaterThanOrEqual(1);
     expect(closed.totalPaid).toEqual({ amount: '72156', currency: 'XAF' });
 
+    // A session slipped in by a sign-in that was under way: it cannot be renewed.
+    const token = `late_${id}`;
+    await db.userSession.create({
+      data: {
+        userId: id,
+        sessionToken: hashToken(token),
+        expiresAt: new Date(Date.now() + 60_000),
+      },
+    });
+    expect(await app.get(SessionRepository).findByTokenHash(hashToken(token))).toBeNull();
+
     await client(app, admin.token).patch(path, { active: true }).expect(204);
+    expect(await db.userSession.count({ where: { userId: id, isRevoked: false } })).toBe(0);
     await client(app).post('/auth/login', { email, password }).expect(200);
   });
 

@@ -152,6 +152,7 @@ describe('PrismaPasswordLinkRepository', () => {
       where: {
         role: 'CLIENT',
         emailVerified: false,
+        deactivatedAt: null,
         createdAt: { lt: expect.any(Date) },
         passwordCredential: null,
         accounts: { none: {} },

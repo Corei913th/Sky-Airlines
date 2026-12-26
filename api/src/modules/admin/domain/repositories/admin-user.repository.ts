@@ -46,7 +46,7 @@ export abstract class AdminUserRepository {
    *
    * @param id The account's identifier.
    * @param role The new role.
-   * @returns {Promise<boolean>} `false` when the account does not exist.
+   * @returns {Promise<boolean>} `false` when the account does not exist or is deactivated.
    */
   abstract setRole(id: string, role: UserRole): Promise<boolean>;
 

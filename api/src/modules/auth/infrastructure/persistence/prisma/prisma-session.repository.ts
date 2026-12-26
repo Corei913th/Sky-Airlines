@@ -12,7 +12,10 @@ export class PrismaSessionRepository implements SessionRepository {
   }
 
   findByTokenHash(tokenHash: string): Promise<Session | null> {
-    return this.prisma.userSession.findUnique({ where: { sessionToken: tokenHash } });
+    // A sign-in that overlapped a deactivation leaves a session behind: it must not be renewed.
+    return this.prisma.userSession.findFirst({
+      where: { sessionToken: tokenHash, user: { deactivatedAt: null } },
+    });
   }
 
   async rotate(id: string, tokenHash: string, expiresAt: Date): Promise<void> {
