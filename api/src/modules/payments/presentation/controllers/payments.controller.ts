@@ -7,6 +7,7 @@ import type { AuthUser } from '@/modules/shared/auth-user';
 import { CurrentUser } from '@/modules/shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
+import { PaymentAbandonService } from '../../application/payment-abandon.service';
 import { PaymentVerificationService } from '../../application/payment-verification.service';
 import { PaymentService } from '../../application/payment.service';
 
@@ -19,6 +20,7 @@ export class PaymentsController {
   constructor(
     private readonly payments: PaymentService,
     private readonly verification: PaymentVerificationService,
+    private readonly abandonment: PaymentAbandonService,
   ) {}
 
   // A card sends the payer to the provider's page; mobile money charges the phone directly, with no page.
@@ -30,6 +32,12 @@ export class PaymentsController {
     @Body(new ZodValidationPipe(paySchema)) dto: PayDto,
   ) {
     return ApiResponse.success(await this.payments.pay(user.id, id, dto));
+  }
+
+  @Post(':id/pay/abandon')
+  @HttpCode(HttpStatus.OK)
+  async abandon(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return ApiResponse.success(await this.abandonment.abandon(user.id, id));
   }
 
   // The page the payer returns to calls this, then reads the booking until it is CONFIRMED.

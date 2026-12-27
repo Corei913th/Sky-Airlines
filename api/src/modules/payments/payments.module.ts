@@ -7,6 +7,7 @@ import { MercyPayGateway } from './infrastructure/mercypay/mercypay.gateway';
 import { MercyPayWebhookController } from './presentation/controllers/mercypay-webhook.controller';
 import { UsersModule } from '../users/users.module';
 import { BookingsModule } from '../bookings/bookings.module';
+import { PaymentAbandonService } from './application/payment-abandon.service';
 import { PaidBookingService } from './application/paid-booking.service';
 import { PaymentEventService } from './application/payment-event.service';
 import { PaymentReconciliationService } from './application/payment-reconciliation.service';
@@ -40,6 +41,7 @@ const GATEWAYS = {
   exports: [PaymentVerificationService],
   providers: [
     PaymentService,
+    PaymentAbandonService,
     PaymentEventService,
     PaymentWebhookService,
     PaymentReconciliationService,

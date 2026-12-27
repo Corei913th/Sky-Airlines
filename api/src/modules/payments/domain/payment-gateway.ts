@@ -80,6 +80,16 @@ export abstract class PaymentGateway {
   abstract charge(payment: StartedGatewayPayment, payer: MobileMoneyPayer): Promise<string>;
 
   /**
+   * Closes the provider's page of a payment, so that nobody pays on it any more. Best effort: a payment already under way is not
+   * stopped, so ask {@link retrieve} what became of it.
+   *
+   * @param providerReference The provider's own reference of the payment.
+   * @returns {Promise<boolean>} `false` when this payment has no page that can be closed: nothing was asked.
+   * @throws {ServiceUnavailableException} When the provider did not accept the request at all.
+   */
+  abstract close(providerReference: string): Promise<boolean>;
+
+  /**
    * Asks the provider where a payment stands, for when its webhook was lost. The answer is an event like a webhook's, with an id that
    * changes only when the payment's state does.
    *

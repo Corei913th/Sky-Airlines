@@ -617,6 +617,7 @@
     "cardNotice": "Saisissez votre carte dans le formulaire sécurisé de notre partenaire. Nous ne recevons jamais vos données de carte.",
     "cardFormClosed": "Le formulaire de carte a été fermé. Lancez à nouveau le paiement.",
     "cardFormSilent": "Le formulaire de carte ne se charge pas. Vérifiez votre connexion, puis rechargez la page.",
+    "changeMethod": "Choisir un autre moyen de paiement",
     "whyUnavailable": "Pourquoi Mobile Money est indisponible ?",
     "mobileMoneyLimit": "Mobile Money est limité à {max} par paiement.",
     "operator": "Votre opérateur",

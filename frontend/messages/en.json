@@ -617,6 +617,7 @@
     "cardNotice": "Enter your card in our partner’s secure form. We never receive your card details.",
     "cardFormClosed": "The card form was closed. Start the payment again.",
     "cardFormSilent": "The card form is not loading. Check your connection, then reload the page.",
+    "changeMethod": "Choose another payment method",
     "whyUnavailable": "Why is Mobile Money unavailable?",
     "mobileMoneyLimit": "Mobile Money is limited to {max} per payment.",
     "operator": "Your operator",

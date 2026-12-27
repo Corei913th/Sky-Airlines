@@ -85,6 +85,7 @@ export const gateway: jest.Mocked<PaymentGateway> = {
   charge: jest.fn<Promise<string>, [StartedGatewayPayment, MobileMoneyPayer]>((payment) =>
     Promise.resolve(payment.providerReference),
   ),
+  close: jest.fn().mockResolvedValue(true),
   retrieve: jest
     .fn()
     .mockImplementation((reference: string) =>

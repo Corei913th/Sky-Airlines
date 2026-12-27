@@ -7,6 +7,7 @@ import type { Booking } from '@sky-airlines/contracts';
 import { FormAlert } from '@/components/form-alert';
 import { useBooking } from '@/hooks/queries/bookings/use-booking';
 import { useVerifyPayment } from '@/hooks/queries/payments/use-verify-payment';
+import { ChangeMethodButton } from './change-method-button';
 import { ClosedKind, ClosedView } from './closed-view';
 import { PaymentWaiting } from './payment-waiting';
 import { useCardForm } from './use-card-form';
@@ -19,10 +20,15 @@ const SILENT_AFTER_MS = 15_000;
 // A card sent in the offer's last minute would be debited for a ticket we can no longer buy.
 const OFFER_MARGIN_MS = 60_000;
 
-type CardFormProps = { booking: Booking; src: string; onClosed: () => void };
+type CardFormProps = {
+  booking: Booking;
+  src: string;
+  onClosed: () => void;
+  onLeft: () => void;
+};
 
 // The provider's card form, inside our page: card data never reaches us.
-export function CardForm({ booking, src, onClosed }: Readonly<CardFormProps>) {
+export function CardForm({ booking, src, onClosed, onLeft }: Readonly<CardFormProps>) {
   const t = useTranslations('pay');
   const { resolvedTheme } = useTheme();
   const bookingId = booking.id;
@@ -64,6 +70,7 @@ export function CardForm({ booking, src, onClosed }: Readonly<CardFormProps>) {
         style={{ height: height + BORDERS_PX }}
         className="w-full rounded-xl border bg-card shadow-sm"
       />
+      {!processing && <ChangeMethodButton bookingId={bookingId} onLeft={onLeft} />}
     </div>
   );
 }

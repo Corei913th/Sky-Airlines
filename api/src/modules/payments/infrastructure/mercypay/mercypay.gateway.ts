@@ -1,5 +1,6 @@
 import { PaymentMethod } from '@sky-airlines/contracts';
-import { Injectable } from '@nestjs/common';
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { ENV } from '@/config/env';
 import { PaymentGateway } from '../../domain/payment-gateway';
 import type {
@@ -46,6 +47,18 @@ export class MercyPayGateway extends PaymentGateway {
     const request = toChargeRequest(payment, payer);
     const body = await this.client.post('/payments', request, payment.reference);
     return readAnswer(paymentCreatedSchema, body).data.id;
+  }
+
+  async close(providerReference: string): Promise<boolean> {
+    if (!providerReference.startsWith(SESSION_PREFIX)) return false;
+    const path = `/checkout_sessions/${encodeURIComponent(providerReference)}/expire`;
+    try {
+      await this.client.post(path, {}, randomUUID());
+    } catch (error) {
+      // Refused (already paid, or being paid) or unanswered: the state asked next is what counts.
+      if (error instanceof ServiceUnavailableException) throw error;
+    }
+    return true;
   }
 
   async retrieve(providerReference: string): Promise<GatewayEvent | null> {

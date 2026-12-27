@@ -76,6 +76,11 @@ export class NotchPayGateway extends PaymentGateway {
     };
   }
 
+  // Its card page is visited, not embedded: there is no way back from ours to close it.
+  close(_providerReference: string): Promise<boolean> {
+    return Promise.resolve(false);
+  }
+
   async charge(
     { providerReference }: StartedGatewayPayment,
     payer: MobileMoneyPayer,

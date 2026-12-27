@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { BadGatewayException } from '@nestjs/common';
+import { BadGatewayException, UnprocessableEntityException } from '@nestjs/common';
 import { ENV } from '@/config/env';
 import { MercyPayGateway } from '../mercypay/mercypay.gateway';
 import type { MercyPayClient } from '../mercypay/mercypay.client';
@@ -170,5 +170,20 @@ describe('MercyPayGateway', () => {
       '237677123456',
       '237677123456',
     ]);
+  });
+
+  /**
+   * Leaving a card form, then a phone payment.
+   * Objective: only a card page is expired, and a refusal to expire it is left to the state asked next.
+   */
+  it('expires a card page only, and does not fail when Mercy Pay refuses', async () => {
+    post.mockRejectedValueOnce(new BadGatewayException());
+    post.mockRejectedValueOnce(new UnprocessableEntityException());
+
+    await expect(gateway.close('cs_1')).resolves.toBe(true);
+    await expect(gateway.close('cs_1')).resolves.toBe(true);
+    await expect(gateway.close('pay_1')).resolves.toBe(false);
+    expect(post).toHaveBeenCalledTimes(2);
+    expect(post.mock.calls[0]?.[0]).toBe('/checkout_sessions/cs_1/expire');
   });
 });
