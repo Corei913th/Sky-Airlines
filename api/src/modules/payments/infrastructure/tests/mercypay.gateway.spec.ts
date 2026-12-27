@@ -38,6 +38,9 @@ describe('MercyPayGateway', () => {
     jest.resetAllMocks();
     ENV.MERCYPAY_WEBHOOK_SECRET = 'whsec_test';
     ENV.FRONTEND_URL = 'https://shop.example.com';
+    ENV.MERCYPAY_SECRET_KEY = 'mp_sandbox_test';
+    ENV.MERCYPAY_SANDBOX_MTN_PHONE = '';
+    ENV.MERCYPAY_SANDBOX_ORANGE_PHONE = '';
   });
 
   /**
@@ -139,5 +142,27 @@ describe('MercyPayGateway', () => {
     expect(get).toHaveBeenCalledWith('/checkout_sessions/cs_1');
     expect(paid?.references).toEqual(['cs_1', 'pay_1', 'att_1']);
     expect(other).toMatchObject({ outcome: 'ignored', references: [] });
+  });
+
+  /**
+   * A test number configured, with a sandbox key and then a live one.
+   * Objective: it replaces the payer's number in the sandbox only, for its operator only.
+   */
+  it('charges the test number with a sandbox key only', async () => {
+    ENV.MERCYPAY_SANDBOX_MTN_PHONE = '+237653456789';
+    post.mockResolvedValue({ data: { id: 'pay_1' } });
+    const charged = { ...payment, providerReference: 'att_1' };
+    const phone = '+237677123456';
+
+    await gateway.charge(charged, { operator: 'MTN', phone });
+    await gateway.charge(charged, { operator: 'ORANGE', phone });
+    ENV.MERCYPAY_SECRET_KEY = 'mp_live_test';
+    await gateway.charge(charged, { operator: 'MTN', phone });
+
+    expect(post.mock.calls.map((call) => (call[1] as { phone: string }).phone)).toEqual([
+      '237653456789',
+      '237677123456',
+      '237677123456',
+    ]);
   });
 });
