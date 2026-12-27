@@ -18,7 +18,7 @@ import { type PeriodCounts, SalesPeriod, localDay } from './queries/sales-period
 
 const DAY_MS = 24 * 60 * 60_000;
 const TOP_ROUTES = 5;
-const LATEST = 10;
+const LATEST = 5;
 
 // A payment attempt that took the money, and one still under way; any other was refused.
 const SUCCEEDED = Prisma.sql`status::text = ${PaymentAttemptStatus.SUCCEEDED}`;
