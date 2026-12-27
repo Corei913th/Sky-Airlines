@@ -561,6 +561,7 @@
     "cancelTitle": "Cancel this booking?",
     "cancelText": "This cannot be undone.",
     "keep": "Keep the booking",
+    "cancelledPaid": "For your refund, contact us with your reference.",
     "cancelledOn": "Booking cancelled on {day}",
     "missing": "This booking cannot be found",
     "loadFailed": "We could not load this booking",

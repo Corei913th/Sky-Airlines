@@ -561,6 +561,7 @@
     "cancelTitle": "Annuler cette réservation ?",
     "cancelText": "Cette action est définitive.",
     "keep": "Garder la réservation",
+    "cancelledPaid": "Pour votre remboursement, contactez-nous avec votre référence.",
     "cancelledOn": "Réservation annulée le {day}",
     "missing": "Cette réservation est introuvable",
     "loadFailed": "Nous n’avons pas pu charger cette réservation",
