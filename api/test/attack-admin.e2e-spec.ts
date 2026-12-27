@@ -467,4 +467,15 @@ describe('The administration', () => {
     expect(file.text).toContain('Payé le');
     expect(toReportCsv([{ ...filler, email: '=1+1' }])).toContain(`"'=1+1"`);
   });
+
+  /**
+   * Calls the former account routes as the super admin would.
+   * Objective: no account can be created, edited or deleted outside the journaled routes.
+   */
+  it('has no route left that changes an account without a trace', async () => {
+    const staff = client(app, admin.token);
+    await staff.post('/users', { email: 'ghost@example.com' }).expect(404);
+    await staff.patch(`/users/${customer.email}`, { firstName: 'X' }).expect(404);
+    await staff.delete(`/users/${customer.email}`).expect(404);
+  });
 });

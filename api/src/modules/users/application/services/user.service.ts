@@ -1,12 +1,6 @@
-import { ERROR_CODE } from '@sky-airlines/contracts';
-import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { UserRepository } from '../../domain/repositories/user.repository';
-import { User } from '../../domain/entities/user.entity';
-import type {
-  CreateUserDto,
-  UpdateUserDto,
-  UserResponseDto,
-} from '../../presentation/dto/user.schema';
+import type { UserResponseDto } from '../../presentation/dto/user.schema';
 import { UserDtoMapper } from '../mappers/user-dto.mapper';
 
 /**
@@ -18,28 +12,6 @@ export class UserService {
     private readonly userRepository: UserRepository,
     private readonly userDtoMapper: UserDtoMapper,
   ) {}
-
-  /**
-   * Creates a new user in the system.
-   */
-  async createUser(dto: CreateUserDto): Promise<UserResponseDto> {
-    const existing = await this.userRepository.findByEmail(User.normalizeEmail(dto.email));
-    if (existing) {
-      throw new ConflictException({
-        message: `User with email '${dto.email}' already exists.`,
-        data: { code: ERROR_CODE.EMAIL_TAKEN },
-      });
-    }
-
-    const userEntity = User.create({
-      email: dto.email,
-      firstName: dto.firstName,
-      lastName: dto.lastName,
-    });
-
-    const saved = await this.userRepository.save(userEntity);
-    return this.userDtoMapper.toResponseDto(saved);
-  }
 
   /**
    * Retrieves a user by identifier.
@@ -69,31 +41,5 @@ export class UserService {
   async getAllUsers(): Promise<UserResponseDto[]> {
     const users = await this.userRepository.findAll();
     return users.map((user) => this.userDtoMapper.toResponseDto(user));
-  }
-
-  /**
-   * Updates an existing user profile.
-   */
-  async updateUser(id: string, dto: UpdateUserDto): Promise<UserResponseDto> {
-    const user = await this.userRepository.findById(id);
-    if (!user) {
-      throw new NotFoundException(`User with ID '${id}' not found.`);
-    }
-
-    user.updateProfile(dto.firstName, dto.lastName);
-
-    const updated = await this.userRepository.save(user);
-    return this.userDtoMapper.toResponseDto(updated);
-  }
-
-  /**
-   * Deletes a user by identifier.
-   */
-  async deleteUser(id: string): Promise<boolean> {
-    const user = await this.userRepository.findById(id);
-    if (!user) {
-      throw new NotFoundException(`User with ID '${id}' not found.`);
-    }
-    return this.userRepository.delete(id);
   }
 }

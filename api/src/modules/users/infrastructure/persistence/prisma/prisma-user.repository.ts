@@ -70,12 +70,4 @@ export class PrismaUserRepository extends PrismaRepository<Account> implements U
     const rawUsers = await this.prisma.user.findMany();
     return rawUsers.map((raw) => this.userMapper.toDomain(raw));
   }
-
-  /**
-   * Removes a user entity by its unique identifier.
-   */
-  async delete(id: string): Promise<boolean> {
-    const { count } = await this.prisma.user.deleteMany({ where: { id } });
-    return count > 0;
-  }
 }
