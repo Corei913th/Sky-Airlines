@@ -1,0 +1,31 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { CARD_FORM_SOURCE, CardFormMessage } from './card-form-message';
+
+const START_HEIGHT_PX = 520;
+
+type Message = { source?: string; type?: string; height?: number };
+
+// Listens to the form of `src` only: any other window or origin is ignored.
+export function useCardForm(src: string, onSucceeded: () => void, onClosed: () => void) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [height, setHeight] = useState(START_HEIGHT_PX);
+
+  useEffect(() => {
+    const origin = new URL(src).origin;
+    const listen = ({ origin: from, source, data }: MessageEvent<Message>) => {
+      if (from !== origin || source !== frame.current?.contentWindow) return;
+      if (data?.source !== CARD_FORM_SOURCE) return;
+      if (data.type === CardFormMessage.RESIZE && data.height) setHeight(data.height);
+      else if (data.type === CardFormMessage.SUCCEEDED) onSucceeded();
+      else if (data.type === CardFormMessage.EXPIRED || data.type === CardFormMessage.ERROR) {
+        onClosed();
+      }
+    };
+    window.addEventListener('message', listen);
+    return () => window.removeEventListener('message', listen);
+  }, [src, onSucceeded, onClosed]);
+
+  return { frame, height };
+}

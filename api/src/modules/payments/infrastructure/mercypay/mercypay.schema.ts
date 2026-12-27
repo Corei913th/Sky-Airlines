@@ -4,7 +4,7 @@ import { PaymentStatus, SessionStatus } from './mercypay-vocabulary';
 const metadata = z.object({ reference: z.string().optional() }).nullish();
 
 export const sessionCreatedSchema = z.object({
-  data: z.object({ id: z.string(), checkout_url: z.url() }),
+  data: z.object({ id: z.string(), client_secret: z.string() }),
 });
 export const paymentCreatedSchema = z.object({ data: z.object({ id: z.string() }) });
 

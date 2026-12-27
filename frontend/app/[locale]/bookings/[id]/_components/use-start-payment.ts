@@ -15,7 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { errorData, getFriendlyErrorMessage, type ApiError } from '@/lib/api-error';
 import { formatMoney } from '@/lib/format-money';
 import { translate } from '@/lib/i18n/translate';
-import { isPaymentPageUrl } from '../_lib/redirect-guard';
+import { isCardFormUrl, isPaymentPageUrl } from '../_lib/redirect-guard';
 import { PayOutcomeKind, type PayOutcome } from './pay-outcome';
 
 const TOO_MANY_REQUESTS = 429;
@@ -91,6 +91,9 @@ export function useStartPayment(bookingId: string) {
             return onOutcome({ kind: PayOutcomeKind.WAITING });
           if (!isPaymentPageUrl(authorizationUrl)) {
             return onOutcome({ kind: PayOutcomeKind.ERROR, message: translate('failed.payment') });
+          }
+          if (isCardFormUrl(authorizationUrl)) {
+            return onOutcome({ kind: PayOutcomeKind.CARD_FORM, src: authorizationUrl });
           }
           setRedirecting(true);
           window.location.assign(authorizationUrl);

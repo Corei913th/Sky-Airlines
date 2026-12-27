@@ -20,6 +20,8 @@ export const SessionStatus = {
 } as const;
 export type SessionStatus = (typeof SessionStatus)[keyof typeof SessionStatus];
 
+// The card form shown inside our page: the session's secret opens that session's form and nothing else.
+export const CARD_FORM_URL = 'https://mercy-pay.com/integre/v1/paiement';
 export const SESSION_PREFIX = 'cs_';
 export const PAYMENT_EVENT_PREFIXES = ['payment.', 'checkout_session.'];
 export const SANDBOX_KEY_PREFIX = 'mp_sandbox_';

@@ -10,12 +10,12 @@ const OPERATORS = {
   [MobileMoneyOperator.ORANGE]: 'ORANGE_CMR',
 };
 
-export function toSessionRequest(payment: NewGatewayPayment, back: string) {
+export function toSessionRequest(payment: NewGatewayPayment) {
   return {
     ...common(payment),
+    ui_mode: 'embedded',
     payment_method_types: [METHOD.CARD],
-    success_url: back,
-    cancel_url: back,
+    preferred_payment_method: METHOD.CARD,
   };
 }
 

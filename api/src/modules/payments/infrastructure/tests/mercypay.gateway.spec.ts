@@ -48,7 +48,7 @@ describe('MercyPayGateway', () => {
    * Objective: each goes to its own endpoint, with our reference as idempotency key and metadata.
    */
   it('opens a page for a card and charges a phone directly', async () => {
-    post.mockResolvedValueOnce({ data: { id: 'cs_1', checkout_url: 'https://mercy-pay.com/p/1' } });
+    post.mockResolvedValueOnce({ data: { id: 'cs_1', client_secret: 'cs_1_secret_a' } });
     post.mockResolvedValueOnce({ data: { id: 'pay_1' } });
 
     const page = await gateway.initialize(payment);
@@ -59,12 +59,16 @@ describe('MercyPayGateway', () => {
 
     expect(page).toEqual({
       providerReference: 'cs_1',
-      authorizationUrl: 'https://mercy-pay.com/p/1',
+      authorizationUrl: 'https://mercy-pay.com/integre/v1/paiement?client_secret=cs_1_secret_a',
     });
     expect(reference).toBe('pay_1');
     expect(post.mock.calls[0]).toEqual([
       '/checkout_sessions',
-      expect.objectContaining({ amount: 567090, payment_method_types: ['card'] }),
+      expect.objectContaining({
+        amount: 567090,
+        payment_method_types: ['card'],
+        ui_mode: 'embedded',
+      }),
       'att_1',
     ]);
     expect(post.mock.calls[1]).toEqual([

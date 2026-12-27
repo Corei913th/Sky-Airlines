@@ -1,10 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useRef, useState, type FormEvent } from 'react';
+import { useCallback, useRef, useState, type FormEvent } from 'react';
 import { BookingPayment, PaymentMethod, type Booking, type PayDto } from '@sky-airlines/contracts';
 import { FormAlert } from '@/components/form-alert';
 import { CancelBookingDialog } from './cancel-booking-dialog';
+import { CardForm } from './card-form';
 import { CardNotice } from './card-notice';
 import { MobileMoneyForm } from './mobile-money-form';
 import { OtherMethodNotice } from './other-method-notice';
@@ -25,6 +26,7 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
   const [otherMethod, setOtherMethod] = useState(false);
   const [waiting, setWaiting] = useState<{ notice?: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [cardForm, setCardForm] = useState<string | null>(null);
   const lastDto = useRef<PayDto | null>(null);
   const { start, pending, redirecting } = useStartPayment(booking.id);
 
@@ -35,7 +37,8 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
       return;
     }
     setWaiting(null);
-    if (outcome.kind === PayOutcomeKind.EXPIRED) onExpired();
+    if (outcome.kind === PayOutcomeKind.CARD_FORM) setCardForm(outcome.src);
+    else if (outcome.kind === PayOutcomeKind.EXPIRED) onExpired();
     else if (outcome.kind === PayOutcomeKind.OTHER_METHOD) setOtherMethod(true);
     else if (outcome.kind === PayOutcomeKind.PHONE_REFUSED) fields.refusePhone();
     else setAlert(outcome.message);
@@ -50,6 +53,15 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
     setOtherMethod(false);
     start(payload, onOutcome);
   };
+
+  const closeCardForm = useCallback(() => {
+    setCardForm(null);
+    setAlert(t('cardFormClosed'));
+  }, [t]);
+
+  if (cardForm) {
+    return <CardForm bookingId={booking.id} src={cardForm} onClosed={closeCardForm} />;
+  }
 
   if (waiting) {
     return (

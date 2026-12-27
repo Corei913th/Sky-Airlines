@@ -1,7 +1,6 @@
 import { PaymentMethod } from '@sky-airlines/contracts';
 import { Injectable } from '@nestjs/common';
 import { ENV } from '@/config/env';
-import { frontendUrl } from '@/config/frontend-url';
 import { PaymentGateway } from '../../domain/payment-gateway';
 import type {
   GatewayEvent,
@@ -14,7 +13,7 @@ import { readAnswer, readNotice } from './mercypay-answer';
 import { ignoredEvent, paymentEvent, sessionEvent } from './mercypay-event.mapper';
 import { toChargeRequest, toSessionRequest } from './mercypay-request.mapper';
 import { isSignedByMercyPay } from './mercypay-signature';
-import { PAYMENT_EVENT_PREFIXES, SESSION_PREFIX } from './mercypay-vocabulary';
+import { CARD_FORM_URL, PAYMENT_EVENT_PREFIXES, SESSION_PREFIX } from './mercypay-vocabulary';
 import { MercyPayClient } from './mercypay.client';
 import {
   paymentCreatedSchema,
@@ -24,7 +23,7 @@ import {
   webhookSchema,
 } from './mercypay.schema';
 
-/** Mercy Pay's hosted page for cards, a direct prompt on the phone for mobile money. */
+/** Mercy Pay's embedded form for cards, a direct prompt on the phone for mobile money. */
 @Injectable()
 export class MercyPayGateway extends PaymentGateway {
   constructor(private readonly client: MercyPayClient) {
@@ -36,10 +35,11 @@ export class MercyPayGateway extends PaymentGateway {
     if (payment.method === PaymentMethod.MOBILE_MONEY) {
       return { providerReference: payment.reference, authorizationUrl: null };
     }
-    const request = toSessionRequest(payment, frontendUrl(`/payment/return/${payment.bookingId}`));
+    const request = toSessionRequest(payment);
     const body = await this.client.post('/checkout_sessions', request, payment.reference);
-    const { id, checkout_url } = readAnswer(sessionCreatedSchema, body).data;
-    return { providerReference: id, authorizationUrl: checkout_url };
+    const { id, client_secret } = readAnswer(sessionCreatedSchema, body).data;
+    const form = `${CARD_FORM_URL}?client_secret=${encodeURIComponent(client_secret)}`;
+    return { providerReference: id, authorizationUrl: form };
   }
 
   async charge(payment: StartedGatewayPayment, payer: MobileMoneyPayer): Promise<string> {

@@ -12,3 +12,10 @@ export function isPaymentPageUrl(value: string | null): value is string {
     return false;
   }
 }
+
+// A provider's card form meant to be shown inside our page, not visited.
+const CARD_FORM_PATH = '/integre/';
+
+export function isCardFormUrl(value: string | null): value is string {
+  return isPaymentPageUrl(value) && new URL(value).pathname.startsWith(CARD_FORM_PATH);
+}
