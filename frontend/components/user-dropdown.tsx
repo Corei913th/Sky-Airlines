@@ -54,7 +54,9 @@ export function UserDropdown() {
               {user?.firstName ?? user?.email}
             </span>
             {user?.firstName && (
-              <span className="truncate text-xs font-normal text-muted-foreground">{user.email}</span>
+              <span className="truncate text-xs font-normal text-muted-foreground">
+                {user.email}
+              </span>
             )}
           </div>
         </div>
@@ -66,7 +68,9 @@ export function UserDropdown() {
               {user?.firstName ?? user?.email}
             </span>
             {user?.firstName && (
-              <span className="truncate text-xs font-normal text-muted-foreground">{user.email}</span>
+              <span className="truncate text-xs font-normal text-muted-foreground">
+                {user.email}
+              </span>
             )}
           </DropdownMenuLabel>
         </DropdownMenuGroup>

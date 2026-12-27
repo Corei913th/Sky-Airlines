@@ -10,7 +10,12 @@ type TermsCheckboxProps = {
   inputRef: Ref<HTMLInputElement>;
 };
 
-export function TermsCheckbox({ checked, onChange, error, inputRef }: Readonly<TermsCheckboxProps>) {
+export function TermsCheckbox({
+  checked,
+  onChange,
+  error,
+  inputRef,
+}: Readonly<TermsCheckboxProps>) {
   const t = useTranslations('pay');
 
   return (
