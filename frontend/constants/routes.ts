@@ -12,6 +12,12 @@ export const ROUTES = {
   payment: (bookingId: string) => `/bookings/${encodeURIComponent(bookingId)}/pay`,
   booking: (bookingId: string) => `/bookings/${encodeURIComponent(bookingId)}`,
   paymentReturn: (bookingId: string) => `/payment/return/${encodeURIComponent(bookingId)}`,
+  legal: {
+    terms: '/legal/terms',
+    privacy: '/legal/privacy',
+    notice: '/legal/notice',
+    cookies: '/legal/cookies',
+  },
   profile: '/profile',
   profileTravellers: '/profile/travellers',
   bookings: '/user/bookings',

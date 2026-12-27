@@ -50,7 +50,12 @@
     "faq": "Questions fréquentes",
     "forgotPassword": "Mot de passe oublié",
     "login": "Connexion",
-    "signup": "Créer un compte"
+    "signup": "Créer un compte",
+    "legal": "Juridique",
+    "terms": "Conditions de vente",
+    "privacy": "Confidentialité",
+    "notice": "Mentions légales",
+    "cookies": "Cookies"
   },
   "network": {
     "offline": "Vous êtes hors ligne. Vérifiez votre connexion internet.",
@@ -615,8 +620,8 @@
     "operator": "Votre opérateur",
     "chooseOperator": "Choisissez votre opérateur.",
     "phone": "Numéro de téléphone",
-    "phoneHelp": "9 chiffres, commençant par 65 à 69. Vous recevrez une demande de validation sur ce numéro.",
-    "phoneRule": "Saisissez 9 chiffres, commençant par 65 à 69.",
+    "phoneHelp": "9 chiffres, commençant par 64 à 69. Vous recevrez une demande de validation sur ce numéro.",
+    "phoneRule": "Saisissez 9 chiffres, commençant par 64 à 69.",
     "phoneRefused": "Ce numéro n’a pas pu être débité. Vérifiez-le ou essayez l’autre opérateur.",
     "redirecting": "Redirection vers la page de paiement…",
     "paying": "Paiement en cours…",
@@ -634,7 +639,9 @@
     "processingText": "Retrouvez cette réservation à tout moment dans Mes voyages.",
     "noAnswer": "Nous n’avons pas reçu de confirmation.",
     "retry": "Réessayer le paiement",
-    "verifyNow": "Vérifier maintenant"
+    "verifyNow": "Vérifier maintenant",
+    "acceptTerms": "J’accepte les <link>conditions de vente</link>.",
+    "termsRequired": "Cochez la case pour payer."
   },
   "errorPage": {
     "title": "Un petit contretemps",

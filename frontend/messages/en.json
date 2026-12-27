@@ -50,7 +50,12 @@
     "faq": "Frequently asked questions",
     "forgotPassword": "Forgot password",
     "login": "Sign in",
-    "signup": "Create an account"
+    "signup": "Create an account",
+    "legal": "Legal",
+    "terms": "Terms of sale",
+    "privacy": "Privacy",
+    "notice": "Legal notice",
+    "cookies": "Cookies"
   },
   "network": {
     "offline": "You are offline. Check your internet connection.",
@@ -615,8 +620,8 @@
     "operator": "Your operator",
     "chooseOperator": "Choose your operator.",
     "phone": "Phone number",
-    "phoneHelp": "9 digits, starting with 65 to 69. You will get a confirmation request on this number.",
-    "phoneRule": "Enter 9 digits, starting with 65 to 69.",
+    "phoneHelp": "9 digits, starting with 64 to 69. You will get a confirmation request on this number.",
+    "phoneRule": "Enter 9 digits, starting with 64 to 69.",
     "phoneRefused": "This number could not be charged. Check it or try the other operator.",
     "redirecting": "Taking you to the payment page…",
     "paying": "Payment in progress…",
@@ -634,7 +639,9 @@
     "processingText": "You can find this booking in My trips at any time.",
     "noAnswer": "We have not received a confirmation.",
     "retry": "Retry the payment",
-    "verifyNow": "Check now"
+    "verifyNow": "Check now",
+    "acceptTerms": "I accept the <link>terms of sale</link>.",
+    "termsRequired": "Tick the box to pay."
   },
   "errorPage": {
     "title": "A small hiccup",

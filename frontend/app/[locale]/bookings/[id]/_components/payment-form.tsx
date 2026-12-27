@@ -11,6 +11,7 @@ import { OtherMethodNotice } from './other-method-notice';
 import { PayButton } from './pay-button';
 import { PaymentMethodPicker } from './payment-method-picker';
 import { PaymentWaiting } from './payment-waiting';
+import { TermsCheckbox } from './terms-checkbox';
 import { usePaymentFields } from './use-payment-fields';
 import { useStartPayment } from './use-start-payment';
 import { PayOutcomeKind, type PayOutcome } from './pay-outcome';
@@ -84,6 +85,12 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
           ),
           [PaymentMethod.CARD]: <CardNotice />,
         }}
+      />
+      <TermsCheckbox
+        checked={fields.accepted}
+        onChange={fields.accept}
+        error={fields.termsError}
+        inputRef={fields.termsRef}
       />
       {otherMethod && (
         <OtherMethodNotice
