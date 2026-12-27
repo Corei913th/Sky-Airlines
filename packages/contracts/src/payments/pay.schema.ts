@@ -3,7 +3,8 @@ import { MobileMoneyOperator, PaymentMethod } from './pay';
 
 // The number that receives the prompt: a Cameroonian mobile-money account, in international format. Which operator it belongs to is the payer's word
 // (numbers are portable), and the provider checks it.
-export const CAMEROON_MOBILE_MONEY_REGEX = /^\+2376[5-9]\d{7}$/;
+// MTN and Orange mobile numbers: 64 to 69 (64x is Orange).
+export const CAMEROON_MOBILE_MONEY_REGEX = /^\+2376[4-9]\d{7}$/;
 
 export const paySchema = z.discriminatedUnion('method', [
   z.object({ method: z.literal(PaymentMethod.CARD) }),

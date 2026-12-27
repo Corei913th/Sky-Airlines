@@ -21,6 +21,8 @@ describe('paySchema', () => {
     ['the sandbox success number', '+237670000000'],
     ['an Orange number', '+237699123456'],
     ['a 65x number', '+237655123456'],
+    ['an Orange 64x number', '+237640123456'],
+    ['an MTN 68x number', '+237680123456'],
   ])('accepts %s', (_name, phone) => {
     expect(paths({ method: 'MOBILE_MONEY', operator: 'MTN', phone })).toEqual([]);
   });

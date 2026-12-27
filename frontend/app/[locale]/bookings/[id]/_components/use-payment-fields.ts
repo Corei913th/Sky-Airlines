@@ -3,10 +3,13 @@
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { parseAsStringEnum, useQueryState } from 'nuqs';
-import { PaymentMethod, type MobileMoneyOperator, type PayDto } from '@sky-airlines/contracts';
+import {
+  CAMEROON_MOBILE_MONEY_REGEX,
+  PaymentMethod,
+  type MobileMoneyOperator,
+  type PayDto,
+} from '@sky-airlines/contracts';
 
-// A Cameroonian mobile number once the +237 prefix is set aside.
-const LOCAL_PHONE = /^6[5-9]\d{7}$/;
 const NON_DIGITS = /\D/g;
 // Nine digits is the whole national number: nothing more can be typed.
 const LOCAL_PHONE_LENGTH = 9;
@@ -29,7 +32,7 @@ export function usePaymentFields() {
 
   function validate(): PayDto | null {
     if (method === PaymentMethod.CARD) return { method };
-    const phoneValid = LOCAL_PHONE.test(digits);
+    const phoneValid = CAMEROON_MOBILE_MONEY_REGEX.test(`+237${digits}`);
     setOperatorError(operator === null);
     setPhoneError(phoneValid ? null : t('phoneRule'));
     if (operator === null) operatorRef.current?.focus();
