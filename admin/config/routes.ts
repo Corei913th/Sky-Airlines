@@ -2,8 +2,12 @@
 export const ROUTES = {
   overview: '/',
   todo: '/todo',
+  notifications: '/notifications',
+  reports: '/reports',
   bookings: '/bookings',
   payments: '/payments',
+  refunds: '/refunds',
+  journal: '/journal',
   customers: '/customers',
   login: '/login',
 } as const;

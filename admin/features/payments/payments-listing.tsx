@@ -9,6 +9,8 @@ import { ListTable } from '@/features/listing/list-table';
 import { StatusTabs } from '@/features/listing/status-tabs';
 import { useListParams } from '@/features/listing/use-list-params';
 import { usePayments } from '@/hooks/queries/payments/use-payments';
+import { MismatchToggle } from './mismatch-toggle';
+import { useMismatch } from './use-mismatch';
 import { PaymentStats } from './payment-stats';
 import { usePaymentColumns } from './payment-columns';
 
@@ -16,12 +18,17 @@ export function PaymentsListing() {
   const t = useTranslations('payments');
   const columns = usePaymentColumns();
   const params = useListParams();
-  const { data, isError, isPlaceholderData, refetch } = usePayments(params);
+  const [{ mismatch }] = useMismatch();
+  const { data, isError, isPlaceholderData, refetch } = usePayments({
+    ...params,
+    mismatch: mismatch ?? undefined,
+  });
 
   return (
     <PageContainer pageTitle={t('title')} pageDescription={t('description')}>
       <PaymentStats />
       <StatusTabs statuses={Object.values(PaymentAttemptStatus)} labels="attempt" />
+      <MismatchToggle />
       {isError && <Failed onRetry={refetch} />}
       {!data && !isError && <DataTableSkeleton columnCount={8} filterCount={2} />}
       {data && (

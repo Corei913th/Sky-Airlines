@@ -44,6 +44,18 @@ describe('PrismaPasswordLinkRepository', () => {
       });
     });
 
+    /**
+     * Asks for a link on an account an admin closed.
+     * Objective: nothing is created, so no mail can open it again.
+     */
+    it('issues no link to a deactivated account', async () => {
+      tx.user.update.mockResolvedValue({ id: 'u1', deactivatedAt: new Date() });
+
+      await expect(repository.issue('ada@example.com', {}, 'hash', future, 3)).resolves.toBe(false);
+
+      expect(tx.authToken.create).not.toHaveBeenCalled();
+    });
+
     it('writes to the user row first: that write is what serialises concurrent requests', async () => {
       tx.authToken.count.mockResolvedValue(0);
 
@@ -53,7 +65,7 @@ describe('PrismaPasswordLinkRepository', () => {
       expect(tx.user.update).toHaveBeenCalledWith({
         where: { email: 'ada@example.com' },
         data: { updatedAt: expect.any(Date) },
-        select: { id: true, role: true },
+        select: { id: true, role: true, deactivatedAt: true },
       });
     });
 
@@ -140,6 +152,7 @@ describe('PrismaPasswordLinkRepository', () => {
       where: {
         role: 'CLIENT',
         emailVerified: false,
+        deactivatedAt: null,
         createdAt: { lt: expect.any(Date) },
         passwordCredential: null,
         accounts: { none: {} },

@@ -47,6 +47,7 @@ export function BookingStatus({ id }: Readonly<{ id: string }>) {
   // Paid, yet closed without a ticket: say the money was received, never that nothing is owed.
   else if (
     booking?.payment === BookingPayment.PAID &&
+    !booking.reference &&
     ([Status.CANCELLED, Status.EXPIRED] as Status[]).includes(booking.status)
   )
     content = <FailedView bookingId={booking.id} />;

@@ -14,6 +14,9 @@ const iata = (message: string) =>
 // One day of slack: the traveller's "today" can be yesterday in UTC.
 const notBeforeYesterday = () => new Date(Date.now() - 24 * 3600_000).toISOString().slice(0, 10);
 
+// The supplier sells no more seats than this in one order, children included.
+export const MAX_TRAVELLERS = 9;
+
 export const offerIdSchema = z.string().regex(/^off_[A-Za-z0-9]{6,64}$/, 'Not an offer identifier');
 
 export const searchSchema = z
@@ -41,6 +44,10 @@ export const searchSchema = z
   })
   .refine((s) => s.childAges.filter((age) => age < 2).length <= s.adults, {
     message: 'infantNeedsAdult',
+    path: ['childAges'],
+  })
+  .refine((s) => s.adults + s.childAges.length <= MAX_TRAVELLERS, {
+    message: 'tooManyTravellers',
     path: ['childAges'],
   });
 

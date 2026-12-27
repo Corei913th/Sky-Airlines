@@ -26,7 +26,7 @@ export function NavUser() {
   const { isMobile } = useSidebar();
   if (!user) return null;
   const person = {
-    name: `${user.firstName} ${user.lastName}`,
+    name: [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email,
     detail: t(`roles.${user.role}`),
   };
 

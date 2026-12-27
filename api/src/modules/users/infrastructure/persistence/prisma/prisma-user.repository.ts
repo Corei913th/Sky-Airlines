@@ -6,11 +6,14 @@ import { UserRepository } from '../../../domain/repositories/user.repository';
 import { User } from '../../../domain/entities/user.entity';
 import { UserMapper } from './mappers/user.mapper';
 
+// Only the admin module reads and writes the deactivation date.
+type Account = Omit<PrismaUser, 'deactivatedAt'>;
+
 /**
  * Concrete Prisma implementation of the UserRepository domain contract.
  */
 @Injectable()
-export class PrismaUserRepository extends PrismaRepository<PrismaUser> implements UserRepository {
+export class PrismaUserRepository extends PrismaRepository<Account> implements UserRepository {
   constructor(
     prisma: PrismaService,
     private readonly userMapper: UserMapper,
@@ -66,13 +69,5 @@ export class PrismaUserRepository extends PrismaRepository<PrismaUser> implement
   async findAll(): Promise<User[]> {
     const rawUsers = await this.prisma.user.findMany();
     return rawUsers.map((raw) => this.userMapper.toDomain(raw));
-  }
-
-  /**
-   * Removes a user entity by its unique identifier.
-   */
-  async delete(id: string): Promise<boolean> {
-    const { count } = await this.prisma.user.deleteMany({ where: { id } });
-    return count > 0;
   }
 }

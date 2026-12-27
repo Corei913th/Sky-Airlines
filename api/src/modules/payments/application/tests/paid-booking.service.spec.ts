@@ -48,12 +48,12 @@ describe('PaidBookingService', () => {
 
     it('leaves alone the payments settled in the last two minutes: their event is confirming them', async () => {
       settlements.findPaidBookingIds.mockResolvedValue([]);
-      const before = Date.now();
 
       await service.confirmAll();
+      const after = Date.now();
 
       const [settledBefore] = settlements.findPaidBookingIds.mock.calls[0] as [Date];
-      expect(before - settledBefore.getTime()).toBeGreaterThanOrEqual(2 * 60_000);
+      expect(after - settledBefore.getTime()).toBeGreaterThanOrEqual(2 * 60_000);
     });
   });
 });

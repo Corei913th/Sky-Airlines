@@ -4,7 +4,7 @@ import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
 import { Card, CardContent } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { money } from '@/lib/format';
+import { money, shortDay } from '@/lib/format';
 import { Delta } from './delta';
 
 export const PERIODS = ['7', '30'] as const;
@@ -65,7 +65,7 @@ export function RevenueTile({ overview, days, onDays }: RevenueProps) {
               axisLine={false}
               tickMargin={8}
               minTickGap={24}
-              tickFormatter={(day: string) => `${day.slice(8)}/${day.slice(5, 7)}`}
+              tickFormatter={shortDay}
             />
             <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
             <Area

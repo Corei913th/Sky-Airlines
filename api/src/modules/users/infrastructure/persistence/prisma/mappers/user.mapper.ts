@@ -26,7 +26,7 @@ export class UserMapper {
   /**
    * Converts a User domain entity into a Prisma User creation / persistence object.
    */
-  toPersistence(user: User): Omit<PrismaUser, 'createdAt' | 'updatedAt'> {
+  toPersistence(user: User): Omit<PrismaUser, 'createdAt' | 'updatedAt' | 'deactivatedAt'> {
     return {
       id: user.id,
       email: user.email,

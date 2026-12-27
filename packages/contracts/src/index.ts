@@ -13,7 +13,12 @@ export { updateProfileSchema } from './auth/update-profile.schema';
 export type { UpdateProfileDto } from './auth/update-profile.schema';
 export { ACCOUNT_ERROR, changePasswordSchema } from './auth/change-password.schema';
 export type { ChangePasswordDto } from './auth/change-password.schema';
-export { searchSchema, offerIdSchema, CABIN_CLASSES } from './flights/search.schema';
+export {
+  searchSchema,
+  offerIdSchema,
+  CABIN_CLASSES,
+  MAX_TRAVELLERS,
+} from './flights/search.schema';
 export type { SearchFlightsDto, CabinClass } from './flights/search.schema';
 export { placesSchema } from './flights/places.schema';
 export type { SearchPlacesDto } from './flights/places.schema';
@@ -27,7 +32,14 @@ export type {
   Place,
   Money,
 } from './flights/offer';
-export type { Cabin, CabinElement, CabinFeature, Seat, SeatMap, SeatOption } from './flights/seat-map';
+export type {
+  Cabin,
+  CabinElement,
+  CabinFeature,
+  Seat,
+  SeatMap,
+  SeatOption,
+} from './flights/seat-map';
 export {
   Gender,
   GENDERS,
@@ -43,11 +55,13 @@ export type {
 } from './passengers/passenger.schema';
 export { PHONE_REGEX, createBookingSchema } from './bookings/booking.schema';
 export type { CreateBookingDto } from './bookings/booking.schema';
-export { BOOKING_ERROR, BookingPayment, BookingStatus, MIN_OFFER_LIFE_MS } from './bookings/booking';
-export type {
-  BookingTraveller,
-  Booking,
+export {
+  BOOKING_ERROR,
+  BookingPayment,
+  BookingStatus,
+  MIN_OFFER_LIFE_MS,
 } from './bookings/booking';
+export type { BookingTraveller, Booking } from './bookings/booking';
 export { CAMEROON_MOBILE_MONEY_REGEX, paySchema } from './payments/pay.schema';
 export type { PayDto } from './payments/pay.schema';
 export {
@@ -60,15 +74,32 @@ export {
 export { ERROR_CODE } from './errors/error-code';
 export type { ErrorCode } from './errors/error-code';
 export type { PayStarted } from './payments/pay';
-export { DisplayCurrency, EUR_TO_XAF_PEG, DISPLAY_CURRENCIES, convertXafToEur } from './money/xaf-to-eur';
+export {
+  DisplayCurrency,
+  EUR_TO_XAF_PEG,
+  DISPLAY_CURRENCIES,
+  convertXafToEur,
+} from './money/xaf-to-eur';
 export {
   TodoCase,
+  ActivityKind,
   adminBookingsSchema,
   adminUsersSchema,
   adminPaymentsSchema,
   adminOverviewSchema,
   handleTodoSchema,
   changeRoleSchema,
+  setActiveSchema,
+  adminRefundsSchema,
+  NotificationType,
+  OPTIONAL_NOTIFICATIONS,
+  notificationChoicesSchema,
+  adminAuditSchema,
+  AuditAction,
+  adminReportSchema,
+  confirmCancellationSchema,
+  recordRefundSchema,
+  RefundDestination,
 } from './admin/admin';
 export type {
   AdminBookingsQuery,
@@ -84,6 +115,25 @@ export type {
   AdminBookingDetail,
   AdminTodo,
   AdminOverview,
+  AdminActivity,
+  AdminDestination,
+  AdminUserDetail,
+  AdminBookingMoney,
+  AdminNotification,
+  AdminNotifications,
+  NotificationChoices,
+  AdminAuditEntry,
+  AdminAuditQuery,
+  AdminReport,
+  AdminReportQuery,
+  AdminRefundRow,
+  AdminRefundsQuery,
+  AdminCancellation,
+  ConfirmCancellationDto,
+  RecordRefundDto,
+  AdminPaymentDetail,
+  SetActiveDto,
+  AdminFigures,
   AdminTotals,
   AdminUser,
 } from './admin/admin';

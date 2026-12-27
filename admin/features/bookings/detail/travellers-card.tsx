@@ -27,7 +27,7 @@ export function TravellersCard({ booking }: Readonly<{ booking: AdminBookingDeta
         <Fact label={t('contact')}>{contact.email}</Fact>
         <Fact label={t('phone')}>{contact.phone}</Fact>
         <Fact label={t('account')}>
-          {customer.name} · {customer.email}
+          {[...new Set([customer.name, customer.email])].join(' · ')}
         </Fact>
       </div>
     </DetailCard>

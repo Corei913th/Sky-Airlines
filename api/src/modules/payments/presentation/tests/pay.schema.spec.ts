@@ -1,7 +1,9 @@
 import { paySchema } from '@sky-airlines/contracts';
 
 const paths = (input: unknown): string[] => {
-  const result = paySchema.safeParse(input);
+  // Every case accepts the terms, unless it says otherwise.
+  const sent = typeof input === 'object' && input ? { acceptTerms: true, ...input } : input;
+  const result = paySchema.safeParse(sent);
   return result.success ? [] : result.error.issues.map((issue) => issue.path.join('.'));
 };
 
@@ -21,6 +23,8 @@ describe('paySchema', () => {
     ['the sandbox success number', '+237670000000'],
     ['an Orange number', '+237699123456'],
     ['a 65x number', '+237655123456'],
+    ['an Orange 64x number', '+237640123456'],
+    ['an MTN 68x number', '+237680123456'],
   ])('accepts %s', (_name, phone) => {
     expect(paths({ method: 'MOBILE_MONEY', operator: 'MTN', phone })).toEqual([]);
   });
@@ -51,5 +55,13 @@ describe('paySchema', () => {
 
   it.each([undefined, {}, { method: 'CASH' }, { method: 'BALANCE' }])('rejects %p', (input) => {
     expect(paths(input).length).toBeGreaterThan(0);
+  });
+
+  /**
+   * Pays without accepting the terms of sale.
+   * Objective: nothing is charged unless the box was ticked.
+   */
+  it.each([undefined, false, 'true'])('rejects terms accepted as %p', (acceptTerms) => {
+    expect(paths({ method: 'CARD', acceptTerms })).toContain('acceptTerms');
   });
 });

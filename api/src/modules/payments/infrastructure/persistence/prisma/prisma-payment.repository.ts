@@ -51,6 +51,13 @@ export class PrismaPaymentRepository implements PaymentRepository {
         ],
         skipDuplicates: true,
       });
+      // Dated by the attempt that was accepted: a repeated request keeps the first date.
+      if (count === 1) {
+        await tx.booking.updateMany({
+          where: { id: bookingId },
+          data: { termsAcceptedAt: new Date() },
+        });
+      }
       const attempt = await tx.paymentAttempt.findFirstOrThrow({
         where: count ? { attemptReference: reference } : { paymentId: payment.id, ...LIVE_ATTEMPT },
       });

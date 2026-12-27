@@ -50,7 +50,10 @@
     "faq": "Questions fréquentes",
     "forgotPassword": "Mot de passe oublié",
     "login": "Connexion",
-    "signup": "Créer un compte"
+    "signup": "Créer un compte",
+    "legal": "Juridique",
+    "terms": "Conditions de vente",
+    "privacy": "Confidentialité"
   },
   "network": {
     "offline": "Vous êtes hors ligne. Vérifiez votre connexion internet.",
@@ -247,6 +250,7 @@
     "departurePast": "La date de départ est passée.",
     "returnBeforeDeparture": "La date de retour précède la date de départ.",
     "infantNeedsAdult": "Chaque bébé doit être accompagné d’un adulte.",
+    "tooManyTravellers": "Pas plus de 9 voyageurs par réservation.",
     "twoCharacters": "Au moins 2 caractères.",
     "travellerName": "Lettres, espaces, tirets et apostrophes, 20 caractères maximum",
     "birthDate": "Cette date de naissance n’est pas possible.",
@@ -379,6 +383,7 @@
     "noPosition": "Position indisponible. Autorisez la géolocalisation ou saisissez une ville."
   },
   "passengers": {
+    "max": "Maximum {count} voyageurs par réservation.",
     "title": "Voyageurs et classe",
     "heading": "Passagers",
     "adults": "Adultes",
@@ -401,6 +406,8 @@
     "page": "Page {page} sur {count}",
     "next": "Suivant",
     "mobileMoney": "Payable par Mobile Money",
+    "mobileMoneyHelp": "Que veut dire ce filtre ?",
+    "mobileMoneyHint": "Prix assez bas pour payer avec MTN ou Orange Money.",
     "departureTime": "Heure de départ",
     "airlines": "Compagnies",
     "reset": "Réinitialiser les filtres",
@@ -561,6 +568,7 @@
     "cancelTitle": "Annuler cette réservation ?",
     "cancelText": "Cette action est définitive.",
     "keep": "Garder la réservation",
+    "cancelledPaid": "Pour votre remboursement, contactez-nous avec votre référence.",
     "cancelledOn": "Réservation annulée le {day}",
     "missing": "Cette réservation est introuvable",
     "loadFailed": "Nous n’avons pas pu charger cette réservation",
@@ -610,8 +618,8 @@
     "operator": "Votre opérateur",
     "chooseOperator": "Choisissez votre opérateur.",
     "phone": "Numéro de téléphone",
-    "phoneHelp": "9 chiffres, commençant par 65 à 69. Vous recevrez une demande de validation sur ce numéro.",
-    "phoneRule": "Saisissez 9 chiffres, commençant par 65 à 69.",
+    "phoneHelp": "9 chiffres, commençant par 64 à 69. Vous recevrez une demande de validation sur ce numéro.",
+    "phoneRule": "Saisissez 9 chiffres, commençant par 64 à 69.",
     "phoneRefused": "Ce numéro n’a pas pu être débité. Vérifiez-le ou essayez l’autre opérateur.",
     "redirecting": "Redirection vers la page de paiement…",
     "paying": "Paiement en cours…",
@@ -629,7 +637,9 @@
     "processingText": "Retrouvez cette réservation à tout moment dans Mes voyages.",
     "noAnswer": "Nous n’avons pas reçu de confirmation.",
     "retry": "Réessayer le paiement",
-    "verifyNow": "Vérifier maintenant"
+    "verifyNow": "Vérifier maintenant",
+    "acceptTerms": "J’accepte les <link>conditions de vente</link>.",
+    "termsRequired": "Cochez la case pour payer."
   },
   "errorPage": {
     "title": "Un petit contretemps",

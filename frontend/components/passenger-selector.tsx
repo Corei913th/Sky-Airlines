@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { CheckCircle2, Minus, Plus, X } from 'lucide-react';
 import type { CabinClass } from '@sky-airlines/contracts';
-import { CABIN_CLASSES } from '@sky-airlines/contracts';
+import { CABIN_CLASSES, MAX_TRAVELLERS } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
@@ -31,11 +31,14 @@ export function PassengerSelector({
   const common = useTranslations('common');
   const cabin = useTranslations('cabin');
 
+  const total = value.adults + value.childAges.length;
+  const full = total >= MAX_TRAVELLERS;
+
   const setAdults = (adults: number) =>
     onChange({ ...value, adults: Math.min(9, Math.max(1, adults)) });
 
   const addChild = () => {
-    if (value.childAges.length < 8) onChange({ ...value, childAges: [...value.childAges, 0] });
+    if (!full) onChange({ ...value, childAges: [...value.childAges, 0] });
   };
 
   const setChildAge = (index: number, age: number) => {
@@ -46,8 +49,6 @@ export function PassengerSelector({
 
   const removeChild = (index: number) =>
     onChange({ ...value, childAges: value.childAges.filter((_, i) => i !== index) });
-
-  const total = value.adults + value.childAges.length;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -97,7 +98,7 @@ export function PassengerSelector({
                   size="icon-sm"
                   className="size-11 rounded-full"
                   onClick={() => setAdults(value.adults + 1)}
-                  disabled={value.adults >= 9}
+                  disabled={full}
                 >
                   <Plus className="h-4 w-4" />
                 </Button>
@@ -106,13 +107,7 @@ export function PassengerSelector({
 
             <div className="flex items-center justify-between">
               <span className="text-foreground">{t('children')}</span>
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={addChild}
-                disabled={value.childAges.length >= 8}
-              >
+              <Button type="button" size="sm" variant="ghost" onClick={addChild} disabled={full}>
                 {t('add')}
               </Button>
             </div>
@@ -139,6 +134,10 @@ export function PassengerSelector({
               </div>
             ))}
           </div>
+
+          {full && (
+            <p className="text-sm text-muted-foreground">{t('max', { count: MAX_TRAVELLERS })}</p>
+          )}
 
           <div className="border-t pt-4">
             <span className="mb-3 block text-sm font-semibold text-foreground">{t('cabin')}</span>

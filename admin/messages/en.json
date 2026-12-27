@@ -15,9 +15,16 @@
     "todo": "To handle",
     "bookings": "Bookings",
     "signOut": "Sign out",
-    "group": "Management",
     "payments": "Payments",
-    "customers": "Customers"
+    "customers": "Customers",
+    "general": "General",
+    "travel": "Travel",
+    "finance": "Finance",
+    "refunds": "Refunds",
+    "reports": "Reports",
+    "journal": "Activity log",
+    "system": "System",
+    "notifications": "Notifications"
   },
   "login": {
     "title": "Administration",
@@ -42,7 +49,14 @@
     "recent": "Latest bookings",
     "statuses": "Bookings by status",
     "routes": "Best-selling routes",
-    "none": "Nothing over this period."
+    "none": "Nothing over this period.",
+    "created": "Created",
+    "curve": "Bookings per day",
+    "activity": "Recent activity",
+    "conversion": "Conversion rate",
+    "paid": "Successful payments",
+    "refused": "Failed payments",
+    "cancelled": "Cancelled"
   },
   "todo": {
     "title": "To handle",
@@ -121,11 +135,18 @@
     "actions": "Actions",
     "tabs": {
       "trip": "Trip",
-      "payments": "Payments",
+      "payments": "Payments and cancellation",
       "history": "History"
     },
     "events": "Messages from the provider",
-    "airlines": "Airline"
+    "airlines": "Airline",
+    "filters": {
+      "from": "Departing from",
+      "to": "to",
+      "destination": "Destination",
+      "anywhere": "Any destination",
+      "clear": "Clear"
+    }
   },
   "status": {
     "PENDING": "Pending",
@@ -144,7 +165,7 @@
   "users": {
     "hasBookings": "This customer has bookings and cannot join the team.",
     "title": "Customers",
-    "search": "Name or e-mail",
+    "search": "Name, e-mail or phone",
     "name": "Name",
     "email": "E-mail",
     "role": "Role",
@@ -154,7 +175,7 @@
     "changeText": "{email} will become “{role}”.",
     "changed": "Role changed.",
     "description": "Accounts and their roles.",
-    "bookings": "Their bookings"
+    "open": "Open"
   },
   "roles": {
     "CLIENT": "Customer",
@@ -258,6 +279,10 @@
     "closed": {
       "title": "Closed booking",
       "hint": "Nothing was collected."
+    },
+    "refunded": {
+      "title": "Refunded",
+      "hint": "The whole amount paid is recorded as refunded."
     }
   },
   "errors": {
@@ -277,7 +302,17 @@
     "booking": "Booking",
     "date": "Date",
     "copy": "Copy",
-    "open": "Detail"
+    "open": "Detail",
+    "mismatch": "Do not match the booking",
+    "mismatchText": "The money and the booking disagree. Check before doing anything.",
+    "completed": "Completed on",
+    "received": "Amount received",
+    "events": "Messages from the provider",
+    "noEvent": "No message received.",
+    "others": "Other attempts",
+    "noOther": "No other attempt.",
+    "missing": "This transaction does not exist.",
+    "ourReference": "Our reference"
   },
   "stats": {
     "collected": "Collected",
@@ -293,7 +328,130 @@
     "team": "Team"
   },
   "alerts": {
-    "title": "{count, plural, =0 {No alert} one {# alert} other {# alerts}}",
-    "all": "See everything to handle"
+    "title": "{count, plural, =0 {Notifications} other {Notifications (#)}}",
+    "all": "All notifications"
+  },
+  "activity": {
+    "CREATED": "Booking created",
+    "PAID": "Payment received",
+    "CONFIRMED": "Booking confirmed",
+    "FAILED": "Booking failed",
+    "CANCELLED": "Booking cancelled"
+  },
+  "customer": {
+    "missing": "This account does not exist.",
+    "noPhone": "No phone",
+    "trips": "Trips",
+    "booked": "Bookings",
+    "paid": "Total paid",
+    "bookings": "Booking history",
+    "payments": "Payment history",
+    "none": "Nothing yet.",
+    "deactivated": "Deactivated",
+    "close": "Deactivate the account",
+    "reopen": "Reactivate the account",
+    "closeText": "{email} will no longer be able to sign in. Their bookings are kept.",
+    "reopenText": "{email} will be able to sign in again.",
+    "closed": "Account deactivated.",
+    "reopened": "Account reactivated.",
+    "latest": "The latest {count}."
+  },
+  "cancellation": {
+    "title": "Cancellation",
+    "intro": "First ask what Duffel returns. Nothing is cancelled at this step.",
+    "quote": "See the Duffel refund",
+    "quoteAgain": "Refresh the amount",
+    "cancel": "Cancel the ticket",
+    "cancelText": "The ticket will be cancelled for good. Duffel returns: {refund}. The customer is not told automatically. Refunding the customer is done afterwards, separately.",
+    "supplierRefund": "Duffel returns",
+    "to": "Paid to",
+    "cancelledOn": "Cancelled on",
+    "done": "Ticket cancelled.",
+    "notAllowed": "This ticket cannot be cancelled here. Check with the airline.",
+    "expired": "This amount is no longer valid. Refresh it.",
+    "destinations": {
+      "ORIGINAL_PAYMENT_METHOD": "Original payment method",
+      "BALANCE": "Duffel balance",
+      "VOUCHER": "Voucher",
+      "AIRLINE_CREDIT": "Airline credit (read the code at Duffel)",
+      "AWAITING_PAYMENT": "Awaiting payment"
+    },
+    "unknown": "Unknown: check with the airline"
+  },
+  "refunds": {
+    "title": "Refund to the customer",
+    "left": "Paid, not refunded",
+    "how": "Refund in NotchPay first, then record it here. Check the amount: it cannot be changed.",
+    "amount": "Amount refunded ({currency})",
+    "reference": "NotchPay reference of the refund",
+    "record": "Record the refund",
+    "done": "Refund recorded.",
+    "duplicate": "This reference is already recorded.",
+    "tooMuch": "This is more than what is left to refund.",
+    "wait": "The ticket may still be bought: do not refund yet.",
+    "pageTitle": "Cancellations and refunds",
+    "pageText": "Cancelled tickets and money given back or still to give back. Open a line to act.",
+    "refunded": "Refunded",
+    "toReturn": "To return"
+  },
+  "reports": {
+    "title": "Reports",
+    "description": "Figures for a period.",
+    "from": "From",
+    "to": "To",
+    "export": "Export as CSV",
+    "collected": "Paid by customers",
+    "refunded": "Refunded on these payments",
+    "fees": "Your earnings (fee)",
+    "destinations": "Best-selling destinations",
+    "airlines": "Best-selling airlines",
+    "methods": "Payment methods",
+    "success": "{succeeded}/{attempts} attempts succeeded",
+    "nothing": "Nothing in this period.",
+    "badPeriod": "Invalid period (1 year max).",
+    "funnel": {
+      "title": "Bookings of the period",
+      "created": "Created",
+      "paid": "Paid",
+      "confirmed": "Confirmed"
+    },
+    "sales": "Sales",
+    "payments": "Payments"
+  },
+  "journal": {
+    "title": "Activity log",
+    "description": "Who did what, and when.",
+    "action": "Action",
+    "target": "Booking or account",
+    "detail": "Detail",
+    "author": "By",
+    "date": "Date",
+    "search": "Author’s e-mail",
+    "ofTeam": "Team history",
+    "none": "No team action.",
+    "actions": {
+      "BOOKING_CANCELLED": "Ticket cancelled",
+      "REFUND_RECORDED": "Refund",
+      "ACCOUNT_CLOSED": "Account closed",
+      "ACCOUNT_REOPENED": "Account reopened",
+      "ROLE_CHANGED": "Role changed",
+      "CASE_HANDLED": "Case handled"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "The last 30 days, and open cases.",
+    "nothing": "Nothing new.",
+    "choices": "What I receive",
+    "hidden": "Show",
+    "emailed": "E-mail",
+    "saved": "Choice saved.",
+    "cases": "Cases to handle are always shown.",
+    "types": {
+      "PAID": "Payment received",
+      "CANCELLED": "Ticket cancelled",
+      "REFUNDED": "Refund",
+      "CASE": "To handle"
+    }
   }
 }

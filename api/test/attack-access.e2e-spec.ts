@@ -54,7 +54,9 @@ describe('Attacking accounts, other people and the server', () => {
     await http().get(`/bookings/${bookingId}`).expect(404);
     await http().get(`/bookings/${bookingId}/ticket.pdf`).expect(404);
     await http().post(`/bookings/${bookingId}/cancel`).expect(404);
-    await http().post(`/bookings/${bookingId}/pay`, { method: 'CARD' }).expect(404);
+    await http()
+      .post(`/bookings/${bookingId}/pay`, { method: 'CARD', acceptTerms: true })
+      .expect(404);
     await http().post(`/bookings/${bookingId}/pay/verify`).expect(404);
     await http().get(`/passengers/${profileId}`).expect(404);
     await http().patch(`/passengers/${profileId}`, { firstName: 'Owned' }).expect(404);
@@ -105,10 +107,12 @@ describe('Attacking accounts, other people and the server', () => {
    * Objective: guessing is cut off after a handful of tries.
    */
   it('stops a password guesser', async () => {
+    // Their own account: guesses count against it for a minute, whoever signs in next.
+    const { email } = await signUp(app, 'guessed');
     const statuses: number[] = [];
     for (let guess = 0; guess < 8; guess += 1) {
       const answer = await client(app, '', '203.0.113.9').post('/auth/login', {
-        email: victim.email,
+        email,
         password: `wrong-password-${guess}`,
       });
       statuses.push(answer.status);

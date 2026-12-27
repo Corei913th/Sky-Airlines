@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import { INTL_LOCALES, pageLocale } from '@/lib/i18n/page-locale';
 import { Link } from '@/i18n/navigation';
 import { ArrowRight, Ban, Search, SearchX, TimerOff } from 'lucide-react';
-import type { Booking } from '@sky-airlines/contracts';
+import { type Booking, BookingPayment } from '@sky-airlines/contracts';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import type { ApiError } from '@/lib/api-error';
@@ -72,7 +72,7 @@ export function ClosedView({ kind, booking, error, onRetry }: Readonly<ClosedVie
               })
             : t('cancelled')
         }
-        description={t('noCharge')}
+        description={t(booking?.payment === BookingPayment.PAID ? 'cancelledPaid' : 'noCharge')}
       >
         <Button className={MAIN} nativeButton={false} render={<Link href={ROUTES.flights} />}>
           {common('searchFlight')}

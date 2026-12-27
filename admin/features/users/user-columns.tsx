@@ -7,6 +7,7 @@ import { DataTableColumnHeader } from '@/components/data-table/data-table-column
 import { Icons } from '@/components/icons';
 import { PersonAvatar } from '@/components/layout/person-avatar';
 import { Badge } from '@/components/ui/badge';
+import { ROUTES } from '@/config/routes';
 import { buttonVariants } from '@/components/ui/button';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 import { dateTime } from '@/lib/format';
@@ -24,7 +25,17 @@ export function useUserColumns(): ColumnDef<DataTableFeatures, AdminUser>[] {
         enableHiding: false,
         meta: { label: t('users.name') },
         header: ({ column }) => <DataTableColumnHeader column={column} label={t('users.name')} />,
-        cell: ({ row }) => <PersonAvatar name={row.original.name} detail={row.original.email} />,
+        cell: ({ row: { original } }) => (
+          <Link
+            href={`${ROUTES.customers}/${original.id}`}
+            className="flex items-center gap-2 underline-offset-4 hover:underline"
+          >
+            <PersonAvatar name={original.name} detail={original.email} />
+            {original.deactivatedAt && (
+              <Badge variant="destructive">{t('customer.deactivated')}</Badge>
+            )}
+          </Link>
+        ),
       },
       {
         id: 'q',
@@ -62,10 +73,10 @@ export function useUserColumns(): ColumnDef<DataTableFeatures, AdminUser>[] {
         cell: ({ row }) => (
           <div className="flex items-center justify-end gap-1">
             <Link
-              href={`/bookings?q=${encodeURIComponent(row.original.email)}`}
+              href={`${ROUTES.customers}/${row.original.id}`}
               className={buttonVariants({ variant: 'outline', size: 'sm' })}
             >
-              {t('users.bookings')}
+              {t('users.open')}
             </Link>
             <RoleActions user={row.original} />
           </div>

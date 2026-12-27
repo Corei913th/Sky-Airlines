@@ -50,7 +50,10 @@
     "faq": "Frequently asked questions",
     "forgotPassword": "Forgot password",
     "login": "Sign in",
-    "signup": "Create an account"
+    "signup": "Create an account",
+    "legal": "Legal",
+    "terms": "Terms of sale",
+    "privacy": "Privacy"
   },
   "network": {
     "offline": "You are offline. Check your internet connection.",
@@ -247,6 +250,7 @@
     "departurePast": "The departure date is in the past.",
     "returnBeforeDeparture": "The return date is before the departure date.",
     "infantNeedsAdult": "Each infant needs an adult.",
+    "tooManyTravellers": "No more than 9 travellers per booking.",
     "twoCharacters": "At least 2 characters.",
     "travellerName": "Letters, spaces, hyphens and apostrophes, 20 characters at most",
     "birthDate": "This date of birth is not possible.",
@@ -379,6 +383,7 @@
     "noPosition": "Position unavailable. Allow location or type a city."
   },
   "passengers": {
+    "max": "Up to {count} travellers per booking.",
     "title": "Travellers and class",
     "heading": "Passengers",
     "adults": "Adults",
@@ -401,6 +406,8 @@
     "page": "Page {page} of {count}",
     "next": "Next",
     "mobileMoney": "Payable by Mobile Money",
+    "mobileMoneyHelp": "What does this filter mean?",
+    "mobileMoneyHint": "Cheap enough to pay with MTN or Orange Money.",
     "departureTime": "Departure time",
     "airlines": "Airlines",
     "reset": "Reset the filters",
@@ -561,6 +568,7 @@
     "cancelTitle": "Cancel this booking?",
     "cancelText": "This cannot be undone.",
     "keep": "Keep the booking",
+    "cancelledPaid": "For your refund, contact us with your reference.",
     "cancelledOn": "Booking cancelled on {day}",
     "missing": "This booking cannot be found",
     "loadFailed": "We could not load this booking",
@@ -610,8 +618,8 @@
     "operator": "Your operator",
     "chooseOperator": "Choose your operator.",
     "phone": "Phone number",
-    "phoneHelp": "9 digits, starting with 65 to 69. You will get a confirmation request on this number.",
-    "phoneRule": "Enter 9 digits, starting with 65 to 69.",
+    "phoneHelp": "9 digits, starting with 64 to 69. You will get a confirmation request on this number.",
+    "phoneRule": "Enter 9 digits, starting with 64 to 69.",
     "phoneRefused": "This number could not be charged. Check it or try the other operator.",
     "redirecting": "Taking you to the payment page…",
     "paying": "Payment in progress…",
@@ -629,7 +637,9 @@
     "processingText": "You can find this booking in My trips at any time.",
     "noAnswer": "We have not received a confirmation.",
     "retry": "Retry the payment",
-    "verifyNow": "Check now"
+    "verifyNow": "Check now",
+    "acceptTerms": "I accept the <link>terms of sale</link>.",
+    "termsRequired": "Tick the box to pay."
   },
   "errorPage": {
     "title": "A small hiccup",

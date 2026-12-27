@@ -38,6 +38,9 @@ export const OFFERS = {
   seatMaps: (id: string) => ['FLIGHTS', 'OFFER', id, 'SEATS'],
 };
 
+/** The first key of the queries that hold nothing personal. */
+export const PUBLIC_QUERIES: readonly unknown[] = ['FLIGHTS', 'PLACES'];
+
 export const PLACES = {
   search: (query: string) => ['PLACES', 'SEARCH', query],
 };

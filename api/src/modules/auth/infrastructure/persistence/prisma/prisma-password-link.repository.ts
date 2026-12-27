@@ -20,13 +20,13 @@ export class PrismaPasswordLinkRepository implements PasswordLinkRepository {
     return this.prisma.$transaction(async (tx) => {
       await tx.user.createMany({ data: [{ email, ...names }], skipDuplicates: true });
       // A real write locks the row: concurrent requests for one address are counted one after the other.
-      const { id, role } = await tx.user.update({
+      const { id, role, deactivatedAt } = await tx.user.update({
         where: { email },
         data: { updatedAt: new Date() },
-        select: { id: true, role: true },
+        select: { id: true, role: true, deactivatedAt: true },
       });
       // The super admin's password lives in the server's configuration only.
-      if (role === UserRole.SUPER_ADMIN) return false;
+      if (role === UserRole.SUPER_ADMIN || deactivatedAt) return false;
       const pending = await tx.authToken.count({
         where: {
           userId: id,
@@ -87,6 +87,8 @@ export class PrismaPasswordLinkRepository implements PasswordLinkRepository {
         where: {
           role: UserRole.CLIENT,
           emailVerified: false,
+          // A closed account is kept, or its address could open a new one.
+          deactivatedAt: null,
           createdAt: { lt: new Date(now.getTime() - UNVERIFIED_ACCOUNT_TTL_MS) },
           passwordCredential: null,
           accounts: { none: {} },

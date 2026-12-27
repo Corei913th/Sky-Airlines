@@ -4,7 +4,7 @@
  */
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { aBooking, idOf } from './a-booking';
-import { client, eventually, signUp, startApp } from './app-under-test';
+import { atOnce, client, eventually, signUp, startApp } from './app-under-test';
 import { gateway, paid, SEAT_ID, supplier } from './outside-world';
 
 const withSeats = (email: string, seats: object[]) =>
@@ -112,9 +112,7 @@ describe('Attacking prices, seats and payments', () => {
   it('keeps one pending booking under ten simultaneous requests', async () => {
     const who = await cheat('rush');
 
-    const answers = await Promise.all(
-      Array.from({ length: 10 }, () => who.http().post('/bookings', aBooking(who.email))),
-    );
+    const answers = await atOnce(app, () => who.http().post('/bookings', aBooking(who.email)));
 
     expect(answers.map((a) => a.status)).toEqual(Array<number>(10).fill(201));
     const list = await who.http().get('/bookings').expect(200);
@@ -130,8 +128,8 @@ describe('Attacking prices, seats and payments', () => {
     const who = await cheat('doublepay');
     const id = await book(who);
 
-    const answers = await Promise.all(
-      Array.from({ length: 10 }, () => who.http().post(`/bookings/${id}/pay`, { method: 'CARD' })),
+    const answers = await atOnce(app, () =>
+      who.http().post(`/bookings/${id}/pay`, { method: 'CARD', acceptTerms: true }),
     );
 
     expect(answers.filter((a) => a.status >= 500)).toEqual([]);
@@ -145,7 +143,7 @@ describe('Attacking prices, seats and payments', () => {
   it('orders nothing for an underpayment', async () => {
     const who = await cheat('short');
     const id = await book(who);
-    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD' }).expect(200);
+    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD', acceptTerms: true }).expect(200);
     gateway.retrieve.mockImplementationOnce((ref) => Promise.resolve(paid(ref, '72155')));
 
     await who.http().post(`/bookings/${id}/pay/verify`).expect(200);
@@ -162,17 +160,15 @@ describe('Attacking prices, seats and payments', () => {
   it('buys one ticket for one payment, however often it is verified', async () => {
     const who = await cheat('replay');
     const id = await book(who);
-    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD' }).expect(200);
+    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD', acceptTerms: true }).expect(200);
 
-    const answers = await Promise.all(
-      Array.from({ length: 10 }, () => who.http().post(`/bookings/${id}/pay/verify`)),
-    );
+    const answers = await atOnce(app, () => who.http().post(`/bookings/${id}/pay/verify`));
     await eventually(async () => (await statusOf(who, id)) === 'CONFIRMED');
 
     expect(answers.filter((a) => a.status >= 500)).toEqual([]);
     expect(supplier.createOrder).toHaveBeenCalledTimes(1);
     await who.http().post(`/bookings/${id}/cancel`).expect(409);
-    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD' }).expect(409);
+    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD', acceptTerms: true }).expect(409);
   });
 
   /**
@@ -184,7 +180,7 @@ describe('Attacking prices, seats and payments', () => {
     const id = await book(who);
     await who.http().post(`/bookings/${id}/cancel`).expect(200);
 
-    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD' }).expect(409);
+    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD', acceptTerms: true }).expect(409);
     expect(gateway.initialize).not.toHaveBeenCalled();
   });
 });

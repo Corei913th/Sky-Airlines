@@ -38,6 +38,7 @@ describe('searchSchema', () => {
     ['too many connections', { maxConnections: 3 }, 'maxConnections'],
     ['an adult age among the children', { childAges: [18] }, 'childAges.0'],
     ['two infants for one adult', { adults: 1, childAges: [0, 1] }, 'childAges'],
+    ['more than 9 travellers in all', { adults: 5, childAges: [5, 5, 5, 5, 5] }, 'childAges'],
   ])('rejects %s', (_name, input, path) => {
     expect(issues(input)).toContain(path);
   });

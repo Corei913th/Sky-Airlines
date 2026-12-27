@@ -47,23 +47,31 @@ export function UserDropdown() {
       >
         <div className="flex items-center gap-2 px-1.5 py-1">
           <Avatar className="size-8">
-            <AvatarFallback>{getInitials(user?.firstName)}</AvatarFallback>
+            <AvatarFallback>{getInitials(user?.firstName ?? user?.email)}</AvatarFallback>
           </Avatar>
           <div className="flex max-w-32 flex-col text-left">
-            <span className="truncate text-sm font-medium text-foreground">{user?.firstName}</span>
-            <span className="truncate text-xs font-normal text-muted-foreground">
-              {user?.email}
+            <span className="truncate text-sm font-medium text-foreground">
+              {user?.firstName ?? user?.email}
             </span>
+            {user?.firstName && (
+              <span className="truncate text-xs font-normal text-muted-foreground">
+                {user.email}
+              </span>
+            )}
           </div>
         </div>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-medium text-foreground">{user?.firstName}</span>
-            <span className="truncate text-xs font-normal text-muted-foreground">
-              {user?.email}
+            <span className="truncate text-sm font-medium text-foreground">
+              {user?.firstName ?? user?.email}
             </span>
+            {user?.firstName && (
+              <span className="truncate text-xs font-normal text-muted-foreground">
+                {user.email}
+              </span>
+            )}
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

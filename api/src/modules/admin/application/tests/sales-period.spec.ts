@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { SalesPeriod } from '../../infrastructure/persistence/prisma/queries/sales-period';
 
 const amount = (value: string) => new Prisma.Decimal(value);
+const none = { failed: 0, cancelled: 0, paid: 0, refused: 0, conversion: 0 };
 
 describe('SalesPeriod', () => {
   /**
@@ -19,10 +20,20 @@ describe('SalesPeriod', () => {
       period.collect(null, amount('999'));
     }
 
-    expect(current.figures(0).collected.amount).toBe('7');
-    expect(before.figures(0).collected.amount).toBe('100');
-    expect(current.daily()[0]).toEqual({ day: '2026-12-24', amount: '7', confirmed: 0 });
-    expect(before.daily()[6]).toEqual({ day: '2026-12-23', amount: '100', confirmed: 0 });
+    expect(current.figures(none).collected.amount).toBe('7');
+    expect(before.figures(none).collected.amount).toBe('100');
+    expect(current.daily()[0]).toEqual({
+      day: '2026-12-24',
+      amount: '7',
+      confirmed: 0,
+      created: 0,
+    });
+    expect(before.daily()[6]).toEqual({
+      day: '2026-12-23',
+      amount: '100',
+      confirmed: 0,
+      created: 0,
+    });
   });
 
   /**
@@ -36,8 +47,9 @@ describe('SalesPeriod', () => {
     period.confirm(new Date('2027-01-01T10:00:00Z'), amount('500'));
     period.confirm(new Date('2026-12-24T10:00:00Z'), amount('25'));
 
-    expect(period.figures(3)).toEqual({
+    expect(period.figures({ ...none, failed: 3 })).toEqual({
       confirmed: 1,
+      ...none,
       failed: 3,
       collected: { amount: '0', currency: 'XAF' },
       fees: { amount: '25', currency: 'XAF' },

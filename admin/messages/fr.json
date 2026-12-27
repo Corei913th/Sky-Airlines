@@ -15,9 +15,16 @@
     "todo": "À traiter",
     "bookings": "Réservations",
     "signOut": "Se déconnecter",
-    "group": "Gestion",
     "payments": "Paiements",
-    "customers": "Clients"
+    "customers": "Clients",
+    "general": "Général",
+    "travel": "Voyages",
+    "finance": "Finances",
+    "refunds": "Remboursements",
+    "reports": "Rapports",
+    "journal": "Journal",
+    "system": "Système",
+    "notifications": "Notifications"
   },
   "login": {
     "title": "Administration",
@@ -42,7 +49,14 @@
     "recent": "Dernières réservations",
     "statuses": "Réservations par statut",
     "routes": "Trajets les plus vendus",
-    "none": "Rien sur cette période."
+    "none": "Rien sur cette période.",
+    "created": "Créées",
+    "curve": "Réservations par jour",
+    "activity": "Activité récente",
+    "conversion": "Taux de conversion",
+    "paid": "Paiements réussis",
+    "refused": "Paiements échoués",
+    "cancelled": "Annulées"
   },
   "todo": {
     "title": "À traiter",
@@ -121,11 +135,18 @@
     "actions": "Actions",
     "tabs": {
       "trip": "Voyage",
-      "payments": "Paiements",
+      "payments": "Paiements et annulation",
       "history": "Historique"
     },
     "events": "Messages du prestataire",
-    "airlines": "Compagnie"
+    "airlines": "Compagnie",
+    "filters": {
+      "from": "Départ du",
+      "to": "au",
+      "destination": "Destination",
+      "anywhere": "Toutes les destinations",
+      "clear": "Effacer"
+    }
   },
   "status": {
     "PENDING": "En attente",
@@ -144,7 +165,7 @@
   "users": {
     "hasBookings": "Ce client a des réservations : il ne peut pas rejoindre l'équipe.",
     "title": "Clients",
-    "search": "Nom ou e-mail",
+    "search": "Nom, e-mail ou téléphone",
     "name": "Nom",
     "email": "E-mail",
     "role": "Rôle",
@@ -154,7 +175,7 @@
     "changeText": "{email} deviendra « {role} ».",
     "changed": "Rôle modifié.",
     "description": "Les comptes et leurs rôles.",
-    "bookings": "Ses réservations"
+    "open": "Voir la fiche"
   },
   "roles": {
     "CLIENT": "Client",
@@ -258,6 +279,10 @@
     "closed": {
       "title": "Réservation close",
       "hint": "Aucun montant encaissé."
+    },
+    "refunded": {
+      "title": "Remboursée",
+      "hint": "Tout le montant payé est noté comme remboursé."
     }
   },
   "errors": {
@@ -277,7 +302,17 @@
     "booking": "Réservation",
     "date": "Date",
     "copy": "Copier",
-    "open": "Détail"
+    "open": "Détail",
+    "mismatch": "Écarts avec les réservations",
+    "mismatchText": "L’argent et la réservation ne concordent pas. Vérifiez avant toute action.",
+    "completed": "Terminé le",
+    "received": "Montant reçu",
+    "events": "Messages du prestataire",
+    "noEvent": "Aucun message reçu.",
+    "others": "Autres essais",
+    "noOther": "Aucun autre essai.",
+    "missing": "Cette transaction n’existe pas.",
+    "ourReference": "Notre référence"
   },
   "stats": {
     "collected": "Encaissé",
@@ -293,7 +328,130 @@
     "team": "Équipe"
   },
   "alerts": {
-    "title": "{count, plural, =0 {Aucune alerte} one {# alerte} other {# alertes}}",
-    "all": "Voir tout ce qui est à traiter"
+    "title": "{count, plural, =0 {Notifications} other {Notifications (#)}}",
+    "all": "Toutes les notifications"
+  },
+  "activity": {
+    "CREATED": "Réservation créée",
+    "PAID": "Paiement reçu",
+    "CONFIRMED": "Réservation confirmée",
+    "FAILED": "Réservation échouée",
+    "CANCELLED": "Réservation annulée"
+  },
+  "customer": {
+    "missing": "Ce compte n’existe pas.",
+    "noPhone": "Pas de téléphone",
+    "trips": "Voyages",
+    "booked": "Réservations",
+    "paid": "Total payé",
+    "bookings": "Historique des réservations",
+    "payments": "Historique des paiements",
+    "none": "Rien pour le moment.",
+    "deactivated": "Désactivé",
+    "close": "Désactiver le compte",
+    "reopen": "Réactiver le compte",
+    "closeText": "{email} ne pourra plus se connecter. Ses réservations sont conservées.",
+    "reopenText": "{email} pourra de nouveau se connecter.",
+    "closed": "Compte désactivé.",
+    "reopened": "Compte réactivé.",
+    "latest": "Les {count} plus récents."
+  },
+  "cancellation": {
+    "title": "Annulation",
+    "intro": "Demandez d’abord ce que Duffel rend. Rien n’est annulé à cette étape.",
+    "quote": "Voir le remboursement Duffel",
+    "quoteAgain": "Actualiser le montant",
+    "cancel": "Annuler le billet",
+    "cancelText": "Le billet sera annulé pour de bon. Duffel rend : {refund}. Le client n’est pas prévenu automatiquement. Son remboursement se fait ensuite, à part.",
+    "supplierRefund": "Duffel vous rend",
+    "to": "Reçu sur",
+    "cancelledOn": "Annulé le",
+    "done": "Billet annulé.",
+    "notAllowed": "Ce billet ne peut pas être annulé ici. Voyez avec la compagnie.",
+    "expired": "Ce montant n’est plus valable. Actualisez-le.",
+    "destinations": {
+      "ORIGINAL_PAYMENT_METHOD": "Moyen de paiement d’origine",
+      "BALANCE": "Solde Duffel",
+      "VOUCHER": "Bon d’achat",
+      "AIRLINE_CREDIT": "Avoir de la compagnie (code à lire chez Duffel)",
+      "AWAITING_PAYMENT": "En attente de paiement"
+    },
+    "unknown": "Inconnu : voyez avec la compagnie"
+  },
+  "refunds": {
+    "title": "Remboursement au client",
+    "left": "Encaissé, non remboursé",
+    "how": "Remboursez d’abord dans NotchPay, puis notez-le ici. Vérifiez le montant : il ne pourra pas être modifié.",
+    "amount": "Montant remboursé ({currency})",
+    "reference": "Référence NotchPay du remboursement",
+    "record": "Enregistrer le remboursement",
+    "done": "Remboursement enregistré.",
+    "duplicate": "Cette référence est déjà enregistrée.",
+    "tooMuch": "Ce montant dépasse ce qui reste à rembourser.",
+    "wait": "Le billet peut encore être acheté : ne remboursez pas tout de suite.",
+    "pageTitle": "Annulations et remboursements",
+    "pageText": "Les billets annulés et l’argent rendu ou encore à rendre. Ouvrez une ligne pour agir.",
+    "refunded": "Remboursé",
+    "toReturn": "À rendre"
+  },
+  "reports": {
+    "title": "Rapports",
+    "description": "Les chiffres d’une période.",
+    "from": "Du",
+    "to": "Au",
+    "export": "Exporter en CSV",
+    "collected": "Payé par les clients",
+    "refunded": "Remboursé sur ces paiements",
+    "fees": "Vos gains (commission)",
+    "destinations": "Destinations les plus vendues",
+    "airlines": "Compagnies les plus vendues",
+    "methods": "Moyens de paiement",
+    "success": "{succeeded}/{attempts} essais réussis",
+    "nothing": "Rien sur cette période.",
+    "badPeriod": "Période invalide (1 an maximum).",
+    "funnel": {
+      "title": "Réservations de la période",
+      "created": "Créées",
+      "paid": "Payées",
+      "confirmed": "Confirmées"
+    },
+    "sales": "Ventes",
+    "payments": "Paiements"
+  },
+  "journal": {
+    "title": "Journal des actions",
+    "description": "Qui a fait quoi, et quand.",
+    "action": "Action",
+    "target": "Réservation ou compte",
+    "detail": "Détail",
+    "author": "Par",
+    "date": "Date",
+    "search": "E-mail de l’auteur",
+    "ofTeam": "Suivi par l’équipe",
+    "none": "Aucune action de l’équipe.",
+    "actions": {
+      "BOOKING_CANCELLED": "Billet annulé",
+      "REFUND_RECORDED": "Remboursement",
+      "ACCOUNT_CLOSED": "Compte fermé",
+      "ACCOUNT_REOPENED": "Compte rouvert",
+      "ROLE_CHANGED": "Rôle changé",
+      "CASE_HANDLED": "Dossier traité"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Les 30 derniers jours, et les dossiers ouverts.",
+    "nothing": "Rien de nouveau.",
+    "choices": "Ce que je reçois",
+    "hidden": "Afficher",
+    "emailed": "E-mail",
+    "saved": "Choix enregistré.",
+    "cases": "Les dossiers à traiter sont toujours affichés.",
+    "types": {
+      "PAID": "Paiement reçu",
+      "CANCELLED": "Billet annulé",
+      "REFUNDED": "Remboursement",
+      "CASE": "À traiter"
+    }
   }
 }

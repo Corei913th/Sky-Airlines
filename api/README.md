@@ -39,7 +39,7 @@ All routes need a `Bearer` access token unless marked public.
 | `GET /bookings/:id/ticket.pdf` | owner | E-ticket |
 | `POST /bookings/:id/pay`, `/bookings/:id/pay/verify` | owner | Payment |
 | `POST /webhooks/notchpay` | public (signed) | Payment provider notifications |
-| `/users`, `/users/:id` | super admin | Account administration |
+| `GET /users`, `GET /users/:id` | super admin | Read accounts (changes go through `/admin/users`) |
 
 Account routes are rate limited: 5 calls a minute for those that take a password or send a mail, 60 for
 `/auth/refresh`.

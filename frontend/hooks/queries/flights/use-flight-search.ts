@@ -19,5 +19,7 @@ export function useFlightSearch(criteria: Partial<SearchFlightsDto>) {
     enabled: parsed.success,
     staleTime: 5 * 60 * 1000,
     retry: false,
+    // Offline, say so instead of waiting in silence.
+    networkMode: 'always',
   });
 }

@@ -8,6 +8,7 @@ import { carriersOf } from '../_lib/offer-facts';
 import { PERIODS, type Period } from '../_lib/sort-and-filter';
 import { useResultView } from '../_lib/use-result-view';
 import { FilterGroup } from './filter-group';
+import { MobileMoneyHint } from './mobile-money-hint';
 
 const STOPS = [
   { value: null, label: 'all' },
@@ -22,13 +23,16 @@ export function ResultFilters({ offers }: Readonly<{ offers: FlightOffer[] }>) {
 
   return (
     <div className="space-y-6">
-      <label className="flex min-h-11 items-center gap-3 text-base font-semibold active:bg-muted">
-        <Checkbox
-          checked={view.mobileMoney}
-          onCheckedChange={(checked) => void setView({ mobileMoney: checked || null })}
-        />
-        {t('mobileMoney')}
-      </label>
+      <div className="flex items-center gap-1">
+        <label className="flex min-h-11 flex-1 items-center gap-3 text-base font-semibold active:bg-muted">
+          <Checkbox
+            checked={view.mobileMoney}
+            onCheckedChange={(checked) => void setView({ mobileMoney: checked || null })}
+          />
+          {t('mobileMoney')}
+        </label>
+        <MobileMoneyHint />
+      </div>
       <fieldset>
         <legend className="mb-2 text-base font-semibold">{t('stops')}</legend>
         <div className="grid grid-cols-3 gap-2">

@@ -23,9 +23,4 @@ export abstract class UserRepository {
    * Retrieves all user entities.
    */
   abstract findAll(): Promise<User[]>;
-
-  /**
-   * Removes a user entity by its unique identifier.
-   */
-  abstract delete(id: string): Promise<boolean>;
 }

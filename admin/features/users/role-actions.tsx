@@ -24,7 +24,7 @@ export function RoleActions({ user }: Readonly<{ user: AdminUser }>) {
   const change = useChangeRole(user.id);
 
   // Only a super admin changes roles, and never their own.
-  if (me?.role !== UserRole.SUPER_ADMIN || me.id === user.id) return null;
+  if (me?.role !== UserRole.SUPER_ADMIN || me.id === user.id || user.deactivatedAt) return null;
 
   const isCustomerWithBookings = user.role === UserRole.CLIENT && user.bookings > 0;
 

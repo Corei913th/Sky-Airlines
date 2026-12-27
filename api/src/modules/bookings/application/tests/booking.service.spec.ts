@@ -82,6 +82,9 @@ describe('BookingService', () => {
       createOrder: jest.fn(),
       findOrder: jest.fn(),
       getSeatMaps: jest.fn(),
+      quoteCancellation: jest.fn(),
+      getCancellation: jest.fn(),
+      confirmCancellation: jest.fn(),
       suggestPlaces: jest.fn(),
     };
     bookings = {

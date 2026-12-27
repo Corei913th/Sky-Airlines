@@ -159,12 +159,14 @@ enum AuthTokenType {
 }
 
 model User {
-  id            String   @id @default(uuid())
-  email         String   @unique
-  emailVerified Boolean  @default(false)
+  id            String    @id @default(uuid())
+  email         String    @unique
+  emailVerified Boolean   @default(false)
   firstName     String?
   lastName      String?
-  role          UserRole @default(CLIENT)
+  role          UserRole  @default(CLIENT)
+  // Set by an admin: the account keeps its bookings but can no longer sign in.
+  deactivatedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -184,6 +186,10 @@ model User {
   bookings          Booking[]
   bookingNotes      BookingNote[]
 
+  auditEntries AuditEntry[] @relation("AuditAuthor")
+  auditedIn    AuditEntry[] @relation("AuditSubject")
+
+  notificationSetting NotificationSetting?
   @@index([role])
 }
 
@@ -412,6 +418,9 @@ model Booking {
   duffelOrderId        String?
   duffelOrderReference String?
 
+  // When the payer last accepted the terms of sale.
+  termsAcceptedAt DateTime?
+
   // The offer this booking was made from. At most one PENDING booking per user and offer: a partial
   // unique index in the migration (Prisma cannot express it), so a double click cannot book twice.
   duffelOfferId String?
@@ -451,6 +460,8 @@ model Booking {
   cancellation BookingCancellation?
   notes        BookingNote[]
   alerts       BookingAlert[]
+
+  auditEntries AuditEntry[]
 
   @@index([userId])
   @@index([status])
@@ -806,6 +817,8 @@ model BookingCancellation {
 
   createdAt   DateTime  @default(now())
   confirmedAt DateTime?
+  // Set while the airline is being asked to confirm: one request at a time.
+  claimedAt   DateTime?
 
   booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
 }
@@ -835,4 +848,33 @@ model BookingAlert {
   booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
   @@unique([bookingId, todoCase])
+}
+
+// What the team did: written once, never changed.
+model AuditEntry {
+  id        String   @id @default(uuid())
+  action    String
+  authorId  String
+  bookingId String?
+  userId    String?
+  detail    String?
+  createdAt DateTime @default(now())
+
+  author  User     @relation("AuditAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  user    User?    @relation("AuditSubject", fields: [userId], references: [id], onDelete: SetNull)
+  booking Booking? @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+  @@index([bookingId])
+}
+
+// What an admin has read and chose to receive.
+model NotificationSetting {
+  userId   String    @id
+  seenAt   DateTime?
+  mailedAt DateTime?
+  hidden   String[]  @default([])
+  emailed  String[]  @default([])
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
