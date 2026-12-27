@@ -39,6 +39,7 @@ describe('CamPayGateway', () => {
     ENV.CAMPAY_TOKEN = 'permanent-token';
     ENV.CAMPAY_WEBHOOK_KEY = KEY;
     ENV.CAMPAY_BASE_URL = 'https://demo.campay.test';
+    ENV.FRONTEND_URL = 'https://shop.example.com';
   });
 
   /**
@@ -166,5 +167,38 @@ describe('CamPayGateway', () => {
     get.mockRejectedValue(refusal(404));
 
     await expect(gateway.retrieve('cp_9')).resolves.toBeNull();
+  });
+
+  /**
+   * The demo, which refuses more than 100 XAF and records 0.00.
+   * Objective: a token amount goes out, and the price comes back from the description, only there.
+   */
+  it('sends a token amount to the demo and reads the price back', async () => {
+    ENV.CAMPAY_BASE_URL = 'https://demo.campay.net';
+    post.mockResolvedValue({ data: { reference: 'cp_3' } });
+
+    await gateway.charge({ ...payment, providerReference: 'att_1' }, phone);
+    const sent = post.mock.calls[0]?.[1] as { amount: string; description: string };
+    get.mockResolvedValue({
+      data: { ...transaction, amount: '0.00', description: sent.description },
+    });
+
+    expect(sent.amount).toBe('100');
+    await expect(gateway.retrieve('cp_3')).resolves.toMatchObject({ amount: '72156' });
+    ENV.CAMPAY_BASE_URL = 'https://www.campay.net';
+    await expect(gateway.retrieve('cp_3')).resolves.toMatchObject({ amount: '0.00' });
+  });
+
+  /**
+   * A shop running on localhost.
+   * Objective: CamPay's firewall is not given an address it blocks.
+   */
+  it('sends no return address on localhost', async () => {
+    ENV.FRONTEND_URL = 'http://localhost:3000';
+    post.mockResolvedValue({ data: { link: 'https://demo.campay.net/pay/x', reference: 'cp_1' } });
+
+    await gateway.initialize(payment);
+
+    expect(post.mock.calls[0]?.[1]).not.toHaveProperty('redirect_url');
   });
 });

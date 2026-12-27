@@ -5,7 +5,7 @@ import { Public } from '@/modules/shared/decorators/public.decorator';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
 import { PaymentWebhookService } from '../../application/payment-webhook.service';
 
-// Public, and not throttled: CamPay calls it (POST), and its token is checked against our webhook key.
+// Public, and not throttled: CamPay calls it (the app's callback must be set to POST), and its token is checked against our webhook key.
 @Controller('webhooks/campay')
 export class CamPayWebhookController {
   constructor(private readonly webhooks: PaymentWebhookService) {}

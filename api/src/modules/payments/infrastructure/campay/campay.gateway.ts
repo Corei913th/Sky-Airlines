@@ -12,10 +12,12 @@ import type {
   NewGatewayPayment,
   StartedGatewayPayment,
 } from '../../domain/payment-gateway';
+import { campayCharge } from './campay-demo';
 import { CamPayClient, type CamPayRefusal } from './campay.client';
 import { toGatewayEvent } from './campay-event.mapper';
 
 const DESCRIPTION = 'Sky Airlines flight booking';
+const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
 // CamPay's error codes about the payer's number. Its other refusals of a charge are about the amount.
 const PHONE_ERROR_CODES = ['ER101', 'ER102'];
 
@@ -37,12 +39,10 @@ export class CamPayGateway extends PaymentGateway {
     if (payment.method === PaymentMethod.MOBILE_MONEY) {
       return { providerReference: payment.reference, authorizationUrl: null };
     }
-    const back = frontendUrl(`/payment/return/${payment.bookingId}`);
     const body = await this.client.post('/get_payment_link/', {
       ...fields(payment),
       email: payment.email,
-      redirect_url: back,
-      failure_redirect_url: back,
+      ...returnUrls(frontendUrl(`/payment/return/${payment.bookingId}`)),
       payment_options: 'CARD',
     });
     const { link, reference } = read(linkResponse, body);
@@ -84,11 +84,16 @@ export class CamPayGateway extends PaymentGateway {
 
 function fields(payment: NewGatewayPayment): Record<string, string> {
   return {
-    amount: payment.amount.amount,
+    ...campayCharge(payment.amount.amount, DESCRIPTION),
     currency: payment.amount.currency,
-    description: DESCRIPTION,
     external_reference: payment.reference,
   };
+}
+
+// CamPay's firewall blocks a request naming a local address: in development the payer comes back by hand.
+function returnUrls(back: string): Record<string, string> {
+  if (LOCAL_HOSTS.includes(new URL(back).hostname)) return {};
+  return { redirect_url: back, failure_redirect_url: back };
 }
 
 function refusedByCollect(refusal: CamPayRefusal): string[] {

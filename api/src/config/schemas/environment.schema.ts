@@ -2,7 +2,7 @@ import { CAMEROON_MOBILE_MONEY_REGEX } from '@sky-airlines/contracts';
 import { LogLevel } from '../../infrastructure/logger/log-level';
 import { NodeEnvironment } from '../node-environment';
 import { z } from 'zod';
-import { PaymentProviderName } from '../payment-provider';
+import { CAMPAY_DEMO_HOST, PaymentProviderName } from '../payment-provider';
 import { TRUE, UNSET } from '../env-text';
 
 // NotchPay prefixes every sandbox public key with pk_test; live keys never carry it.
@@ -150,8 +150,6 @@ const environmentObject = z.object({
 });
 
 // The development default of JWT_SECRET is public: tokens signed with it can be forged by anyone.
-const CAMPAY_DEMO_HOST = 'demo.campay.net';
-
 export const environmentSchema = environmentObject
   .refine((env) => env.NODE_ENV !== NodeEnvironment.Production || env.JWT_SECRET.length >= 32, {
     message: 'JWT_SECRET must be at least 32 characters in production',
