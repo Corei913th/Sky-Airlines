@@ -119,6 +119,7 @@ enum PaymentProvider {
   STRIPE
   NOTCHPAY
   OTHER
+  CAMPAY
 }
 
 enum PaymentMethod {

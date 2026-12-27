@@ -2,6 +2,7 @@ import { CAMEROON_MOBILE_MONEY_REGEX } from '@sky-airlines/contracts';
 import { LogLevel } from '../../infrastructure/logger/log-level';
 import { NodeEnvironment } from '../node-environment';
 import { z } from 'zod';
+import { PaymentProviderName } from '../payment-provider';
 import { TRUE, UNSET } from '../env-text';
 
 // NotchPay prefixes every sandbox public key with pk_test; live keys never carry it.
@@ -38,6 +39,18 @@ const environmentObject = z.object({
 
   /** Largest total one Mobile Money payment may carry, in PLATFORM_CURRENCY units (the Cameroonian mobile-money cap; cards have none of ours). */
   MOBILE_MONEY_MAX_AMOUNT: z.coerce.number().positive().default(500000),
+
+  /** Who collects the money. Change it only when no payment is under way. */
+  PAYMENT_PROVIDER: z.enum(PaymentProviderName).default(PaymentProviderName.NOTCHPAY),
+
+  /** CamPay permanent access token of the app. Empty disables payments when CamPay collects. */
+  CAMPAY_TOKEN: z.string().default(''),
+
+  /** CamPay webhook key of the app. Empty rejects every callback. */
+  CAMPAY_WEBHOOK_KEY: z.string().default(''),
+
+  /** `https://demo.campay.net` to try, `https://www.campay.net` for real money. */
+  CAMPAY_BASE_URL: z.url().default('https://demo.campay.net'),
 
   /** NotchPay public key (`pk_test…` outside production): authenticates our calls. Empty disables payments. */
   NOTCHPAY_PUBLIC_KEY: z.string().default(''),
@@ -137,6 +150,8 @@ const environmentObject = z.object({
 });
 
 // The development default of JWT_SECRET is public: tokens signed with it can be forged by anyone.
+const CAMPAY_DEMO_HOST = 'demo.campay.net';
+
 export const environmentSchema = environmentObject
   .refine((env) => env.NODE_ENV !== NodeEnvironment.Production || env.JWT_SECRET.length >= 32, {
     message: 'JWT_SECRET must be at least 32 characters in production',
@@ -145,11 +160,30 @@ export const environmentSchema = environmentObject
   .refine(
     (env) =>
       env.NODE_ENV !== NodeEnvironment.Production ||
+      env.PAYMENT_PROVIDER !== PaymentProviderName.NOTCHPAY ||
       (env.NOTCHPAY_PUBLIC_KEY !== '' && env.NOTCHPAY_WEBHOOK_HASH !== ''),
     {
       message: 'NOTCHPAY_PUBLIC_KEY and NOTCHPAY_WEBHOOK_HASH are required in production',
       path: ['NOTCHPAY_PUBLIC_KEY'],
     },
+  )
+  .refine(
+    (env) =>
+      env.NODE_ENV !== NodeEnvironment.Production ||
+      env.PAYMENT_PROVIDER !== PaymentProviderName.CAMPAY ||
+      (env.CAMPAY_TOKEN !== '' && env.CAMPAY_WEBHOOK_KEY !== ''),
+    {
+      message: 'CAMPAY_TOKEN and CAMPAY_WEBHOOK_KEY are required in production',
+      path: ['CAMPAY_TOKEN'],
+    },
+  )
+  // A demo payment would buy a real ticket.
+  .refine(
+    (env) =>
+      env.NODE_ENV !== NodeEnvironment.Production ||
+      env.PAYMENT_PROVIDER !== PaymentProviderName.CAMPAY ||
+      new URL(env.CAMPAY_BASE_URL).hostname !== CAMPAY_DEMO_HOST,
+    { message: 'CAMPAY_BASE_URL must be the live server in production', path: ['CAMPAY_BASE_URL'] },
   )
   .refine(
     (env) =>

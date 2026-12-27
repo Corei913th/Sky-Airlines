@@ -1,3 +1,4 @@
+import { ENV } from '@/config/env';
 import { Prisma } from '@prisma/client';
 import type { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import type { GatewayEvent } from '../../domain/payment-gateway';
@@ -148,6 +149,7 @@ describe('PrismaPaymentSettlementRepository', () => {
     expect(prisma.paymentAttempt.findFirst).toHaveBeenCalledWith({
       where: {
         status: { in: ['PENDING', 'PROCESSING', 'REQUIRES_ACTION'] },
+        provider: ENV.PAYMENT_PROVIDER,
         providerTransactionId: { not: null },
         payment: { bookingId: 'b1' },
       },
@@ -177,6 +179,7 @@ describe('PrismaPaymentSettlementRepository', () => {
     expect(prisma.paymentAttempt.findMany).toHaveBeenCalledWith({
       where: {
         status: { in: ['PENDING', 'PROCESSING', 'REQUIRES_ACTION'] },
+        provider: ENV.PAYMENT_PROVIDER,
         providerTransactionId: { not: null },
         createdAt: { lt: before },
       },

@@ -15,7 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { errorData, getFriendlyErrorMessage, type ApiError } from '@/lib/api-error';
 import { formatMoney } from '@/lib/format-money';
 import { translate } from '@/lib/i18n/translate';
-import { isNotchPayUrl } from '../_lib/redirect-guard';
+import { isPaymentPageUrl } from '../_lib/redirect-guard';
 import { PayOutcomeKind, type PayOutcome } from './pay-outcome';
 
 const TOO_MANY_REQUESTS = 429;
@@ -89,7 +89,7 @@ export function useStartPayment(bookingId: string) {
         onSuccess: ({ action, authorizationUrl }) => {
           if (action === PayAction.CONFIRM_ON_PHONE)
             return onOutcome({ kind: PayOutcomeKind.WAITING });
-          if (!isNotchPayUrl(authorizationUrl)) {
+          if (!isPaymentPageUrl(authorizationUrl)) {
             return onOutcome({ kind: PayOutcomeKind.ERROR, message: translate('failed.payment') });
           }
           setRedirecting(true);

@@ -1,6 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { ENV } from '@/config/env';
+import { PaymentProviderName } from '@/config/payment-provider';
+import { CamPayClient } from './infrastructure/campay/campay.client';
+import { CamPayGateway } from './infrastructure/campay/campay.gateway';
+import { CamPayWebhookController } from './presentation/controllers/campay-webhook.controller';
 import { UsersModule } from '../users/users.module';
 import { BookingsModule } from '../bookings/bookings.module';
 import { PaidBookingService } from './application/paid-booking.service';
@@ -21,13 +25,18 @@ import { ConfirmPaidBookingsJob } from './presentation/jobs/confirm-paid-booking
 import { ReconcilePaymentsJob } from './presentation/jobs/reconcile-payments.job';
 import { ConfirmPaidBookingListener } from './presentation/listeners/confirm-paid-booking.listener';
 
+const GATEWAYS = {
+  [PaymentProviderName.NOTCHPAY]: NotchPayGateway,
+  [PaymentProviderName.CAMPAY]: CamPayGateway,
+};
+
 @Module({
   imports: [
     BookingsModule,
     UsersModule,
     ThrottlerModule.forRoot([{ ttl: ENV.THROTTLE_TTL, limit: ENV.THROTTLE_LIMIT }]),
   ],
-  controllers: [PaymentsController, NotchPayWebhookController],
+  controllers: [PaymentsController, NotchPayWebhookController, CamPayWebhookController],
   exports: [PaymentVerificationService],
   providers: [
     PaymentService,
@@ -39,7 +48,8 @@ import { ConfirmPaidBookingListener } from './presentation/listeners/confirm-pai
     ConfirmPaidBookingListener,
     ConfirmPaidBookingsJob,
     ReconcilePaymentsJob,
-    { provide: PaymentGateway, useClass: NotchPayGateway },
+    CamPayClient,
+    { provide: PaymentGateway, useClass: GATEWAYS[ENV.PAYMENT_PROVIDER] },
     { provide: PaymentRepository, useClass: PrismaPaymentRepository },
     { provide: PaymentSettlementRepository, useClass: PrismaPaymentSettlementRepository },
   ],

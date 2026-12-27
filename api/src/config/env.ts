@@ -3,6 +3,7 @@ import type { EnvironmentVariables } from './schemas/environment.schema';
 import { environmentSchema } from './schemas/environment.schema';
 import { LogLevel } from '../infrastructure/logger/log-level';
 import { NodeEnvironment } from './node-environment';
+import { PaymentProviderName } from './payment-provider';
 import { TRUE, UNSET } from './env-text';
 
 /**
@@ -24,6 +25,12 @@ export const ENV: EnvironmentVariables = parsedEnv.success
       PLATFORM_CURRENCY: String(process.env['PLATFORM_CURRENCY'] || 'XAF'),
       PLATFORM_FEE_PERCENT: Number(process.env['PLATFORM_FEE_PERCENT'] ?? 5),
       MOBILE_MONEY_MAX_AMOUNT: Number(process.env['MOBILE_MONEY_MAX_AMOUNT'] || 500000),
+      PAYMENT_PROVIDER:
+        (process.env['PAYMENT_PROVIDER'] as EnvironmentVariables['PAYMENT_PROVIDER']) ||
+        PaymentProviderName.NOTCHPAY,
+      CAMPAY_TOKEN: String(process.env['CAMPAY_TOKEN'] || ''),
+      CAMPAY_WEBHOOK_KEY: String(process.env['CAMPAY_WEBHOOK_KEY'] || ''),
+      CAMPAY_BASE_URL: String(process.env['CAMPAY_BASE_URL'] || 'https://demo.campay.net'),
       NOTCHPAY_PUBLIC_KEY: String(process.env['NOTCHPAY_PUBLIC_KEY'] || ''),
       NOTCHPAY_WEBHOOK_HASH: String(process.env['NOTCHPAY_WEBHOOK_HASH'] || ''),
       NOTCHPAY_SANDBOX_MTN_PHONE: String(process.env['NOTCHPAY_SANDBOX_MTN_PHONE'] || ''),

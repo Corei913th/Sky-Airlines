@@ -1,3 +1,5 @@
+import { ENV } from '@/config/env';
+import { PaymentMethod } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { currencyDigits } from '@/modules/shared/money/currency-digits';
@@ -79,7 +81,13 @@ export class PrismaPaymentSettlementRepository implements PaymentSettlementRepos
 
   async findLiveProviderReference(bookingId: string): Promise<string | null> {
     const attempt = await this.prisma.paymentAttempt.findFirst({
-      where: { ...LIVE_ATTEMPT, providerTransactionId: { not: null }, payment: { bookingId } },
+      // Only the collecting provider's attempts: another one's references mean nothing to it.
+      where: {
+        ...LIVE_ATTEMPT,
+        provider: ENV.PAYMENT_PROVIDER,
+        providerTransactionId: { not: null },
+        payment: { bookingId },
+      },
       select: { providerTransactionId: true },
     });
     return attempt?.providerTransactionId ?? null;
@@ -96,10 +104,29 @@ export class PrismaPaymentSettlementRepository implements PaymentSettlementRepos
     });
   }
 
+  async failForgotten(providerReference: string, startedBefore: Date): Promise<void> {
+    await this.prisma.paymentAttempt.updateMany({
+      where: {
+        ...LIVE_ATTEMPT,
+        provider: ENV.PAYMENT_PROVIDER,
+        // Never a mobile-money one: the payer may have approved a prompt whose answer we lost.
+        method: PaymentMethod.CARD,
+        providerTransactionId: providerReference,
+        createdAt: { lt: startedBefore },
+      },
+      data: {
+        status: 'FAILED',
+        failureMessage: 'The provider does not know this payment',
+        completedAt: new Date(),
+      },
+    });
+  }
+
   async findStaleProviderReferences(startedBefore: Date, limit: number): Promise<string[]> {
     const attempts = await this.prisma.paymentAttempt.findMany({
       where: {
         ...LIVE_ATTEMPT,
+        provider: ENV.PAYMENT_PROVIDER,
         providerTransactionId: { not: null },
         createdAt: { lt: startedBefore },
       },

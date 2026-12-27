@@ -56,6 +56,7 @@ describe('PaymentService', () => {
     users.findById.mockResolvedValue({ email: 'ada@example.com' });
     payments.startAttempt.mockResolvedValue(attempt);
     gateway.initialize.mockResolvedValue(gatewayPayment);
+    gateway.charge.mockResolvedValue(gatewayPayment.providerReference);
   });
 
   describe('by card', () => {
@@ -72,6 +73,7 @@ describe('PaymentService', () => {
         bookingId: 'b1',
         amount: booking.total,
         email: 'ada@example.com',
+        method: 'CARD',
       });
       expect(payments.recordInitialization).toHaveBeenCalledWith('a1', gatewayPayment);
       expect(gateway.charge).not.toHaveBeenCalled();
@@ -111,17 +113,38 @@ describe('PaymentService', () => {
       });
 
       expect(payments.startAttempt).toHaveBeenCalledWith('b1', booking.total, 'MOBILE_MONEY');
-      expect(gateway.charge).toHaveBeenCalledWith('trx.1', mobile);
+      expect(gateway.charge).toHaveBeenCalledWith(
+        expect.objectContaining({ providerReference: 'trx.1', reference: 'att_1' }),
+        mobile,
+      );
     });
 
     it('charges only after the payment is recorded', async () => {
       const order: string[] = [];
       payments.recordInitialization.mockImplementation(() => order.push('recorded'));
-      gateway.charge.mockImplementation(() => order.push('charged'));
+      gateway.charge.mockImplementation(() => {
+        order.push('charged');
+        return Promise.resolve(gatewayPayment.providerReference);
+      });
 
       await service.pay('u1', 'b1', mobile);
 
       expect(order).toEqual(['recorded', 'charged']);
+    });
+
+    /**
+     * A provider that only names the payment once the phone is charged.
+     * Objective: its reference is kept, or the payment could never be checked.
+     */
+    it('records the reference the charge gives', async () => {
+      gateway.charge.mockResolvedValue('cp_2');
+
+      await service.pay('u1', 'b1', mobile);
+
+      expect(payments.recordInitialization).toHaveBeenLastCalledWith('a1', {
+        providerReference: 'cp_2',
+        authorizationUrl: null,
+      });
     });
 
     it('charges nobody twice: a payer who asks again is told the prompt was sent', async () => {

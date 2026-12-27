@@ -12,7 +12,7 @@ export class PaymentWebhookService {
   ) {}
 
   async handle(rawBody: Buffer, signature: string | undefined): Promise<void> {
-    const event = this.gateway.readWebhook(rawBody, signature);
+    const event = await this.gateway.readWebhook(rawBody, signature);
     if (!event) {
       this.logger.warn('Webhook refused: wrong signature, or a body that is not a payment event');
       throw new UnauthorizedException('Invalid webhook signature');

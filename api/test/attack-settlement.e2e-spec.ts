@@ -7,6 +7,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { createHmac } from 'node:crypto';
 import { ENV } from '@/config/env';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
+import { PaymentReconciliationService } from '@/modules/payments/application/payment-reconciliation.service';
 import { NotchPayGateway } from '@/modules/payments/infrastructure/notchpay/notchpay.gateway';
 import { aBooking, idOf } from './a-booking';
 import { atOnce, client, eventually, signUp, startApp } from './app-under-test';
@@ -30,8 +31,9 @@ describe('Attacking payment notices and what follows a payment', () => {
   beforeAll(async () => {
     ENV.NOTCHPAY_WEBHOOK_HASH = HASH;
     // The provider stays fake, but its signature check is the real one.
+    const notchPay = new NotchPayGateway({ warn: jest.fn(), error: jest.fn() } as never);
     gateway.readWebhook.mockImplementation((raw, signature) =>
-      NotchPayGateway.prototype.readWebhook(raw, signature),
+      notchPay.readWebhook(raw, signature),
     );
     app = await startApp();
   }, 60_000);
@@ -205,6 +207,31 @@ describe('Attacking payment notices and what follows a payment', () => {
     await who.http().post(`/bookings/${who.id}/pay`, MOBILE).expect(200);
 
     expect(gateway.charge).toHaveBeenCalledTimes(1);
+  });
+
+  /**
+   * The provider says it does not know two old payments: an unused card page, and a phone charge whose answer was lost.
+   * Objective: the card page is given up; the phone charge never is, since its payer may have paid.
+   */
+  it('never gives up a phone charge the provider does not know', async () => {
+    const card = await payer('forgotten-card', CARD);
+    const phone = await payer('forgotten-phone', MOBILE);
+    const db = app.get(PrismaService);
+    for (const who of [card, phone]) {
+      const { id } = await who.attempt();
+      await db.paymentAttempt.update({
+        where: { id },
+        data: { createdAt: new Date('2000-01-01') },
+      });
+    }
+    const usual = gateway.retrieve.getMockImplementation();
+    gateway.retrieve.mockResolvedValue(null);
+
+    await app.get(PaymentReconciliationService).reconcile();
+    if (usual) gateway.retrieve.mockImplementation(usual);
+
+    expect((await card.attempt()).status).toBe('FAILED');
+    expect((await phone.attempt()).status).not.toBe('FAILED');
   });
 
   /**

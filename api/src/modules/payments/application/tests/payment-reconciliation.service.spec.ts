@@ -6,7 +6,11 @@ import type { PaymentEventService } from '../payment-event.service';
 import { PaymentReconciliationService } from '../payment-reconciliation.service';
 
 describe('PaymentReconciliationService', () => {
-  const settlements = { findStaleProviderReferences: jest.fn(), failUnstarted: jest.fn() };
+  const settlements = {
+    findStaleProviderReferences: jest.fn(),
+    failUnstarted: jest.fn(),
+    failForgotten: jest.fn(),
+  };
   const gateway = { retrieve: jest.fn() };
   const paymentEvents = { handle: jest.fn() };
   const logger = { warn: jest.fn() };
@@ -64,6 +68,20 @@ describe('PaymentReconciliationService', () => {
 
     const [before] = settlements.failUnstarted.mock.calls[0] as [Date];
     expect(Date.now() - before.getTime()).toBeGreaterThanOrEqual(2 * 60_000);
+  });
+
+  /**
+   * The provider does not know a payment (a card page nobody opened).
+   * Objective: it is given up only once it is an hour old, so the booking can be paid again.
+   */
+  it('gives up what the provider still does not know after an hour', async () => {
+    gateway.retrieve.mockResolvedValue(null);
+
+    await service.reconcile();
+
+    const [reference, before] = settlements.failForgotten.mock.calls[0] as [string, Date];
+    expect(reference).toBe('trx.1');
+    expect(Date.now() - before.getTime()).toBeGreaterThanOrEqual(60 * 60_000);
   });
 
   it('logs a payment the provider does not know', async () => {

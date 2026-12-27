@@ -1,5 +1,6 @@
 import type { Money } from '../../flights/domain/flight-offer';
 import type { MobileMoneyOperator } from '@sky-airlines/contracts';
+import type { PayMethod } from './payment-attempt';
 
 export interface NewGatewayPayment {
   /** Ours, unique per attempt: the gateway echoes it back on its webhook. */
@@ -9,13 +10,18 @@ export interface NewGatewayPayment {
   amount: Money;
   /** Who pays; the gateway sends the receipt there. */
   email: string;
+  method: PayMethod;
 }
 
 export interface GatewayPayment {
   /** The gateway's own identifier of the payment. */
   providerReference: string;
-  /** The gateway's hosted page: the payer is sent there to choose a card or mobile money and pay. */
-  authorizationUrl: string;
+  /** The gateway's hosted page the payer is sent to; `null` when they pay without leaving (mobile money, some gateways). */
+  authorizationUrl: string | null;
+}
+
+export interface StartedGatewayPayment extends NewGatewayPayment {
+  providerReference: string;
 }
 
 /** A mobile-money account to charge directly. */
@@ -52,7 +58,7 @@ export abstract class PaymentGateway {
    * Starts a payment. Nothing is paid yet: the outcome comes later, on a webhook.
    *
    * @param payment The attempt's reference, the amount and the payer.
-   * @returns {Promise<GatewayPayment>} The page the payer must be sent to.
+   * @returns {Promise<GatewayPayment>} The gateway's reference and page.
    * @throws {ServiceUnavailableException} When payments are not configured.
    * @throws {BadGatewayException} When the provider is unreachable or refuses the request.
    */
@@ -62,12 +68,13 @@ export abstract class PaymentGateway {
    * Charges a mobile-money account for a payment that was started: the payer gets a prompt on their phone and confirms it there. Nothing is paid
    * yet: the outcome comes later, on a webhook or when it is asked for.
    *
-   * @param providerReference The provider's own reference of the payment, as `initialize` gave it.
+   * @param payment The payment, with the reference `initialize` gave.
    * @param payer The account to charge.
+   * @returns {Promise<string>} The provider's reference from now on: some only name a payment once it is charged.
    * @throws {UnprocessableEntityException} When the provider refuses the charge (an invalid number): nothing was asked of the payer.
    * @throws {BadGatewayException} When the outcome is unknown: the payer may have been asked.
    */
-  abstract charge(providerReference: string, payer: MobileMoneyPayer): Promise<void>;
+  abstract charge(payment: StartedGatewayPayment, payer: MobileMoneyPayer): Promise<string>;
 
   /**
    * Asks the provider where a payment stands, for when its webhook was lost. The answer is an event like a webhook's, with an id that
@@ -80,11 +87,14 @@ export abstract class PaymentGateway {
   abstract retrieve(providerReference: string): Promise<GatewayEvent | null>;
 
   /**
-   * Checks a webhook's signature and reads it.
+   * Checks a webhook's signature and reads it. The event may be asked from the provider rather than taken from the body.
    *
    * @param rawBody The exact bytes received, before any parsing.
    * @param signature The value of the provider's signature header, if any.
-   * @returns {GatewayEvent | null} The event, or `null` when the signature is wrong or the body unreadable.
+   * @returns {Promise<GatewayEvent | null>} The event, or `null` when the signature is wrong or the body unreadable.
    */
-  abstract readWebhook(rawBody: Buffer, signature: string | undefined): GatewayEvent | null;
+  abstract readWebhook(
+    rawBody: Buffer,
+    signature: string | undefined,
+  ): Promise<GatewayEvent | null>;
 }
