@@ -1,9 +1,11 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import type { UserRole } from '@prisma/client';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { AppModule } from '@/app.module';
 import { AbstractMailService } from '@/infrastructure/mail/abstracts/mail-service';
+import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { AbstractRedisService } from '@/infrastructure/redis/abstracts/redis-service';
 import { StorageProvider } from '@/infrastructure/storage/abstracts/storage-provider';
 import { TicketPdfGenerator } from '@/modules/bookings/domain/ticket-pdf-generator';
@@ -89,4 +91,25 @@ export async function signUp(app: NestExpressApplication, name: string) {
   const login = await client(app).post('/auth/login', { email, password }).expect(200);
   const { accessToken } = (login.body as { data: { accessToken: string } }).data;
   return { email, password, link, token: accessToken };
+}
+
+/** A new account given a team role in the database, signed in through the staff door. */
+export async function staffMember(app: NestExpressApplication, name: string, role: UserRole) {
+  const account = await signUp(app, name);
+  const { email, password } = account;
+  await app.get(PrismaService).user.update({ where: { email }, data: { role } });
+  const login = await client(app).post('/auth/admin/login', { email, password }).expect(200);
+  return { ...account, token: (login.body as { data: { accessToken: string } }).data.accessToken };
+}
+
+/**
+ * Runs `send` ten times at the same moment. The database connections are opened first: on a cold pool the requests
+ * queue behind each other, and a race stays hidden.
+ */
+export async function atOnce<T>(app: NestExpressApplication, send: (i: number) => T) {
+  const tenTimes = <R>(call: (i: number) => R) => Array.from({ length: 10 }, (_, i) => call(i));
+  await Promise.all(
+    tenTimes(() => client(app).post('/auth/refresh').set('Cookie', 'refresh_token=none')),
+  );
+  return Promise.all(tenTimes(send));
 }

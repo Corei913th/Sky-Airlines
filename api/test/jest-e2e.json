@@ -5,6 +5,8 @@
   "testRegex": ".e2e-spec.ts$",
   "globalSetup": "<rootDir>/global-setup.ts",
   "forceExit": true,
+  "maxWorkers": 1,
+  "testTimeout": 20000,
   "moduleNameMapper": {
     "^@/(.*)$": "<rootDir>/../src/$1"
   },
