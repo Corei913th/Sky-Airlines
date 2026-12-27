@@ -7,6 +7,7 @@ type Verdict = {
     | 'unpaidConfirmed'
     | 'ordering'
     | 'refundDue'
+    | 'refunded'
     | 'handled'
     | 'paidWaiting'
     | 'paying'
@@ -18,7 +19,8 @@ type Verdict = {
 };
 
 /** What a member of staff must understand first: is this booking fine, waiting, or a problem? */
-export function bookingVerdict({ status, payment, notes }: AdminBookingDetail): Verdict {
+export function bookingVerdict(booking: AdminBookingDetail): Verdict {
+  const { status, payment, notes, refunded, paid: received } = booking;
   const paid = payment === BookingPayment.PAID;
   if (status === BookingStatus.CONFIRMED) {
     return paid ? { key: 'settled', tone: 'success' } : { key: 'unpaidConfirmed', tone: 'warning' };
@@ -27,6 +29,9 @@ export function bookingVerdict({ status, payment, notes }: AdminBookingDetail): 
     return { key: 'ordering', tone: 'warning', actionable: paid };
   if (paid && status === BookingStatus.PENDING) return { key: 'paidWaiting', tone: 'warning' };
   if (paid) {
+    // A partial refund leaves the case open: money is still held.
+    if (Number(refunded.amount) >= Number(received.amount))
+      return { key: 'refunded', tone: 'neutral' };
     return notes.length > 0
       ? { key: 'handled', tone: 'neutral' }
       : { key: 'refundDue', tone: 'danger', actionable: true };

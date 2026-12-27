@@ -272,6 +272,10 @@
     "closed": {
       "title": "Réservation close",
       "hint": "Aucun montant encaissé."
+    },
+    "refunded": {
+      "title": "Remboursée",
+      "hint": "Tout le montant payé est noté comme remboursé."
     }
   },
   "errors": {
@@ -344,5 +348,39 @@
     "closed": "Compte désactivé.",
     "reopened": "Compte réactivé.",
     "latest": "Les {count} plus récents."
+  },
+  "cancellation": {
+    "title": "Annulation",
+    "intro": "Demandez d’abord ce que Duffel rend. Rien n’est annulé à cette étape.",
+    "quote": "Voir le remboursement Duffel",
+    "quoteAgain": "Actualiser le montant",
+    "cancel": "Annuler le billet",
+    "cancelText": "Le billet sera annulé pour de bon. Duffel rend : {refund}. Le client n’est pas prévenu automatiquement. Son remboursement se fait ensuite, à part.",
+    "supplierRefund": "Duffel vous rend",
+    "to": "Reçu sur",
+    "cancelledOn": "Annulé le",
+    "done": "Billet annulé.",
+    "notAllowed": "Ce billet ne peut pas être annulé ici. Voyez avec la compagnie.",
+    "expired": "Ce montant n’est plus valable. Actualisez-le.",
+    "destinations": {
+      "ORIGINAL_PAYMENT_METHOD": "Moyen de paiement d’origine",
+      "BALANCE": "Solde Duffel",
+      "VOUCHER": "Bon d’achat",
+      "AIRLINE_CREDIT": "Avoir de la compagnie (code à lire chez Duffel)",
+      "AWAITING_PAYMENT": "En attente de paiement"
+    },
+    "unknown": "Inconnu : voyez avec la compagnie"
+  },
+  "refunds": {
+    "title": "Remboursement au client",
+    "left": "Encaissé, non remboursé",
+    "how": "Remboursez d’abord dans NotchPay, puis notez-le ici. Vérifiez le montant : il ne pourra pas être modifié.",
+    "amount": "Montant remboursé ({currency})",
+    "reference": "Référence NotchPay du remboursement",
+    "record": "Enregistrer le remboursement",
+    "done": "Remboursement enregistré.",
+    "duplicate": "Cette référence est déjà enregistrée.",
+    "tooMuch": "Ce montant dépasse ce qui reste à rembourser.",
+    "wait": "Le billet peut encore être acheté : ne remboursez pas tout de suite."
   }
 }

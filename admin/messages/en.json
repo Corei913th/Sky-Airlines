@@ -272,6 +272,10 @@
     "closed": {
       "title": "Closed booking",
       "hint": "Nothing was collected."
+    },
+    "refunded": {
+      "title": "Refunded",
+      "hint": "The whole amount paid is recorded as refunded."
     }
   },
   "errors": {
@@ -344,5 +348,39 @@
     "closed": "Account deactivated.",
     "reopened": "Account reactivated.",
     "latest": "The latest {count}."
+  },
+  "cancellation": {
+    "title": "Cancellation",
+    "intro": "First ask what Duffel returns. Nothing is cancelled at this step.",
+    "quote": "See the Duffel refund",
+    "quoteAgain": "Refresh the amount",
+    "cancel": "Cancel the ticket",
+    "cancelText": "The ticket will be cancelled for good. Duffel returns: {refund}. The customer is not told automatically. Refunding the customer is done afterwards, separately.",
+    "supplierRefund": "Duffel returns",
+    "to": "Paid to",
+    "cancelledOn": "Cancelled on",
+    "done": "Ticket cancelled.",
+    "notAllowed": "This ticket cannot be cancelled here. Check with the airline.",
+    "expired": "This amount is no longer valid. Refresh it.",
+    "destinations": {
+      "ORIGINAL_PAYMENT_METHOD": "Original payment method",
+      "BALANCE": "Duffel balance",
+      "VOUCHER": "Voucher",
+      "AIRLINE_CREDIT": "Airline credit (read the code at Duffel)",
+      "AWAITING_PAYMENT": "Awaiting payment"
+    },
+    "unknown": "Unknown: check with the airline"
+  },
+  "refunds": {
+    "title": "Refund to the customer",
+    "left": "Paid, not refunded",
+    "how": "Refund in NotchPay first, then record it here. Check the amount: it cannot be changed.",
+    "amount": "Amount refunded ({currency})",
+    "reference": "NotchPay reference of the refund",
+    "record": "Record the refund",
+    "done": "Refund recorded.",
+    "duplicate": "This reference is already recorded.",
+    "tooMuch": "This is more than what is left to refund.",
+    "wait": "The ticket may still be bought: do not refund yet."
   }
 }

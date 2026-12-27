@@ -19,6 +19,7 @@ export const BOOKINGS = {
   destinations: ['BOOKINGS', 'DESTINATIONS'] as const,
   list: (params: object) => ['BOOKINGS', 'LIST', params] as const,
   detail: (id: string) => ['BOOKINGS', 'DETAIL', id] as const,
+  money: (id: string) => ['BOOKINGS', 'MONEY', id] as const,
 };
 
 export const PAYMENTS = {

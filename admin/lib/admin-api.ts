@@ -1,5 +1,8 @@
 import type {
   AdminBookingDetail,
+  AdminBookingMoney,
+  ConfirmCancellationDto,
+  RecordRefundDto,
   AdminBookingRow,
   AdminDestination,
   AdminOverview,
@@ -43,6 +46,14 @@ export const adminApi = {
   }) => get<AdminPage<AdminBookingRow>>('/admin/bookings', params),
   destinations: () => get<AdminDestination[]>('/admin/bookings/destinations'),
   booking: (bookingId: string) => get<AdminBookingDetail>(`/admin/bookings/${id(bookingId)}`),
+  bookingMoney: (bookingId: string) =>
+    get<AdminBookingMoney>(`/admin/bookings/${id(bookingId)}/money`),
+  quoteCancellation: (bookingId: string) =>
+    apiClient.post(`/admin/bookings/${id(bookingId)}/cancellation/quote`),
+  confirmCancellation: (bookingId: string, dto: ConfirmCancellationDto) =>
+    apiClient.post(`/admin/bookings/${id(bookingId)}/cancellation/confirm`, dto),
+  recordRefund: (bookingId: string, dto: RecordRefundDto) =>
+    apiClient.post(`/admin/bookings/${id(bookingId)}/refunds`, dto),
   ticket: async (bookingId: string) =>
     (
       await apiClient.get<Blob>(`/admin/bookings/${id(bookingId)}/ticket.pdf`, {

@@ -4,6 +4,7 @@ import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ExtrasCard } from './extras-card';
 import { HistoryCard } from './history-card';
+import { MoneyActions } from './money-actions';
 import { PaymentCard } from './payment-card';
 import { TravellersCard } from './travellers-card';
 import { TripCard } from './trip-card';
@@ -39,8 +40,9 @@ export function BookingTabs({ booking }: Readonly<{ booking: AdminBookingDetail 
           {booking.services.length > 0 && <ExtrasCard services={booking.services} />}
         </div>
       </TabsContent>
-      <TabsContent value={BookingTab.PAYMENTS}>
+      <TabsContent value={BookingTab.PAYMENTS} className="space-y-4">
         <PaymentCard booking={booking} />
+        <MoneyActions booking={booking} />
       </TabsContent>
       <TabsContent value={BookingTab.HISTORY}>
         <HistoryCard booking={booking} />
