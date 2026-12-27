@@ -11,6 +11,8 @@ import type {
   AdminPaymentRow,
   AdminPaymentDetail,
   AdminRefundRow,
+  AdminReport,
+  AdminReportQuery,
   AdminTodo,
   AdminUser,
   AdminUserDetail,
@@ -73,6 +75,9 @@ export const adminApi = {
   }) => get<AdminPage<AdminPaymentRow>>('/admin/payments', params),
   refunds: (params: { page: number; perPage?: number; q?: string }) =>
     get<AdminPage<AdminRefundRow>>('/admin/refunds', params),
+  report: (params: AdminReportQuery) => get<AdminReport>('/admin/reports', params),
+  reportFile: async (params: AdminReportQuery) =>
+    (await apiClient.get<Blob>('/admin/reports/export.csv', { params, responseType: 'blob' })).data,
   payment: (reference: string) => get<AdminPaymentDetail>(`/admin/payments/${id(reference)}`),
   users: (params: { page: number; perPage?: number; sort?: string; q?: string }) =>
     get<AdminPage<AdminUser>>('/admin/users', params),

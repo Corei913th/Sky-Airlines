@@ -13,6 +13,7 @@ export const NAV_GROUPS = [
     label: 'general',
     items: [
       { name: 'overview', url: ROUTES.overview, icon: 'dashboard', shortcut: ['g', 'o'] },
+      { name: 'reports', url: ROUTES.reports, icon: 'trendingUp', shortcut: ['g', 'a'] },
       { name: 'todo', url: ROUTES.todo, icon: 'alertCircle', shortcut: ['g', 't'] },
     ],
   },

@@ -20,7 +20,8 @@
     "general": "Général",
     "travel": "Voyages",
     "finance": "Finances",
-    "refunds": "Remboursements"
+    "refunds": "Remboursements",
+    "reports": "Rapports"
   },
   "login": {
     "title": "Administration",
@@ -389,5 +390,29 @@
     "pageText": "Les billets annulés et l’argent rendu ou encore à rendre. Ouvrez une ligne pour agir.",
     "refunded": "Remboursé",
     "toReturn": "À rendre"
+  },
+  "reports": {
+    "title": "Rapports",
+    "description": "Les chiffres d’une période.",
+    "from": "Du",
+    "to": "Au",
+    "export": "Exporter en CSV",
+    "collected": "Payé par les clients",
+    "refunded": "Remboursé sur ces paiements",
+    "fees": "Vos gains (commission)",
+    "destinations": "Destinations les plus vendues",
+    "airlines": "Compagnies les plus vendues",
+    "methods": "Moyens de paiement",
+    "success": "{succeeded}/{attempts} essais réussis",
+    "nothing": "Rien sur cette période.",
+    "badPeriod": "Période invalide (1 an maximum).",
+    "funnel": {
+      "title": "Réservations de la période",
+      "created": "Créées",
+      "paid": "Payées",
+      "confirmed": "Confirmées"
+    },
+    "sales": "Ventes",
+    "payments": "Paiements"
   }
 }

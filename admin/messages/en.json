@@ -20,7 +20,8 @@
     "general": "General",
     "travel": "Travel",
     "finance": "Finance",
-    "refunds": "Refunds"
+    "refunds": "Refunds",
+    "reports": "Reports"
   },
   "login": {
     "title": "Administration",
@@ -389,5 +390,29 @@
     "pageText": "Cancelled tickets and money given back or still to give back. Open a line to act.",
     "refunded": "Refunded",
     "toReturn": "To return"
+  },
+  "reports": {
+    "title": "Reports",
+    "description": "Figures for a period.",
+    "from": "From",
+    "to": "To",
+    "export": "Export as CSV",
+    "collected": "Paid by customers",
+    "refunded": "Refunded on these payments",
+    "fees": "Your earnings (fee)",
+    "destinations": "Best-selling destinations",
+    "airlines": "Best-selling airlines",
+    "methods": "Payment methods",
+    "success": "{succeeded}/{attempts} attempts succeeded",
+    "nothing": "Nothing in this period.",
+    "badPeriod": "Invalid period (1 year max).",
+    "funnel": {
+      "title": "Bookings of the period",
+      "created": "Created",
+      "paid": "Paid",
+      "confirmed": "Confirmed"
+    },
+    "sales": "Sales",
+    "payments": "Payments"
   }
 }

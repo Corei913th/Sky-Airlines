@@ -2,6 +2,7 @@
 export const ROUTES = {
   overview: '/',
   todo: '/todo',
+  reports: '/reports',
   bookings: '/bookings',
   payments: '/payments',
   refunds: '/refunds',
