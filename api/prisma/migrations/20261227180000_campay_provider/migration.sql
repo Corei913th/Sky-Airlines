@@ -1,1 +1,0 @@
-ALTER TYPE "PaymentProvider" ADD VALUE 'CAMPAY';
