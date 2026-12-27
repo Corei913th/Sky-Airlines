@@ -15,8 +15,6 @@ export const ROUTES = {
   legal: {
     terms: '/legal/terms',
     privacy: '/legal/privacy',
-    notice: '/legal/notice',
-    cookies: '/legal/cookies',
   },
   profile: '/profile',
   profileTravellers: '/profile/travellers',

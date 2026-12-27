@@ -9,7 +9,7 @@ import { useAuthContext } from '@/providers/auth-provider';
 import { APP_NAME } from '@/constants/app';
 import { ROUTES } from '@/constants/routes';
 
-const LEGAL = ['terms', 'privacy', 'notice', 'cookies'] as const;
+const LEGAL = ['terms', 'privacy'] as const;
 
 export function Footer() {
   const pathname = usePathname();

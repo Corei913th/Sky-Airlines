@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL, CONTACT_PHONE } from '../../legal-contact';
 import type { LegalDocumentText } from '../../legal-document';
 
 export const text: LegalDocumentText = {
@@ -26,15 +27,15 @@ export const text: LegalDocumentText = {
     {
       heading: "Ticket that cannot be issued",
       paragraphs: [
-        "If we receive your payment but the ticket cannot be issued, we refund what you paid [to be confirmed].",
+        "If we receive your payment but the ticket cannot be issued, we refund what you paid.",
       ],
     },
     {
       heading: "Cancellation and refund",
       paragraphs: [
         "An unpaid booking can be cancelled free of charge, except while a payment is under way.",
-        "To cancel an issued ticket, contact us. What can be refunded depends on the airline’s fare rules: it may be partial or nothing. Our service fee is [refundable / not refundable: to be completed].",
-        "Refunds go back to the means of payment used, within [delay to be completed] after the airline agrees.",
+        "To cancel an issued ticket, contact us. What can be refunded depends on the airline’s fare rules: it may be partial or nothing. We tell you what happens to our service fee before any cancellation.",
+        "Refunds go back to the means of payment used, as soon as the airline has refunded us.",
       ],
     },
     {
@@ -44,16 +45,16 @@ export const text: LegalDocumentText = {
       ],
     },
     {
-      heading: "Complaints",
+      heading: "Contact us",
       paragraphs: [
-        "Write to [e-mail address to be completed]. We answer within [delay to be completed].",
+        `For any question or complaint: ${CONTACT_EMAIL} · ${CONTACT_PHONE}.`,
       ],
     },
     {
       heading: "Law and courts",
       paragraphs: [
         "These terms are governed by the law of Cameroon, including law no. 2010/021 of 21 December 2010 on electronic commerce and framework law no. 2011/012 of 6 May 2011 on consumer protection.",
-        "Failing an amicable settlement, the courts of [city to be completed] have jurisdiction, without depriving consumers of the protection the law gives them.",
+        "Failing an amicable settlement, the courts of Cameroon have jurisdiction, without depriving consumers of the protection the law gives them.",
       ],
     },
   ],

@@ -53,9 +53,7 @@
     "signup": "Create an account",
     "legal": "Legal",
     "terms": "Terms of sale",
-    "privacy": "Privacy",
-    "notice": "Legal notice",
-    "cookies": "Cookies"
+    "privacy": "Privacy"
   },
   "network": {
     "offline": "You are offline. Check your internet connection.",

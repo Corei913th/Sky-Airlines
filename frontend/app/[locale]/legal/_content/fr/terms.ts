@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL, CONTACT_PHONE } from '../../legal-contact';
 import type { LegalDocumentText } from '../../legal-document';
 
 export const text: LegalDocumentText = {
@@ -26,15 +27,15 @@ export const text: LegalDocumentText = {
     {
       heading: "Billet impossible à émettre",
       paragraphs: [
-        "Si votre paiement est reçu mais que le billet ne peut pas être émis, nous vous remboursons la somme payée [à confirmer].",
+        "Si votre paiement est reçu mais que le billet ne peut pas être émis, nous vous remboursons la somme payée.",
       ],
     },
     {
       heading: "Annulation et remboursement",
       paragraphs: [
         "Une réservation non payée s’annule sans frais, sauf pendant qu’un paiement est en cours.",
-        "Pour annuler un billet émis, contactez-nous. Le montant remboursable dépend des règles tarifaires de la compagnie : il peut être partiel ou nul. Nos frais de service sont [remboursables / non remboursables : à compléter].",
-        "Le remboursement est fait par le moyen de paiement utilisé, sous [délai à compléter] après accord de la compagnie.",
+        "Pour annuler un billet émis, contactez-nous. Le montant remboursable dépend des règles tarifaires de la compagnie : il peut être partiel ou nul. Le sort de nos frais de service vous est indiqué avant toute annulation.",
+        "Le remboursement est fait par le moyen de paiement utilisé, dès que la compagnie nous a remboursés.",
       ],
     },
     {
@@ -44,16 +45,16 @@ export const text: LegalDocumentText = {
       ],
     },
     {
-      heading: "Réclamations",
+      heading: "Nous contacter",
       paragraphs: [
-        "Écrivez à [adresse e-mail à compléter]. Nous répondons sous [délai à compléter].",
+        `Pour toute question ou réclamation : ${CONTACT_EMAIL} · ${CONTACT_PHONE}.`,
       ],
     },
     {
       heading: "Droit applicable et juridiction",
       paragraphs: [
         "Ces conditions sont régies par le droit camerounais, notamment la loi n° 2010/021 du 21 décembre 2010 sur le commerce électronique et la loi-cadre n° 2011/012 du 6 mai 2011 sur la protection du consommateur.",
-        "En cas de litige, et à défaut d’accord amiable, les tribunaux de [ville à compléter] sont compétents, sans priver le consommateur des protections que la loi lui accorde.",
+        "En cas de litige, et à défaut d’accord amiable, les tribunaux camerounais sont compétents, sans priver le consommateur des protections que la loi lui accorde.",
       ],
     },
   ],

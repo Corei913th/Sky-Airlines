@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL, CONTACT_PHONE } from '../../legal-contact';
 import type { LegalDocumentText } from '../../legal-document';
 
 export const text: LegalDocumentText = {
@@ -6,7 +7,7 @@ export const text: LegalDocumentText = {
     {
       heading: "Data controller",
       paragraphs: [
-        "[Company name to be completed], [address to be completed]. Contact: [e-mail address to be completed].",
+        `Sky Airlines, run by an individual. Contact: ${CONTACT_EMAIL} · ${CONTACT_PHONE}.`,
       ],
     },
     {
@@ -30,13 +31,20 @@ export const text: LegalDocumentText = {
     {
       heading: "How long we keep it",
       paragraphs: [
-        "[Periods to be completed: account, bookings, accounting records, logs.]",
+        "As long as your account exists. Bookings and payments are kept as long as the law requires for accounts.",
       ],
     },
     {
       heading: "Your rights",
       paragraphs: [
-        "Under law no. 2024/017 of 23 December 2024 on personal data protection, you may access, correct or ask us to delete your data, or object to its processing, by writing to [e-mail address to be completed].",
+        `Under law no. 2024/017 of 23 December 2024 on personal data protection, you may access, correct or ask us to delete your data, or object to its processing, by writing to ${CONTACT_EMAIL}.`,
+      ],
+    },
+    {
+      heading: "Cookies and storage",
+      paragraphs: [
+        "Only what is needed: a session cookie to keep you signed in, a cookie for your language, and your browser’s storage for display preferences and, while the tab is open, the travellers you are typing.",
+        "No advertising or audience measurement. The card payment page belongs to NotchPay, which applies its own policy.",
       ],
     },
   ],

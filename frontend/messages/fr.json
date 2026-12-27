@@ -53,9 +53,7 @@
     "signup": "Créer un compte",
     "legal": "Juridique",
     "terms": "Conditions de vente",
-    "privacy": "Confidentialité",
-    "notice": "Mentions légales",
-    "cookies": "Cookies"
+    "privacy": "Confidentialité"
   },
   "network": {
     "offline": "Vous êtes hors ligne. Vérifiez votre connexion internet.",

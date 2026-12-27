@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL, CONTACT_PHONE } from '../../legal-contact';
 import type { LegalDocumentText } from '../../legal-document';
 
 export const text: LegalDocumentText = {
@@ -6,7 +7,7 @@ export const text: LegalDocumentText = {
     {
       heading: "Responsable du traitement",
       paragraphs: [
-        "[Raison sociale à compléter], [adresse à compléter]. Contact : [adresse e-mail à compléter].",
+        `Sky Airlines, exploité par un particulier. Contact : ${CONTACT_EMAIL} · ${CONTACT_PHONE}.`,
       ],
     },
     {
@@ -30,13 +31,20 @@ export const text: LegalDocumentText = {
     {
       heading: "Durée de conservation",
       paragraphs: [
-        "[Durées à compléter : compte, réservations, pièces comptables, journaux.]",
+        "Tant que votre compte existe. Les réservations et paiements sont gardés aussi longtemps que la loi l’exige pour les comptes.",
       ],
     },
     {
       heading: "Vos droits",
       paragraphs: [
-        "Conformément à la loi n° 2024/017 du 23 décembre 2024 sur la protection des données à caractère personnel, vous pouvez accéder à vos données, les corriger, demander leur suppression ou vous opposer à leur traitement, en écrivant à [adresse e-mail à compléter].",
+        `Conformément à la loi n° 2024/017 du 23 décembre 2024 sur la protection des données à caractère personnel, vous pouvez accéder à vos données, les corriger, demander leur suppression ou vous opposer à leur traitement, en écrivant à ${CONTACT_EMAIL}.`,
+      ],
+    },
+    {
+      heading: "Cookies et stockage",
+      paragraphs: [
+        "Uniquement le nécessaire : un cookie de session pour rester connecté, un cookie pour votre langue, et le stockage de votre navigateur pour vos préférences d’affichage et, le temps de l’onglet, les voyageurs en cours de saisie.",
+        "Aucune publicité ni mesure d’audience. La page de paiement par carte appartient à NotchPay, qui applique sa propre politique.",
       ],
     },
   ],
