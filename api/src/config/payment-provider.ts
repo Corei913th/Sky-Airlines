@@ -5,5 +5,6 @@ export const CAMPAY_DEMO_HOST = 'demo.campay.net';
 export const PaymentProviderName = {
   NOTCHPAY: 'NOTCHPAY',
   CAMPAY: 'CAMPAY',
+  MERCYPAY: 'MERCYPAY',
 } as const;
 export type PaymentProviderName = (typeof PaymentProviderName)[keyof typeof PaymentProviderName];

@@ -2,6 +2,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import {
@@ -89,9 +90,10 @@ export class PaymentService {
     } catch (error) {
       // Only a refusal ends the attempt. After any other failure the payer may have been asked, and may pay: the attempt stays under
       // way, so that the reconciliation sees the payment.
-      if (!(error instanceof UnprocessableEntityException)) throw error;
+      const refused = error instanceof UnprocessableEntityException;
+      if (!refused && !(error instanceof ServiceUnavailableException)) throw error;
       await this.payments.failAttempt(attemptId, 'The gateway refused the charge');
-      if (refusesAmount(error)) throw error;
+      if (!refused || refusesAmount(error)) throw error;
       throw new UnprocessableEntityException({
         message: 'The payment provider refused this number',
         data: { code: PAYMENT_ERROR.PHONE_REFUSED },

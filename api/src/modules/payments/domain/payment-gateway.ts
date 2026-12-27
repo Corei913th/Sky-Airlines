@@ -72,6 +72,7 @@ export abstract class PaymentGateway {
    * @param payer The account to charge.
    * @returns {Promise<string>} The provider's reference from now on: some only name a payment once it is charged.
    * @throws {UnprocessableEntityException} When the provider refuses the charge (an invalid number): nothing was asked of the payer.
+   * @throws {ServiceUnavailableException} When the provider did not accept the request at all: nothing was asked of the payer.
    * @throws {BadGatewayException} When the outcome is unknown: the payer may have been asked.
    */
   abstract charge(payment: StartedGatewayPayment, payer: MobileMoneyPayer): Promise<string>;

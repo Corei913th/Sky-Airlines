@@ -120,6 +120,7 @@ enum PaymentProvider {
   NOTCHPAY
   OTHER
   CAMPAY
+  MERCYPAY
 }
 
 enum PaymentMethod {

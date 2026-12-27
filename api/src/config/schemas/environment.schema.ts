@@ -58,6 +58,12 @@ const environmentObject = z.object({
   /** Optional demo-only Orange test number charged through CamPay instead of the payer's own. */
   CAMPAY_SANDBOX_ORANGE_PHONE: z.string().default(''),
 
+  /** Mercy Pay secret key (`mp_sandbox_…` outside production). Empty leaves payments unavailable. */
+  MERCYPAY_SECRET_KEY: z.string().default(''),
+
+  /** Secret of the Mercy Pay webhook endpoint (`whsec_…`). Empty refuses every webhook. */
+  MERCYPAY_WEBHOOK_SECRET: z.string().default(''),
+
   /** NotchPay public key (`pk_test…` outside production): authenticates our calls. Empty disables payments. */
   NOTCHPAY_PUBLIC_KEY: z.string().default(''),
 
@@ -161,6 +167,17 @@ export const environmentSchema = environmentObject
     message: 'JWT_SECRET must be at least 32 characters in production',
     path: ['JWT_SECRET'],
   })
+  // A sandbox payment would buy a real ticket.
+  .refine(
+    (env) =>
+      env.NODE_ENV !== NodeEnvironment.Production ||
+      env.PAYMENT_PROVIDER !== PaymentProviderName.MERCYPAY ||
+      (env.MERCYPAY_SECRET_KEY.startsWith('mp_live_') && env.MERCYPAY_WEBHOOK_SECRET !== ''),
+    {
+      message: 'A live MERCYPAY_SECRET_KEY and MERCYPAY_WEBHOOK_SECRET are required in production',
+      path: ['MERCYPAY_SECRET_KEY'],
+    },
+  )
   .refine(
     (env) =>
       env.NODE_ENV !== NodeEnvironment.Production ||

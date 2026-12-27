@@ -1,5 +1,5 @@
-import { ERROR_CODE, PaymentMethod } from '@sky-airlines/contracts';
-import { BadGatewayException, Injectable } from '@nestjs/common';
+import { PaymentMethod } from '@sky-airlines/contracts';
+import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { z } from 'zod';
 import { ENV } from '@/config/env';
@@ -15,6 +15,7 @@ import type {
 import { campayCharge, campayPhone } from './campay-demo';
 import { CamPayClient, type CamPayRefusal } from './campay.client';
 import { toGatewayEvent } from './campay-event.mapper';
+import { parseBody, read, unreadable } from '../provider-answer';
 
 const DESCRIPTION = 'Sky Airlines flight booking';
 const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
@@ -66,7 +67,7 @@ export class CamPayGateway extends PaymentGateway {
 
   // The token does not cover the body's fields, so they are not believed: only the reference is used, to ask CamPay.
   async readWebhook(rawBody: Buffer): Promise<GatewayEvent | null> {
-    const notice = parse(rawBody);
+    const notice = parseBody(callback, rawBody);
     if (!notice || !this.signed(notice.signature)) return null;
     return this.retrieve(notice.reference);
   }
@@ -98,24 +99,4 @@ function returnUrls(back: string): Record<string, string> {
 
 function refusedByCollect(refusal: CamPayRefusal): string[] {
   return PHONE_ERROR_CODES.includes(refusal.error_code ?? '') ? ['phone'] : ['amount'];
-}
-
-function parse(rawBody: Buffer) {
-  try {
-    return callback.safeParse(JSON.parse(rawBody.toString('utf8'))).data ?? null;
-  } catch {
-    return null;
-  }
-}
-
-function read<T>(schema: z.ZodType<T>, body: unknown): T {
-  const parsed = schema.safeParse(body);
-  return parsed.success ? parsed.data : unreadable();
-}
-
-function unreadable(): never {
-  throw new BadGatewayException({
-    message: 'Payment provider unavailable',
-    data: { code: ERROR_CODE.PAYMENTS_UNAVAILABLE },
-  });
 }

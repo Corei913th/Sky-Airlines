@@ -5,6 +5,9 @@ import { PaymentProviderName } from '@/config/payment-provider';
 import { CamPayClient } from './infrastructure/campay/campay.client';
 import { CamPayGateway } from './infrastructure/campay/campay.gateway';
 import { CamPayWebhookController } from './presentation/controllers/campay-webhook.controller';
+import { MercyPayClient } from './infrastructure/mercypay/mercypay.client';
+import { MercyPayGateway } from './infrastructure/mercypay/mercypay.gateway';
+import { MercyPayWebhookController } from './presentation/controllers/mercypay-webhook.controller';
 import { UsersModule } from '../users/users.module';
 import { BookingsModule } from '../bookings/bookings.module';
 import { PaidBookingService } from './application/paid-booking.service';
@@ -28,6 +31,7 @@ import { ConfirmPaidBookingListener } from './presentation/listeners/confirm-pai
 const GATEWAYS = {
   [PaymentProviderName.NOTCHPAY]: NotchPayGateway,
   [PaymentProviderName.CAMPAY]: CamPayGateway,
+  [PaymentProviderName.MERCYPAY]: MercyPayGateway,
 };
 
 @Module({
@@ -36,7 +40,12 @@ const GATEWAYS = {
     UsersModule,
     ThrottlerModule.forRoot([{ ttl: ENV.THROTTLE_TTL, limit: ENV.THROTTLE_LIMIT }]),
   ],
-  controllers: [PaymentsController, NotchPayWebhookController, CamPayWebhookController],
+  controllers: [
+    PaymentsController,
+    NotchPayWebhookController,
+    CamPayWebhookController,
+    MercyPayWebhookController,
+  ],
   exports: [PaymentVerificationService],
   providers: [
     PaymentService,
@@ -49,6 +58,7 @@ const GATEWAYS = {
     ConfirmPaidBookingsJob,
     ReconcilePaymentsJob,
     CamPayClient,
+    MercyPayClient,
     { provide: PaymentGateway, useClass: GATEWAYS[ENV.PAYMENT_PROVIDER] },
     { provide: PaymentRepository, useClass: PrismaPaymentRepository },
     { provide: PaymentSettlementRepository, useClass: PrismaPaymentSettlementRepository },

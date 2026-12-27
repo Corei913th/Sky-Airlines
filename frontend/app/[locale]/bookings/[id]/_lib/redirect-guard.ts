@@ -1,5 +1,5 @@
 // The payment providers' own hosts, or any subdomain of them (checkout, demo…).
-const PAYMENT_HOST = /(^|\.)(notchpay\.co|campay\.net)$/;
+const PAYMENT_HOST = /(^|\.)(notchpay\.co|campay\.net|mercy-pay\.com)$/;
 
 const HTTPS_PROTOCOL = 'https:';
 
