@@ -616,6 +616,7 @@
     "card": "Carte bancaire",
     "cardNotice": "Saisissez votre carte dans le formulaire sécurisé de notre partenaire. Nous ne recevons jamais vos données de carte.",
     "cardFormClosed": "Le formulaire de carte a été fermé. Lancez à nouveau le paiement.",
+    "cardFormSilent": "Le formulaire de carte ne se charge pas. Vérifiez votre connexion, puis rechargez la page.",
     "operator": "Votre opérateur",
     "chooseOperator": "Choisissez votre opérateur.",
     "phone": "Numéro de téléphone",

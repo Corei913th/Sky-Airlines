@@ -60,7 +60,7 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
   }, [t]);
 
   if (cardForm) {
-    return <CardForm bookingId={booking.id} src={cardForm} onClosed={closeCardForm} />;
+    return <CardForm booking={booking} src={cardForm} onClosed={closeCardForm} />;
   }
 
   if (waiting) {
