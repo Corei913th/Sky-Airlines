@@ -85,6 +85,9 @@ export {
   handleTodoSchema,
   changeRoleSchema,
   setActiveSchema,
+  confirmCancellationSchema,
+  recordRefundSchema,
+  RefundDestination,
 } from './admin/admin';
 export type {
   AdminBookingsQuery,
@@ -103,6 +106,10 @@ export type {
   AdminActivity,
   AdminDestination,
   AdminUserDetail,
+  AdminBookingMoney,
+  AdminCancellation,
+  ConfirmCancellationDto,
+  RecordRefundDto,
   AdminPaymentDetail,
   SetActiveDto,
   AdminFigures,

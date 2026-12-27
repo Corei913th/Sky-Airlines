@@ -63,7 +63,7 @@ const userDetailSql = (id: string, currency: string) => Prisma.sql`
           ORDER BY b."createdAt" DESC LIMIT 1) AS phone,
          (SELECT count(*)::int FROM "Booking" b
           WHERE b."userId" = u.id AND b.status::text = ${BookingStatus.CONFIRMED}) AS trips,
-         (SELECT COALESCE(sum(p."amountPaid"), 0) FROM "Payment" p
+         (SELECT COALESCE(sum(p."amountPaid" - p."amountRefunded"), 0) FROM "Payment" p
           JOIN "Booking" b ON b.id = p."bookingId"
           WHERE b."userId" = u.id AND p.status::text = ${PaymentStatus.SUCCEEDED}
             AND p.currency = ${currency}) AS paid

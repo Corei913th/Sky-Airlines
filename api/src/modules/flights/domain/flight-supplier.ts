@@ -1,3 +1,4 @@
+import type { FlightCancellation } from './flight-cancellation';
 import type { FlightOffer } from './flight-offer';
 import type { FlightOrder, NewFlightOrder } from './flight-order';
 import type { OfferDetail } from './offer-detail';
@@ -53,6 +54,33 @@ export abstract class FlightSupplier {
    * @throws {BadGatewayException} When the supplier cannot be asked.
    */
   abstract findOrder(bookingId: string, lastName: string): Promise<FlightOrder | null>;
+
+  /**
+   * Asks what cancelling an order would return. Cancels nothing.
+   *
+   * @param orderId The supplier's order.
+   * @returns {Promise<FlightCancellation>} A quote, valid for a short time.
+   * @throws {UnprocessableEntityException} When the order cannot be cancelled.
+   */
+  abstract quoteCancellation(orderId: string): Promise<FlightCancellation>;
+
+  /**
+   * Reads a quote again, to know whether it was confirmed.
+   *
+   * @param cancellationId The quote's identifier.
+   * @returns {Promise<FlightCancellation>} The quote as the supplier has it now.
+   */
+  abstract getCancellation(cancellationId: string): Promise<FlightCancellation>;
+
+  /**
+   * Cancels the order for real, on the terms of the quote.
+   *
+   * @param cancellationId The quote's identifier.
+   * @returns {Promise<FlightCancellation>} The confirmed cancellation.
+   * @throws {UnprocessableEntityException} When the quote expired or was already used.
+   * @throws {BadGatewayException} When the outcome is unknown.
+   */
+  abstract confirmCancellation(cancellationId: string): Promise<FlightCancellation>;
 
   /**
    * Looks up airports and cities by name or code.

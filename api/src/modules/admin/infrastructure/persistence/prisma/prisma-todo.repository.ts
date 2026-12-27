@@ -25,7 +25,10 @@ const succeeded = Prisma.sql`${PaymentStatus.SUCCEEDED}::"PaymentStatus"`;
 const status = (value: BookingStatus) => Prisma.sql`${value}::"BookingStatus"`;
 const hasPayment = (condition: Prisma.Sql) =>
   Prisma.sql`EXISTS (SELECT 1 FROM "Payment" p WHERE p."bookingId" = b.id AND ${condition})`;
-const PAID = hasPayment(Prisma.sql`p.status = ${succeeded}`);
+// Money still held: once a refund is recorded the case is dealt with.
+const PAID = hasPayment(
+  Prisma.sql`p.status = ${succeeded} AND p."amountRefunded" < p."amountPaid"`,
+);
 
 // An order case dates from the booking's last change, a money case from the payment.
 const CHANGED = Prisma.sql`b."updatedAt"`;

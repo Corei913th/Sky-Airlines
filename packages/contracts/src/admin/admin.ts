@@ -68,6 +68,15 @@ export const adminPaymentsSchema = z.object({
 export const adminOverviewSchema = z.object({
   days: z.enum(['7', '30']).default('7'),
 });
+// Customers pay in XAF, which has no cents: a positive whole number.
+const AMOUNT = /^[1-9]\d{0,11}$/;
+
+export const confirmCancellationSchema = z.object({ quoteId: z.string().trim().min(1).max(100) });
+export const recordRefundSchema = z.object({
+  amount: z.string().trim().regex(AMOUNT),
+  /** NotchPay's reference of the refund made there. */
+  reference: z.string().trim().min(3).max(100),
+});
 export const setActiveSchema = z.object({ active: z.boolean() });
 export const handleTodoSchema = z.object({
   case: z.enum(TodoCase),
@@ -82,6 +91,8 @@ export type AdminBookingsQuery = z.output<typeof adminBookingsSchema>;
 export type AdminUsersQuery = z.output<typeof adminUsersSchema>;
 export type AdminPaymentsQuery = z.output<typeof adminPaymentsSchema>;
 export type HandleTodoDto = z.infer<typeof handleTodoSchema>;
+export type ConfirmCancellationDto = z.infer<typeof confirmCancellationSchema>;
+export type RecordRefundDto = z.infer<typeof recordRefundSchema>;
 export type SetActiveDto = z.infer<typeof setActiveSchema>;
 export type ChangeRoleDto = z.infer<typeof changeRoleSchema>;
 
@@ -152,6 +163,35 @@ export interface AdminPaymentDetail extends AdminPaymentRow {
   others: AdminPayment[];
 }
 
+/** Where the supplier sends the money of a cancelled order. */
+export const RefundDestination = {
+  ORIGINAL_PAYMENT_METHOD: 'ORIGINAL_PAYMENT_METHOD',
+  BALANCE: 'BALANCE',
+  VOUCHER: 'VOUCHER',
+  AIRLINE_CREDIT: 'AIRLINE_CREDIT',
+  AWAITING_PAYMENT: 'AWAITING_PAYMENT',
+} as const;
+export type RefundDestination = (typeof RefundDestination)[keyof typeof RefundDestination];
+
+export interface AdminCancellation {
+  /** The supplier's quote, to send back when confirming. */
+  quoteId: string;
+  /** What the supplier returns to the platform, `null` when it does not say. */
+  supplierRefund: Money | null;
+  refundTo: RefundDestination | null;
+  /** `null` while it is only a quote. */
+  confirmedAt: string | null;
+}
+
+/** `GET /admin/bookings/:id/money`: what was cancelled and given back. */
+export interface AdminBookingMoney {
+  cancellation: AdminCancellation | null;
+  /** Refunds recorded, newest first. */
+  refunds: Array<{ amount: Money; reference: string; createdAt: string }>;
+  /** What was paid and not yet refunded. */
+  refundable: Money;
+}
+
 /** `GET /admin/bookings/:id`: the booking, its money and what happened to it. */
 export interface AdminBookingDetail extends Booking {
   customer: AdminCustomer;
@@ -163,6 +203,7 @@ export interface AdminBookingDetail extends Booking {
   confirmedAt: string | null;
   /** What the customer has really paid, zero when nothing. */
   paid: Money;
+  refunded: Money;
   /** Seats, baggage and other extras bought with the booking. */
   services: Array<{
     type: string;

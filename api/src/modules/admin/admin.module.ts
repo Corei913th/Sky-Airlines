@@ -1,6 +1,13 @@
 import { Module } from '@nestjs/common';
 import { BookingsModule } from '../bookings/bookings.module';
 import { PaymentsModule } from '../payments/payments.module';
+import { FlightsModule } from '../flights/flights.module';
+import { CancellationService } from './application/services/cancellation.service';
+import { CancellationRepository } from './domain/repositories/cancellation.repository';
+import { RefundRepository } from './domain/repositories/refund.repository';
+import { PrismaCancellationRepository } from './infrastructure/persistence/prisma/prisma-cancellation.repository';
+import { PrismaRefundRepository } from './infrastructure/persistence/prisma/prisma-refund.repository';
+import { AdminCancellationsController } from './presentation/controllers/admin-cancellations.controller';
 import { BookingMapper } from '../bookings/infrastructure/persistence/prisma/mappers/booking.mapper';
 import { SuperAdminService } from './application/services/super-admin.service';
 import { TodoService } from './application/services/todo.service';
@@ -22,9 +29,10 @@ import { AdminUsersController } from './presentation/controllers/admin-users.con
 import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
 
 @Module({
-  imports: [BookingsModule, PaymentsModule],
+  imports: [BookingsModule, PaymentsModule, FlightsModule],
   controllers: [
     AdminBookingsController,
+    AdminCancellationsController,
     AdminOverviewController,
     AdminPaymentsController,
     AdminTodoController,
@@ -33,6 +41,9 @@ import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
   providers: [
     BookingMapper,
     TodoService,
+    CancellationService,
+    { provide: CancellationRepository, useClass: PrismaCancellationRepository },
+    { provide: RefundRepository, useClass: PrismaRefundRepository },
     SuperAdminService,
     SendTodoAlertsJob,
     { provide: AdminBookingRepository, useClass: PrismaAdminBookingRepository },

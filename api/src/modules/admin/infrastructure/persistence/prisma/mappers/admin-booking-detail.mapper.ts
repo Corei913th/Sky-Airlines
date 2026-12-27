@@ -51,6 +51,10 @@ export function toBookingDetail(
     supplierTotal: money(row.supplierTotalAmount, row.supplierCurrency ?? row.currency),
     platformFee: money(row.platformFeeAmount, row.currency),
     paid: money(paid, row.currency),
+    refunded: money(
+      row.payments.reduce((sum, p) => sum.plus(p.amountRefunded), new Prisma.Decimal(0)),
+      row.currency,
+    ),
     services: row.services.map((service) => ({
       type: service.type,
       name: service.seatDesignator ?? service.name,

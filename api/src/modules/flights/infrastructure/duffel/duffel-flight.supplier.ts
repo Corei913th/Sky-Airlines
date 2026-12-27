@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { LoggerService } from '@/infrastructure/logger/logger';
 import { DUFFEL_CLIENT } from '@/infrastructure/duffel/duffel.client';
+import type { FlightCancellation } from '../../domain/flight-cancellation';
 import type { FlightOffer } from '../../domain/flight-offer';
 import type { FlightOrder, NewFlightOrder } from '../../domain/flight-order';
 import { FlightSupplier } from '../../domain/flight-supplier';
@@ -17,6 +18,7 @@ import type { OfferDetail } from '../../domain/offer-detail';
 import type { Place } from '../../domain/place';
 import type { FlightSearchCriteria } from '../../domain/search-criteria';
 import type { SeatMap } from '../../domain/seat-map';
+import { toCancellation } from './duffel-cancellation.mapper';
 import { toFlightOffer, toOfferDetail } from './duffel-offer.mapper';
 import { toDuffelOrder, toFlightOrder } from './duffel-order.mapper';
 import { toSeatMap } from './duffel-seat-map.mapper';
@@ -106,6 +108,22 @@ export class DuffelFlightSupplier extends FlightSupplier {
       },
       { bookingId },
     );
+  }
+
+  async quoteCancellation(orderId: string): Promise<FlightCancellation> {
+    const request = () => this.duffel.orderCancellations.create({ order_id: orderId });
+    return toCancellation(await this.call(request));
+  }
+
+  async getCancellation(cancellationId: string): Promise<FlightCancellation> {
+    return toCancellation(
+      await this.call(() => this.duffel.orderCancellations.get(cancellationId)),
+    );
+  }
+
+  async confirmCancellation(cancellationId: string): Promise<FlightCancellation> {
+    const request = () => this.duffel.orderCancellations.confirm(cancellationId);
+    return toCancellation(await this.call(request));
   }
 
   async suggestPlaces(query: string): Promise<Place[]> {

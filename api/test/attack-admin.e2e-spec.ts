@@ -2,7 +2,7 @@
  * Someone who wants into the administration, and an admin who wants more than their role.
  * Objective: only staff read it, only a super admin changes roles, and no case disappears by mistake.
  */
-import { ERROR_CODE } from '@sky-airlines/contracts';
+import { ERROR_CODE, RefundDestination } from '@sky-airlines/contracts';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ENV } from '@/config/env';
 import { hashToken } from '@/infrastructure/security/opaque-token';
@@ -11,6 +11,7 @@ import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { SuperAdminService } from '@/modules/admin/application/services/super-admin.service';
 import { aBooking, idOf } from './a-booking';
 import { client, signUp, startApp } from './app-under-test';
+import { supplier } from './outside-world';
 
 type Account = Awaited<ReturnType<typeof signUp>>;
 type Data<T> = { data: T };
@@ -336,5 +337,77 @@ describe('The administration', () => {
       expect(items.every(({ customer: owner }) => owner?.id === id)).toBe(true);
       expect((await get(`${path}?customerId=nobody`)).total).toBe(0);
     }
+  });
+
+  /**
+   * Cancels a confirmed, paid booking and gives the money back, trying to take more than was paid.
+   * Objective: a quote changes nothing, confirming twice cancels once, and no refund exceeds what
+   * was paid or is recorded twice.
+   */
+  it('cancels once and never refunds more than was paid', async () => {
+    const db = app.get(PrismaService);
+    const staff = () => client(app, admin.token);
+    const path = `/admin/bookings/${bookingId}`;
+    const quote = {
+      id: `ore_${bookingId}`,
+      refund: { amount: '80.00', currency: 'EUR' },
+      refundTo: RefundDestination.BALANCE,
+      confirmedAt: null,
+    };
+    supplier.quoteCancellation.mockResolvedValue(quote);
+    supplier.getCancellation.mockResolvedValue(quote);
+    supplier.confirmCancellation.mockResolvedValue({ ...quote, confirmedAt: new Date() });
+    await db.booking.update({
+      where: { id: bookingId },
+      data: { status: 'CONFIRMED', duffelOrderId: `ord_${bookingId}` },
+    });
+    for (const route of ['cancellation/quote', 'cancellation/confirm', 'refunds']) {
+      await client(app, customer.token).post(`${path}/${route}`, {}).expect(403);
+      await client(app).post(`${path}/${route}`, {}).expect(401);
+    }
+
+    await staff().post(`${path}/cancellation/confirm`, { quoteId: quote.id }).expect(409);
+    await staff().post(`${path}/cancellation/quote`).expect(204);
+    expect((await db.booking.findUniqueOrThrow({ where: { id: bookingId } })).status).toBe(
+      'CONFIRMED',
+    );
+    await staff().post(`${path}/cancellation/confirm`, { quoteId: 'another' }).expect(409);
+    await staff().post(`${path}/cancellation/confirm`, { quoteId: quote.id }).expect(204);
+    await staff().post(`${path}/cancellation/confirm`, { quoteId: quote.id }).expect(204);
+    expect(supplier.confirmCancellation).toHaveBeenCalledTimes(1);
+    expect((await db.booking.findUniqueOrThrow({ where: { id: bookingId } })).status).toBe(
+      'CANCELLED',
+    );
+    await staff().post(`${path}/cancellation/quote`).expect(409);
+    await db.booking.update({ where: { id: bookingId }, data: { status: 'PENDING' } });
+    await staff().post(`${path}/refunds`, { amount: '10', reference: 'rf-early' }).expect(422);
+    await db.booking.update({ where: { id: bookingId }, data: { status: 'CANCELLED' } });
+
+    const refund = (amount: string, reference: string) =>
+      staff().post(`${path}/refunds`, { amount, reference });
+    for (const amount of ['0', '-5', '1e9', "1' OR '1'='1"]) {
+      await refund(amount, 'rf-bad').expect(400);
+    }
+    await refund('72157', 'rf-too-much').expect(422);
+    await refund('2000', `rf-${bookingId}`).expect(204);
+    await refund('2000', `rf-${bookingId}`).expect(409);
+    // Part of the money is still held: the case stays open.
+    const still = dataOf<Array<{ bookingId: string }>>(
+      await staff().get('/admin/todo').expect(200),
+    );
+    expect(still.map((item) => item.bookingId)).toContain(bookingId);
+    // Two at once for all that is left: only one may pass.
+    const both = await Promise.all([
+      refund('70156', `a-${bookingId}`),
+      refund('70156', `b-${bookingId}`),
+    ]);
+    expect(both.map(({ status }) => status).sort()).toEqual([204, 422]);
+    const money = dataOf<{ refundable: { amount: string }; refunds: unknown[] }>(
+      await staff().get(`${path}/money`).expect(200),
+    );
+    expect(money.refundable.amount).toBe('0');
+    expect(money.refunds).toHaveLength(2);
+    const open = dataOf<Array<{ bookingId: string }>>(await staff().get('/admin/todo').expect(200));
+    expect(open.map((item) => item.bookingId)).not.toContain(bookingId);
   });
 });

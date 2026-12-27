@@ -114,7 +114,7 @@ const totalsSql = (currency: string) => {
            ${bookings([BookingStatus.CONFIRMED])} AS confirmed,
            ${bookings([BookingStatus.PENDING, BookingStatus.CONFIRMING])} AS waiting,
            ${bookings([BookingStatus.FAILED])} AS failed,
-           (SELECT COALESCE(sum("amountPaid"), 0) FROM "Payment"
+           (SELECT COALESCE(sum("amountPaid" - "amountRefunded"), 0) FROM "Payment"
             WHERE ${SUCCEEDED} AND currency = ${currency}) AS collected,
            ${attempts(SUCCEEDED)} AS succeeded,
            ${attempts(LIVE)} AS "underWay",
@@ -138,10 +138,10 @@ export class PrismaAdminOverviewRepository implements AdminOverviewRepository {
       await Promise.all([
         this.prisma.payment.findMany({
           where: { status: PaymentStatus.SUCCEEDED, currency, completedAt: { gte: before.from } },
-          select: { amountPaid: true, completedAt: true },
+          select: { amountPaid: true, amountRefunded: true, completedAt: true },
         }),
         this.prisma.booking.findMany({
-          where: { currency, confirmedAt: { gte: before.from } },
+          where: { currency, confirmedAt: { gte: before.from }, cancelledAt: null },
           select: { confirmedAt: true, platformFeeAmount: true },
         }),
         this.prisma.booking.findMany({
@@ -161,8 +161,9 @@ export class PrismaAdminOverviewRepository implements AdminOverviewRepository {
         this.prisma.$queryRaw<[PeriodCounts]>(periodCountsSql(before)),
       ]);
 
-    for (const { amountPaid, completedAt } of payments) {
-      for (const period of [current, before]) period.collect(completedAt, amountPaid);
+    for (const { amountPaid, amountRefunded, completedAt } of payments) {
+      const kept = amountPaid.minus(amountRefunded);
+      for (const period of [current, before]) period.collect(completedAt, kept);
     }
     for (const { confirmedAt, platformFeeAmount } of bookings) {
       for (const period of [current, before]) period.confirm(confirmedAt, platformFeeAmount);

@@ -56,7 +56,7 @@ const mismatchSql = (now: number) => {
     WHERE e."attemptId" = a.id AND e.type = ${CAPTURED_EVENT})`;
 
   return Prisma.sql`(
-    (${taken(Prisma.sql`a`)} AND (${closed} OR ${late} OR ${twice}))
+    (${taken(Prisma.sql`a`)} AND ((${closed} AND p."amountRefunded" < p."amountPaid") OR ${late} OR ${twice}))
     OR (NOT (${taken(Prisma.sql`a`)}) AND ${refused})
     OR (${booking(BookingStatus.CONFIRMED)} AND p.status::text <> ${PaymentStatus.SUCCEEDED}))`;
 };
