@@ -11,6 +11,8 @@ import type {
   AdminPaymentRow,
   AdminPaymentDetail,
   AdminRefundRow,
+  AdminNotifications,
+  NotificationChoices,
   AdminAuditEntry,
   AdminReport,
   AdminReportQuery,
@@ -81,6 +83,11 @@ export const adminApi = {
     (await apiClient.get<Blob>('/admin/reports/export.csv', { params, responseType: 'blob' })).data,
   journal: (params: { page: number; perPage?: number; q?: string; bookingId?: string }) =>
     get<AdminPage<AdminAuditEntry>>('/admin/journal', params),
+  notifications: () => get<AdminNotifications>('/admin/notifications'),
+  notificationsSeen: async () => void (await apiClient.post('/admin/notifications/seen')),
+  notificationChoices: () => get<NotificationChoices>('/admin/notifications/choices'),
+  chooseNotifications: async (choices: NotificationChoices) =>
+    void (await apiClient.put('/admin/notifications/choices', choices)),
   payment: (reference: string) => get<AdminPaymentDetail>(`/admin/payments/${id(reference)}`),
   users: (params: { page: number; perPage?: number; sort?: string; q?: string }) =>
     get<AdminPage<AdminUser>>('/admin/users', params),

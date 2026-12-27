@@ -14,47 +14,42 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ROUTES } from '@/config/routes';
-import { useTodos } from '@/hooks/queries/todo/use-todos';
+import { NotificationLine } from '@/features/notifications/notification-line';
+import { useNotifications } from '@/hooks/queries/notifications/use-notifications';
 
 const SHOWN = 5;
 
-/** The open cases, one click away from every screen. */
+/** The latest notifications, one click away from every screen. */
 export function AlertsMenu() {
   const t = useTranslations();
-  const { data: todos = [] } = useTodos();
+  const { data } = useNotifications();
+  const unread = data?.unread ?? 0;
 
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger render={<Button variant="ghost" className="relative size-8 p-0" />}>
         <Icons.notification className="size-4" />
-        <span className="sr-only">{t('alerts.title', { count: todos.length })}</span>
-        {todos.length > 0 && (
+        <span className="sr-only">{t('alerts.title', { count: unread })}</span>
+        {unread > 0 && (
           <span className="bg-destructive text-destructive-foreground absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold">
-            {todos.length}
+            {unread}
           </span>
         )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80">
+      <DropdownMenuContent align="end" className="w-96">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>{t('alerts.title', { count: todos.length })}</DropdownMenuLabel>
-          {todos.slice(0, SHOWN).map((todo) => (
+          <DropdownMenuLabel>{t('alerts.title', { count: unread })}</DropdownMenuLabel>
+          {data?.items.slice(0, SHOWN).map((item) => (
             <DropdownMenuItem
-              key={`${todo.bookingId}-${todo.case}`}
-              render={<Link href={`/bookings/${todo.bookingId}`} />}
+              key={`${item.type}-${item.case}-${item.bookingId}-${item.at}`}
+              render={<Link href={`${ROUTES.bookings}/${item.bookingId}`} />}
             >
-              <Icons.warning className="text-destructive" />
-              <span className="grid min-w-0">
-                <span className="truncate font-medium">{t(`cases.${todo.case}`)}</span>
-                <span className="text-muted-foreground truncate text-xs">
-                  {todo.reference ?? todo.bookingId.slice(0, 8).toUpperCase()} ·{' '}
-                  {todo.customer.email}
-                </span>
-              </span>
+              <NotificationLine item={item} />
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href={ROUTES.todo} />}>
+        <DropdownMenuItem render={<Link href={ROUTES.notifications} />}>
           {t('alerts.all')}
           <Icons.arrowRight />
         </DropdownMenuItem>

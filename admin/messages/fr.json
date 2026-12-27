@@ -23,7 +23,8 @@
     "refunds": "Remboursements",
     "reports": "Rapports",
     "journal": "Journal",
-    "system": "Système"
+    "system": "Système",
+    "notifications": "Notifications"
   },
   "login": {
     "title": "Administration",
@@ -327,8 +328,8 @@
     "team": "Équipe"
   },
   "alerts": {
-    "title": "{count, plural, =0 {Aucune alerte} one {# alerte} other {# alertes}}",
-    "all": "Voir tout ce qui est à traiter"
+    "title": "{count, plural, =0 {Notifications} other {Notifications (#)}}",
+    "all": "Toutes les notifications"
   },
   "activity": {
     "CREATED": "Réservation créée",
@@ -435,6 +436,22 @@
       "ACCOUNT_REOPENED": "Compte rouvert",
       "ROLE_CHANGED": "Rôle changé",
       "CASE_HANDLED": "Dossier traité"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Les 30 derniers jours, et les dossiers ouverts.",
+    "nothing": "Rien de nouveau.",
+    "choices": "Ce que je reçois",
+    "hidden": "Afficher",
+    "emailed": "E-mail",
+    "saved": "Choix enregistré.",
+    "cases": "Les dossiers à traiter sont toujours affichés.",
+    "types": {
+      "PAID": "Paiement reçu",
+      "CANCELLED": "Billet annulé",
+      "REFUNDED": "Remboursement",
+      "CASE": "À traiter"
     }
   }
 }

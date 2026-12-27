@@ -23,7 +23,8 @@
     "refunds": "Refunds",
     "reports": "Reports",
     "journal": "Activity log",
-    "system": "System"
+    "system": "System",
+    "notifications": "Notifications"
   },
   "login": {
     "title": "Administration",
@@ -327,8 +328,8 @@
     "team": "Team"
   },
   "alerts": {
-    "title": "{count, plural, =0 {No alert} one {# alert} other {# alerts}}",
-    "all": "See everything to handle"
+    "title": "{count, plural, =0 {Notifications} other {Notifications (#)}}",
+    "all": "All notifications"
   },
   "activity": {
     "CREATED": "Booking created",
@@ -435,6 +436,22 @@
       "ACCOUNT_REOPENED": "Account reopened",
       "ROLE_CHANGED": "Role changed",
       "CASE_HANDLED": "Case handled"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "The last 30 days, and open cases.",
+    "nothing": "Nothing new.",
+    "choices": "What I receive",
+    "hidden": "Show",
+    "emailed": "E-mail",
+    "saved": "Choice saved.",
+    "cases": "Cases to handle are always shown.",
+    "types": {
+      "PAID": "Payment received",
+      "CANCELLED": "Ticket cancelled",
+      "REFUNDED": "Refund",
+      "CASE": "To handle"
     }
   }
 }
