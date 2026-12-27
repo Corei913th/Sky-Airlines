@@ -615,7 +615,7 @@
     "how": "Comment souhaitez-vous payer ?",
     "card": "Carte bancaire",
     "cardNotice": "Saisissez votre carte dans le formulaire sécurisé de notre partenaire. Nous ne recevons jamais vos données de carte.",
-    "cardFormClosed": "Le formulaire de carte a expiré. Lancez à nouveau le paiement.",
+    "cardFormClosed": "Le formulaire de carte a été fermé. Lancez à nouveau le paiement.",
     "operator": "Votre opérateur",
     "chooseOperator": "Choisissez votre opérateur.",
     "phone": "Numéro de téléphone",

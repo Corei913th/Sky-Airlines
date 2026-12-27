@@ -16,7 +16,7 @@ export interface NewGatewayPayment {
 export interface GatewayPayment {
   /** The gateway's own identifier of the payment. */
   providerReference: string;
-  /** The gateway's hosted page the payer is sent to; `null` when they pay without leaving (mobile money, some gateways). */
+  /** The gateway's page for this payment: the payer is sent to it, or it is shown inside ours; `null` when they pay without leaving (mobile money, some gateways). */
   authorizationUrl: string | null;
 }
 

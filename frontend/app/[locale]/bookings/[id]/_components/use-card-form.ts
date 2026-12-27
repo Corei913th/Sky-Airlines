@@ -1,9 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CARD_FORM_SOURCE, CardFormMessage } from './card-form-message';
-
 const START_HEIGHT_PX = 520;
+const CARD_FORM_SOURCE = 'mercy-pay';
+// What the embedded card form posts to our page.
+const CardFormMessage = {
+  RESIZE: 'resize',
+  SUCCEEDED: 'payment_succeeded',
+  EXPIRED: 'expired',
+  ERROR: 'error',
+} as const;
 
 type Message = { source?: string; type?: string; height?: number };
 

@@ -15,7 +15,6 @@ export function toSessionRequest(payment: NewGatewayPayment) {
     ...common(payment),
     ui_mode: 'embedded',
     payment_method_types: [METHOD.CARD],
-    preferred_payment_method: METHOD.CARD,
   };
 }
 
