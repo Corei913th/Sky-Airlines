@@ -20,7 +20,7 @@ import { PayOutcomeKind, type PayOutcome } from './pay-outcome';
 type PaymentFormProps = { booking: Booking; onExpired: () => void };
 
 export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) {
-  const fields = usePaymentFields();
+  const fields = usePaymentFields(booking.mobileMoneyMax !== null);
   const t = useTranslations('pay');
   const [alert, setAlert] = useState<string | null>(null);
   const [otherMethod, setOtherMethod] = useState(false);
@@ -81,6 +81,7 @@ export function PaymentForm({ booking, onExpired }: Readonly<PaymentFormProps>) 
     <form onSubmit={submit} noValidate className="space-y-4 pb-28 lg:pb-0">
       <PaymentMethodPicker
         value={fields.method}
+        mobileMoneyMax={booking.mobileMoneyMax}
         onChange={fields.setMethod}
         content={{
           [PaymentMethod.MOBILE_MONEY]: (

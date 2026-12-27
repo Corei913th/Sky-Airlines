@@ -10,6 +10,7 @@ export const bookingToConfirm: BookingToConfirm = {
   reference: null,
   expiresAt: null,
   total: { amount: '72156', currency: 'XAF' },
+  mobileMoneyMax: null,
   supplierTotal: { amount: '100.00', currency: 'EUR' },
   offerId: 'off_1',
   serviceIds: ['ase_1'],

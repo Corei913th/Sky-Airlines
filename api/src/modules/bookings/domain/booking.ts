@@ -72,6 +72,8 @@ export interface Booking {
   expiresAt: Date | null;
   /** What the customer pays: supplier price plus platform fee. */
   total: Money;
+  /** The Mobile Money ceiling when `total` is above it; `null` when Mobile Money can pay it. */
+  mobileMoneyMax: Money | null;
   travellers: Traveller[];
   slices: FlightSlice[];
   createdAt: Date;
