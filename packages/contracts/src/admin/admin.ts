@@ -246,6 +246,48 @@ export interface AdminAuditEntry {
   detail: string | null;
 }
 
+/** What an admin is told about. */
+export const NotificationType = {
+  PAID: 'PAID',
+  CANCELLED: 'CANCELLED',
+  REFUNDED: 'REFUNDED',
+  CASE: 'CASE',
+} as const;
+export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType];
+
+/** What an admin may turn off: never a case, which costs money or a ticket. */
+export const OPTIONAL_NOTIFICATIONS = [
+  NotificationType.PAID,
+  NotificationType.CANCELLED,
+  NotificationType.REFUNDED,
+] as const;
+
+const notificationTypes = z
+  .array(z.enum(OPTIONAL_NOTIFICATIONS))
+  .max(OPTIONAL_NOTIFICATIONS.length);
+export const notificationChoicesSchema = z.object({
+  hidden: notificationTypes,
+  emailed: notificationTypes,
+});
+export type NotificationChoices = z.output<typeof notificationChoicesSchema>;
+
+export interface AdminNotification {
+  type: NotificationType;
+  at: string;
+  bookingId: string;
+  reference: string | null;
+  /** The customer's. */
+  email: string;
+  amount: Money | null;
+  case: TodoCase | null;
+}
+
+/** `GET /admin/notifications`: the latest, and how many arrived since the last visit. */
+export interface AdminNotifications {
+  unread: number;
+  items: AdminNotification[];
+}
+
 /** A booking whose money went back, or still has to. */
 export interface AdminRefundRow {
   bookingId: string;

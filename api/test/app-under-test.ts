@@ -60,6 +60,8 @@ export function client(app: NestExpressApplication, token = '', address?: string
     get: (path: string) => request(server).get(`/api/v1${path}`).set(headers()),
     post: (path: string, body: object | string = {}) =>
       request(server).post(`/api/v1${path}`).set(headers()).send(body),
+    put: (path: string, body: object) =>
+      request(server).put(`/api/v1${path}`).set(headers()).send(body),
     patch: (path: string, body: object) =>
       request(server).patch(`/api/v1${path}`).set(headers()).send(body),
     delete: (path: string) => request(server).delete(`/api/v1${path}`).set(headers()),

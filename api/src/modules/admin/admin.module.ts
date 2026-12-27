@@ -33,6 +33,13 @@ import { AdminReportsController } from './presentation/controllers/admin-reports
 import { AuditRepository } from './domain/repositories/audit.repository';
 import { PrismaAuditRepository } from './infrastructure/persistence/prisma/prisma-audit.repository';
 import { AdminAuditController } from './presentation/controllers/admin-audit.controller';
+import { NotificationService } from './application/services/notification.service';
+import { NotificationFeedRepository } from './domain/repositories/notification-feed.repository';
+import { NotificationSettingRepository } from './domain/repositories/notification-setting.repository';
+import { PrismaNotificationFeedRepository } from './infrastructure/persistence/prisma/prisma-notification-feed.repository';
+import { PrismaNotificationSettingRepository } from './infrastructure/persistence/prisma/prisma-notification-setting.repository';
+import { AdminNotificationsController } from './presentation/controllers/admin-notifications.controller';
+import { SendNotificationMailsJob } from './presentation/jobs/send-notification-mails.job';
 import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
 
 @Module({
@@ -41,6 +48,7 @@ import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
     AdminAuditController,
     AdminBookingsController,
     AdminCancellationsController,
+    AdminNotificationsController,
     AdminOverviewController,
     AdminPaymentsController,
     AdminRefundsController,
@@ -50,6 +58,10 @@ import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
   ],
   providers: [
     BookingMapper,
+    NotificationService,
+    SendNotificationMailsJob,
+    { provide: NotificationFeedRepository, useClass: PrismaNotificationFeedRepository },
+    { provide: NotificationSettingRepository, useClass: PrismaNotificationSettingRepository },
     TodoService,
     { provide: AuditRepository, useClass: PrismaAuditRepository },
     { provide: ReportRepository, useClass: PrismaReportRepository },

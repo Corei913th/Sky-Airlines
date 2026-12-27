@@ -189,6 +189,7 @@ model User {
   auditEntries AuditEntry[] @relation("AuditAuthor")
   auditedIn    AuditEntry[] @relation("AuditSubject")
 
+  notificationSetting NotificationSetting?
   @@index([role])
 }
 
@@ -860,4 +861,15 @@ model AuditEntry {
 
   @@index([createdAt])
   @@index([bookingId])
+}
+
+// What an admin has read and chose to receive.
+model NotificationSetting {
+  userId   String    @id
+  seenAt   DateTime?
+  mailedAt DateTime?
+  hidden   String[]  @default([])
+  emailed  String[]  @default([])
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

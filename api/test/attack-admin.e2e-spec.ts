@@ -478,4 +478,28 @@ describe('The administration', () => {
     await staff.patch(`/users/${customer.email}`, { firstName: 'X' }).expect(404);
     await staff.delete(`/users/${customer.email}`).expect(404);
   });
+
+  /**
+   * Reads and tunes the notifications as a visitor, a customer and an admin.
+   * Objective: staff only, a case can never be turned off, and reading empties the unread count.
+   */
+  it('keeps notifications to staff and cases always on', async () => {
+    await client(app).get('/admin/notifications').expect(401);
+    await client(app, customer.token).get('/admin/notifications').expect(403);
+    await client(app, customer.token).post('/admin/notifications/seen').expect(403);
+    const staff = client(app, admin.token);
+    const listed = async () =>
+      dataOf<{ unread: number; items: Array<{ type: string }> }>(
+        await staff.get('/admin/notifications').expect(200),
+      );
+    await staff.put('/admin/notifications/choices', { hidden: ['CASE'], emailed: [] }).expect(400);
+    await staff.post('/admin/notifications/seen').expect(204);
+    // Only the open cases stay counted once the list is read.
+    const { unread, items } = await listed();
+    expect(unread).toBe(items.filter(({ type }) => type === 'CASE').length);
+    expect(dataOf(await staff.get('/admin/notifications/choices').expect(200))).toEqual({
+      hidden: [],
+      emailed: [],
+    });
+  });
 });
