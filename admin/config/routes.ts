@@ -4,6 +4,7 @@ export const ROUTES = {
   todo: '/todo',
   bookings: '/bookings',
   payments: '/payments',
+  refunds: '/refunds',
   customers: '/customers',
   login: '/login',
 } as const;

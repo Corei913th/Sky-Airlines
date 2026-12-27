@@ -15,9 +15,12 @@
     "todo": "À traiter",
     "bookings": "Réservations",
     "signOut": "Se déconnecter",
-    "group": "Gestion",
     "payments": "Paiements",
-    "customers": "Clients"
+    "customers": "Clients",
+    "general": "Général",
+    "travel": "Voyages",
+    "finance": "Finances",
+    "refunds": "Remboursements"
   },
   "login": {
     "title": "Administration",
@@ -128,7 +131,7 @@
     "actions": "Actions",
     "tabs": {
       "trip": "Voyage",
-      "payments": "Paiements",
+      "payments": "Paiements et annulation",
       "history": "Historique"
     },
     "events": "Messages du prestataire",
@@ -381,6 +384,10 @@
     "done": "Remboursement enregistré.",
     "duplicate": "Cette référence est déjà enregistrée.",
     "tooMuch": "Ce montant dépasse ce qui reste à rembourser.",
-    "wait": "Le billet peut encore être acheté : ne remboursez pas tout de suite."
+    "wait": "Le billet peut encore être acheté : ne remboursez pas tout de suite.",
+    "pageTitle": "Annulations et remboursements",
+    "pageText": "Les billets annulés et l’argent rendu ou encore à rendre. Ouvrez une ligne pour agir.",
+    "refunded": "Remboursé",
+    "toReturn": "À rendre"
   }
 }

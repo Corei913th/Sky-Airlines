@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Icons } from '@/components/icons';
-import { NAV_ITEMS } from '@/config/nav-config';
+import { NAV_GROUPS } from '@/config/nav-config';
 
 interface NavGroup {
   label: string;
@@ -19,17 +19,16 @@ interface NavGroup {
 export function useNavGroups(): NavGroup[] {
   const t = useTranslations('nav');
   return useMemo(
-    () => [
-      {
-        label: t('group'),
-        items: NAV_ITEMS.map(({ name, url, icon, shortcut }) => ({
+    () =>
+      NAV_GROUPS.map(({ label, items }) => ({
+        label: t(label),
+        items: items.map(({ name, url, icon, shortcut }) => ({
           title: t(name),
           url,
           icon,
           shortcut: [...shortcut] as [string, string],
         })),
-      },
-    ],
+      })),
     [t],
   );
 }

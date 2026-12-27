@@ -15,9 +15,12 @@
     "todo": "To handle",
     "bookings": "Bookings",
     "signOut": "Sign out",
-    "group": "Management",
     "payments": "Payments",
-    "customers": "Customers"
+    "customers": "Customers",
+    "general": "General",
+    "travel": "Travel",
+    "finance": "Finance",
+    "refunds": "Refunds"
   },
   "login": {
     "title": "Administration",
@@ -128,7 +131,7 @@
     "actions": "Actions",
     "tabs": {
       "trip": "Trip",
-      "payments": "Payments",
+      "payments": "Payments and cancellation",
       "history": "History"
     },
     "events": "Messages from the provider",
@@ -381,6 +384,10 @@
     "done": "Refund recorded.",
     "duplicate": "This reference is already recorded.",
     "tooMuch": "This is more than what is left to refund.",
-    "wait": "The ticket may still be bought: do not refund yet."
+    "wait": "The ticket may still be bought: do not refund yet.",
+    "pageTitle": "Cancellations and refunds",
+    "pageText": "Cancelled tickets and money given back or still to give back. Open a line to act.",
+    "refunded": "Refunded",
+    "toReturn": "To return"
   }
 }

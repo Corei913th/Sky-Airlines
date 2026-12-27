@@ -1,15 +1,35 @@
 import type { Icons } from '@/components/icons';
 import { ROUTES } from '@/config/routes';
 
-export const NAV_ITEMS = [
-  { name: 'overview', url: ROUTES.overview, icon: 'dashboard', shortcut: ['g', 'o'] },
-  { name: 'todo', url: ROUTES.todo, icon: 'alertCircle', shortcut: ['g', 't'] },
-  { name: 'bookings', url: ROUTES.bookings, icon: 'product', shortcut: ['g', 'b'] },
-  { name: 'payments', url: ROUTES.payments, icon: 'creditCard', shortcut: ['g', 'p'] },
-  { name: 'customers', url: ROUTES.customers, icon: 'teams', shortcut: ['g', 'c'] },
-] as const satisfies ReadonlyArray<{
+type NavItem = {
   name: string;
   url: string;
   icon: keyof typeof Icons;
   shortcut: [string, string];
-}>;
+};
+
+export const NAV_GROUPS = [
+  {
+    label: 'general',
+    items: [
+      { name: 'overview', url: ROUTES.overview, icon: 'dashboard', shortcut: ['g', 'o'] },
+      { name: 'todo', url: ROUTES.todo, icon: 'alertCircle', shortcut: ['g', 't'] },
+    ],
+  },
+  {
+    label: 'travel',
+    items: [
+      { name: 'bookings', url: ROUTES.bookings, icon: 'product', shortcut: ['g', 'b'] },
+      { name: 'customers', url: ROUTES.customers, icon: 'teams', shortcut: ['g', 'c'] },
+    ],
+  },
+  {
+    label: 'finance',
+    items: [
+      { name: 'payments', url: ROUTES.payments, icon: 'creditCard', shortcut: ['g', 'p'] },
+      { name: 'refunds', url: ROUTES.refunds, icon: 'circleX', shortcut: ['g', 'r'] },
+    ],
+  },
+] as const satisfies ReadonlyArray<{ label: string; items: readonly NavItem[] }>;
+
+export const NAV_ITEMS = NAV_GROUPS.flatMap((group) => [...group.items]);

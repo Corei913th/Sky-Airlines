@@ -41,8 +41,8 @@ export function BookingTabs({ booking }: Readonly<{ booking: AdminBookingDetail 
         </div>
       </TabsContent>
       <TabsContent value={BookingTab.PAYMENTS} className="space-y-4">
-        <PaymentCard booking={booking} />
         <MoneyActions booking={booking} />
+        <PaymentCard booking={booking} />
       </TabsContent>
       <TabsContent value={BookingTab.HISTORY}>
         <HistoryCard booking={booking} />
