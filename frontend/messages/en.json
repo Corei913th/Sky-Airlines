@@ -404,7 +404,7 @@
     "next": "Next",
     "mobileMoney": "Payable by Mobile Money",
     "mobileMoneyHelp": "What does this filter mean?",
-    "mobileMoneyHint": "Mobile Money (MTN, Orange) limits the amount of one payment. This filter keeps only the flights whose total price is under that limit. The others are paid by card.",
+    "mobileMoneyHint": "Cheap enough to pay with MTN or Orange Money.",
     "departureTime": "Departure time",
     "airlines": "Airlines",
     "reset": "Reset the filters",

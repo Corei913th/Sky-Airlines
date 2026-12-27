@@ -17,7 +17,7 @@ export function MobileMoneyHint() {
       >
         <Info aria-hidden className="size-5" />
       </PopoverTrigger>
-      <PopoverContent side="bottom" align="end">
+      <PopoverContent side="top" align="center" className="w-52 text-xs">
         {t('mobileMoneyHint')}
       </PopoverContent>
     </Popover>
