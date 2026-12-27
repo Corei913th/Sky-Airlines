@@ -21,7 +21,9 @@
     "travel": "Travel",
     "finance": "Finance",
     "refunds": "Refunds",
-    "reports": "Reports"
+    "reports": "Reports",
+    "journal": "Activity log",
+    "system": "System"
   },
   "login": {
     "title": "Administration",
@@ -414,5 +416,25 @@
     },
     "sales": "Sales",
     "payments": "Payments"
+  },
+  "journal": {
+    "title": "Activity log",
+    "description": "Who did what, and when.",
+    "action": "Action",
+    "target": "Booking or account",
+    "detail": "Detail",
+    "author": "By",
+    "date": "Date",
+    "search": "Author’s e-mail",
+    "ofTeam": "Team history",
+    "none": "No team action.",
+    "actions": {
+      "BOOKING_CANCELLED": "Ticket cancelled",
+      "REFUND_RECORDED": "Refund",
+      "ACCOUNT_CLOSED": "Account closed",
+      "ACCOUNT_REOPENED": "Account reopened",
+      "ROLE_CHANGED": "Role changed",
+      "CASE_HANDLED": "Case handled"
+    }
   }
 }

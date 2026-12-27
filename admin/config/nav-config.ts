@@ -31,6 +31,10 @@ export const NAV_GROUPS = [
       { name: 'refunds', url: ROUTES.refunds, icon: 'circleX', shortcut: ['g', 'r'] },
     ],
   },
+  {
+    label: 'system',
+    items: [{ name: 'journal', url: ROUTES.journal, icon: 'clock', shortcut: ['g', 'j'] }],
+  },
 ] as const satisfies ReadonlyArray<{ label: string; items: readonly NavItem[] }>;
 
 export const NAV_ITEMS = NAV_GROUPS.flatMap((group) => [...group.items]);

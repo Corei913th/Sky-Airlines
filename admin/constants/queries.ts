@@ -22,6 +22,10 @@ export const BOOKINGS = {
   money: (id: string) => ['BOOKINGS', 'MONEY', id] as const,
 };
 
+export const JOURNAL = {
+  list: (params: object) => ['JOURNAL', 'LIST', params] as const,
+};
+
 export const REPORTS = {
   summary: (params: object) => ['REPORTS', 'SUMMARY', params] as const,
 };

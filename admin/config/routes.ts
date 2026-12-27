@@ -6,6 +6,7 @@ export const ROUTES = {
   bookings: '/bookings',
   payments: '/payments',
   refunds: '/refunds',
+  journal: '/journal',
   customers: '/customers',
   login: '/login',
 } as const;

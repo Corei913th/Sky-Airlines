@@ -21,7 +21,9 @@
     "travel": "Voyages",
     "finance": "Finances",
     "refunds": "Remboursements",
-    "reports": "Rapports"
+    "reports": "Rapports",
+    "journal": "Journal",
+    "system": "Système"
   },
   "login": {
     "title": "Administration",
@@ -414,5 +416,25 @@
     },
     "sales": "Ventes",
     "payments": "Paiements"
+  },
+  "journal": {
+    "title": "Journal des actions",
+    "description": "Qui a fait quoi, et quand.",
+    "action": "Action",
+    "target": "Réservation ou compte",
+    "detail": "Détail",
+    "author": "Par",
+    "date": "Date",
+    "search": "E-mail de l’auteur",
+    "ofTeam": "Suivi par l’équipe",
+    "none": "Aucune action de l’équipe.",
+    "actions": {
+      "BOOKING_CANCELLED": "Billet annulé",
+      "REFUND_RECORDED": "Remboursement",
+      "ACCOUNT_CLOSED": "Compte fermé",
+      "ACCOUNT_REOPENED": "Compte rouvert",
+      "ROLE_CHANGED": "Rôle changé",
+      "CASE_HANDLED": "Dossier traité"
+    }
   }
 }

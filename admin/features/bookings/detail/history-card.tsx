@@ -1,6 +1,7 @@
 import type { AdminBookingDetail } from '@sky-airlines/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { dateTime } from '@/lib/format';
+import { BookingActions } from './booking-actions';
 import { DetailCard } from './detail-card';
 import { Fact } from './fact';
 
@@ -37,6 +38,7 @@ export function HistoryCard({ booking }: Readonly<{ booking: AdminBookingDetail 
           </p>
         ))}
       </div>
+      <BookingActions bookingId={booking.id} />
     </DetailCard>
   );
 }
