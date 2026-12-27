@@ -54,7 +54,9 @@ describe('Attacking accounts, other people and the server', () => {
     await http().get(`/bookings/${bookingId}`).expect(404);
     await http().get(`/bookings/${bookingId}/ticket.pdf`).expect(404);
     await http().post(`/bookings/${bookingId}/cancel`).expect(404);
-    await http().post(`/bookings/${bookingId}/pay`, { method: 'CARD' }).expect(404);
+    await http()
+      .post(`/bookings/${bookingId}/pay`, { method: 'CARD', acceptTerms: true })
+      .expect(404);
     await http().post(`/bookings/${bookingId}/pay/verify`).expect(404);
     await http().get(`/passengers/${profileId}`).expect(404);
     await http().patch(`/passengers/${profileId}`, { firstName: 'Owned' }).expect(404);

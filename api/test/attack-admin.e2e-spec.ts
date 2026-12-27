@@ -237,7 +237,9 @@ describe('The administration', () => {
       const http = () => client(app, staff.token);
       await http().post('/bookings', aBooking(staff.email)).expect(403);
       await http().get('/bookings').expect(403);
-      await http().post(`/bookings/${bookingId}/pay`, { method: 'CARD' }).expect(403);
+      await http()
+        .post(`/bookings/${bookingId}/pay`, { method: 'CARD', acceptTerms: true })
+        .expect(403);
       await http().get('/passengers').expect(403);
     }
     const path = `/admin/users/${await idByEmail(customer.email)}/role`;

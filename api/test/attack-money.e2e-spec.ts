@@ -131,7 +131,9 @@ describe('Attacking prices, seats and payments', () => {
     const id = await book(who);
 
     const answers = await Promise.all(
-      Array.from({ length: 10 }, () => who.http().post(`/bookings/${id}/pay`, { method: 'CARD' })),
+      Array.from({ length: 10 }, () =>
+        who.http().post(`/bookings/${id}/pay`, { method: 'CARD', acceptTerms: true }),
+      ),
     );
 
     expect(answers.filter((a) => a.status >= 500)).toEqual([]);
@@ -145,7 +147,7 @@ describe('Attacking prices, seats and payments', () => {
   it('orders nothing for an underpayment', async () => {
     const who = await cheat('short');
     const id = await book(who);
-    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD' }).expect(200);
+    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD', acceptTerms: true }).expect(200);
     gateway.retrieve.mockImplementationOnce((ref) => Promise.resolve(paid(ref, '72155')));
 
     await who.http().post(`/bookings/${id}/pay/verify`).expect(200);
@@ -162,7 +164,7 @@ describe('Attacking prices, seats and payments', () => {
   it('buys one ticket for one payment, however often it is verified', async () => {
     const who = await cheat('replay');
     const id = await book(who);
-    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD' }).expect(200);
+    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD', acceptTerms: true }).expect(200);
 
     const answers = await Promise.all(
       Array.from({ length: 10 }, () => who.http().post(`/bookings/${id}/pay/verify`)),
@@ -172,7 +174,7 @@ describe('Attacking prices, seats and payments', () => {
     expect(answers.filter((a) => a.status >= 500)).toEqual([]);
     expect(supplier.createOrder).toHaveBeenCalledTimes(1);
     await who.http().post(`/bookings/${id}/cancel`).expect(409);
-    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD' }).expect(409);
+    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD', acceptTerms: true }).expect(409);
   });
 
   /**
@@ -184,7 +186,7 @@ describe('Attacking prices, seats and payments', () => {
     const id = await book(who);
     await who.http().post(`/bookings/${id}/cancel`).expect(200);
 
-    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD' }).expect(409);
+    await who.http().post(`/bookings/${id}/pay`, { method: 'CARD', acceptTerms: true }).expect(409);
     expect(gateway.initialize).not.toHaveBeenCalled();
   });
 });

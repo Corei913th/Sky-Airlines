@@ -418,6 +418,9 @@ model Booking {
   duffelOrderId        String?
   duffelOrderReference String?
 
+  // When the payer last accepted the terms of sale.
+  termsAcceptedAt DateTime?
+
   // The offer this booking was made from. At most one PENDING booking per user and offer: a partial
   // unique index in the migration (Prisma cannot express it), so a double click cannot book twice.
   duffelOfferId String?

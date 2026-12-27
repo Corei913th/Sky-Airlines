@@ -70,7 +70,9 @@ describe('A traveller books a flight with a seat and pays', () => {
    * which seat is theirs, on the booking and by mail.
    */
   it('pays, and the flight is ordered with the seat and confirmed', async () => {
-    await client(app, token).post(`/bookings/${bookingId}/pay`, { method: 'CARD' }).expect(200);
+    await client(app, token)
+      .post(`/bookings/${bookingId}/pay`, { method: 'CARD', acceptTerms: true })
+      .expect(200);
     await client(app, token).post(`/bookings/${bookingId}/pay/verify`).expect(200);
 
     const confirmed = await eventually(async () => {

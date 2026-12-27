@@ -18,8 +18,13 @@ const booking = {
   total: { amount: '72156', currency: 'XAF' },
 } as Booking;
 
-const card: PayDto = { method: 'CARD' };
-const mobile: PayDto = { method: 'MOBILE_MONEY', operator: 'MTN', phone: '+237670000000' };
+const card: PayDto = { method: 'CARD', acceptTerms: true };
+const mobile: PayDto = {
+  method: 'MOBILE_MONEY',
+  acceptTerms: true,
+  operator: 'MTN',
+  phone: '+237670000000',
+};
 const attempt = {
   id: 'a1',
   reference: 'att_1',
