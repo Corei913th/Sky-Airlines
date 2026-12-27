@@ -95,7 +95,7 @@ describe('PrismaBookingRepository', () => {
       expect(tx.booking.updateMany).toHaveBeenCalledWith({
         where: {
           userId: 'u1',
-          duffelOfferId: 'off_1',
+          requestedOfferId: 'off_0',
           status: BookingStatus.PENDING,
           // Never one that is paid, or being paid.
           payments: {
@@ -125,7 +125,7 @@ describe('PrismaBookingRepository', () => {
       await expect(repository.create('u1', newBooking)).resolves.toEqual({ id: 'mapped' });
 
       expect(tx.booking.createMany).toHaveBeenCalledWith({
-        data: [expect.objectContaining({ userId: 'u1', duffelOfferId: 'off_1' })],
+        data: [expect.objectContaining({ userId: 'u1', requestedOfferId: 'off_0' })],
         skipDuplicates: true,
       });
       expect(tx.bookingPassenger.createMany).toHaveBeenCalledTimes(1);
@@ -156,7 +156,7 @@ describe('PrismaBookingRepository', () => {
       expect(tx.bookingSegment.createMany).not.toHaveBeenCalled();
       expect(booking.findFirstOrThrow).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { userId: 'u1', duffelOfferId: 'off_1', status: BookingStatus.PENDING },
+          where: { userId: 'u1', requestedOfferId: 'off_0', status: BookingStatus.PENDING },
         }),
       );
     });

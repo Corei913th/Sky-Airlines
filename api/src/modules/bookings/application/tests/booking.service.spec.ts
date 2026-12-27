@@ -8,11 +8,13 @@ import type { CreateBookingDto } from '@sky-airlines/contracts';
 import { ENV } from '@/config/env';
 import type { OfferDetail } from '../../../flights/domain/offer-detail';
 import type { FlightSupplier } from '../../../flights/domain/flight-supplier';
+import type { AbstractRedisService } from '../../../../infrastructure/redis/abstracts/redis-service';
 import type { PassengerProfileService } from '../../../passengers/application/passenger-profile.service';
 import type { PassengerProfile } from '../../../passengers/domain/passenger-profile';
 import type { Booking } from '../../domain/booking';
 import { BookingStatus } from '../../domain/booking';
 import type { BookingRepository } from '../../domain/booking.repository';
+import { BookingOfferService } from '../booking-offer.service';
 import { BookingService } from '../booking.service';
 import { NewBookingMapper } from '../mappers/new-booking.mapper';
 
@@ -34,7 +36,23 @@ const offer: OfferDetail = {
       departingAt: '2030-06-01T10:05:00',
       arrivingAt: '2030-06-01T13:10:00',
       durationMinutes: 485,
-      segments: [],
+      segments: [
+        {
+          id: 'seg_1',
+          origin: 'DLA',
+          originName: 'Douala',
+          destination: 'CDG',
+          destinationName: 'Paris CDG',
+          departingAt: '2030-06-01T10:05:00',
+          arrivingAt: '2030-06-01T13:10:00',
+          carrier: { code: 'ET', name: 'Ethiopian Airlines' },
+          operatedBy: { code: 'ET', name: 'Ethiopian Airlines' },
+          flightNumber: 'ET901',
+          aircraft: null,
+          cabinClass: 'economy',
+          durationMinutes: 485,
+        },
+      ],
     },
   ],
 };
@@ -72,12 +90,13 @@ describe('BookingService', () => {
   let bookings: jest.Mocked<BookingRepository>;
   let profiles: jest.Mocked<Pick<PassengerProfileService, 'getMany'>>;
   let service: BookingService;
+  let redis: jest.Mocked<Pick<AbstractRedisService, 'get' | 'set' | 'del'>>;
 
   beforeEach(() => {
     ENV.PLATFORM_CURRENCY = 'XAF';
     ENV.PLATFORM_FEE_PERCENT = 10;
     supplier = {
-      search: jest.fn(),
+      search: jest.fn().mockResolvedValue([offer]),
       getOffer: jest.fn().mockResolvedValue(offer),
       createOrder: jest.fn(),
       findOrder: jest.fn(),
@@ -100,8 +119,14 @@ describe('BookingService', () => {
       dueForReminder: jest.fn(),
     };
     profiles = { getMany: jest.fn().mockResolvedValue([]) };
+    const kept = new Map<string, string>();
+    redis = {
+      get: jest.fn((key: string) => Promise.resolve(kept.get(key) ?? null)),
+      set: jest.fn((key: string, value: string) => Promise.resolve(void kept.set(key, value))),
+      del: jest.fn((key: string) => Promise.resolve(Number(kept.delete(key)))),
+    };
     service = new BookingService(
-      supplier,
+      new BookingOfferService(supplier, redis as unknown as AbstractRedisService),
       bookings,
       profiles as unknown as PassengerProfileService,
       new NewBookingMapper(),
@@ -113,6 +138,7 @@ describe('BookingService', () => {
       await expect(service.create('u1', dto())).resolves.toBe(booking);
 
       expect(bookings.create).toHaveBeenCalledWith('u1', {
+        requestedOfferId: 'off_1',
         offerId: 'off_1',
         expiresAt: new Date('2030-05-01T10:00:00Z'),
         supplierBase: offer.base,
@@ -126,6 +152,45 @@ describe('BookingService', () => {
         supplierServices: { amount: '0.00', currency: 'EUR' },
         seats: [],
       });
+    });
+
+    /**
+     * The supplier sells one order per search, and both users saw the same cached one.
+     * Goal: two bookings of the same offer never order from the same search.
+     */
+    it('gives two users who chose the same offer an offer of their own search', async () => {
+      let searches = 0;
+      supplier.search.mockImplementation(() =>
+        Promise.resolve([{ ...offer, id: `off_search${++searches}` }]),
+      );
+      supplier.getOffer.mockImplementation((id) => Promise.resolve({ ...offer, id }));
+
+      await service.create('u1', dto());
+      await service.create('u2', dto());
+
+      expect(bookings.create.mock.calls.map(([, b]) => [b.requestedOfferId, b.offerId])).toEqual([
+        ['off_1', 'off_search1'],
+        ['off_1', 'off_search2'],
+      ]);
+    });
+
+    /**
+     * The supplier may give another price at every search.
+     * Goal: the price shown after a change can be accepted, on the same offer, and is then let go.
+     */
+    it('keeps the copy until the new price is accepted, then searches again', async () => {
+      let searches = 0;
+      supplier.search.mockImplementation(() =>
+        Promise.resolve([{ ...offer, id: `off_search${++searches}` }]),
+      );
+      const stale = dto({ expectedTotal: { amount: '1', currency: 'XAF' } });
+
+      await expect(service.create('u1', stale)).rejects.toThrow(ConflictException);
+      await service.create('u1', dto());
+      expect(searches).toBe(1);
+
+      await service.create('u1', dto());
+      expect(searches).toBe(2);
     });
 
     describe('seats', () => {

@@ -39,6 +39,7 @@ export class BookingRowsMapper {
       booking: {
         id: bookingId,
         userId,
+        requestedOfferId: b.requestedOfferId,
         duffelOfferId: b.offerId,
         expiresAt: b.expiresAt,
         currency: b.customerTotal.currency,

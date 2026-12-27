@@ -5,6 +5,7 @@ import { FlightsModule } from '../flights/flights.module';
 import { PassengersModule } from '../passengers/passengers.module';
 import { BookingConfirmationService } from './application/booking-confirmation.service';
 import { BookingReminderService } from './application/booking-reminder.service';
+import { BookingOfferService } from './application/booking-offer.service';
 import { BookingService } from './application/booking.service';
 import { OrderRecoveryService } from './application/order-recovery.service';
 import { FlightOrderMapper } from './application/mappers/flight-order.mapper';
@@ -35,6 +36,7 @@ import { SendBookingConfirmationMailListener } from './presentation/listeners/se
     BookingRowsMapper,
     NewBookingMapper,
     FlightOrderMapper,
+    BookingOfferService,
     BookingService,
     TicketPdfService,
     BookingConfirmationService,

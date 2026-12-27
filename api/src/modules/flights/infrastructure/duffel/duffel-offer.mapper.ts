@@ -62,6 +62,7 @@ function toSegment(segment: OfferSliceSegment): FlightSegment {
     carrier: toAirline(segment.marketing_carrier),
     operatedBy: toAirline(segment.operating_carrier),
     flightNumber: `${segment.marketing_carrier.iata_code ?? ''}${segment.marketing_carrier_flight_number}`,
+    fareBasis: segment.passengers[0]?.fare_basis_code,
     aircraft: segment.aircraft?.name ?? null,
     cabinClass: segment.passengers[0]?.cabin_class ?? null,
     durationMinutes: toMinutes(segment.duration),

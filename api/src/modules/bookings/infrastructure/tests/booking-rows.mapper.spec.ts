@@ -8,6 +8,7 @@ describe('BookingRowsMapper', () => {
   it('builds the booking row with the owner, the offer and the amounts', () => {
     expect(rows.booking).toMatchObject({
       userId: 'u1',
+      requestedOfferId: 'off_0',
       duffelOfferId: 'off_1',
       currency: 'XAF',
       supplierCurrency: 'EUR',
