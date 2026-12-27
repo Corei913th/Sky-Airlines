@@ -10,6 +10,8 @@ export interface NewGatewayPayment {
   amount: Money;
   /** Who pays; the gateway sends the receipt there. */
   email: string;
+  /** Absent when the account has no name: the gateway's form then asks for it. */
+  name?: string;
   method: PayMethod;
 }
 

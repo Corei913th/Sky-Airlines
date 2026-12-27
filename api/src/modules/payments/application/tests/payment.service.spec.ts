@@ -53,7 +53,11 @@ describe('PaymentService', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     bookings.get.mockResolvedValue(booking);
-    users.findById.mockResolvedValue({ email: 'ada@example.com' });
+    users.findById.mockResolvedValue({
+      email: 'ada@example.com',
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+    });
     payments.startAttempt.mockResolvedValue(attempt);
     gateway.initialize.mockResolvedValue(gatewayPayment);
     gateway.charge.mockResolvedValue(gatewayPayment.providerReference);
@@ -73,6 +77,7 @@ describe('PaymentService', () => {
         bookingId: 'b1',
         amount: booking.total,
         email: 'ada@example.com',
+        name: 'Ada Lovelace',
         method: 'CARD',
       });
       expect(payments.recordInitialization).toHaveBeenCalledWith('a1', gatewayPayment);

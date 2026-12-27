@@ -34,6 +34,7 @@ function common(payment: NewGatewayPayment) {
     currency: payment.amount.currency,
     description: DESCRIPTION,
     payer_email: payment.email,
+    ...(payment.name && { payer_name: payment.name }),
     metadata: { reference: payment.reference },
   };
 }

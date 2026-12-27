@@ -52,6 +52,7 @@ export class PaymentService {
       bookingId: booking.id,
       amount: booking.total,
       email: payer.email,
+      name: [payer.firstName, payer.lastName].filter(Boolean).join(' ') || undefined,
       method: choice.method,
     };
     let started: GatewayPayment;

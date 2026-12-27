@@ -13,6 +13,7 @@ describe('MercyPayGateway', () => {
     bookingId: 'b1',
     amount: { amount: '567090', currency: 'XAF' },
     email: 'ada@example.com',
+    name: 'Ada Lovelace',
     method: 'CARD' as const,
   };
   const session = (status: string, paid?: string) => ({
@@ -66,6 +67,7 @@ describe('MercyPayGateway', () => {
       '/checkout_sessions',
       expect.objectContaining({
         amount: 567090,
+        payer_name: 'Ada Lovelace',
         payment_method_types: ['card'],
         ui_mode: 'embedded',
       }),
