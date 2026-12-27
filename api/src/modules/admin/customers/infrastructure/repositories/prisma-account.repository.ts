@@ -1,86 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import {
-  type AdminPage,
-  type AdminUser,
-  type AdminUserDetail,
-  BookingStatus,
-  type AdminUsersQuery,
-  UserRole,
-  AuditAction,
-} from '@sky-airlines/contracts';
-import { ENV } from '@/config/env';
+import type { Prisma } from '@prisma/client';
+import { AuditAction, UserRole } from '@sky-airlines/contracts';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
-import { currencyDigits } from '@/modules/shared/money/currency-digits';
-import { AdminUserRepository } from '../../../domain/repositories/admin-user.repository';
-import { toCustomer } from './mappers/admin-customer.mapper';
-import { PaymentStatus, Prisma } from '@prisma/client';
-import { likePattern } from './queries/like-pattern';
-
-type Row = Omit<AdminUser, 'name' | 'createdAt' | 'deactivatedAt'> & {
-  firstName: string | null;
-  lastName: string | null;
-  createdAt: Date;
-  deactivatedAt: Date | null;
-};
-
-type DetailRow = Row & { phone: string | null; trips: number; paid: Prisma.Decimal };
-
-const toUser = (row: Row): AdminUser => ({
-  ...toCustomer(row),
-  role: row.role,
-  createdAt: row.createdAt.toISOString(),
-  bookings: row.bookings,
-  deactivatedAt: row.deactivatedAt?.toISOString() ?? null,
-});
-
-// The only sorts allowed: a column name can never be a bound parameter, so it never comes from the request.
-const ORDER_BY: Record<AdminUsersQuery['sort'], Prisma.Sql> = {
-  'createdAt.desc': Prisma.sql`u."createdAt" DESC`,
-  'createdAt.asc': Prisma.sql`u."createdAt" ASC`,
-  'name.desc': Prisma.sql`u."lastName" DESC, u."firstName" DESC`,
-  'name.asc': Prisma.sql`u."lastName" ASC, u."firstName" ASC`,
-};
-
-// `q` matches the e-mail, a name, or a phone given for one of their trips.
-const where = ({ q }: AdminUsersQuery) => {
-  if (!q) return Prisma.empty;
-  const match = likePattern(q);
-  return Prisma.sql`WHERE u.email ILIKE ${match} OR u."firstName" ILIKE ${match}
-    OR u."lastName" ILIKE ${match}
-    OR EXISTS (SELECT 1 FROM "BookingPassenger" t JOIN "Booking" b ON b.id = t."bookingId"
-               WHERE b."userId" = u.id AND t.phone ILIKE ${match})`;
-};
-
-// What every read of an account returns.
-const ACCOUNT_COLUMNS = Prisma.sql`
-  u.id, u.email, u."firstName", u."lastName", u.role::text AS role, u."createdAt", u."deactivatedAt",
-  (SELECT count(*)::int FROM "Booking" b WHERE b."userId" = u.id) AS bookings`;
-
-// One account with its latest phone, its confirmed trips and the money it really paid.
-const userDetailSql = (id: string, currency: string) => Prisma.sql`
-  SELECT ${ACCOUNT_COLUMNS},
-         (SELECT t.phone FROM "BookingPassenger" t JOIN "Booking" b ON b.id = t."bookingId"
-          WHERE b."userId" = u.id AND t.phone IS NOT NULL
-          ORDER BY b."createdAt" DESC LIMIT 1) AS phone,
-         (SELECT count(*)::int FROM "Booking" b
-          WHERE b."userId" = u.id AND b.status::text = ${BookingStatus.CONFIRMED}) AS trips,
-         (SELECT COALESCE(sum(p."amountPaid" - p."amountRefunded"), 0) FROM "Payment" p
-          JOIN "Booking" b ON b.id = p."bookingId"
-          WHERE b."userId" = u.id AND p.status::text = ${PaymentStatus.SUCCEEDED}
-            AND p.currency = ${currency}) AS paid
-  FROM "User" u WHERE u.id = ${id}`;
-
-// Every match, for the pager.
-const userCountSql = (query: AdminUsersQuery) =>
-  Prisma.sql`SELECT count(*)::int AS total FROM "User" u ${where(query)}`;
-
-// One page of accounts, each with how many bookings it made.
-const userPageSql = (query: AdminUsersQuery) => Prisma.sql`
-  SELECT ${ACCOUNT_COLUMNS}
-  FROM "User" u
-  ${where(query)}
-  ORDER BY ${ORDER_BY[query.sort]}, u.id
-  LIMIT ${query.perPage} OFFSET ${(query.page - 1) * query.perPage}`;
+import { AccountRepository } from '../../domain/account.repository';
 
 async function signOutAndSetRole(
   db: Prisma.TransactionClient,
@@ -92,29 +14,8 @@ async function signOutAndSetRole(
 }
 
 @Injectable()
-export class PrismaAdminUserRepository implements AdminUserRepository {
+export class PrismaAccountRepository implements AccountRepository {
   constructor(private readonly prisma: PrismaService) {}
-
-  async list(query: AdminUsersQuery): Promise<AdminPage<AdminUser>> {
-    const [rows, [{ total }]] = await Promise.all([
-      this.prisma.$queryRaw<Row[]>(userPageSql(query)),
-      this.prisma.$queryRaw<[{ total: number }]>(userCountSql(query)),
-    ]);
-    return { items: rows.map(toUser), total, pageSize: query.perPage };
-  }
-
-  async findById(id: string): Promise<AdminUserDetail | null> {
-    const currency = ENV.PLATFORM_CURRENCY;
-    const [row] = await this.prisma.$queryRaw<DetailRow[]>(userDetailSql(id, currency));
-    if (!row) return null;
-    const amount = row.paid.toFixed(currencyDigits(currency));
-    return {
-      ...toUser(row),
-      phone: row.phone,
-      trips: row.trips,
-      totalPaid: { amount, currency },
-    };
-  }
 
   async setActive(id: string, active: boolean, authorId: string): Promise<boolean> {
     return this.prisma.$transaction(async (db) => {

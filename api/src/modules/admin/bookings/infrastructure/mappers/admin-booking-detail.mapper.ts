@@ -11,11 +11,17 @@ import {
   Prisma,
 } from '@prisma/client';
 import type { AdminBookingDetail, TodoCase } from '@sky-airlines/contracts';
-import type { Booking as DomainBooking } from '../../../../../bookings/domain/booking';
-import { type CustomerRow, customerOf } from './admin-customer.mapper';
-import { money, toAdminPayment } from './admin-payment.mapper';
+import type { Booking as DomainBooking } from '../../../../bookings/domain/booking';
+import {
+  type CustomerRow,
+  customerOf,
+} from '../../../infrastructure/persistence/prisma/mappers/admin-customer.mapper';
+import {
+  money,
+  toAdminPayment,
+} from '../../../infrastructure/persistence/prisma/mappers/admin-payment.mapper';
 
-/** A booking and everything its page shows, as the repository's queries load it. */
+/** A booking and everything its page shows, as the reader's queries load it. */
 export type AdminBookingRecord = Booking &
   CustomerRow & {
     passengers: BookingPassenger[];

@@ -1,8 +1,6 @@
 import {
   Body,
-  ConflictException,
   Controller,
-  ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
@@ -25,21 +23,29 @@ import { CurrentUser } from '@/modules/shared/decorators/current-user.decorator'
 import { Roles } from '@/modules/shared/decorators/roles.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
-import { AdminUserRepository } from '../../domain/repositories/admin-user.repository';
+import { SetActiveHandler } from '../application/commands/set-active.handler';
+import { SetRoleHandler } from '../application/commands/set-role.handler';
+import { AccountDetailReader } from '../application/queries/account-detail.reader';
+import { AccountListReader } from '../application/queries/account-list.reader';
 
 @Controller('admin/users')
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
 export class AdminUsersController {
-  constructor(private readonly users: AdminUserRepository) {}
+  constructor(
+    private readonly accounts: AccountListReader,
+    private readonly account: AccountDetailReader,
+    private readonly activation: SetActiveHandler,
+    private readonly roles: SetRoleHandler,
+  ) {}
 
   @Get()
   async list(@Query(new ZodValidationPipe(adminUsersSchema)) query: AdminUsersQuery) {
-    return ApiResponse.success(await this.users.list(query));
+    return ApiResponse.success(await this.accounts.read(query));
   }
 
   @Get(':id')
   async get(@Param('id') id: string) {
-    const user = await this.users.findById(id);
+    const user = await this.account.read(id);
     if (!user) throw new NotFoundException('User not found');
     return ApiResponse.success(user);
   }
@@ -51,8 +57,7 @@ export class AdminUsersController {
     @CurrentUser() user: AuthUser,
     @Body(new ZodValidationPipe(setActiveSchema)) { active }: SetActiveDto,
   ) {
-    if (!(await this.users.setActive(id, active, user.id)))
-      throw new NotFoundException('User not found');
+    await this.activation.execute(id, active, user.id);
   }
 
   @Patch(':id/role')
@@ -63,14 +68,6 @@ export class AdminUsersController {
     @CurrentUser() user: AuthUser,
     @Body(new ZodValidationPipe(changeRoleSchema)) { role }: ChangeRoleDto,
   ) {
-    // So that the last super admin cannot lock everyone out.
-    if (id === user.id) throw new ForbiddenException('You cannot change your own role');
-    // A demoted super admin still holds a token saying otherwise for a few minutes.
-    if (!(await this.users.isSuperAdmin(user.id))) throw new ForbiddenException();
-    if (role !== UserRole.CLIENT && (await this.users.hasBookings(id))) {
-      throw new ConflictException('A customer with bookings cannot join the team');
-    }
-    if (!(await this.users.setRole(id, role, user.id)))
-      throw new NotFoundException('User not found');
+    await this.roles.execute(id, role, user.id);
   }
 }

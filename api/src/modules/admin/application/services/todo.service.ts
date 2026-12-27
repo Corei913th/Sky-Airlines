@@ -2,7 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { BookingStatus, type HandleTodoDto, TodoCase } from '@sky-airlines/contracts';
 import { OrderRecoveryService } from '../../../bookings/application/order-recovery.service';
 import { PaymentVerificationService } from '../../../payments/application/payment-verification.service';
-import { AdminBookingRepository } from '../../domain/repositories/admin-booking.repository';
+import { BookingDetailReader } from '../../bookings/application/queries/booking-detail.reader';
 import { TodoRepository } from '../../domain/repositories/todo.repository';
 
 // The recovery job looks for a lost order this long: before that, a ticket may still be issued.
@@ -12,14 +12,14 @@ const SEARCH_ENDS_MS = 24 * 60 * 60_000;
 export class TodoService {
   constructor(
     private readonly todos: TodoRepository,
-    private readonly bookings: AdminBookingRepository,
+    private readonly bookings: BookingDetailReader,
     private readonly verification: PaymentVerificationService,
     private readonly recovery: OrderRecoveryService,
   ) {}
 
   // Asks the providers again, as the jobs do. It never places an order itself.
   async recheck(bookingId: string): Promise<void> {
-    const found = await this.bookings.findById(bookingId);
+    const found = await this.bookings.read(bookingId);
     if (!found) throw new NotFoundException('Booking not found');
 
     const booking = await this.verification.verify(found.customer.id, bookingId);

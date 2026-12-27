@@ -2,13 +2,13 @@ import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { OrderRecoveryService } from '../../../bookings/application/order-recovery.service';
 import { PaymentVerificationService } from '../../../payments/application/payment-verification.service';
-import { AdminBookingRepository } from '../../domain/repositories/admin-booking.repository';
+import { BookingDetailReader } from '../../bookings/application/queries/booking-detail.reader';
 import { TodoRepository } from '../../domain/repositories/todo.repository';
 import { TodoService } from '../services/todo.service';
 
 describe('TodoService', () => {
   const todos = { findOpen: jest.fn(), close: jest.fn() };
-  const bookings = { findById: jest.fn() };
+  const bookings = { read: jest.fn() };
   const verification = { verify: jest.fn() };
   const recovery = { recover: jest.fn() };
   let service: TodoService;
@@ -19,7 +19,7 @@ describe('TodoService', () => {
       providers: [
         TodoService,
         { provide: TodoRepository, useValue: todos },
-        { provide: AdminBookingRepository, useValue: bookings },
+        { provide: BookingDetailReader, useValue: bookings },
         { provide: PaymentVerificationService, useValue: verification },
         { provide: OrderRecoveryService, useValue: recovery },
       ],
@@ -32,7 +32,7 @@ describe('TodoService', () => {
    * Objective: a made-up identifier reaches neither the payment provider nor the supplier.
    */
   it('asks no provider about an unknown booking', async () => {
-    bookings.findById.mockResolvedValue(null);
+    bookings.read.mockResolvedValue(null);
 
     await expect(service.recheck('nope')).rejects.toThrow(NotFoundException);
 
@@ -45,7 +45,7 @@ describe('TodoService', () => {
    * Objective: the payment is asked for its owner, and no order is looked up.
    */
   it('verifies the payment as the owner and leaves orders alone', async () => {
-    bookings.findById.mockResolvedValue({ customer: { id: 'owner' } });
+    bookings.read.mockResolvedValue({ customer: { id: 'owner' } });
     verification.verify.mockResolvedValue({ status: 'PENDING' });
 
     await service.recheck('b1');
@@ -59,7 +59,7 @@ describe('TodoService', () => {
    * Objective: the order is looked up, by the same path as the job.
    */
   it('looks the order up for a booking left confirming', async () => {
-    bookings.findById.mockResolvedValue({ customer: { id: 'owner' } });
+    bookings.read.mockResolvedValue({ customer: { id: 'owner' } });
     verification.verify.mockResolvedValue({ status: 'CONFIRMING' });
 
     await service.recheck('b1');

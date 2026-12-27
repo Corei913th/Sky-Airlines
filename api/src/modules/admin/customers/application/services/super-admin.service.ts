@@ -4,7 +4,7 @@ import { ENV } from '@/config/env';
 import { LoggerService } from '@/infrastructure/logger/logger';
 import { HashingService } from '@/infrastructure/security/ports/hashing.service';
 import { User } from '@/modules/users/domain/entities/user.entity';
-import { AdminUserRepository } from '../../domain/repositories/admin-user.repository';
+import { AccountRepository } from '../../domain/account.repository';
 
 const strong = (password: string) => setPasswordSchema.shape.password.safeParse(password).success;
 
@@ -12,7 +12,7 @@ const strong = (password: string) => setPasswordSchema.shape.password.safeParse(
 @Injectable()
 export class SuperAdminService implements OnApplicationBootstrap {
   constructor(
-    private readonly users: AdminUserRepository,
+    private readonly accounts: AccountRepository,
     private readonly hashing: HashingService,
     private readonly logger: LoggerService,
   ) {}
@@ -32,10 +32,10 @@ export class SuperAdminService implements OnApplicationBootstrap {
       return;
     }
 
-    const current = await this.users.passwordHashOf(email);
+    const current = await this.accounts.passwordHashOf(email);
     const unchanged = !!current && (await this.hashing.compare(password, current));
     const hash = unchanged ? null : await this.hashing.hash(password);
-    if (!(await this.users.installSuperAdmin(email, hash))) {
+    if (!(await this.accounts.installSuperAdmin(email, hash))) {
       this.logger.error('SUPER_ADMIN_EMAIL belongs to a customer with bookings: use another one');
     }
   }

@@ -13,24 +13,28 @@ import { Roles } from '@/modules/shared/decorators/roles.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
 import { TicketPdfService } from '../../../bookings/application/ticket-pdf.service';
-import { AdminBookingRepository } from '../../domain/repositories/admin-booking.repository';
+import { BookingDetailReader } from '../application/queries/booking-detail.reader';
+import { BookingListReader } from '../application/queries/booking-list.reader';
+import { DestinationsReader } from '../application/queries/destinations.reader';
 
 @Controller('admin/bookings')
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
 export class AdminBookingsController {
   constructor(
-    private readonly bookings: AdminBookingRepository,
+    private readonly bookings: BookingListReader,
+    private readonly booking: BookingDetailReader,
+    private readonly airports: DestinationsReader,
     private readonly ticketPdf: TicketPdfService,
   ) {}
 
   @Get()
   async list(@Query(new ZodValidationPipe(adminBookingsSchema)) query: AdminBookingsQuery) {
-    return ApiResponse.success(await this.bookings.list(query));
+    return ApiResponse.success(await this.bookings.read(query));
   }
 
   @Get('destinations')
   async destinations() {
-    return ApiResponse.success(await this.bookings.destinations());
+    return ApiResponse.success(await this.airports.read());
   }
 
   @Get(':id')
@@ -50,8 +54,8 @@ export class AdminBookingsController {
   }
 
   private async find(id: string) {
-    const booking = await this.bookings.findById(id);
-    if (!booking) throw new NotFoundException('Booking not found');
-    return booking;
+    const found = await this.booking.read(id);
+    if (!found) throw new NotFoundException('Booking not found');
+    return found;
   }
 }

@@ -2,7 +2,7 @@ import { Test } from '@nestjs/testing';
 import { ENV } from '@/config/env';
 import { LoggerService } from '@/infrastructure/logger/logger';
 import { HashingService } from '@/infrastructure/security/ports/hashing.service';
-import { AdminUserRepository } from '../../domain/repositories/admin-user.repository';
+import { AccountRepository } from '../../domain/account.repository';
 import { SuperAdminService } from '../services/super-admin.service';
 
 describe('SuperAdminService', () => {
@@ -21,7 +21,7 @@ describe('SuperAdminService', () => {
     const module = await Test.createTestingModule({
       providers: [
         SuperAdminService,
-        { provide: AdminUserRepository, useValue: users },
+        { provide: AccountRepository, useValue: users },
         { provide: HashingService, useValue: hashing },
         { provide: LoggerService, useValue: logger },
       ],

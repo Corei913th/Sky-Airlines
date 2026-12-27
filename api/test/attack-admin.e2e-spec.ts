@@ -8,7 +8,7 @@ import { ENV } from '@/config/env';
 import { hashToken } from '@/infrastructure/security/opaque-token';
 import { SessionRepository } from '@/modules/auth/domain/repositories/session.repository';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
-import { SuperAdminService } from '@/modules/admin/application/services/super-admin.service';
+import { SuperAdminService } from '@/modules/admin/customers/application/services/super-admin.service';
 import { aBooking, idOf } from './a-booking';
 import { client, signUp, startApp } from './app-under-test';
 import { supplier } from './outside-world';

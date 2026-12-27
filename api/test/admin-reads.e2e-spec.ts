@@ -14,7 +14,9 @@ import { PaymentDetailReader } from '@/modules/admin/payments/application/querie
 import { PaymentListReader } from '@/modules/admin/payments/application/queries/payment-list.reader';
 import { OverviewReader } from '@/modules/admin/overview/application/queries/overview.reader';
 import { TotalsReader } from '@/modules/admin/overview/application/queries/totals.reader';
-import { AdminBookingRepository } from '@/modules/admin/domain/repositories/admin-booking.repository';
+import { BookingDetailReader } from '@/modules/admin/bookings/application/queries/booking-detail.reader';
+import { BookingListReader } from '@/modules/admin/bookings/application/queries/booking-list.reader';
+import { DestinationsReader } from '@/modules/admin/bookings/application/queries/destinations.reader';
 import { TodoRepository } from '@/modules/admin/domain/repositories/todo.repository';
 import { startApp } from './app-under-test';
 
@@ -24,7 +26,8 @@ describe('The administration lists', () => {
   const bookingId = `${tag}-booking`;
   const page = { page: 1, perPage: 20, sort: 'createdAt.desc' } as const;
   let app: NestExpressApplication;
-  let bookings: AdminBookingRepository;
+  let bookings: BookingListReader;
+  let booking: BookingDetailReader;
 
   const leg = (from: string, to: string, hoursAhead: number) => ({
     originCode: from,
@@ -58,7 +61,8 @@ describe('The administration lists', () => {
 
   beforeAll(async () => {
     app = await startApp();
-    bookings = app.get(AdminBookingRepository);
+    bookings = app.get(BookingListReader);
+    booking = app.get(BookingDetailReader);
     const db = app.get(PrismaService);
     const user = await db.user.create({ data: { email } });
     // A cancelled round trip, return leg stored first, with one refused attempt and one that paid.
@@ -108,7 +112,7 @@ describe('The administration lists', () => {
    * Objective: one line, the legs in flying order, and money taken wins over the refusal before it.
    */
   it('sums a booking up in one line', async () => {
-    const { items, total } = await bookings.list({ ...page, q: tag });
+    const { items, total } = await bookings.read({ ...page, q: tag });
     expect(total).toBe(1);
     expect(items[0]).toMatchObject({
       id: bookingId,
@@ -127,9 +131,9 @@ describe('The administration lists', () => {
    */
   it('takes the search as text only', async () => {
     for (const q of [`' OR '1'='1`, `'; DROP TABLE "Booking"; --`, `${tag}%example`, `${tag}_%_`]) {
-      await expect(bookings.list({ ...page, q })).resolves.toMatchObject({ total: 0 });
+      await expect(bookings.read({ ...page, q })).resolves.toMatchObject({ total: 0 });
     }
-    await expect(bookings.list({ ...page, q: `${tag}_a%b` })).resolves.toMatchObject({ total: 1 });
+    await expect(bookings.read({ ...page, q: `${tag}_a%b` })).resolves.toMatchObject({ total: 1 });
   });
 
   /**
@@ -153,14 +157,14 @@ describe('The administration lists', () => {
    * Objective: every table's rows reach it, attached to the right payment and leg, and nothing is invented.
    */
   it('loads everything about one booking', async () => {
-    const found = await bookings.findById(bookingId);
+    const found = await booking.read(bookingId);
     expect(found?.attempts.map((attempt) => attempt.status).sort()).toEqual([
       'FAILED',
       'SUCCEEDED',
     ]);
     expect(found?.slices.map((slice) => slice.origin)).toEqual(['DLA', 'CDG']);
     expect(found?.paid).toEqual({ amount: '72156', currency: 'XAF' });
-    await expect(bookings.findById(`${bookingId}' OR '1'='1`)).resolves.toBeNull();
+    await expect(booking.read(`${bookingId}' OR '1'='1`)).resolves.toBeNull();
   });
 
   /**
@@ -210,14 +214,14 @@ describe('The administration lists', () => {
     const day = first.departureAt.toISOString().slice(0, 10);
     const found = async (filters: object) => {
       const query = adminBookingsSchema.parse({ q: email, ...filters });
-      return (await bookings.list(query)).total;
+      return (await bookings.read(query)).total;
     };
 
     expect(await found({ from: day, to: day, destination: 'cdg' })).toBe(1);
     expect(await found({ destination: 'DLA' })).toBe(0);
     expect(await found({ to: '2000-01-01' })).toBe(0);
     expect(await found({ from: '2999-01-01' })).toBe(0);
-    expect(await bookings.destinations()).toContainEqual({ code: 'CDG', name: 'CDG' });
+    expect(await app.get(DestinationsReader).read()).toContainEqual({ code: 'CDG', name: 'CDG' });
   });
 
   /**
