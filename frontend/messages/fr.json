@@ -403,6 +403,8 @@
     "page": "Page {page} sur {count}",
     "next": "Suivant",
     "mobileMoney": "Payable par Mobile Money",
+    "mobileMoneyHelp": "Que veut dire ce filtre ?",
+    "mobileMoneyHint": "Le Mobile Money (MTN, Orange) limite le montant d’un paiement. Ce filtre ne garde que les vols dont le prix total passe sous cette limite. Les autres se paient par carte.",
     "departureTime": "Heure de départ",
     "airlines": "Compagnies",
     "reset": "Réinitialiser les filtres",
