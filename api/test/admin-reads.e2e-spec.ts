@@ -17,7 +17,8 @@ import { TotalsReader } from '@/modules/admin/overview/application/queries/total
 import { BookingDetailReader } from '@/modules/admin/bookings/application/queries/booking-detail.reader';
 import { BookingListReader } from '@/modules/admin/bookings/application/queries/booking-list.reader';
 import { DestinationsReader } from '@/modules/admin/bookings/application/queries/destinations.reader';
-import { TodoRepository } from '@/modules/admin/domain/repositories/todo.repository';
+import { OpenTodosReader } from '@/modules/admin/todo/application/queries/open-todos.reader';
+import { TodoRepository } from '@/modules/admin/todo/domain/todo.repository';
 import { startApp } from './app-under-test';
 
 describe('The administration lists', () => {
@@ -142,7 +143,8 @@ describe('The administration lists', () => {
    */
   it('keeps a case open until it is noted', async () => {
     const todos = app.get(TodoRepository);
-    const open = async () => (await todos.findOpen()).filter((t) => t.bookingId === bookingId);
+    const openTodos = app.get(OpenTodosReader);
+    const open = async () => (await openTodos.read()).filter((t) => t.bookingId === bookingId);
     expect((await open()).map((t) => t.case)).toEqual([TodoCase.PAID_BOOKING_CLOSED]);
     const author = await app.get(PrismaService).user.findUniqueOrThrow({ where: { email } });
     await todos.close(bookingId, author.id, {
