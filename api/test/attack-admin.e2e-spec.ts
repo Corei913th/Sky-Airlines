@@ -406,6 +406,15 @@ describe('The administration', () => {
       await staff().get(`${path}/money`).expect(200),
     );
     expect(money.refundable.amount).toBe('0');
+    await client(app, customer.token).get('/admin/refunds').expect(403);
+    const listed = dataOf<{ items: Array<{ bookingId: string; left: { amount: string } }> }>(
+      await staff()
+        .get(`/admin/refunds?q=${encodeURIComponent(customer.email)}`)
+        .expect(200),
+    );
+    expect(listed.items).toEqual([
+      expect.objectContaining({ bookingId, left: expect.objectContaining({ amount: '0' }) }),
+    ]);
     expect(money.refunds).toHaveLength(2);
     const open = dataOf<Array<{ bookingId: string }>>(await staff().get('/admin/todo').expect(200));
     expect(open.map((item) => item.bookingId)).not.toContain(bookingId);

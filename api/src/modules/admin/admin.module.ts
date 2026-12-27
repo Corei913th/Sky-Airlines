@@ -26,6 +26,7 @@ import { AdminOverviewController } from './presentation/controllers/admin-overvi
 import { AdminTodoController } from './presentation/controllers/admin-todo.controller';
 import { AdminPaymentsController } from './presentation/controllers/admin-payments.controller';
 import { AdminUsersController } from './presentation/controllers/admin-users.controller';
+import { AdminRefundsController } from './presentation/controllers/admin-refunds.controller';
 import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
 
 @Module({
@@ -35,6 +36,7 @@ import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
     AdminCancellationsController,
     AdminOverviewController,
     AdminPaymentsController,
+    AdminRefundsController,
     AdminTodoController,
     AdminUsersController,
   ],

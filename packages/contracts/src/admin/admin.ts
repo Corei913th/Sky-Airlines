@@ -44,6 +44,7 @@ export const adminBookingsSchema = z.object({
   /** Where the first leg lands. */
   destination: z.string().trim().toUpperCase().regex(IATA_CODE).optional(),
 });
+export const adminRefundsSchema = z.object({ page, perPage, q: search });
 export const adminUsersSchema = z.object({
   page,
   perPage,
@@ -89,6 +90,7 @@ export const changeRoleSchema = z.object({
 
 export type AdminBookingsQuery = z.output<typeof adminBookingsSchema>;
 export type AdminUsersQuery = z.output<typeof adminUsersSchema>;
+export type AdminRefundsQuery = z.output<typeof adminRefundsSchema>;
 export type AdminPaymentsQuery = z.output<typeof adminPaymentsSchema>;
 export type HandleTodoDto = z.infer<typeof handleTodoSchema>;
 export type ConfirmCancellationDto = z.infer<typeof confirmCancellationSchema>;
@@ -181,6 +183,19 @@ export interface AdminCancellation {
   refundTo: RefundDestination | null;
   /** `null` while it is only a quote. */
   confirmedAt: string | null;
+}
+
+/** A booking whose money went back, or still has to. */
+export interface AdminRefundRow {
+  bookingId: string;
+  reference: string | null;
+  status: BookingStatus;
+  customer: AdminCustomer;
+  paid: Money;
+  refunded: Money;
+  /** Paid and not yet refunded. */
+  left: Money;
+  cancelledAt: string | null;
 }
 
 /** `GET /admin/bookings/:id/money`: what was cancelled and given back. */

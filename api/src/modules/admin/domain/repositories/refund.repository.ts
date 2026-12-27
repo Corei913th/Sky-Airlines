@@ -1,4 +1,10 @@
-import type { AdminBookingMoney, RecordRefundDto } from '@sky-airlines/contracts';
+import type {
+  AdminBookingMoney,
+  AdminPage,
+  AdminRefundRow,
+  AdminRefundsQuery,
+  RecordRefundDto,
+} from '@sky-airlines/contracts';
 
 export const RefundOutcome = {
   RECORDED: 'RECORDED',
@@ -11,6 +17,14 @@ export type RefundOutcome = (typeof RefundOutcome)[keyof typeof RefundOutcome];
 
 /** Refunds staff made with the payment provider: only admin routes may use it. */
 export abstract class RefundRepository {
+  /**
+   * Lists the bookings that were cancelled, refunded, or are paid without a ticket.
+   *
+   * @param query Page and search on the reference or the e-mail.
+   * @returns {Promise<AdminPage<AdminRefundRow>>} Those still holding money first.
+   */
+  abstract list(query: AdminRefundsQuery): Promise<AdminPage<AdminRefundRow>>;
+
   /**
    * Reads what was refunded on a booking and what is left.
    *
