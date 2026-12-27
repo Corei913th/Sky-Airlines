@@ -131,9 +131,8 @@ describe('Attacking the administration with haste and junk', () => {
   /**
    * Same attack, watching the airline.
    * Objective: the airline is asked to cancel once.
-   * FLAW: nothing claims the cancellation before calling the airline.
    */
-  it.failing('asks the airline to cancel only once', async () => {
+  it('asks the airline to cancel only once', async () => {
     const id = await paidBooking('cancel-airline', 'CONFIRMED');
 
     await confirmTenTimes(id);

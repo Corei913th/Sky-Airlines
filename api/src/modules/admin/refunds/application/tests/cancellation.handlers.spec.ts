@@ -7,7 +7,13 @@ import { QuoteCancellationHandler } from '../commands/quote-cancellation.handler
 import { CancellationReader } from '../queries/cancellation.reader';
 
 describe('Cancellation handlers', () => {
-  const cancellations = { orderOf: jest.fn(), saveQuote: jest.fn(), complete: jest.fn() };
+  const cancellations = {
+    orderOf: jest.fn(),
+    saveQuote: jest.fn(),
+    complete: jest.fn(),
+    claim: jest.fn(),
+    release: jest.fn(),
+  };
   const stored = { read: jest.fn() };
   const supplier = {
     getCancellation: jest.fn(),
@@ -19,6 +25,7 @@ describe('Cancellation handlers', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
+    cancellations.claim.mockResolvedValue(true);
     const module = await Test.createTestingModule({
       providers: [
         QuoteCancellationHandler,
@@ -70,5 +77,18 @@ describe('Cancellation handlers', () => {
 
     expect(supplier.confirmCancellation).not.toHaveBeenCalled();
     expect(cancellations.complete).toHaveBeenCalledWith('b1', done, 'admin');
+  });
+
+  /**
+   * The supplier fails while confirming.
+   * Objective: the claim is given back, so staff can try again at once.
+   */
+  it('releases the claim when the airline fails', async () => {
+    stored.read.mockResolvedValue({ quoteId: 'q', confirmedAt: null });
+    supplier.getCancellation.mockRejectedValue(new Error('timeout'));
+
+    await expect(confirm.execute('b1', 'q', 'admin')).rejects.toThrow('timeout');
+
+    expect(cancellations.release).toHaveBeenCalledWith('b1');
   });
 });

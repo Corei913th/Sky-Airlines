@@ -12,6 +12,9 @@ const toColumns = (quote: FlightCancellation) => ({
   refundTo: quote.refundTo,
 });
 
+// Far longer than the airline takes to answer: only a claim left by a crash gets this old.
+const CLAIM_MS = 5 * 60_000;
+
 @Injectable()
 export class PrismaCancellationRepository implements CancellationRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -31,6 +34,27 @@ export class PrismaCancellationRepository implements CancellationRepository {
       where: { bookingId, status: CancellationStatus.PENDING },
       create: { bookingId, ...data },
       update: data,
+    });
+  }
+
+  async claim(bookingId: string, quoteId: string): Promise<boolean> {
+    // One statement checks and takes: of simultaneous callers, only one gets it.
+    const { count } = await this.prisma.bookingCancellation.updateMany({
+      where: {
+        bookingId,
+        duffelCancellationId: quoteId,
+        status: CancellationStatus.PENDING,
+        OR: [{ claimedAt: null }, { claimedAt: { lt: new Date(Date.now() - CLAIM_MS) } }],
+      },
+      data: { claimedAt: new Date() },
+    });
+    return count > 0;
+  }
+
+  async release(bookingId: string): Promise<void> {
+    await this.prisma.bookingCancellation.updateMany({
+      where: { bookingId },
+      data: { claimedAt: null },
     });
   }
 

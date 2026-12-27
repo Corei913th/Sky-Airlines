@@ -42,6 +42,7 @@ import type {
   SetPasswordDto,
   UpdateProfileDto,
 } from '../dto/auth.schema';
+import { AccountThrottlerGuard } from '../guards/account-throttler.guard';
 import { LocalAuthGuard } from '../guards/local-auth.guard';
 
 const REFRESH_COOKIE = 'refresh_token';
@@ -88,7 +89,7 @@ export class AuthController {
 
   @Public()
   @Throttle(strict)
-  @UseGuards(LocalAuthGuard)
+  @UseGuards(AccountThrottlerGuard, LocalAuthGuard)
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Req() req: Request & { user: User }, @Res({ passthrough: true }) res: Response) {
@@ -98,7 +99,7 @@ export class AuthController {
 
   @Public()
   @Throttle(strict)
-  @UseGuards(LocalAuthGuard)
+  @UseGuards(AccountThrottlerGuard, LocalAuthGuard)
   @Post('admin/login')
   @HttpCode(HttpStatus.OK)
   async adminLogin(

@@ -107,10 +107,12 @@ describe('Attacking accounts, other people and the server', () => {
    * Objective: guessing is cut off after a handful of tries.
    */
   it('stops a password guesser', async () => {
+    // Their own account: guesses count against it for a minute, whoever signs in next.
+    const { email } = await signUp(app, 'guessed');
     const statuses: number[] = [];
     for (let guess = 0; guess < 8; guess += 1) {
       const answer = await client(app, '', '203.0.113.9').post('/auth/login', {
-        email: victim.email,
+        email,
         password: `wrong-password-${guess}`,
       });
       statuses.push(answer.status);

@@ -6,6 +6,10 @@ import { AccountRepository } from '../../../domain/repositories/account.reposito
 export class PrismaAccountRepository implements AccountRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  async isActive(userId: string): Promise<boolean> {
+    return (await this.prisma.user.count({ where: { id: userId, deactivatedAt: null } })) > 0;
+  }
+
   async getPasswordHash(userId: string): Promise<string | null> {
     // A deactivated account reads as having no password: it is refused like a wrong one.
     const credential = await this.prisma.passwordCredential.findFirst({

@@ -27,7 +27,7 @@ describe('SessionService', () => {
     sessions = {
       create: jest.fn(),
       findByTokenHash: jest.fn(),
-      rotate: jest.fn(),
+      rotate: jest.fn().mockResolvedValue(true),
       revoke: jest.fn(),
       revokeOthers: jest.fn(),
     };
@@ -66,6 +66,7 @@ describe('SessionService', () => {
       expect(tokens.refreshToken).not.toBe('old-token');
       expect(sessions.rotate).toHaveBeenCalledWith(
         's1',
+        sha256('old-token'),
         sha256(tokens.refreshToken),
         expect.any(Date),
       );
@@ -90,6 +91,19 @@ describe('SessionService', () => {
       await expect(service.refresh('token')).rejects.toThrow(UnauthorizedException);
       expect(sessions.rotate).not.toHaveBeenCalled();
     });
+  });
+
+  /**
+   * Another request spends the token between the read and the write.
+   * Objective: the loser gets no access token.
+   */
+  it('refuses a token spent in the meantime', async () => {
+    sessions.findByTokenHash.mockResolvedValue(live);
+    users.findById.mockResolvedValue(user);
+    sessions.rotate.mockResolvedValue(false);
+
+    await expect(service.refresh('token')).rejects.toThrow(UnauthorizedException);
+    expect(jwt.signAsync).not.toHaveBeenCalled();
   });
 
   describe('close', () => {

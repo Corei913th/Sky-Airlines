@@ -52,9 +52,8 @@ describe('Attacking sessions, links and accounts', () => {
   /**
    * Fires the same refresh cookie ten times at once.
    * Objective: one copy of a cookie never yields several access tokens.
-   * FLAW: the cookie is read, then replaced, in two steps: simultaneous uses all pass.
    */
-  it.failing('gives one renewal for ten simultaneous uses of one cookie', async () => {
+  it('gives one renewal for ten simultaneous uses of one cookie', async () => {
     const cookie = await signIn(await signUp(app, 'raced'));
 
     const answers = await atOnce(app, () => refresh(cookie));
@@ -141,9 +140,8 @@ describe('Attacking sessions, links and accounts', () => {
   /**
    * Books with the access token of an account closed a moment ago.
    * Objective: a closed account buys nothing.
-   * FLAW (accepted in ADR 0002 for roles): the access token stays good for up to 15 minutes.
    */
-  it.failing('refuses a booking from an account that was just closed', async () => {
+  it('refuses a booking from an account that was just closed', async () => {
     const owner = await signUp(app, 'lingering');
     const { id } = await userOf(owner.email);
     await client(app, admin.token)
@@ -173,9 +171,8 @@ describe('Attacking sessions, links and accounts', () => {
   /**
    * Registers with a name of 50 000 characters; the profile refuses more than 50.
    * Objective: sign-up holds the same limits as the profile.
-   * FLAW: the registration schema sets no maximum length.
    */
-  it.failing('refuses an endless name at sign-up', async () => {
+  it('refuses an endless name at sign-up', async () => {
     await client(app)
       .post('/auth/register', {
         email: `long.${Date.now()}@example.com`,
@@ -187,20 +184,28 @@ describe('Attacking sessions, links and accounts', () => {
   /**
    * Guesses one account's password thirty times, each from a new address.
    * Objective: an account under attack is protected, not only an address that attacks.
-   * FLAW: guesses are counted per address only.
    */
-  it.failing(
-    'slows down guessing that comes from many addresses',
-    async () => {
-      const { email } = await signUp(app, 'targeted');
-      const statuses: number[] = [];
-      for (let guess = 0; guess < 30; guess += 1) {
-        const password = `wrong-password-${guess}`;
-        statuses.push((await client(app).post('/auth/login', { email, password })).status);
-      }
+  it('slows down guessing that comes from many addresses', async () => {
+    const { email } = await signUp(app, 'targeted');
+    const statuses: number[] = [];
+    for (let guess = 0; guess < 30; guess += 1) {
+      const password = `wrong-password-${guess}`;
+      statuses.push((await client(app).post('/auth/login', { email, password })).status);
+    }
 
-      expect(statuses).toContain(429);
-    },
-    30_000,
-  );
+    expect(statuses).toContain(429);
+  }, 30_000);
+
+  /**
+   * Puts the e-mail in the address bar and leaves it out of the body, or makes it a list.
+   * Objective: the account guessed at is always the account counted.
+   */
+  it('counts guesses whatever way the e-mail is sent', async () => {
+    const { email, password } = await signUp(app, 'sneaked');
+    const address = `/auth/login?email=${encodeURIComponent(email)}`;
+
+    for (const body of [{ password }, { password, email: '' }, { password, email: ['a'] }]) {
+      await client(app).post(address, body).expect(401);
+    }
+  });
 });

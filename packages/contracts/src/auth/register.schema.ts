@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { emailField } from './login.schema';
+import { nameField } from './update-profile.schema';
 
 export const registerSchema = z.object({
   email: emailField,
-  firstName: z.string().min(1, 'firstNameEmpty').optional(),
-  lastName: z.string().min(1, 'lastNameEmpty').optional(),
+  firstName: nameField('firstName').optional(),
+  lastName: nameField('lastName').optional(),
 });
 export type RegisterDto = z.infer<typeof registerSchema>;

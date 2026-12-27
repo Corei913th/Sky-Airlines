@@ -1,5 +1,13 @@
-/** Persistence of local (email + password) credentials. */
+/** What sign-in needs to know of an account: whether it is open, and its local password. */
 export abstract class AccountRepository {
+  /**
+   * Tells whether an account may still act.
+   *
+   * @param userId The user's identifier.
+   * @returns {Promise<boolean>} `false` when it is deactivated or does not exist.
+   */
+  abstract isActive(userId: string): Promise<boolean>;
+
   /**
    * Reads the password hash of a user.
    *

@@ -77,7 +77,7 @@ src/modules/<name>/
 
 - Auth is in place (`docs/adr/0002-authentication-strategy.md`): there is **no password at registration**; `register` and `forgot-password`
   mail a link, `set-password` uses it. Google OAuth is not built yet (ROADMAP M1.3). Swagger is not wired. Access JWTs are not revocable
-  before expiry (≤ 15 min) by design. Events are in-process: a lost mail is retried by asking for a new link.
+  before expiry (≤ 15 min) by design, except that a deactivated account is refused at once (`JwtStrategy` reads it). Events are in-process: a lost mail is retried by asking for a new link.
 - Flight search (`modules/flights`, ADR 0003) is public and throttled, cached 5 min in Redis (`ReadThroughCache`), returns the 50 cheapest
   offers with `PLATFORM_FEE_PERCENT` added, and writes nothing to the database: offers are snapshotted when a booking starts (M4).
 - Passenger profiles (`modules/passengers`) belong to one user: every repository method takes the owner's id, and a profile of someone else answers

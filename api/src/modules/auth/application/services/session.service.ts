@@ -30,13 +30,17 @@ export class SessionService {
 
   // Only the SHA-256 of the refresh token is stored; each use replaces it (rotation).
   async refresh(token: string): Promise<Tokens> {
-    const session = await this.sessions.findByTokenHash(hashToken(token));
+    const usedHash = hashToken(token);
+    const session = await this.sessions.findByTokenHash(usedHash);
     const usable = session && !session.isRevoked && session.expiresAt > new Date();
     const user = usable ? await this.users.findById(session.userId) : null;
     if (!session || !user) throw new UnauthorizedException('Invalid refresh token');
 
     const refreshToken = generateToken();
-    await this.sessions.rotate(session.id, hashToken(refreshToken), newExpiry());
+    const next = hashToken(refreshToken);
+    if (!(await this.sessions.rotate(session.id, usedHash, next, newExpiry()))) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
     return { accessToken: await this.sign(user), refreshToken };
   }
 

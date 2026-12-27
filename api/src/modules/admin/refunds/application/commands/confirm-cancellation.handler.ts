@@ -17,11 +17,19 @@ export class ConfirmCancellationHandler {
     if (stored?.quoteId !== quoteId) throw new ConflictException('This quote is out of date');
     if (stored.confirmedAt) return;
 
-    // Asked first: after a lost answer the order may already be cancelled.
-    const current = await this.supplier.getCancellation(quoteId);
-    const confirmed = current.confirmedAt
-      ? current
-      : await this.supplier.confirmCancellation(quoteId);
-    await this.cancellations.complete(bookingId, confirmed, authorId);
+    if (!(await this.cancellations.claim(bookingId, quoteId))) {
+      throw new ConflictException('This cancellation is already being confirmed');
+    }
+    try {
+      // Asked first: after a lost answer the order may already be cancelled.
+      const current = await this.supplier.getCancellation(quoteId);
+      const confirmed = current.confirmedAt
+        ? current
+        : await this.supplier.confirmCancellation(quoteId);
+      await this.cancellations.complete(bookingId, confirmed, authorId);
+    } catch (error) {
+      await this.cancellations.release(bookingId);
+      throw error;
+    }
   }
 }

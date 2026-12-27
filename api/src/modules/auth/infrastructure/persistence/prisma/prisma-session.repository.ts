@@ -18,11 +18,13 @@ export class PrismaSessionRepository implements SessionRepository {
     });
   }
 
-  async rotate(id: string, tokenHash: string, expiresAt: Date): Promise<void> {
-    await this.prisma.userSession.update({
-      where: { id },
+  async rotate(id: string, usedHash: string, tokenHash: string, expiresAt: Date): Promise<boolean> {
+    // The old hash in the condition: of simultaneous uses of one token, only one writes.
+    const { count } = await this.prisma.userSession.updateMany({
+      where: { id, sessionToken: usedHash, isRevoked: false },
       data: { sessionToken: tokenHash, expiresAt, lastActiveAt: new Date() },
     });
+    return count > 0;
   }
 
   async revokeOthers(userId: string, keepTokenHash: string | undefined): Promise<void> {

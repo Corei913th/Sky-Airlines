@@ -18,6 +18,7 @@ describe('AccountService', () => {
   beforeEach(() => {
     users = { findById: jest.fn(), save: jest.fn() } as unknown as jest.Mocked<UserRepository>;
     accounts = {
+      isActive: jest.fn(),
       getPasswordHash: jest.fn().mockResolvedValue('old-hash'),
       setPasswordHash: jest.fn(),
     };

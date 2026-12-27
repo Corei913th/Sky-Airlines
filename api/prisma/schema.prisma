@@ -817,6 +817,8 @@ model BookingCancellation {
 
   createdAt   DateTime  @default(now())
   confirmedAt DateTime?
+  // Set while the airline is being asked to confirm: one request at a time.
+  claimedAt   DateTime?
 
   booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
 }

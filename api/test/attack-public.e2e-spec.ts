@@ -107,9 +107,8 @@ describe('Attacking the search and the forms', () => {
   /**
    * Gives a contact e-mail of 90 000 characters.
    * Objective: nothing unbounded is stored or later mailed.
-   * FLAW: the booking schema sets no maximum length on the e-mail.
    */
-  it.failing('refuses an endless contact e-mail', async () => {
+  it('refuses an endless contact e-mail', async () => {
     const email = `${'a'.repeat(90_000)}@example.com`;
 
     await http().post('/bookings', aBooking(email)).expect(400);

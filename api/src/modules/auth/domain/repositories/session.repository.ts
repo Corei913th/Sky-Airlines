@@ -22,11 +22,17 @@ export abstract class SessionRepository {
    * Replaces the token hash and pushes the expiry (refresh-token rotation).
    *
    * @param id The session's identifier.
+   * @param usedHash The SHA-256 of the token being spent.
    * @param tokenHash The SHA-256 of the new refresh token.
    * @param expiresAt The new expiry.
-   * @returns {Promise<void>} Resolves when the session is updated.
+   * @returns {Promise<boolean>} `false`, changing nothing, when the token was already spent or the session revoked.
    */
-  abstract rotate(id: string, tokenHash: string, expiresAt: Date): Promise<void>;
+  abstract rotate(
+    id: string,
+    usedHash: string,
+    tokenHash: string,
+    expiresAt: Date,
+  ): Promise<boolean>;
 
   /**
    * Revokes the session holding this token hash; does nothing if there is none.

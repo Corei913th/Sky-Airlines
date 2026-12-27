@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { emailField } from '../auth/login.schema';
 import { createPassengerSchema } from '../passengers/passenger.schema';
 
 export const PHONE_REGEX = /^\+[1-9]\d{7,14}$/;
@@ -22,9 +23,7 @@ const newTraveller = createPassengerSchema.required({
 const traveller = z.union([z.object({ profileId: z.uuid() }), newTraveller]);
 
 // Any country: whoever pays by card can live anywhere, and Duffel wants the international (E.164) format.
-const phone = z
-  .string()
-  .regex(PHONE_REGEX, 'internationalPhone');
+const phone = z.string().regex(PHONE_REGEX, 'internationalPhone');
 
 const savedTravellersAreDistinct = (travellers: Array<object>): boolean => {
   const ids = travellers.flatMap((t) => ('profileId' in t ? [t.profileId] : []));
@@ -45,7 +44,7 @@ export const createBookingSchema = z.object({
   /** The price the customer was shown, platform fee included. */
   expectedTotal: money,
   contact: z.object({
-    email: z.email(),
+    email: emailField,
     phone,
   }),
   passengers: z
