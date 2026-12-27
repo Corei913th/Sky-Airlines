@@ -12,6 +12,19 @@ import { SuperAdminService } from '@/modules/admin/application/services/super-ad
 import { aBooking, idOf } from './a-booking';
 import { client, signUp, startApp } from './app-under-test';
 import { supplier } from './outside-world';
+import { toReportCsv } from '@/modules/admin/presentation/controllers/report-csv';
+
+const filler = {
+  paidOn: '',
+  reference: '',
+  email: '',
+  route: '',
+  status: '',
+  paid: '',
+  refunded: '',
+  fee: '',
+  currency: '',
+};
 
 type Account = Awaited<ReturnType<typeof signUp>>;
 type Data<T> = { data: T };
@@ -418,5 +431,28 @@ describe('The administration', () => {
     expect(money.refunds).toHaveLength(2);
     const open = dataOf<Array<{ bookingId: string }>>(await staff().get('/admin/todo').expect(200));
     expect(open.map((item) => item.bookingId)).not.toContain(bookingId);
+  });
+
+  /**
+   * Reads the report and exports it, as staff and as a customer, with impossible periods.
+   * Objective: staff only, bounded periods, and no spreadsheet formula in the file.
+   */
+  it('keeps the reports to staff and the export harmless', async () => {
+    const day = new Date().toISOString().slice(0, 10);
+    const lastYear = new Date(Date.now() - 300 * 24 * 60 * 60_000).toISOString().slice(0, 10);
+    const period = `from=${lastYear}&to=${day}`;
+    for (const path of ['/admin/reports', '/admin/reports/export.csv']) {
+      await client(app).get(`${path}?${period}`).expect(401);
+      await client(app, customer.token).get(`${path}?${period}`).expect(403);
+      await client(app, admin.token).get(`${path}?from=2020-01-01&to=${day}`).expect(400);
+      await client(app, admin.token).get(`${path}?from=${day}&to=${lastYear}`).expect(400);
+    }
+    await client(app, admin.token).get(`/admin/reports?${period}`).expect(200);
+    const file = await client(app, admin.token)
+      .get(`/admin/reports/export.csv?${period}`)
+      .expect(200)
+      .expect('Content-Type', /text\/csv/);
+    expect(file.text).toContain('Payé le');
+    expect(toReportCsv([{ ...filler, email: '=1+1' }])).toContain(`"'=1+1"`);
   });
 });

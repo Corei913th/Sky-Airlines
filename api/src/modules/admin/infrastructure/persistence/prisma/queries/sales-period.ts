@@ -15,6 +15,12 @@ const LOCAL_OFFSET_MS = 60 * 60_000;
 export const localDay = (date: Date): string =>
   new Date(date.getTime() + LOCAL_OFFSET_MS).toISOString().slice(0, 10);
 
+/** The instants that bound the local days `first` to `last`, both included; `until` is excluded. */
+export const localBounds = (first: string, last: string) => ({
+  from: new Date(Date.parse(first) - LOCAL_OFFSET_MS),
+  until: new Date(Date.parse(last) + DAY_MS - LOCAL_OFFSET_MS),
+});
+
 /** The sales of `days` local days starting at `first`; anything dated outside them is ignored. */
 export class SalesPeriod {
   readonly from: Date;

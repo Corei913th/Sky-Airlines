@@ -27,6 +27,9 @@ import { AdminTodoController } from './presentation/controllers/admin-todo.contr
 import { AdminPaymentsController } from './presentation/controllers/admin-payments.controller';
 import { AdminUsersController } from './presentation/controllers/admin-users.controller';
 import { AdminRefundsController } from './presentation/controllers/admin-refunds.controller';
+import { ReportRepository } from './domain/repositories/report.repository';
+import { PrismaReportRepository } from './infrastructure/persistence/prisma/prisma-report.repository';
+import { AdminReportsController } from './presentation/controllers/admin-reports.controller';
 import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
 
 @Module({
@@ -37,12 +40,14 @@ import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
     AdminOverviewController,
     AdminPaymentsController,
     AdminRefundsController,
+    AdminReportsController,
     AdminTodoController,
     AdminUsersController,
   ],
   providers: [
     BookingMapper,
     TodoService,
+    { provide: ReportRepository, useClass: PrismaReportRepository },
     CancellationService,
     { provide: CancellationRepository, useClass: PrismaCancellationRepository },
     { provide: RefundRepository, useClass: PrismaRefundRepository },
