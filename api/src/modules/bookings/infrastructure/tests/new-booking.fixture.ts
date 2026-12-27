@@ -1,6 +1,7 @@
 import type { NewBooking } from '../../domain/booking';
 
 export const newBooking: NewBooking = {
+  requestedOfferId: 'off_0',
   offerId: 'off_1',
   expiresAt: new Date('2030-05-01T10:00:00Z'),
   supplierBase: { amount: '80.00', currency: 'EUR' },

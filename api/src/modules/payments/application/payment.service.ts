@@ -2,6 +2,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import {
@@ -17,7 +18,11 @@ import { BookingService } from '../../bookings/application/booking.service';
 import type { Booking } from '../../bookings/domain/booking';
 import type { PayStarted, StartedAttempt } from '../domain/payment-attempt';
 import { PaymentGateway } from '../domain/payment-gateway';
-import type { GatewayPayment } from '../domain/payment-gateway';
+import type {
+  GatewayPayment,
+  MobileMoneyPayer,
+  StartedGatewayPayment,
+} from '../domain/payment-gateway';
 import { PaymentRepository } from '../domain/payment.repository';
 import { assertWithinLimit } from './assert-within-limit';
 
@@ -42,14 +47,17 @@ export class PaymentService {
     if (!attempt.created) return underWay(attempt, choice);
 
     // Nothing has been asked of the payer until the payment is started, so a failure up to here ends the attempt.
+    const payment = {
+      reference: attempt.reference,
+      bookingId: booking.id,
+      amount: booking.total,
+      email: payer.email,
+      name: [payer.firstName, payer.lastName].filter(Boolean).join(' ') || undefined,
+      method: choice.method,
+    };
     let started: GatewayPayment;
     try {
-      started = await this.gateway.initialize({
-        reference: attempt.reference,
-        bookingId: booking.id,
-        amount: booking.total,
-        email: payer.email,
-      });
+      started = await this.gateway.initialize(payment);
       await this.payments.recordInitialization(attempt.id, started);
     } catch (error) {
       await this.payments.failAttempt(attempt.id, 'The gateway did not start the payment');
@@ -60,22 +68,44 @@ export class PaymentService {
       return { action: PayAction.REDIRECT, authorizationUrl: started.authorizationUrl };
     }
 
+    await this.charge(attempt.id, choice, {
+      ...payment,
+      providerReference: started.providerReference,
+    });
+    return { action: PayAction.CONFIRM_ON_PHONE, authorizationUrl: null };
+  }
+
+  private async charge(
+    attemptId: string,
+    payer: MobileMoneyPayer,
+    payment: StartedGatewayPayment,
+  ): Promise<void> {
     try {
-      await this.gateway.charge(started.providerReference, choice);
+      const providerReference = await this.gateway.charge(payment, payer);
+      if (providerReference !== payment.providerReference) {
+        await this.payments.recordInitialization(attemptId, {
+          providerReference,
+          authorizationUrl: null,
+        });
+      }
     } catch (error) {
       // Only a refusal ends the attempt. After any other failure the payer may have been asked, and may pay: the attempt stays under
       // way, so that the reconciliation sees the payment.
-      if (error instanceof UnprocessableEntityException) {
-        await this.payments.failAttempt(attempt.id, 'The gateway refused the charge');
-        throw new UnprocessableEntityException({
-          message: 'The payment provider refused this number',
-          data: { code: PAYMENT_ERROR.PHONE_REFUSED },
-        });
-      }
-      throw error;
+      const refused = error instanceof UnprocessableEntityException;
+      if (!refused && !(error instanceof ServiceUnavailableException)) throw error;
+      await this.payments.failAttempt(attemptId, 'The gateway refused the charge');
+      if (!refused || refusesAmount(error)) throw error;
+      throw new UnprocessableEntityException({
+        message: 'The payment provider refused this number',
+        data: { code: PAYMENT_ERROR.PHONE_REFUSED },
+      });
     }
-    return { action: PayAction.CONFIRM_ON_PHONE, authorizationUrl: null };
   }
+}
+
+function refusesAmount(error: UnprocessableEntityException): boolean {
+  const { data } = error.getResponse() as { data?: { fields?: string[] } };
+  return data?.fields?.includes('amount') === true;
 }
 
 // The same payer asking again, or a double click, gets the same answer and starts nothing.

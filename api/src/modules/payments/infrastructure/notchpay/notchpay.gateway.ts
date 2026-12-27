@@ -17,6 +17,7 @@ import type {
   GatewayPayment,
   MobileMoneyPayer,
   NewGatewayPayment,
+  StartedGatewayPayment,
 } from '../../domain/payment-gateway';
 import { toGatewayEvent } from './notchpay-event.mapper';
 import { isValidNotchPaySignature } from './notchpay-signature';
@@ -75,7 +76,15 @@ export class NotchPayGateway extends PaymentGateway {
     };
   }
 
-  async charge(providerReference: string, payer: MobileMoneyPayer): Promise<void> {
+  // Its card page is visited, not embedded: there is no way back from ours to close it.
+  close(_providerReference: string): Promise<boolean> {
+    return Promise.resolve(false);
+  }
+
+  async charge(
+    { providerReference }: StartedGatewayPayment,
+    payer: MobileMoneyPayer,
+  ): Promise<string> {
     if (!ENV.NOTCHPAY_PUBLIC_KEY)
       throw new ServiceUnavailableException({
         message: 'Payments are not available',
@@ -99,6 +108,7 @@ export class NotchPayGateway extends PaymentGateway {
         { headers: this.headers(), timeout: TIMEOUT_MS },
       ),
     );
+    return providerReference;
   }
 
   async retrieve(providerReference: string): Promise<GatewayEvent | null> {
@@ -116,7 +126,14 @@ export class NotchPayGateway extends PaymentGateway {
     const { transaction } = (body ?? {}) as {
       transaction?: { status?: string; created_at?: string };
     };
-    if (!transaction?.status) return null;
+    if (body === null) return null;
+    // Not a 404, yet unreadable: it may be about money the provider holds.
+    if (!transaction?.status) {
+      throw new BadGatewayException({
+        message: 'Payment provider unavailable',
+        data: { code: ERROR_CODE.PAYMENTS_UNAVAILABLE },
+      });
+    }
     // The id changes with the state, so that asking again while nothing happened records nothing new.
     return toGatewayEvent({
       id: `poll:${providerReference}:${transaction.status}`,
@@ -126,7 +143,11 @@ export class NotchPayGateway extends PaymentGateway {
     });
   }
 
-  readWebhook(rawBody: Buffer, signature: string | undefined): GatewayEvent | null {
+  readWebhook(rawBody: Buffer, signature: string | undefined): Promise<GatewayEvent | null> {
+    return Promise.resolve(this.signedEvent(rawBody, signature));
+  }
+
+  private signedEvent(rawBody: Buffer, signature: string | undefined): GatewayEvent | null {
     if (!isValidNotchPaySignature(rawBody, signature, ENV.NOTCHPAY_WEBHOOK_HASH)) return null;
 
     try {

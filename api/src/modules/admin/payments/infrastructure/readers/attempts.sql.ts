@@ -12,7 +12,7 @@ export const FROM = Prisma.sql`
   JOIN "Booking" b ON b.id = p."bookingId"
   JOIN "User" u ON u.id = b."userId"`;
 
-// NotchPay's word for "the money was taken".
+// the gateways' word for "the money was taken".
 const CAPTURED_EVENT = 'payment.complete';
 
 export const taken = (attempt: Prisma.Sql) =>

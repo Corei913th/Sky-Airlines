@@ -2,6 +2,7 @@ import { CAMEROON_MOBILE_MONEY_REGEX } from '@sky-airlines/contracts';
 import { LogLevel } from '../../infrastructure/logger/log-level';
 import { NodeEnvironment } from '../node-environment';
 import { z } from 'zod';
+import { PaymentProviderName } from '../payment-provider';
 import { TRUE, UNSET } from '../env-text';
 
 // NotchPay prefixes every sandbox public key with pk_test; live keys never carry it.
@@ -38,6 +39,21 @@ const environmentObject = z.object({
 
   /** Largest total one Mobile Money payment may carry, in PLATFORM_CURRENCY units (the Cameroonian mobile-money cap; cards have none of ours). */
   MOBILE_MONEY_MAX_AMOUNT: z.coerce.number().positive().default(500000),
+
+  /** Who collects the money. Change it only when no payment is under way. */
+  PAYMENT_PROVIDER: z.enum(PaymentProviderName).default(PaymentProviderName.NOTCHPAY),
+
+  /** Mercy Pay secret key (`mp_sandbox_…` outside production). Empty leaves payments unavailable. */
+  MERCYPAY_SECRET_KEY: z.string().default(''),
+
+  /** Secret of the Mercy Pay webhook endpoint (`whsec_…`). Empty refuses every webhook. */
+  MERCYPAY_WEBHOOK_SECRET: z.string().default(''),
+
+  /** Optional sandbox-only MTN test number charged through Mercy Pay instead of the payer's own. */
+  MERCYPAY_SANDBOX_MTN_PHONE: z.string().default(''),
+
+  /** Optional sandbox-only Orange test number charged through Mercy Pay instead of the payer's own. */
+  MERCYPAY_SANDBOX_ORANGE_PHONE: z.string().default(''),
 
   /** NotchPay public key (`pk_test…` outside production): authenticates our calls. Empty disables payments. */
   NOTCHPAY_PUBLIC_KEY: z.string().default(''),
@@ -142,9 +158,21 @@ export const environmentSchema = environmentObject
     message: 'JWT_SECRET must be at least 32 characters in production',
     path: ['JWT_SECRET'],
   })
+  // A sandbox payment would buy a real ticket.
   .refine(
     (env) =>
       env.NODE_ENV !== NodeEnvironment.Production ||
+      env.PAYMENT_PROVIDER !== PaymentProviderName.MERCYPAY ||
+      (env.MERCYPAY_SECRET_KEY.startsWith('mp_live_') && env.MERCYPAY_WEBHOOK_SECRET !== ''),
+    {
+      message: 'A live MERCYPAY_SECRET_KEY and MERCYPAY_WEBHOOK_SECRET are required in production',
+      path: ['MERCYPAY_SECRET_KEY'],
+    },
+  )
+  .refine(
+    (env) =>
+      env.NODE_ENV !== NodeEnvironment.Production ||
+      env.PAYMENT_PROVIDER !== PaymentProviderName.NOTCHPAY ||
       (env.NOTCHPAY_PUBLIC_KEY !== '' && env.NOTCHPAY_WEBHOOK_HASH !== ''),
     {
       message: 'NOTCHPAY_PUBLIC_KEY and NOTCHPAY_WEBHOOK_HASH are required in production',
@@ -153,7 +181,12 @@ export const environmentSchema = environmentObject
   )
   .refine(
     (env) =>
-      [env.NOTCHPAY_SANDBOX_MTN_PHONE, env.NOTCHPAY_SANDBOX_ORANGE_PHONE]
+      [
+        env.NOTCHPAY_SANDBOX_MTN_PHONE,
+        env.NOTCHPAY_SANDBOX_ORANGE_PHONE,
+        env.MERCYPAY_SANDBOX_MTN_PHONE,
+        env.MERCYPAY_SANDBOX_ORANGE_PHONE,
+      ]
         .filter(Boolean)
         .every((phone) => CAMEROON_MOBILE_MONEY_REGEX.test(phone)),
     {

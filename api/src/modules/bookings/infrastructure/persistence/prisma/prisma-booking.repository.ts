@@ -49,14 +49,14 @@ export class PrismaBookingRepository implements BookingRepository {
       await tx.booking.updateMany({
         where: {
           userId,
-          duffelOfferId: data.offerId,
+          requestedOfferId: data.requestedOfferId,
           status: BookingStatus.PENDING,
           ...UNPAID,
         },
         data: { status: BookingStatus.CANCELLED, cancelledAt: new Date() },
       });
 
-      // ON CONFLICT DO NOTHING on the partial unique index (one PENDING booking per user and offer):
+      // ON CONFLICT DO NOTHING on the partial unique index (one PENDING booking per user and chosen offer):
       // a second request, even a simultaneous one, stores nothing and gets the existing booking below.
       const { count } = await tx.booking.createMany({ data: [rows.booking], skipDuplicates: true });
       if (count === 0) return false;
@@ -71,7 +71,7 @@ export class PrismaBookingRepository implements BookingRepository {
     const row = await this.prisma.booking.findFirstOrThrow({
       where: created
         ? { id: rows.booking.id }
-        : { userId, duffelOfferId: data.offerId, status: BookingStatus.PENDING },
+        : { userId, requestedOfferId: data.requestedOfferId, status: BookingStatus.PENDING },
       include: INCLUDE,
     });
     return this.bookingMapper.toDomain(row);

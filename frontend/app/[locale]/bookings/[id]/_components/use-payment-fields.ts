@@ -14,13 +14,15 @@ const NON_DIGITS = /\D/g;
 // Nine digits is the whole national number: nothing more can be typed.
 const LOCAL_PHONE_LENGTH = 9;
 
-export function usePaymentFields() {
-  const [method, setMethod] = useQueryState(
+export function usePaymentFields(cardOnly: boolean) {
+  const [chosen, setMethod] = useQueryState(
     'method',
     parseAsStringEnum<PaymentMethod>(Object.values(PaymentMethod)).withDefault(
       PaymentMethod.MOBILE_MONEY,
     ),
   );
+  // Whatever the address says, a total above the ceiling is paid by card.
+  const method = cardOnly ? PaymentMethod.CARD : chosen;
   const t = useTranslations('pay');
   const [operator, setOperator] = useState<MobileMoneyOperator | null>(null);
   const [phone, setPhone] = useState('');

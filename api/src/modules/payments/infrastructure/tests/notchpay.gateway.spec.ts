@@ -4,6 +4,7 @@ import {
   ServiceUnavailableException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { PaymentMethod } from '@sky-airlines/contracts';
 import axios, { AxiosError } from 'axios';
 import { ENV } from '@/config/env';
 import type { LoggerService } from '@/infrastructure/logger/logger';
@@ -14,6 +15,7 @@ const payment = {
   bookingId: 'bk_1',
   amount: { amount: '72156', currency: 'XAF' },
   email: 'ada@example.com',
+  method: PaymentMethod.CARD,
 };
 
 describe('NotchPayGateway', () => {
@@ -89,8 +91,11 @@ describe('NotchPayGateway', () => {
       post.mockResolvedValue({ data: { status: 'Accepted', action: 'confirm' } });
 
       await expect(
-        gateway.charge('trx.test_abc', { operator: 'MTN', phone: '+237670000000' }),
-      ).resolves.toBeUndefined();
+        gateway.charge(
+          { ...payment, providerReference: 'trx.test_abc' },
+          { operator: 'MTN', phone: '+237670000000' },
+        ),
+      ).resolves.toBe('trx.test_abc');
 
       const [url, body, config] = post.mock.calls[0];
       expect(url).toBe('https://api.notchpay.test/payments/trx.test_abc');
@@ -101,7 +106,10 @@ describe('NotchPayGateway', () => {
     it('uses the Orange channel for an Orange number', async () => {
       post.mockResolvedValue({ data: {} });
 
-      await gateway.charge('trx.test_abc', { operator: 'ORANGE', phone: '+237699123456' });
+      await gateway.charge(
+        { ...payment, providerReference: 'trx.test_abc' },
+        { operator: 'ORANGE', phone: '+237699123456' },
+      );
 
       expect(post.mock.calls[0][1]).toMatchObject({ channel: 'cm.orange' });
     });
@@ -111,8 +119,14 @@ describe('NotchPayGateway', () => {
       ENV.NOTCHPAY_SANDBOX_MTN_PHONE = '+237670000000';
       ENV.NOTCHPAY_SANDBOX_ORANGE_PHONE = '+237690000000';
 
-      await gateway.charge('trx.test_abc', { operator: 'MTN', phone: '+237677123456' });
-      await gateway.charge('trx.test_def', { operator: 'ORANGE', phone: '+237699123456' });
+      await gateway.charge(
+        { ...payment, providerReference: 'trx.test_abc' },
+        { operator: 'MTN', phone: '+237677123456' },
+      );
+      await gateway.charge(
+        { ...payment, providerReference: 'trx.test_def' },
+        { operator: 'ORANGE', phone: '+237699123456' },
+      );
 
       expect(post.mock.calls[0][1]).toEqual({
         channel: 'cm.mtn',
@@ -128,7 +142,10 @@ describe('NotchPayGateway', () => {
       post.mockResolvedValue({ data: {} });
       ENV.NOTCHPAY_SANDBOX_MTN_PHONE = '+237670000000';
 
-      await gateway.charge('trx.test_def', { operator: 'ORANGE', phone: '+237699123456' });
+      await gateway.charge(
+        { ...payment, providerReference: 'trx.test_def' },
+        { operator: 'ORANGE', phone: '+237699123456' },
+      );
 
       expect(post.mock.calls[0][1]).toEqual({
         channel: 'cm.orange',
@@ -142,7 +159,10 @@ describe('NotchPayGateway', () => {
       ENV.NOTCHPAY_SANDBOX_MTN_PHONE = '+237670000000';
       ENV.NOTCHPAY_SANDBOX_ORANGE_PHONE = '+237690000000';
 
-      await gateway.charge('trx.live_abc', { operator: 'MTN', phone: '+237677123456' });
+      await gateway.charge(
+        { ...payment, providerReference: 'trx.live_abc' },
+        { operator: 'MTN', phone: '+237677123456' },
+      );
 
       expect(post.mock.calls[0][1]).toEqual({
         channel: 'cm.mtn',
@@ -154,7 +174,10 @@ describe('NotchPayGateway', () => {
       ENV.NOTCHPAY_PUBLIC_KEY = '';
 
       await expect(
-        gateway.charge('trx.test_abc', { operator: 'MTN', phone: '+237670000000' }),
+        gateway.charge(
+          { ...payment, providerReference: 'trx.test_abc' },
+          { operator: 'MTN', phone: '+237670000000' },
+        ),
       ).rejects.toThrow(ServiceUnavailableException);
       expect(post).not.toHaveBeenCalled();
     });
@@ -175,7 +198,10 @@ describe('NotchPayGateway', () => {
         post.mockRejectedValue(refusal(status));
 
         await expect(
-          gateway.charge('trx.test_abc', { operator: 'MTN', phone: '+237677123456' }),
+          gateway.charge(
+            { ...payment, providerReference: 'trx.test_abc' },
+            { operator: 'MTN', phone: '+237677123456' },
+          ),
         ).rejects.toThrow(UnprocessableEntityException);
         expect(logger.warn).toHaveBeenCalledWith(
           expect.any(String),
@@ -261,10 +287,14 @@ describe('NotchPayGateway', () => {
       expect(logger.error).not.toHaveBeenCalled();
     });
 
-    it('gives null for an answer that carries no status', async () => {
+    /**
+     * An answer without a status, which is not a "not found".
+     * Objective: it is never read as an unknown payment, which could free the booking for a second charge.
+     */
+    it('is a 502 for an answer that carries no status', async () => {
       get.mockResolvedValue({ data: { transaction: {} } });
 
-      await expect(gateway.retrieve('trx.test_abc')).resolves.toBeNull();
+      await expect(gateway.retrieve('trx.test_abc')).rejects.toThrow(BadGatewayException);
     });
 
     it('is one 502 when the provider fails, and unavailable, calling nobody, without a key', async () => {
@@ -288,24 +318,24 @@ describe('NotchPayGateway', () => {
     );
     const sign = (hash: string) => createHmac('sha256', hash).update(body).digest('hex');
 
-    it('reads an event that was signed with the webhook hash', () => {
-      expect(gateway.readWebhook(body, sign('hsk_test.hash'))).toMatchObject({
+    it('reads an event that was signed with the webhook hash', async () => {
+      await expect(gateway.readWebhook(body, sign('hsk_test.hash'))).resolves.toMatchObject({
         id: 'evt_1',
         outcome: 'succeeded',
         references: ['att_1'],
       });
     });
 
-    it('reads nothing from an event signed with another key', () => {
-      expect(gateway.readWebhook(body, sign('forged'))).toBeNull();
+    it('reads nothing from an event signed with another key', async () => {
+      await expect(gateway.readWebhook(body, sign('forged'))).resolves.toBeNull();
     });
 
-    it('reads nothing from a signed body that is not JSON', () => {
+    it('reads nothing from a signed body that is not JSON', async () => {
       const text = Buffer.from('not json');
 
-      expect(
+      await expect(
         gateway.readWebhook(text, createHmac('sha256', 'hsk_test.hash').update(text).digest('hex')),
-      ).toBeNull();
+      ).resolves.toBeNull();
     });
   });
 });

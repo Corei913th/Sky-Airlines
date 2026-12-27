@@ -12,4 +12,8 @@ export const paymentService = {
   verify(bookingId: string) {
     return unwrap<Booking>(apiClient.post(PAYMENTS_ROUTES.verify(bookingId)));
   },
+
+  abandon(bookingId: string) {
+    return unwrap<Booking>(apiClient.post(PAYMENTS_ROUTES.abandon(bookingId)));
+  },
 };

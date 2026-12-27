@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PaymentStatus, type Prisma, ServiceType } from '@prisma/client';
 import { BookingPayment } from '@sky-airlines/contracts';
 import { currencyDigits } from '@/modules/shared/money/currency-digits';
+import { mobileMoneyCeiling } from '@/modules/shared/money/mobile-money-ceiling';
 import type { FlightSegment, FlightSlice } from '../../../../../flights/domain/flight-offer';
 import type { Booking, BookingToConfirm } from '../../../../domain/booking';
 import { CABIN_FROM_DB } from './cabin-class.map';
@@ -31,16 +32,18 @@ export class BookingMapper {
    * @returns {Booking} The booking, amounts as decimal strings with the currency's own number of decimals.
    */
   toDomain(row: BookingRow): Booking {
+    const total = {
+      amount: row.customerTotalAmount.toFixed(currencyDigits(row.currency)),
+      currency: row.currency,
+    };
     return {
       id: row.id,
       status: row.status,
       payment: paymentOf(row),
       reference: row.bookingReference,
       expiresAt: row.expiresAt,
-      total: {
-        amount: row.customerTotalAmount.toFixed(currencyDigits(row.currency)),
-        currency: row.currency,
-      },
+      total,
+      mobileMoneyMax: mobileMoneyCeiling(total),
       travellers: row.passengers.map((p) => ({
         firstName: p.firstName,
         lastName: p.lastName,

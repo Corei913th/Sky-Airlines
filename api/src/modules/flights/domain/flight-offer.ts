@@ -24,6 +24,8 @@ export interface FlightSegment {
   carrier: Airline;
   operatedBy: Airline;
   flightNumber: string;
+  /** The airline's fare, telling apart two prices of the same flight; not kept in a booking. */
+  fareBasis?: string;
   aircraft: string | null;
   cabinClass: CabinClass | null;
   durationMinutes: number;

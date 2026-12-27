@@ -3,6 +3,7 @@ import type { EnvironmentVariables } from './schemas/environment.schema';
 import { environmentSchema } from './schemas/environment.schema';
 import { LogLevel } from '../infrastructure/logger/log-level';
 import { NodeEnvironment } from './node-environment';
+import { PaymentProviderName } from './payment-provider';
 import { TRUE, UNSET } from './env-text';
 
 /**
@@ -23,7 +24,17 @@ export const ENV: EnvironmentVariables = parsedEnv.success
       LOG_LEVEL: (process.env['LOG_LEVEL'] as EnvironmentVariables['LOG_LEVEL']) || LogLevel.Info,
       PLATFORM_CURRENCY: String(process.env['PLATFORM_CURRENCY'] || 'XAF'),
       PLATFORM_FEE_PERCENT: Number(process.env['PLATFORM_FEE_PERCENT'] ?? 5),
-      MOBILE_MONEY_MAX_AMOUNT: Number(process.env['MOBILE_MONEY_MAX_AMOUNT'] || 500000),
+      MOBILE_MONEY_MAX_AMOUNT: Number(
+        process.env['MOBILE_MONEY_MAX_AMOUNT'] ||
+          (process.env['PAYMENT_PROVIDER'] === PaymentProviderName.MERCYPAY ? 400000 : 500000),
+      ),
+      PAYMENT_PROVIDER:
+        (process.env['PAYMENT_PROVIDER'] as EnvironmentVariables['PAYMENT_PROVIDER']) ||
+        PaymentProviderName.NOTCHPAY,
+      MERCYPAY_SECRET_KEY: String(process.env['MERCYPAY_SECRET_KEY'] || ''),
+      MERCYPAY_WEBHOOK_SECRET: String(process.env['MERCYPAY_WEBHOOK_SECRET'] || ''),
+      MERCYPAY_SANDBOX_MTN_PHONE: String(process.env['MERCYPAY_SANDBOX_MTN_PHONE'] || ''),
+      MERCYPAY_SANDBOX_ORANGE_PHONE: String(process.env['MERCYPAY_SANDBOX_ORANGE_PHONE'] || ''),
       NOTCHPAY_PUBLIC_KEY: String(process.env['NOTCHPAY_PUBLIC_KEY'] || ''),
       NOTCHPAY_WEBHOOK_HASH: String(process.env['NOTCHPAY_WEBHOOK_HASH'] || ''),
       NOTCHPAY_SANDBOX_MTN_PHONE: String(process.env['NOTCHPAY_SANDBOX_MTN_PHONE'] || ''),

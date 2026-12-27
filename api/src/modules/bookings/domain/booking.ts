@@ -46,6 +46,9 @@ export interface BookedSeat {
 
 /** What a booking is created from: everything is a snapshot, so nothing depends on the supplier afterwards. */
 export interface NewBooking {
+  /** The offer the customer chose: one PENDING booking per user and chosen offer. */
+  requestedOfferId: string;
+  /** This booking's own offer for the same flights, the one that will be ordered. */
   offerId: string;
   /** When the offer stops being bookable. */
   expiresAt: Date;
@@ -72,6 +75,8 @@ export interface Booking {
   expiresAt: Date | null;
   /** What the customer pays: supplier price plus platform fee. */
   total: Money;
+  /** The Mobile Money ceiling when `total` is above it; `null` when Mobile Money can pay it. */
+  mobileMoneyMax: Money | null;
   travellers: Traveller[];
   slices: FlightSlice[];
   createdAt: Date;

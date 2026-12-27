@@ -40,6 +40,7 @@ const errors: Record<ErrorCode | 'NETWORK', string> = {
   OTHER_METHOD_UNDER_WAY: 'Un paiement est déjà en cours avec un autre moyen.',
   PHONE_REFUSED: 'Ce numéro n’est pas accepté. Vérifiez-le et l’opérateur choisi.',
   PROVIDER_REFUSED: 'Le paiement n’a pas été accepté. Essayez un autre moyen.',
+  PAYMENT_IN_PROGRESS: 'Votre paiement est en cours : impossible de changer pour le moment.',
   AMOUNT_TOO_HIGH:
     'Mobile Money est limité à {max} par paiement. Réglez ce montant par carte bancaire.',
   SUPPLIER_REFUSED:
@@ -64,6 +65,7 @@ const failures = {
   'failed.offer': 'Les tarifs changent vite : relancez la recherche.',
   'failed.cancelBooking': 'La réservation n’a pas pu être annulée. Réessayez.',
   'failed.ticket': 'Le billet n’est pas encore prêt. Réessayez dans un instant.',
+  'failed.changeMethod': 'Impossible de changer de moyen pour le moment. Réessayez.',
   'failed.payment': 'Le paiement n’a pas pu démarrer. Réessayez dans quelques minutes.',
   'payment.unsureSent':
     'Nous n’avons pas pu confirmer l’envoi de la demande. Si vous recevez une demande sur votre téléphone, validez-la : cette page se met à jour toute seule.',

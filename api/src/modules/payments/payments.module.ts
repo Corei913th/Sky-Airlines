@@ -1,8 +1,13 @@
 import { Module } from '@nestjs/common';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { ENV } from '@/config/env';
+import { PaymentProviderName } from '@/config/payment-provider';
+import { MercyPayClient } from './infrastructure/mercypay/mercypay.client';
+import { MercyPayGateway } from './infrastructure/mercypay/mercypay.gateway';
+import { MercyPayWebhookController } from './presentation/controllers/mercypay-webhook.controller';
 import { UsersModule } from '../users/users.module';
 import { BookingsModule } from '../bookings/bookings.module';
+import { PaymentAbandonService } from './application/payment-abandon.service';
 import { PaidBookingService } from './application/paid-booking.service';
 import { PaymentEventService } from './application/payment-event.service';
 import { PaymentReconciliationService } from './application/payment-reconciliation.service';
@@ -21,16 +26,22 @@ import { ConfirmPaidBookingsJob } from './presentation/jobs/confirm-paid-booking
 import { ReconcilePaymentsJob } from './presentation/jobs/reconcile-payments.job';
 import { ConfirmPaidBookingListener } from './presentation/listeners/confirm-paid-booking.listener';
 
+const GATEWAYS = {
+  [PaymentProviderName.NOTCHPAY]: NotchPayGateway,
+  [PaymentProviderName.MERCYPAY]: MercyPayGateway,
+};
+
 @Module({
   imports: [
     BookingsModule,
     UsersModule,
     ThrottlerModule.forRoot([{ ttl: ENV.THROTTLE_TTL, limit: ENV.THROTTLE_LIMIT }]),
   ],
-  controllers: [PaymentsController, NotchPayWebhookController],
+  controllers: [PaymentsController, NotchPayWebhookController, MercyPayWebhookController],
   exports: [PaymentVerificationService],
   providers: [
     PaymentService,
+    PaymentAbandonService,
     PaymentEventService,
     PaymentWebhookService,
     PaymentReconciliationService,
@@ -39,7 +50,8 @@ import { ConfirmPaidBookingListener } from './presentation/listeners/confirm-pai
     ConfirmPaidBookingListener,
     ConfirmPaidBookingsJob,
     ReconcilePaymentsJob,
-    { provide: PaymentGateway, useClass: NotchPayGateway },
+    MercyPayClient,
+    { provide: PaymentGateway, useClass: GATEWAYS[ENV.PAYMENT_PROVIDER] },
     { provide: PaymentRepository, useClass: PrismaPaymentRepository },
     { provide: PaymentSettlementRepository, useClass: PrismaPaymentSettlementRepository },
   ],

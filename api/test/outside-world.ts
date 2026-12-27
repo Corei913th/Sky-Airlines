@@ -1,3 +1,7 @@
+import type {
+  MobileMoneyPayer,
+  StartedGatewayPayment,
+} from '@/modules/payments/domain/payment-gateway';
 import type { FlightSupplier } from '@/modules/flights/domain/flight-supplier';
 import type { PaymentGateway } from '@/modules/payments/domain/payment-gateway';
 
@@ -78,7 +82,10 @@ export const gateway: jest.Mocked<PaymentGateway> = {
     amounts.set(providerReference, amount.amount);
     return Promise.resolve({ providerReference, authorizationUrl: 'https://pay.example.com/x' });
   }),
-  charge: jest.fn(),
+  charge: jest.fn<Promise<string>, [StartedGatewayPayment, MobileMoneyPayer]>((payment) =>
+    Promise.resolve(payment.providerReference),
+  ),
+  close: jest.fn().mockResolvedValue(true),
   retrieve: jest
     .fn()
     .mockImplementation((reference: string) =>

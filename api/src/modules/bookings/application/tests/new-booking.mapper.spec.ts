@@ -31,6 +31,7 @@ describe('NewBookingMapper', () => {
     supplierServices: { amount: '0.00', currency: 'EUR' },
   };
   const booking = mapper.toNewBooking(
+    'off_chosen',
     offer,
     price,
     contact,
@@ -40,6 +41,7 @@ describe('NewBookingMapper', () => {
 
   it('freezes the offer: identifier, expiry, itinerary and the supplier amounts', () => {
     expect(booking).toMatchObject({
+      requestedOfferId: 'off_chosen',
       offerId: 'off_1',
       expiresAt: new Date('2030-05-01T10:00:00Z'),
       supplierBase: offer.base,

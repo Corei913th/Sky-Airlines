@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
+import { ENV } from '@/config/env';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import type { Money } from '../../../../flights/domain/flight-offer';
 import type { PayMethod, StartedAttempt } from '../../../domain/payment-attempt';
@@ -43,7 +44,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
             paymentId: payment.id,
             attemptReference: reference,
             idempotencyKey: reference,
-            provider: 'NOTCHPAY',
+            provider: ENV.PAYMENT_PROVIDER,
             method,
             amount: amount.amount,
             currency: amount.currency,

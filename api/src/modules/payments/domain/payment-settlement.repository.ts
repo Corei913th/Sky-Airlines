@@ -47,6 +47,15 @@ export abstract class PaymentSettlementRepository {
   abstract failUnstarted(startedBefore: Date): Promise<void>;
 
   /**
+   * Ends a card attempt the provider says it does not know: a page nobody used. No-op for mobile money, or a recent or settled
+   * attempt; a success reported later still counts.
+   *
+   * @param providerReference The provider's reference of the attempt.
+   * @param startedBefore Only an attempt started before this time.
+   */
+  abstract failForgotten(providerReference: string, startedBefore: Date): Promise<void>;
+
+  /**
    * Lists the payments the provider has been asked about but has not reported on for a while: attempts still under way, started before a time.
    *
    * @param startedBefore Only the attempts started before this time.

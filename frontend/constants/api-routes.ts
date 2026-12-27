@@ -33,4 +33,5 @@ export const BOOKINGS_ROUTES = {
 export const PAYMENTS_ROUTES = {
   pay: (bookingId: string) => `/bookings/${encodeURIComponent(bookingId)}/pay`,
   verify: (bookingId: string) => `/bookings/${encodeURIComponent(bookingId)}/pay/verify`,
+  abandon: (bookingId: string) => `/bookings/${encodeURIComponent(bookingId)}/pay/abandon`,
 } as const;

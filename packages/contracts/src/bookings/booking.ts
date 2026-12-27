@@ -42,6 +42,8 @@ export interface Booking {
   reference: string | null;
   expiresAt: string | null;
   total: Money;
+  /** The Mobile Money ceiling when `total` is above it; `null` when Mobile Money can pay it. */
+  mobileMoneyMax: Money | null;
   travellers: BookingTraveller[];
   slices: FlightSlice[];
   createdAt: string;

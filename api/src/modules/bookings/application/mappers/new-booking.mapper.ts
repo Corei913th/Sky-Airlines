@@ -9,7 +9,8 @@ export class NewBookingMapper {
   /**
    * Freezes the offer, its price, the contact and the travellers into a booking to store.
    *
-   * @param offer The offer as read again from the supplier.
+   * @param requestedOfferId The offer the customer chose.
+   * @param offer The booking's own offer for the same flights, which will be ordered.
    * @param price What the customer pays with the platform fee inside it, and what the supplier is paid.
    * @param contact Who to reach about the booking.
    * @param assigned Each traveller with the offer passenger slot they fill.
@@ -17,6 +18,7 @@ export class NewBookingMapper {
    * @returns {NewBooking} The booking to store.
    */
   toNewBooking(
+    requestedOfferId: string,
     offer: OfferDetail,
     price: { total: Money; fee: Money; supplierTotal: Money; supplierServices: Money },
     contact: BookingContact,
@@ -24,6 +26,7 @@ export class NewBookingMapper {
     seats: BookedSeat[],
   ): NewBooking {
     return {
+      requestedOfferId,
       offerId: offer.id,
       expiresAt: new Date(offer.expiresAt),
       supplierBase: offer.base,

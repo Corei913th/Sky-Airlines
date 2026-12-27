@@ -37,6 +37,7 @@ export const en: Record<keyof typeof fr, string> = {
   OTHER_METHOD_UNDER_WAY: 'A payment is already under way with another method.',
   PHONE_REFUSED: 'This number was not accepted. Check it and the operator you chose.',
   PROVIDER_REFUSED: 'The payment was not accepted. Try another method.',
+  PAYMENT_IN_PROGRESS: 'Your payment is under way: you cannot change it for now.',
   AMOUNT_TOO_HIGH: 'Mobile Money is limited to {max} per payment. Pay this amount by card.',
   SUPPLIER_REFUSED: 'The airline did not accept the request. Check the travellers’ details.',
   SUPPLIER_UNAVAILABLE: 'The airline is not responding. Try again in a moment.',
@@ -55,6 +56,7 @@ export const en: Record<keyof typeof fr, string> = {
   'failed.offer': 'Fares change quickly: search again.',
   'failed.cancelBooking': 'The booking was not cancelled. Try again.',
   'failed.ticket': 'Your ticket is not ready yet. Try again in a moment.',
+  'failed.changeMethod': 'We cannot change the method right now. Try again.',
   'failed.payment': 'The payment could not start. Try again in a few minutes.',
   'payment.unsureSent':
     'We could not confirm the request was sent. If your phone asks you to approve it, do so: this page updates by itself.',
