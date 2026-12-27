@@ -1,22 +1,18 @@
-import type { Airline } from "../flights/offer";
-import { z } from "zod";
-import {
-  type Booking,
-  type BookingPayment,
-  BookingStatus,
-} from "../bookings/booking";
-import { PaymentAttemptStatus, PaymentMethod } from "../payments/pay";
-import type { Money } from "../flights/offer";
-import { UserRole } from "../user";
+import type { Airline } from '../flights/offer';
+import { z } from 'zod';
+import { type Booking, type BookingPayment, BookingStatus } from '../bookings/booking';
+import { PaymentAttemptStatus, PaymentMethod } from '../payments/pay';
+import type { Money } from '../flights/offer';
+import { UserRole } from '../user';
 
 /** Why a booking needs a human: money or a ticket is at risk. */
 export const TodoCase = {
-  PAID_ORDER_FAILED: "PAID_ORDER_FAILED",
-  PAID_BOOKING_CLOSED: "PAID_BOOKING_CLOSED",
-  PAID_TWICE: "PAID_TWICE",
-  ORDER_UNKNOWN: "ORDER_UNKNOWN",
-  PAID_NOT_CONFIRMED: "PAID_NOT_CONFIRMED",
-  PAYMENT_STUCK: "PAYMENT_STUCK",
+  PAID_ORDER_FAILED: 'PAID_ORDER_FAILED',
+  PAID_BOOKING_CLOSED: 'PAID_BOOKING_CLOSED',
+  PAID_TWICE: 'PAID_TWICE',
+  ORDER_UNKNOWN: 'ORDER_UNKNOWN',
+  PAID_NOT_CONFIRMED: 'PAID_NOT_CONFIRMED',
+  PAYMENT_STUCK: 'PAYMENT_STUCK',
 } as const;
 export type TodoCase = (typeof TodoCase)[keyof typeof TodoCase];
 
@@ -27,7 +23,7 @@ const perPage = z.coerce.number().int().min(1).max(50).default(20);
 // An airport's three-letter code.
 const IATA_CODE = /^[A-Z]{3}$/;
 // Before any booking: Postgres refuses year 0, which the date format allows.
-const FIRST_DAY = "2000-01-01";
+const FIRST_DAY = '2000-01-01';
 const day = z.iso.date().refine((value) => value >= FIRST_DAY);
 
 // One customer's lines only, on their page.
@@ -37,8 +33,8 @@ export const adminBookingsSchema = z.object({
   page,
   perPage,
   sort: z
-    .enum(["createdAt.desc", "createdAt.asc", "total.desc", "total.asc"])
-    .default("createdAt.desc"),
+    .enum(['createdAt.desc', 'createdAt.asc', 'total.desc', 'total.asc'])
+    .default('createdAt.desc'),
   q: search,
   status: z.enum(BookingStatus).optional(),
   customerId,
@@ -55,21 +51,23 @@ const REPORT_MAX_MS = 366 * 24 * 60 * 60_000;
 
 export const adminReportSchema = z
   .object({ from: day, to: day })
-  .refine(
-    (s) =>
-      s.from <= s.to && Date.parse(s.to) - Date.parse(s.from) <= REPORT_MAX_MS,
-    {
-      message: "period",
-      path: ["to"],
-    },
-  );
+  .refine((s) => s.from <= s.to && Date.parse(s.to) - Date.parse(s.from) <= REPORT_MAX_MS, {
+    message: 'period',
+    path: ['to'],
+  });
+export const adminAuditSchema = z.object({
+  page,
+  perPage,
+  q: search,
+  bookingId: z.uuid().optional(),
+});
 export const adminUsersSchema = z.object({
   page,
   perPage,
   q: search,
   sort: z
-    .enum(["createdAt.desc", "createdAt.asc", "name.desc", "name.asc"])
-    .default("createdAt.desc"),
+    .enum(['createdAt.desc', 'createdAt.asc', 'name.desc', 'name.asc'])
+    .default('createdAt.desc'),
 });
 export const adminPaymentsSchema = z.object({
   page,
@@ -81,11 +79,11 @@ export const adminPaymentsSchema = z.object({
   /** Only the lines where the money and the booking disagree. */
   mismatch: z.stringbool().optional(),
   sort: z
-    .enum(["createdAt.desc", "createdAt.asc", "amount.desc", "amount.asc"])
-    .default("createdAt.desc"),
+    .enum(['createdAt.desc', 'createdAt.asc', 'amount.desc', 'amount.asc'])
+    .default('createdAt.desc'),
 });
 export const adminOverviewSchema = z.object({
-  days: z.enum(["7", "30"]).default("7"),
+  days: z.enum(['7', '30']).default('7'),
 });
 // Customers pay in XAF, which has no cents: a positive whole number.
 const AMOUNT = /^[1-9]\d{0,11}$/;
@@ -112,6 +110,7 @@ export type AdminBookingsQuery = z.output<typeof adminBookingsSchema>;
 export type AdminUsersQuery = z.output<typeof adminUsersSchema>;
 export type AdminRefundsQuery = z.output<typeof adminRefundsSchema>;
 export type AdminReportQuery = z.output<typeof adminReportSchema>;
+export type AdminAuditQuery = z.output<typeof adminAuditSchema>;
 export type AdminPaymentsQuery = z.output<typeof adminPaymentsSchema>;
 export type HandleTodoDto = z.infer<typeof handleTodoSchema>;
 export type ConfirmCancellationDto = z.infer<typeof confirmCancellationSchema>;
@@ -188,14 +187,13 @@ export interface AdminPaymentDetail extends AdminPaymentRow {
 
 /** Where the supplier sends the money of a cancelled order. */
 export const RefundDestination = {
-  ORIGINAL_PAYMENT_METHOD: "ORIGINAL_PAYMENT_METHOD",
-  BALANCE: "BALANCE",
-  VOUCHER: "VOUCHER",
-  AIRLINE_CREDIT: "AIRLINE_CREDIT",
-  AWAITING_PAYMENT: "AWAITING_PAYMENT",
+  ORIGINAL_PAYMENT_METHOD: 'ORIGINAL_PAYMENT_METHOD',
+  BALANCE: 'BALANCE',
+  VOUCHER: 'VOUCHER',
+  AIRLINE_CREDIT: 'AIRLINE_CREDIT',
+  AWAITING_PAYMENT: 'AWAITING_PAYMENT',
 } as const;
-export type RefundDestination =
-  (typeof RefundDestination)[keyof typeof RefundDestination];
+export type RefundDestination = (typeof RefundDestination)[keyof typeof RefundDestination];
 
 export interface AdminCancellation {
   /** The supplier's quote, to send back when confirming. */
@@ -223,6 +221,29 @@ export interface AdminReport {
     succeeded: number;
     collected: Money;
   }>;
+}
+
+/** What a member of staff did. */
+export const AuditAction = {
+  BOOKING_CANCELLED: 'BOOKING_CANCELLED',
+  REFUND_RECORDED: 'REFUND_RECORDED',
+  ACCOUNT_CLOSED: 'ACCOUNT_CLOSED',
+  ACCOUNT_REOPENED: 'ACCOUNT_REOPENED',
+  ROLE_CHANGED: 'ROLE_CHANGED',
+  CASE_HANDLED: 'CASE_HANDLED',
+} as const;
+export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];
+
+export interface AdminAuditEntry {
+  id: string;
+  action: AuditAction;
+  /** The e-mail of who did it. */
+  author: string;
+  at: string;
+  booking: { id: string; reference: string | null } | null;
+  user: { id: string; email: string } | null;
+  /** The refund, the new role or the handled case. */
+  detail: string | null;
 }
 
 /** A booking whose money went back, or still has to. */
@@ -290,11 +311,11 @@ export interface AdminTodo {
 
 /** What happened to a booking, as the overview lists it. */
 export const ActivityKind = {
-  CREATED: "CREATED",
-  PAID: "PAID",
-  CONFIRMED: "CONFIRMED",
-  FAILED: "FAILED",
-  CANCELLED: "CANCELLED",
+  CREATED: 'CREATED',
+  PAID: 'PAID',
+  CONFIRMED: 'CONFIRMED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED',
 } as const;
 export type ActivityKind = (typeof ActivityKind)[keyof typeof ActivityKind];
 

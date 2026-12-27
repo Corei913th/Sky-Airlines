@@ -30,11 +30,15 @@ import { AdminRefundsController } from './presentation/controllers/admin-refunds
 import { ReportRepository } from './domain/repositories/report.repository';
 import { PrismaReportRepository } from './infrastructure/persistence/prisma/prisma-report.repository';
 import { AdminReportsController } from './presentation/controllers/admin-reports.controller';
+import { AuditRepository } from './domain/repositories/audit.repository';
+import { PrismaAuditRepository } from './infrastructure/persistence/prisma/prisma-audit.repository';
+import { AdminAuditController } from './presentation/controllers/admin-audit.controller';
 import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
 
 @Module({
   imports: [BookingsModule, PaymentsModule, FlightsModule],
   controllers: [
+    AdminAuditController,
     AdminBookingsController,
     AdminCancellationsController,
     AdminOverviewController,
@@ -47,6 +51,7 @@ import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
   providers: [
     BookingMapper,
     TodoService,
+    { provide: AuditRepository, useClass: PrismaAuditRepository },
     { provide: ReportRepository, useClass: PrismaReportRepository },
     CancellationService,
     { provide: CancellationRepository, useClass: PrismaCancellationRepository },

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { type AdminCancellation, BookingStatus } from '@sky-airlines/contracts';
+import { type AdminCancellation, AuditAction, BookingStatus } from '@sky-airlines/contracts';
 import { CancellationStatus } from '@prisma/client';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import type { FlightCancellation } from '../../../../flights/domain/flight-cancellation';
@@ -47,17 +47,25 @@ export class PrismaCancellationRepository implements CancellationRepository {
     });
   }
 
-  async complete(bookingId: string, confirmed: FlightCancellation): Promise<void> {
+  async complete(
+    bookingId: string,
+    confirmed: FlightCancellation,
+    authorId: string,
+  ): Promise<void> {
     const now = new Date();
-    await this.prisma.$transaction([
-      this.prisma.bookingCancellation.updateMany({
+    await this.prisma.$transaction(async (db) => {
+      await db.bookingCancellation.updateMany({
         where: { bookingId, status: CancellationStatus.PENDING },
         data: { ...toColumns(confirmed), status: CancellationStatus.CONFIRMED, confirmedAt: now },
-      }),
-      this.prisma.booking.updateMany({
+      });
+      const { count } = await db.booking.updateMany({
         where: { id: bookingId, status: BookingStatus.CONFIRMED },
         data: { status: BookingStatus.CANCELLED, cancelledAt: now },
-      }),
-    ]);
+      });
+      if (count === 0) return;
+      await db.auditEntry.create({
+        data: { action: AuditAction.BOOKING_CANCELLED, authorId, bookingId },
+      });
+    });
   }
 }

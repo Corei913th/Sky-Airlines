@@ -1,5 +1,4 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { LoggerService } from '@/infrastructure/logger/logger';
 import { FlightSupplier } from '../../../flights/domain/flight-supplier';
 import { CancellationRepository } from '../../domain/repositories/cancellation.repository';
 
@@ -10,17 +9,16 @@ export class CancellationService {
   constructor(
     private readonly cancellations: CancellationRepository,
     private readonly supplier: FlightSupplier,
-    private readonly logger: LoggerService,
   ) {}
 
-  async quote(bookingId: string): Promise<void> {
+  async quote(bookingId: string, authorId: string): Promise<void> {
     const orderId = await this.cancellations.orderOf(bookingId);
     if (!orderId) throw notCancellable();
     // An earlier confirmation whose answer was lost: the order is already cancelled.
     const earlier = await this.cancellations.find(bookingId);
     if (earlier) {
       const current = await this.supplier.getCancellation(earlier.quoteId);
-      if (current.confirmedAt) return this.cancellations.complete(bookingId, current);
+      if (current.confirmedAt) return this.cancellations.complete(bookingId, current, authorId);
     }
     const quote = await this.supplier.quoteCancellation(orderId);
     await this.cancellations.saveQuote(bookingId, quote);
@@ -37,7 +35,6 @@ export class CancellationService {
     const confirmed = current.confirmedAt
       ? current
       : await this.supplier.confirmCancellation(quoteId);
-    await this.cancellations.complete(bookingId, confirmed);
-    this.logger.info('A booking was cancelled', { bookingId, by: authorId });
+    await this.cancellations.complete(bookingId, confirmed, authorId);
   }
 }

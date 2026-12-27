@@ -32,6 +32,11 @@ export abstract class CancellationRepository {
    *
    * @param bookingId The booking's identifier.
    * @param confirmed The cancellation the supplier confirmed.
+   * @param authorId Who cancelled, for the journal.
    */
-  abstract complete(bookingId: string, confirmed: FlightCancellation): Promise<void>;
+  abstract complete(
+    bookingId: string,
+    confirmed: FlightCancellation,
+    authorId: string,
+  ): Promise<void>;
 }

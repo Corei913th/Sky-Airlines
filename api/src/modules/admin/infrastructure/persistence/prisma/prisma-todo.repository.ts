@@ -4,7 +4,7 @@ import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { currencyDigits } from '@/modules/shared/money/currency-digits';
 import { TodoRepository } from '../../../domain/repositories/todo.repository';
 import { PaymentStatus, Prisma, UserRole } from '@prisma/client';
-import { BookingStatus, TodoCase } from '@sky-airlines/contracts';
+import { BookingStatus, TodoCase, AuditAction } from '@sky-airlines/contracts';
 import { LIVE_ATTEMPT_STATUSES } from '../../../../payments/infrastructure/persistence/prisma/live-attempt';
 import { ORDER_UNKNOWN_MS, UNCONFIRMED_MS } from './queries/case-delays';
 import { CUSTOMER_COLUMNS, type CustomerRow, customerOf } from './mappers/admin-customer.mapper';
@@ -130,9 +130,15 @@ export class PrismaTodoRepository implements TodoRepository {
   }
 
   async close(bookingId: string, authorId: string, dto: HandleTodoDto): Promise<void> {
-    await this.prisma.bookingNote.createMany({
-      data: [{ bookingId, authorId, todoCase: dto.case, note: dto.note }],
-      skipDuplicates: true,
+    await this.prisma.$transaction(async (db) => {
+      const { count } = await db.bookingNote.createMany({
+        data: [{ bookingId, authorId, todoCase: dto.case, note: dto.note }],
+        skipDuplicates: true,
+      });
+      if (count === 0) return;
+      await db.auditEntry.create({
+        data: { action: AuditAction.CASE_HANDLED, authorId, bookingId, detail: dto.case },
+      });
     });
   }
 

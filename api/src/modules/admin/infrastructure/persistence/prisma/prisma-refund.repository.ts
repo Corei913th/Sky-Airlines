@@ -7,6 +7,7 @@ import {
   type AdminRefundsQuery,
   BookingStatus,
   type RecordRefundDto,
+  AuditAction,
 } from '@sky-airlines/contracts';
 import { ENV } from '@/config/env';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
@@ -134,6 +135,14 @@ export class PrismaRefundRepository implements RefundRepository {
             reason: cancelled ? RefundReason.CANCELLATION : RefundReason.MANUAL,
             metadata: { by: authorId },
             completedAt: new Date(),
+          },
+        });
+        await db.auditEntry.create({
+          data: {
+            action: AuditAction.REFUND_RECORDED,
+            authorId,
+            bookingId,
+            detail: `${Number(amount).toLocaleString('fr-FR')} ${payment.currency} · ${reference}`,
           },
         });
         return RefundOutcome.RECORDED;

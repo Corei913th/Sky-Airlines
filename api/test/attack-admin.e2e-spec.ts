@@ -429,6 +429,18 @@ describe('The administration', () => {
       expect.objectContaining({ bookingId, left: expect.objectContaining({ amount: '0' }) }),
     ]);
     expect(money.refunds).toHaveLength(2);
+    // Each action is written once, under the name of who did it; a refused one leaves nothing.
+    await client(app, customer.token).get('/admin/journal').expect(403);
+    const journal = dataOf<{ items: Array<{ action: string; author: string }> }>(
+      await staff().get(`/admin/journal?bookingId=${bookingId}`).expect(200),
+    );
+    expect(journal.items.map(({ action }) => action).sort()).toEqual([
+      'BOOKING_CANCELLED',
+      'CASE_HANDLED',
+      'REFUND_RECORDED',
+      'REFUND_RECORDED',
+    ]);
+    expect(journal.items[0]?.author).toBe(admin.email);
     const open = dataOf<Array<{ bookingId: string }>>(await staff().get('/admin/todo').expect(200));
     expect(open.map((item) => item.bookingId)).not.toContain(bookingId);
   });

@@ -159,12 +159,12 @@ enum AuthTokenType {
 }
 
 model User {
-  id            String   @id @default(uuid())
-  email         String   @unique
-  emailVerified Boolean  @default(false)
+  id            String    @id @default(uuid())
+  email         String    @unique
+  emailVerified Boolean   @default(false)
   firstName     String?
   lastName      String?
-  role          UserRole @default(CLIENT)
+  role          UserRole  @default(CLIENT)
   // Set by an admin: the account keeps its bookings but can no longer sign in.
   deactivatedAt DateTime?
 
@@ -185,6 +185,9 @@ model User {
   searches          FlightSearch[]
   bookings          Booking[]
   bookingNotes      BookingNote[]
+
+  auditEntries AuditEntry[] @relation("AuditAuthor")
+  auditedIn    AuditEntry[] @relation("AuditSubject")
 
   @@index([role])
 }
@@ -453,6 +456,8 @@ model Booking {
   cancellation BookingCancellation?
   notes        BookingNote[]
   alerts       BookingAlert[]
+
+  auditEntries AuditEntry[]
 
   @@index([userId])
   @@index([status])
@@ -837,4 +842,22 @@ model BookingAlert {
   booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
   @@unique([bookingId, todoCase])
+}
+
+// What the team did: written once, never changed.
+model AuditEntry {
+  id        String   @id @default(uuid())
+  action    String
+  authorId  String
+  bookingId String?
+  userId    String?
+  detail    String?
+  createdAt DateTime @default(now())
+
+  author  User     @relation("AuditAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  user    User?    @relation("AuditSubject", fields: [userId], references: [id], onDelete: SetNull)
+  booking Booking? @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+  @@index([bookingId])
 }

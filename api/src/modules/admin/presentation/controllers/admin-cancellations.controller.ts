@@ -16,7 +16,6 @@ import {
   type ConfirmCancellationDto,
   type RecordRefundDto,
 } from '@sky-airlines/contracts';
-import { LoggerService } from '@/infrastructure/logger/logger';
 import type { AuthUser } from '@/modules/shared/auth-user';
 import { CurrentUser } from '@/modules/shared/decorators/current-user.decorator';
 import { Roles } from '@/modules/shared/decorators/roles.decorator';
@@ -33,7 +32,6 @@ export class AdminCancellationsController {
     private readonly cancellation: CancellationService,
     private readonly cancellations: CancellationRepository,
     private readonly refunds: RefundRepository,
-    private readonly logger: LoggerService,
   ) {}
 
   @Get('money')
@@ -47,8 +45,8 @@ export class AdminCancellationsController {
 
   @Post('cancellation/quote')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async quote(@Param('id') id: string) {
-    await this.cancellation.quote(id);
+  async quote(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    await this.cancellation.quote(id, user.id);
   }
 
   @Post('cancellation/confirm')
@@ -75,6 +73,5 @@ export class AdminCancellationsController {
     if (outcome === RefundOutcome.TOO_MUCH) {
       throw new UnprocessableEntityException('More than what is left to refund');
     }
-    this.logger.info('A refund was recorded', { bookingId: id, by: user.id, amount: dto.amount });
   }
 }

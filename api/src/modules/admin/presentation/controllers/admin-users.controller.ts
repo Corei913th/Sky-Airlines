@@ -20,7 +20,6 @@ import {
   type AdminUsersQuery,
   type ChangeRoleDto,
 } from '@sky-airlines/contracts';
-import { LoggerService } from '@/infrastructure/logger/logger';
 import type { AuthUser } from '@/modules/shared/auth-user';
 import { CurrentUser } from '@/modules/shared/decorators/current-user.decorator';
 import { Roles } from '@/modules/shared/decorators/roles.decorator';
@@ -31,10 +30,7 @@ import { AdminUserRepository } from '../../domain/repositories/admin-user.reposi
 @Controller('admin/users')
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
 export class AdminUsersController {
-  constructor(
-    private readonly users: AdminUserRepository,
-    private readonly logger: LoggerService,
-  ) {}
+  constructor(private readonly users: AdminUserRepository) {}
 
   @Get()
   async list(@Query(new ZodValidationPipe(adminUsersSchema)) query: AdminUsersQuery) {
@@ -55,8 +51,8 @@ export class AdminUsersController {
     @CurrentUser() user: AuthUser,
     @Body(new ZodValidationPipe(setActiveSchema)) { active }: SetActiveDto,
   ) {
-    if (!(await this.users.setActive(id, active))) throw new NotFoundException('User not found');
-    this.logger.info('An account was opened or closed', { by: user.id, of: id, active });
+    if (!(await this.users.setActive(id, active, user.id)))
+      throw new NotFoundException('User not found');
   }
 
   @Patch(':id/role')
@@ -74,7 +70,7 @@ export class AdminUsersController {
     if (role !== UserRole.CLIENT && (await this.users.hasBookings(id))) {
       throw new ConflictException('A customer with bookings cannot join the team');
     }
-    if (!(await this.users.setRole(id, role))) throw new NotFoundException('User not found');
-    this.logger.info('A role was changed', { by: user.id, of: id, role });
+    if (!(await this.users.setRole(id, role, user.id)))
+      throw new NotFoundException('User not found');
   }
 }

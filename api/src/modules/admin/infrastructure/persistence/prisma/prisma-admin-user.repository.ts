@@ -6,6 +6,7 @@ import {
   BookingStatus,
   type AdminUsersQuery,
   UserRole,
+  AuditAction,
 } from '@sky-airlines/contracts';
 import { ENV } from '@/config/env';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
@@ -115,14 +116,18 @@ export class PrismaAdminUserRepository implements AdminUserRepository {
     };
   }
 
-  async setActive(id: string, active: boolean): Promise<boolean> {
+  async setActive(id: string, active: boolean, authorId: string): Promise<boolean> {
     return this.prisma.$transaction(async (db) => {
       const deactivatedAt = active ? null : new Date();
-      const { count } = await db.user.updateMany({
-        where: { id, role: UserRole.CLIENT },
-        data: { deactivatedAt },
-      });
+      const where = { id, role: UserRole.CLIENT };
+      const before = await db.user.findFirst({ where, select: { deactivatedAt: true } });
+      const { count } = await db.user.updateMany({ where, data: { deactivatedAt } });
       if (count === 0) return false;
+      // Closing a closed account is not an action.
+      if (Boolean(before?.deactivatedAt) === active) {
+        const action = active ? AuditAction.ACCOUNT_REOPENED : AuditAction.ACCOUNT_CLOSED;
+        await db.auditEntry.create({ data: { action, authorId, userId: id } });
+      }
       // Signed out everywhere, on closing as on reopening, and no link already mailed still works.
       await db.userSession.updateMany({ where: { userId: id }, data: { isRevoked: true } });
       await db.authToken.updateMany({
@@ -137,14 +142,21 @@ export class PrismaAdminUserRepository implements AdminUserRepository {
     return (await this.prisma.user.count({ where: { id, role: UserRole.SUPER_ADMIN } })) > 0;
   }
 
-  async setRole(id: string, role: UserRole): Promise<boolean> {
-    const [{ count }] = await this.prisma.$transaction([
+  async setRole(id: string, role: UserRole, authorId: string): Promise<boolean> {
+    return this.prisma.$transaction(async (db) => {
       // A deactivated account keeps its role: in the team, nobody could reopen it.
-      this.prisma.user.updateMany({ where: { id, deactivatedAt: null }, data: { role } }),
+      const where = { id, deactivatedAt: null };
+      const before = await db.user.findFirst({ where, select: { role: true } });
+      const { count } = await db.user.updateMany({ where, data: { role } });
       // They sign in again, on the side their new role belongs to.
-      this.prisma.userSession.updateMany({ where: { userId: id }, data: { isRevoked: true } }),
-    ]);
-    return count > 0;
+      await db.userSession.updateMany({ where: { userId: id }, data: { isRevoked: true } });
+      if (count > 0 && before?.role !== role) {
+        await db.auditEntry.create({
+          data: { action: AuditAction.ROLE_CHANGED, authorId, userId: id, detail: role },
+        });
+      }
+      return count > 0;
+    });
   }
 
   async hasBookings(id: string): Promise<boolean> {

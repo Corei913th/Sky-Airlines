@@ -29,9 +29,10 @@ export abstract class AdminUserRepository {
    *
    * @param id The account's identifier.
    * @param active Whether it can be used.
+   * @param authorId Who asks, for the journal.
    * @returns {Promise<boolean>} `false`, changing nothing, when it is not a customer's account.
    */
-  abstract setActive(id: string, active: boolean): Promise<boolean>;
+  abstract setActive(id: string, active: boolean, authorId: string): Promise<boolean>;
 
   /**
    * Reads the role as it is now, not as an access token still says it.
@@ -46,9 +47,10 @@ export abstract class AdminUserRepository {
    *
    * @param id The account's identifier.
    * @param role The new role.
+   * @param authorId Who asks, for the journal.
    * @returns {Promise<boolean>} `false` when the account does not exist or is deactivated.
    */
-  abstract setRole(id: string, role: UserRole): Promise<boolean>;
+  abstract setRole(id: string, role: UserRole, authorId: string): Promise<boolean>;
 
   /**
    * Tells whether an account ever booked: such an account is a customer's.
