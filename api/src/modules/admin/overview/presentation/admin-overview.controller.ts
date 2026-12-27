@@ -4,21 +4,23 @@ import { adminOverviewSchema } from '@sky-airlines/contracts';
 import { Roles } from '@/modules/shared/decorators/roles.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
-import { AdminOverviewRepository } from '../../domain/repositories/admin-overview.repository';
 import { TodoRepository } from '../../domain/repositories/todo.repository';
+import { OverviewReader } from '../application/queries/overview.reader';
+import { TotalsReader } from '../application/queries/totals.reader';
 
 @Controller('admin/overview')
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
 export class AdminOverviewController {
   constructor(
-    private readonly overview: AdminOverviewRepository,
+    private readonly overview: OverviewReader,
+    private readonly counters: TotalsReader,
     private readonly todos: TodoRepository,
   ) {}
 
   @Get()
   async get(@Query(new ZodValidationPipe(adminOverviewSchema)) query: { days: '7' | '30' }) {
     const [figures, open] = await Promise.all([
-      this.overview.since(Number(query.days)),
+      this.overview.read(Number(query.days)),
       this.todos.findOpen(),
     ]);
     return ApiResponse.success({ ...figures, toHandle: open.length });
@@ -26,6 +28,6 @@ export class AdminOverviewController {
 
   @Get('totals')
   async totals() {
-    return ApiResponse.success(await this.overview.totals());
+    return ApiResponse.success(await this.counters.read());
   }
 }

@@ -10,8 +10,10 @@ import {
   TodoCase,
 } from '@sky-airlines/contracts';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
-import { AdminPaymentRepository } from '@/modules/admin/domain/repositories/admin-payment.repository';
-import { AdminOverviewRepository } from '@/modules/admin/domain/repositories/admin-overview.repository';
+import { PaymentDetailReader } from '@/modules/admin/payments/application/queries/payment-detail.reader';
+import { PaymentListReader } from '@/modules/admin/payments/application/queries/payment-list.reader';
+import { OverviewReader } from '@/modules/admin/overview/application/queries/overview.reader';
+import { TotalsReader } from '@/modules/admin/overview/application/queries/totals.reader';
 import { AdminBookingRepository } from '@/modules/admin/domain/repositories/admin-booking.repository';
 import { TodoRepository } from '@/modules/admin/domain/repositories/todo.repository';
 import { startApp } from './app-under-test';
@@ -179,12 +181,12 @@ describe('The administration lists', () => {
    * Objective: each row lands under its own heading and the money collected is summed.
    */
   it('counts what the cards show', async () => {
-    const overview = app.get(AdminOverviewRepository);
+    const counters = app.get(TotalsReader);
     const db = app.get(PrismaService);
-    const before = await overview.totals();
+    const before = await counters.read();
     const booking = await db.booking.findUniqueOrThrow({ where: { id: bookingId } });
     await db.booking.update({ where: { id: bookingId }, data: { status: 'FAILED' } });
-    const after = await overview.totals();
+    const after = await counters.read();
     // Other suites write at the same time: the counters can only be compared from below.
     expect(after.bookings.all).toBeGreaterThanOrEqual(before.bookings.all);
     expect(after.bookings.failed).toBeGreaterThanOrEqual(1);
@@ -239,7 +241,7 @@ describe('The administration lists', () => {
    * Objective: the figures add up and both events are listed, newest first.
    */
   it('tells what happened', async () => {
-    const figures = await app.get(AdminOverviewRepository).since(7);
+    const figures = await app.get(OverviewReader).read(7);
     expect(figures.paid).toBeGreaterThanOrEqual(1);
     expect(figures.refused).toBeGreaterThanOrEqual(1);
     expect(figures.conversion).toBeGreaterThanOrEqual(0);
@@ -256,19 +258,20 @@ describe('The administration lists', () => {
    * Objective: money on a booking that is not confirmed is flagged, and no payload leaks.
    */
   it('flags money on a booking that is not confirmed', async () => {
-    const payments = app.get(AdminPaymentRepository);
-    const detail = await payments.findByReference(`${tag}-SUCCEEDED`);
+    const payments = app.get(PaymentListReader);
+    const payment = app.get(PaymentDetailReader);
+    const detail = await payment.read(`${tag}-SUCCEEDED`);
     expect(detail).toMatchObject({
       mismatch: true,
       booking: { status: 'CANCELLED', total: { amount: '72156', currency: 'XAF' } },
       paid: { amount: '72156', currency: 'XAF' },
       others: [{ reference: `${tag}-FAILED` }],
     });
-    expect(await payments.findByReference("x' OR '1'='1")).toBeNull();
+    expect(await payment.read("x' OR '1'='1")).toBeNull();
 
     const found = async (filters: object) => {
       const query = adminPaymentsSchema.parse({ q: email, ...filters });
-      return (await payments.list(query)).items.map(({ status }) => status);
+      return (await payments.read(query)).items.map(({ status }) => status);
     };
     // Only the attempt that took the money disagrees: the refused one is normal.
     expect(await found({ mismatch: 'true' })).toEqual(['SUCCEEDED']);
@@ -280,10 +283,11 @@ describe('The administration lists', () => {
    * Objective: a ticket being issued is left alone; a short payment and a double one are flagged.
    */
   it('flags what a person must check, and only that', async () => {
-    const payments = app.get(AdminPaymentRepository);
+    const payments = app.get(PaymentListReader);
+    const payment = app.get(PaymentDetailReader);
     const db = app.get(PrismaService);
     const flagged = async () =>
-      (await payments.list(adminPaymentsSchema.parse({ q: email, mismatch: 'true' }))).items
+      (await payments.read(adminPaymentsSchema.parse({ q: email, mismatch: 'true' }))).items
         .map(({ reference }) => reference.replace(`${tag}-`, ''))
         .sort();
 
@@ -307,7 +311,7 @@ describe('The administration lists', () => {
     await db.booking.update({ where: { id: bookingId }, data: { status: 'CONFIRMED' } });
     await db.paymentAttempt.update({ where: { id: attempt.id }, data: { status: 'SUCCEEDED' } });
     expect(await flagged()).toEqual(['FAILED', 'SUCCEEDED']);
-    expect((await payments.findByReference(`${tag}-SUCCEEDED`))?.paid.amount).toBe('144312');
+    expect((await payment.read(`${tag}-SUCCEEDED`))?.paid.amount).toBe('144312');
 
     await db.paymentAttempt.update({ where: { id: attempt.id }, data: { status: 'FAILED' } });
     await db.paymentEvent.deleteMany({ where: { attemptId: attempt.id } });

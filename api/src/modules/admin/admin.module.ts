@@ -12,19 +12,13 @@ import { BookingMapper } from '../bookings/infrastructure/persistence/prisma/map
 import { SuperAdminService } from './application/services/super-admin.service';
 import { TodoService } from './application/services/todo.service';
 import { AdminBookingRepository } from './domain/repositories/admin-booking.repository';
-import { AdminOverviewRepository } from './domain/repositories/admin-overview.repository';
-import { AdminPaymentRepository } from './domain/repositories/admin-payment.repository';
 import { AdminUserRepository } from './domain/repositories/admin-user.repository';
 import { TodoRepository } from './domain/repositories/todo.repository';
 import { PrismaAdminBookingRepository } from './infrastructure/persistence/prisma/prisma-admin-booking.repository';
-import { PrismaAdminOverviewRepository } from './infrastructure/persistence/prisma/prisma-admin-overview.repository';
-import { PrismaAdminPaymentRepository } from './infrastructure/persistence/prisma/prisma-admin-payment.repository';
 import { PrismaAdminUserRepository } from './infrastructure/persistence/prisma/prisma-admin-user.repository';
 import { PrismaTodoRepository } from './infrastructure/persistence/prisma/prisma-todo.repository';
 import { AdminBookingsController } from './presentation/controllers/admin-bookings.controller';
-import { AdminOverviewController } from './presentation/controllers/admin-overview.controller';
 import { AdminTodoController } from './presentation/controllers/admin-todo.controller';
-import { AdminPaymentsController } from './presentation/controllers/admin-payments.controller';
 import { AdminUsersController } from './presentation/controllers/admin-users.controller';
 import { AdminRefundsController } from './presentation/controllers/admin-refunds.controller';
 import { AuditRepository } from './domain/repositories/audit.repository';
@@ -38,17 +32,24 @@ import { PrismaNotificationSettingRepository } from './infrastructure/persistenc
 import { AdminNotificationsController } from './presentation/controllers/admin-notifications.controller';
 import { SendNotificationMailsJob } from './presentation/jobs/send-notification-mails.job';
 import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
+import { AdminOverviewModule } from './overview/admin-overview.module';
+import { AdminPaymentsModule } from './payments/admin-payments.module';
 import { ReportsModule } from './reports/reports.module';
 
 @Module({
-  imports: [BookingsModule, PaymentsModule, FlightsModule, ReportsModule],
+  imports: [
+    BookingsModule,
+    PaymentsModule,
+    FlightsModule,
+    ReportsModule,
+    AdminPaymentsModule,
+    AdminOverviewModule,
+  ],
   controllers: [
     AdminAuditController,
     AdminBookingsController,
     AdminCancellationsController,
     AdminNotificationsController,
-    AdminOverviewController,
-    AdminPaymentsController,
     AdminRefundsController,
     AdminTodoController,
     AdminUsersController,
@@ -67,8 +68,6 @@ import { ReportsModule } from './reports/reports.module';
     SuperAdminService,
     SendTodoAlertsJob,
     { provide: AdminBookingRepository, useClass: PrismaAdminBookingRepository },
-    { provide: AdminOverviewRepository, useClass: PrismaAdminOverviewRepository },
-    { provide: AdminPaymentRepository, useClass: PrismaAdminPaymentRepository },
     { provide: AdminUserRepository, useClass: PrismaAdminUserRepository },
     { provide: TodoRepository, useClass: PrismaTodoRepository },
   ],

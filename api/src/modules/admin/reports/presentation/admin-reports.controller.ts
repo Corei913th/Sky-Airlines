@@ -4,26 +4,26 @@ import { adminReportSchema, type AdminReportQuery } from '@sky-airlines/contract
 import { Roles } from '@/modules/shared/decorators/roles.decorator';
 import { ZodValidationPipe } from '@/modules/shared/pipes/zod-validation.pipe';
 import { ApiResponse } from '@/modules/shared/responses/api-response';
-import { ExportReportHandler } from '../application/queries/export-report.handler';
-import { GetReportHandler } from '../application/queries/get-report.handler';
+import { ReportLinesReader } from '../application/queries/report-lines.reader';
+import { ReportSummaryReader } from '../application/queries/report-summary.reader';
 import { toReportCsv } from './report-csv';
 
 @Controller('admin/reports')
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
 export class AdminReportsController {
   constructor(
-    private readonly getReport: GetReportHandler,
-    private readonly exportReport: ExportReportHandler,
+    private readonly report: ReportSummaryReader,
+    private readonly reportLines: ReportLinesReader,
   ) {}
 
   @Get()
   async summary(@Query(new ZodValidationPipe(adminReportSchema)) query: AdminReportQuery) {
-    return ApiResponse.success(await this.getReport.execute(query));
+    return ApiResponse.success(await this.report.read(query));
   }
 
   @Get('export.csv')
   async export(@Query(new ZodValidationPipe(adminReportSchema)) query: AdminReportQuery) {
-    const csv = toReportCsv(await this.exportReport.execute(query));
+    const csv = toReportCsv(await this.reportLines.read(query));
     return new StreamableFile(Buffer.from(csv), {
       type: 'text/csv; charset=utf-8',
       disposition: `attachment; filename="report-${query.from}-${query.to}.csv"`,
