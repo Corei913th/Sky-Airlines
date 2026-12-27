@@ -16,7 +16,9 @@ export function PersonAvatar({ name, detail }: Readonly<{ name: string; detail: 
       </Avatar>
       <span className="grid min-w-0 leading-tight">
         <span className="truncate text-sm font-medium">{name}</span>
-        <span className="text-muted-foreground truncate text-xs">{detail}</span>
+        {detail !== name && (
+          <span className="text-muted-foreground truncate text-xs">{detail}</span>
+        )}
       </span>
     </span>
   );
