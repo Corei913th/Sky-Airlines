@@ -8,7 +8,7 @@ import { registerAuthFailureHandler, setAccessToken } from '@/lib/api-client';
 import { useSessionQuery } from '@/hooks/queries/auth/use-session';
 import { useLogout } from '@/hooks/queries/auth/use-logout';
 import { useToast } from '@/hooks/use-toast';
-import { AUTH } from '@/constants/queries';
+import { AUTH, PUBLIC_QUERIES } from '@/constants/queries';
 
 interface AuthContextType {
   user: User | null;
@@ -26,11 +26,15 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const { data: user, isLoading } = useSessionQuery();
   const { mutateAsync: callLogout } = useLogout();
 
-  // `clear()` would not re-render the header: the profile is set to null, everything else is dropped
-  // so a later sign-in on the same device never shows stale data.
+  // `clear()` would not re-render the header: the profile is set to null, everything personal is
+  // dropped so a later sign-in on the same device never shows stale data. Public data stays: removing
+  // a search in flight leaves its screen loading for ever.
   const forgetSession = useCallback(() => {
     queryClient.setQueryData(AUTH.getProfile, null);
-    queryClient.removeQueries({ predicate: (query) => query.queryKey !== AUTH.getProfile });
+    queryClient.removeQueries({
+      predicate: (query) =>
+        query.queryKey !== AUTH.getProfile && !PUBLIC_QUERIES.includes(query.queryKey[0]),
+    });
   }, [queryClient]);
 
   useEffect(() => {
