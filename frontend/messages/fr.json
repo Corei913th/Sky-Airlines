@@ -247,6 +247,7 @@
     "departurePast": "La date de départ est passée.",
     "returnBeforeDeparture": "La date de retour précède la date de départ.",
     "infantNeedsAdult": "Chaque bébé doit être accompagné d’un adulte.",
+    "tooManyTravellers": "Pas plus de 9 voyageurs par réservation.",
     "twoCharacters": "Au moins 2 caractères.",
     "travellerName": "Lettres, espaces, tirets et apostrophes, 20 caractères maximum",
     "birthDate": "Cette date de naissance n’est pas possible.",
@@ -379,6 +380,7 @@
     "noPosition": "Position indisponible. Autorisez la géolocalisation ou saisissez une ville."
   },
   "passengers": {
+    "max": "Maximum {count} voyageurs par réservation.",
     "title": "Voyageurs et classe",
     "heading": "Passagers",
     "adults": "Adultes",

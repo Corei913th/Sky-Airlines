@@ -247,6 +247,7 @@
     "departurePast": "The departure date is in the past.",
     "returnBeforeDeparture": "The return date is before the departure date.",
     "infantNeedsAdult": "Each infant needs an adult.",
+    "tooManyTravellers": "No more than 9 travellers per booking.",
     "twoCharacters": "At least 2 characters.",
     "travellerName": "Letters, spaces, hyphens and apostrophes, 20 characters at most",
     "birthDate": "This date of birth is not possible.",
@@ -379,6 +380,7 @@
     "noPosition": "Position unavailable. Allow location or type a city."
   },
   "passengers": {
+    "max": "Up to {count} travellers per booking.",
     "title": "Travellers and class",
     "heading": "Passengers",
     "adults": "Adults",

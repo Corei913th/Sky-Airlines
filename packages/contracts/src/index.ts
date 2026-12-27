@@ -13,7 +13,7 @@ export { updateProfileSchema } from './auth/update-profile.schema';
 export type { UpdateProfileDto } from './auth/update-profile.schema';
 export { ACCOUNT_ERROR, changePasswordSchema } from './auth/change-password.schema';
 export type { ChangePasswordDto } from './auth/change-password.schema';
-export { searchSchema, offerIdSchema, CABIN_CLASSES } from './flights/search.schema';
+export { searchSchema, offerIdSchema, CABIN_CLASSES, MAX_TRAVELLERS } from './flights/search.schema';
 export type { SearchFlightsDto, CabinClass } from './flights/search.schema';
 export { placesSchema } from './flights/places.schema';
 export type { SearchPlacesDto } from './flights/places.schema';
