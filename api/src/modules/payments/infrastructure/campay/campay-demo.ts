@@ -1,5 +1,7 @@
+import { MobileMoneyOperator } from '@sky-airlines/contracts';
 import { ENV } from '@/config/env';
 import { CAMPAY_DEMO_HOST } from '@/config/payment-provider';
+import type { MobileMoneyPayer } from '../../domain/payment-gateway';
 
 // The demo refuses more than 100 XAF and records every amount as 0.00: we send a token amount and keep the price in the description.
 const DEMO_MAX = 100;
@@ -31,4 +33,18 @@ export function campayCharge(amount: string, description: string) {
  */
 export function campayPaid(amount: string, description: string): string {
   return (isDemo() && DEMO_PRICE.exec(description)?.[1]) || amount;
+}
+
+/**
+ * The number to charge: the demo only accepts CamPay's test numbers, so the configured one replaces the payer's there.
+ *
+ * @param payer The account the payer gave.
+ * @returns {string} Their number, unless in the demo with a test number set for their operator.
+ */
+export function campayPhone({ operator, phone }: MobileMoneyPayer): string {
+  const testNumber =
+    operator === MobileMoneyOperator.MTN
+      ? ENV.CAMPAY_SANDBOX_MTN_PHONE
+      : ENV.CAMPAY_SANDBOX_ORANGE_PHONE;
+  return (isDemo() && testNumber) || phone;
 }

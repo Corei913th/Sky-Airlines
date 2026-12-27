@@ -31,6 +31,8 @@ export const ENV: EnvironmentVariables = parsedEnv.success
       CAMPAY_TOKEN: String(process.env['CAMPAY_TOKEN'] || ''),
       CAMPAY_WEBHOOK_KEY: String(process.env['CAMPAY_WEBHOOK_KEY'] || ''),
       CAMPAY_BASE_URL: String(process.env['CAMPAY_BASE_URL'] || 'https://demo.campay.net'),
+      CAMPAY_SANDBOX_MTN_PHONE: String(process.env['CAMPAY_SANDBOX_MTN_PHONE'] || ''),
+      CAMPAY_SANDBOX_ORANGE_PHONE: String(process.env['CAMPAY_SANDBOX_ORANGE_PHONE'] || ''),
       NOTCHPAY_PUBLIC_KEY: String(process.env['NOTCHPAY_PUBLIC_KEY'] || ''),
       NOTCHPAY_WEBHOOK_HASH: String(process.env['NOTCHPAY_WEBHOOK_HASH'] || ''),
       NOTCHPAY_SANDBOX_MTN_PHONE: String(process.env['NOTCHPAY_SANDBOX_MTN_PHONE'] || ''),

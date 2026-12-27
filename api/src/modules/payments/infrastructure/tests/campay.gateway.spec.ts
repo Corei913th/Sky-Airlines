@@ -37,6 +37,8 @@ describe('CamPayGateway', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     ENV.CAMPAY_TOKEN = 'permanent-token';
+    ENV.CAMPAY_SANDBOX_MTN_PHONE = '';
+    ENV.CAMPAY_SANDBOX_ORANGE_PHONE = '';
     ENV.CAMPAY_WEBHOOK_KEY = KEY;
     ENV.CAMPAY_BASE_URL = 'https://demo.campay.test';
     ENV.FRONTEND_URL = 'https://shop.example.com';
@@ -200,5 +202,27 @@ describe('CamPayGateway', () => {
     await gateway.initialize(payment);
 
     expect(post.mock.calls[0]?.[1]).not.toHaveProperty('redirect_url');
+  });
+
+  /**
+   * A test number configured, in the demo and then on the live server.
+   * Objective: it replaces the payer's number in the demo only, for its operator only.
+   */
+  it('charges the test number in the demo only', async () => {
+    ENV.CAMPAY_SANDBOX_MTN_PHONE = '+237677777777';
+    post.mockResolvedValue({ data: { reference: 'cp_4' } });
+    const charged = { ...payment, providerReference: 'att_1' };
+
+    ENV.CAMPAY_BASE_URL = 'https://demo.campay.net';
+    await gateway.charge(charged, phone);
+    await gateway.charge(charged, { ...phone, operator: 'ORANGE' });
+    ENV.CAMPAY_BASE_URL = 'https://www.campay.net';
+    await gateway.charge(charged, phone);
+
+    expect(post.mock.calls.map((call) => (call[1] as { from: string }).from)).toEqual([
+      '237677777777',
+      '237677123456',
+      '237677123456',
+    ]);
   });
 });

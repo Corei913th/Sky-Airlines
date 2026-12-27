@@ -52,6 +52,12 @@ const environmentObject = z.object({
   /** `https://demo.campay.net` to try, `https://www.campay.net` for real money. */
   CAMPAY_BASE_URL: z.url().default('https://demo.campay.net'),
 
+  /** Optional demo-only MTN test number charged through CamPay instead of the payer's own. */
+  CAMPAY_SANDBOX_MTN_PHONE: z.string().default(''),
+
+  /** Optional demo-only Orange test number charged through CamPay instead of the payer's own. */
+  CAMPAY_SANDBOX_ORANGE_PHONE: z.string().default(''),
+
   /** NotchPay public key (`pk_test…` outside production): authenticates our calls. Empty disables payments. */
   NOTCHPAY_PUBLIC_KEY: z.string().default(''),
 
@@ -185,12 +191,26 @@ export const environmentSchema = environmentObject
   )
   .refine(
     (env) =>
-      [env.NOTCHPAY_SANDBOX_MTN_PHONE, env.NOTCHPAY_SANDBOX_ORANGE_PHONE]
+      [
+        env.NOTCHPAY_SANDBOX_MTN_PHONE,
+        env.NOTCHPAY_SANDBOX_ORANGE_PHONE,
+        env.CAMPAY_SANDBOX_MTN_PHONE,
+        env.CAMPAY_SANDBOX_ORANGE_PHONE,
+      ]
         .filter(Boolean)
         .every((phone) => CAMEROON_MOBILE_MONEY_REGEX.test(phone)),
     {
       message: 'Sandbox phones must match the Cameroonian mobile-money format',
       path: ['NOTCHPAY_SANDBOX_MTN_PHONE'],
+    },
+  )
+  .refine(
+    (env) =>
+      (!env.CAMPAY_SANDBOX_MTN_PHONE && !env.CAMPAY_SANDBOX_ORANGE_PHONE) ||
+      new URL(env.CAMPAY_BASE_URL).hostname === CAMPAY_DEMO_HOST,
+    {
+      message: 'CamPay sandbox phones can only be used with its demo server',
+      path: ['CAMPAY_SANDBOX_MTN_PHONE'],
     },
   )
   .refine(

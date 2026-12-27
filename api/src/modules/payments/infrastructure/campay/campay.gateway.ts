@@ -12,7 +12,7 @@ import type {
   NewGatewayPayment,
   StartedGatewayPayment,
 } from '../../domain/payment-gateway';
-import { campayCharge } from './campay-demo';
+import { campayCharge, campayPhone } from './campay-demo';
 import { CamPayClient, type CamPayRefusal } from './campay.client';
 import { toGatewayEvent } from './campay-event.mapper';
 
@@ -52,7 +52,7 @@ export class CamPayGateway extends PaymentGateway {
   async charge(payment: StartedGatewayPayment, payer: MobileMoneyPayer): Promise<string> {
     const body = await this.client.post(
       '/collect/',
-      { ...fields(payment), from: payer.phone.replace('+', '') },
+      { ...fields(payment), from: campayPhone(payer).replace('+', '') },
       refusedByCollect,
     );
     return read(collectResponse, body).reference;
