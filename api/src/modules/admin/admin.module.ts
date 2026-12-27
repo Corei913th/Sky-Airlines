@@ -27,9 +27,6 @@ import { AdminTodoController } from './presentation/controllers/admin-todo.contr
 import { AdminPaymentsController } from './presentation/controllers/admin-payments.controller';
 import { AdminUsersController } from './presentation/controllers/admin-users.controller';
 import { AdminRefundsController } from './presentation/controllers/admin-refunds.controller';
-import { ReportRepository } from './domain/repositories/report.repository';
-import { PrismaReportRepository } from './infrastructure/persistence/prisma/prisma-report.repository';
-import { AdminReportsController } from './presentation/controllers/admin-reports.controller';
 import { AuditRepository } from './domain/repositories/audit.repository';
 import { PrismaAuditRepository } from './infrastructure/persistence/prisma/prisma-audit.repository';
 import { AdminAuditController } from './presentation/controllers/admin-audit.controller';
@@ -41,9 +38,10 @@ import { PrismaNotificationSettingRepository } from './infrastructure/persistenc
 import { AdminNotificationsController } from './presentation/controllers/admin-notifications.controller';
 import { SendNotificationMailsJob } from './presentation/jobs/send-notification-mails.job';
 import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
+import { ReportsModule } from './reports/reports.module';
 
 @Module({
-  imports: [BookingsModule, PaymentsModule, FlightsModule],
+  imports: [BookingsModule, PaymentsModule, FlightsModule, ReportsModule],
   controllers: [
     AdminAuditController,
     AdminBookingsController,
@@ -52,7 +50,6 @@ import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
     AdminOverviewController,
     AdminPaymentsController,
     AdminRefundsController,
-    AdminReportsController,
     AdminTodoController,
     AdminUsersController,
   ],
@@ -64,7 +61,6 @@ import { SendTodoAlertsJob } from './presentation/jobs/send-todo-alerts.job';
     { provide: NotificationSettingRepository, useClass: PrismaNotificationSettingRepository },
     TodoService,
     { provide: AuditRepository, useClass: PrismaAuditRepository },
-    { provide: ReportRepository, useClass: PrismaReportRepository },
     CancellationService,
     { provide: CancellationRepository, useClass: PrismaCancellationRepository },
     { provide: RefundRepository, useClass: PrismaRefundRepository },

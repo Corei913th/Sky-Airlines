@@ -12,7 +12,7 @@ import { SuperAdminService } from '@/modules/admin/application/services/super-ad
 import { aBooking, idOf } from './a-booking';
 import { client, signUp, startApp } from './app-under-test';
 import { supplier } from './outside-world';
-import { toReportCsv } from '@/modules/admin/presentation/controllers/report-csv';
+import { toReportCsv } from '@/modules/admin/reports/presentation/report-csv';
 
 const filler = {
   paidOn: '',
@@ -443,6 +443,23 @@ describe('The administration', () => {
       'REFUND_RECORDED',
     ]);
     expect(journal.items[0]?.author).toBe(admin.email);
+    // The report's totals are the sum of the exported lines.
+    const day = new Date().toISOString().slice(0, 10);
+    const period = `from=${day}&to=${day}`;
+    const report = dataOf<Record<'collected' | 'refunded' | 'fees', { amount: string }>>(
+      await staff().get(`/admin/reports?${period}`).expect(200),
+    );
+    const csv = await staff().get(`/admin/reports/export.csv?${period}`).expect(200);
+    const rows = csv.text
+      .trim()
+      .split('\r\n')
+      .slice(1)
+      .map((row) => row.split(';').map((cell) => cell.slice(1, -1)));
+    const total = (column: number) => rows.reduce((sum, row) => sum + Number(row[column]), 0);
+    expect(Number(report.collected.amount)).toBeGreaterThan(0);
+    expect(total(5)).toBe(Number(report.collected.amount));
+    expect(total(6)).toBe(Number(report.refunded.amount));
+    expect(total(7)).toBe(Number(report.fees.amount));
     const open = dataOf<Array<{ bookingId: string }>>(await staff().get('/admin/todo').expect(200));
     expect(open.map((item) => item.bookingId)).not.toContain(bookingId);
   });

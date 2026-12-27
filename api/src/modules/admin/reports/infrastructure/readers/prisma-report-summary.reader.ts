@@ -7,36 +7,17 @@ import {
 } from '@sky-airlines/contracts';
 import { ENV } from '@/config/env';
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
-import { type ReportLine, ReportRepository } from '../../../domain/repositories/report.repository';
-import {
-  type LineRow,
-  type MethodRow,
-  type MoneyRow,
-  toMethod,
-  toMoney,
-  toReportLine,
-} from './mappers/report.mapper';
-import { localBounds } from './queries/sales-period';
+import { localBounds } from '../../../infrastructure/persistence/prisma/queries/sales-period';
+import { ReportSummaryReader } from '../../application/queries/report-summary.reader';
+import { type MethodRow, type MoneyRow, toMethod, toMoney } from '../mappers/report.mapper';
+import { type Bounds, FEE, paidPayments, within } from './paid-payments.sql';
 
 const TOP = 5;
-type Bounds = ReturnType<typeof localBounds>;
-
-const within = (column: Prisma.Sql, { from, until }: Bounds) =>
-  Prisma.sql`${column} >= ${from} AND ${column} < ${until}`;
 
 // The tickets sold in the period that are still sold.
 const sold = (bounds: Bounds) => Prisma.sql`
   ${within(Prisma.sql`b."confirmedAt"`, bounds)} AND b."cancelledAt" IS NULL
   AND b.currency = ${ENV.PLATFORM_CURRENCY}`;
-
-// Payments that succeeded in the period: the base of every money figure.
-const paidPayments = (bounds: Bounds) => Prisma.sql`
-  p.status::text = ${PaymentStatus.SUCCEEDED} AND p.currency = ${ENV.PLATFORM_CURRENCY}
-  AND ${within(Prisma.sql`p."completedAt"`, bounds)}`;
-
-// Our fee on a ticket that is still sold.
-const FEE = Prisma.sql`CASE WHEN b."confirmedAt" IS NOT NULL AND b."cancelledAt" IS NULL
-  THEN b."platformFeeAmount" ELSE 0 END`;
 
 // Same payments as the export, so both give the same totals.
 const moneySql = (bounds: Bounds) => Prisma.sql`
@@ -86,25 +67,11 @@ const methodsSql = (bounds: Bounds) => {
     GROUP BY a.method ORDER BY attempts DESC`;
 };
 
-// One line per payment of the period, for the accounting export.
-const linesSql = (bounds: Bounds) => Prisma.sql`
-  SELECT p."completedAt" AS "paidOn", COALESCE(b."bookingReference", b.id) AS reference, u.email,
-         (SELECT string_agg(s."originCode" || '-' || s."destinationCode", ' / ' ORDER BY s."departureAt")
-          FROM "BookingSlice" s WHERE s."bookingId" = b.id) AS route,
-         b.status::text AS status, p."amountPaid" AS paid, p."amountRefunded" AS refunded,
-         ${FEE} AS fee,
-         p.currency
-  FROM "Payment" p
-  JOIN "Booking" b ON b.id = p."bookingId"
-  JOIN "User" u ON u.id = b."userId"
-  WHERE ${paidPayments(bounds)}
-  ORDER BY p."completedAt", p.id`;
-
 @Injectable()
-export class PrismaReportRepository implements ReportRepository {
+export class PrismaReportSummaryReader implements ReportSummaryReader {
   constructor(private readonly prisma: PrismaService) {}
 
-  async summary({ from, to }: AdminReportQuery): Promise<AdminReport> {
+  async read({ from, to }: AdminReportQuery): Promise<AdminReport> {
     const bounds = localBounds(from, to);
     const [[totals], destinations, airlines, [funnel], methods] = await Promise.all([
       this.prisma.$queryRaw<[MoneyRow]>(moneySql(bounds)),
@@ -120,10 +87,5 @@ export class PrismaReportRepository implements ReportRepository {
       funnel,
       methods: methods.map(toMethod),
     };
-  }
-
-  async lines({ from, to }: AdminReportQuery): Promise<ReportLine[]> {
-    const rows = await this.prisma.$queryRaw<LineRow[]>(linesSql(localBounds(from, to)));
-    return rows.map(toReportLine);
   }
 }

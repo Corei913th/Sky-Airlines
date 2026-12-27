@@ -1,9 +1,9 @@
 import type { Prisma } from '@prisma/client';
 import type { AdminReport, PaymentMethod } from '@sky-airlines/contracts';
 import { ENV } from '@/config/env';
-import type { ReportLine } from '../../../../domain/repositories/report.repository';
-import { localDay } from '../queries/sales-period';
-import { money } from './admin-payment.mapper';
+import type { ReportLine } from '../../application/queries/report-lines.reader';
+import { localDay } from '../../../infrastructure/persistence/prisma/queries/sales-period';
+import { money } from '../../../infrastructure/persistence/prisma/mappers/admin-payment.mapper';
 
 export interface MoneyRow {
   collected: Prisma.Decimal;

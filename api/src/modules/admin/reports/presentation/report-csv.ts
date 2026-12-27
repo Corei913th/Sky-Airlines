@@ -1,4 +1,4 @@
-import type { ReportLine } from '../../domain/repositories/report.repository';
+import type { ReportLine } from '../application/queries/report-lines.reader';
 
 // Excel in French splits on semicolons; the BOM makes it read the file as UTF-8.
 const SEPARATOR = ';';
