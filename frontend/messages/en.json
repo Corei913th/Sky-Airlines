@@ -528,6 +528,7 @@
     "alreadyStarted": "You had already started this booking: here it is.",
     "mismatch": "The travellers do not match this offer: check the dates of birth.",
     "seatTaken": "A chosen seat is no longer available. Pick another one, or continue without a seat.",
+    "baggageGone": "A bag is no longer available. Please choose your bags again.",
     "failed": "The booking could not be created. Your details are kept, try again.",
     "kept": "We kept what you typed.",
     "clear": "Clear",
@@ -543,6 +544,20 @@
     "askedAtBooking": "These details are asked when you book.",
     "editName": "Edit {name}",
     "deleteName": "Delete {name}"
+  },
+  "baggage": {
+    "title": "Baggage",
+    "hint": "Optional. Price per bag, fees included.",
+    "includedCabin": "{count, plural, one {# cabin bag included} other {# cabin bags included}}",
+    "includedChecked": "{count, plural, =0 {No checked bag included} one {# checked bag included} other {# checked bags included}}",
+    "weight": "{kg} kg max",
+    "each": "{price} per bag",
+    "add": "Add a bag: {bag}",
+    "remove": "Remove a bag: {bag}",
+    "types": {
+      "checked": "Checked bag",
+      "carry_on": "Cabin bag"
+    }
   },
   "seats": {
     "title": "Choose your seat",

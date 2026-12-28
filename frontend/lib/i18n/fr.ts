@@ -25,6 +25,7 @@ const errors: Record<ErrorCode | 'NETWORK', string> = {
   PRICE_CHANGED: 'Le prix a changé.',
   OFFER_GONE: 'Cette offre n’est plus disponible. Relancez une recherche.',
   SEAT_UNAVAILABLE: 'Un siège choisi vient d’être pris. Choisissez-en un autre.',
+  BAGGAGE_UNAVAILABLE: 'Un bagage n’est plus disponible. Choisissez à nouveau vos bagages.',
   IDENTITY_DOCUMENTS_REQUIRED:
     'Ce vol exige une pièce d’identité, ce que nous ne prenons pas encore en charge.',
   TRAVELLERS_MISMATCH: 'Les voyageurs ne correspondent pas à la recherche.',

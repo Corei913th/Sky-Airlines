@@ -23,6 +23,7 @@ export const en: Record<keyof typeof fr, string> = {
   PRICE_CHANGED: 'The price has changed.',
   OFFER_GONE: 'This offer is no longer available. Search again.',
   SEAT_UNAVAILABLE: 'A seat you chose was just taken. Pick another one.',
+  BAGGAGE_UNAVAILABLE: 'A bag is no longer available. Please choose your bags again.',
   IDENTITY_DOCUMENTS_REQUIRED:
     'This flight needs an identity document, which we do not support yet.',
   TRAVELLERS_MISMATCH: 'The travellers do not match your search.',

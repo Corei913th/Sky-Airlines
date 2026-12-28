@@ -528,6 +528,7 @@
     "alreadyStarted": "Vous aviez déjà commencé cette réservation : la voici.",
     "mismatch": "Les voyageurs ne correspondent pas à cette offre : vérifiez les dates de naissance.",
     "seatTaken": "Un siège choisi n’est plus disponible. Choisissez-en un autre, ou continuez sans siège.",
+    "baggageGone": "Un bagage n’est plus disponible. Choisissez à nouveau vos bagages.",
     "failed": "La réservation n’a pas pu être créée. Vos informations sont conservées, réessayez.",
     "kept": "Nous avons conservé votre saisie.",
     "clear": "Effacer",
@@ -543,6 +544,20 @@
     "askedAtBooking": "Ces informations sont demandées à la réservation.",
     "editName": "Modifier {name}",
     "deleteName": "Supprimer {name}"
+  },
+  "baggage": {
+    "title": "Bagages",
+    "hint": "Facultatif. Prix par bagage, frais inclus.",
+    "includedCabin": "{count, plural, one {# bagage cabine inclus} other {# bagages cabine inclus}}",
+    "includedChecked": "{count, plural, =0 {Aucun bagage en soute inclus} one {# bagage en soute inclus} other {# bagages en soute inclus}}",
+    "weight": "{kg} kg max",
+    "each": "{price} par bagage",
+    "add": "Ajouter un bagage : {bag}",
+    "remove": "Retirer un bagage : {bag}",
+    "types": {
+      "checked": "Bagage en soute",
+      "carry_on": "Bagage cabine"
+    }
   },
   "seats": {
     "title": "Choisissez votre siège",

@@ -13,7 +13,9 @@ import { FlightSeats } from './flight-seats';
 import { SeatLegend } from './seat-legend';
 import { SectionCard } from './section-card';
 
-export function SeatSection({ offer }: Readonly<{ offer: FlightOfferDetail }>) {
+type SeatSectionProps = Readonly<{ offer: FlightOfferDetail; step: number }>;
+
+export function SeatSection({ offer, step }: SeatSectionProps) {
   const { data: maps } = useSeatMaps(offer.id);
   const { control } = useFormContext<BookingFormValues>();
   const { field } = useController({ control, name: 'seats' });
@@ -31,7 +33,7 @@ export function SeatSection({ offer }: Readonly<{ offer: FlightOfferDetail }>) {
   });
 
   return (
-    <SectionCard step={3} title={t('title')} hint={t('hint')}>
+    <SectionCard step={step} title={t('title')} hint={t('hint')}>
       <Tabs
         value={
           flights.some(({ map }) => map.segmentId === flight) ? flight : flights[0].map.segmentId

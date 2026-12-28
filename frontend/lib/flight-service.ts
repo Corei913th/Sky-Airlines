@@ -1,6 +1,7 @@
 import type {
   FlightOffer,
   FlightOfferDetail,
+  OfferBaggage,
   Place,
   SearchFlightsDto,
   SeatMap,
@@ -26,6 +27,10 @@ export const flightService = {
 
   getSeatMaps(offerId: string) {
     return unwrap<SeatMap[]>(apiClient.get(FLIGHTS_ROUTES.seatMaps(offerId)));
+  },
+
+  getBaggage(offerId: string) {
+    return unwrap<OfferBaggage>(apiClient.get(FLIGHTS_ROUTES.baggage(offerId)));
   },
 
   searchPlaces(query: string) {

@@ -8,6 +8,7 @@ export const OutcomeKind = {
   DOCUMENTS: 'documents',
   MISMATCH: 'mismatch',
   SEAT: 'seat',
+  BAGGAGE: 'baggage',
   FAILED: 'failed',
 } as const;
 export type OutcomeKind = (typeof OutcomeKind)[keyof typeof OutcomeKind];
@@ -18,6 +19,7 @@ export type Outcome =
   | { kind: typeof OutcomeKind.DOCUMENTS }
   | { kind: typeof OutcomeKind.MISMATCH }
   | { kind: typeof OutcomeKind.SEAT }
+  | { kind: typeof OutcomeKind.BAGGAGE }
   | { kind: typeof OutcomeKind.FAILED };
 
 /** What the screen must show for a failed booking request; null when a toast already said it. */
@@ -33,6 +35,7 @@ export function outcomeOf(error: unknown, notify: (message: string) => unknown):
   }
   if (data?.code === BOOKING_ERROR.TRAVELLERS_MISMATCH) return { kind: OutcomeKind.MISMATCH };
   if (data?.code === BOOKING_ERROR.SEAT_UNAVAILABLE) return { kind: OutcomeKind.SEAT };
+  if (data?.code === BOOKING_ERROR.BAGGAGE_UNAVAILABLE) return { kind: OutcomeKind.BAGGAGE };
   if (status === 429) {
     notify(translate('TOO_MANY_REQUESTS'));
     return null;

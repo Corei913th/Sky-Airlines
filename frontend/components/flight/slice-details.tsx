@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Hourglass } from 'lucide-react';
 import type { FlightSlice } from '@sky-airlines/contracts';
 import { formatDay, formatDuration } from '@/app/[locale]/flights/_lib/offer-facts';
+import { SegmentBags } from './segment-bags';
 import { SegmentTimeline } from './segment-timeline';
 
 const minutesBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 60_000;
@@ -34,6 +35,7 @@ export function SliceDetails({ slice }: Readonly<{ slice: FlightSlice }>) {
               ))}
             </ul>
           )}
+          {segment.bags && <SegmentBags bags={segment.bags} />}
         </div>
       ))}
     </div>
