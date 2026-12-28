@@ -1,4 +1,4 @@
-import type { BookingPayment } from '@sky-airlines/contracts';
+import type { BaggageType, BookingPayment } from '@sky-airlines/contracts';
 import type { FlightSlice, Money } from '../../flights/domain/flight-offer';
 import type { Gender, PassengerTitle } from '../../passengers/domain/passenger-profile';
 
@@ -44,6 +44,22 @@ export interface BookedSeat {
   price: Money;
 }
 
+/** Bags bought with a booking, for one traveller. */
+export interface BookedBag {
+  serviceId: string;
+  /** The supplier's passenger slot and the flights covered. */
+  offerPassengerId: string;
+  segmentIds: string[];
+  type: BaggageType;
+  maxWeightKg: number | null;
+  quantity: number;
+  /** The supplier's price for one. */
+  supplierPrice: Money;
+  /** What the customer pays for one, platform fee included, and for all of them. */
+  price: Money;
+  total: Money;
+}
+
 /** What a booking is created from: everything is a snapshot, so nothing depends on the supplier afterwards. */
 export interface NewBooking {
   /** The offer the customer chose: one PENDING booking per user and chosen offer. */
@@ -54,7 +70,7 @@ export interface NewBooking {
   expiresAt: Date;
   supplierBase: Money;
   supplierTax: Money | null;
-  /** The seats' part of `supplierTotal`. */
+  /** The seats' and bags' part of `supplierTotal`. */
   supplierServices: Money;
   /** The supplier's amounts are in the supplier's currency, the platform's fee and the customer's total in the platform's. */
   supplierTotal: Money;
@@ -64,6 +80,7 @@ export interface NewBooking {
   travellers: Array<Traveller & { profileId?: string; offerPassengerId: string }>;
   slices: FlightSlice[];
   seats: BookedSeat[];
+  bags: BookedBag[];
 }
 
 export interface Booking {
@@ -95,8 +112,8 @@ export interface BookingToConfirm extends Booking {
   offerId: string;
   /** What the supplier is paid, in the supplier's currency. */
   supplierTotal: Money;
-  /** The supplier's services bought with it (seats). */
-  serviceIds: string[];
+  /** The supplier's services bought with it (seats and bags). */
+  services: Array<{ id: string; quantity: number }>;
   contact: BookingContact;
   travellers: Array<Traveller & { offerPassengerId: string }>;
 }

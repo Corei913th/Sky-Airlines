@@ -6,6 +6,7 @@ import type { FlightOffer, Money } from '../domain/flight-offer';
 import { FlightSupplier } from '../domain/flight-supplier';
 import type { FlightSearchCriteria } from '../domain/search-criteria';
 import { customerPrice } from './customer-price';
+import { toCustomerBaggage } from './to-customer-baggage';
 import { toCustomerSeatMap } from './to-customer-seat-map';
 
 // Prices move and offers expire: five minutes keeps identical searches off the supplier without going stale.
@@ -50,6 +51,11 @@ export class FlightService {
   // Never cached: a seat free five minutes ago may be taken.
   async getSeatMaps(offerId: string) {
     return (await this.supplier.getSeatMaps(offerId)).map(toCustomerSeatMap);
+  }
+
+  // Never cached: a bag's price is committed to like the flight's.
+  async getBaggage(offerId: string) {
+    return toCustomerBaggage(await this.supplier.getBaggage(offerId));
   }
 
   suggestPlaces(query: string) {

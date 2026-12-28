@@ -4,9 +4,11 @@ import { AbstractRedisService } from '@/infrastructure/redis/abstracts/redis-ser
 import type { FlightOffer } from '../../flights/domain/flight-offer';
 import { FlightSupplier } from '../../flights/domain/flight-supplier';
 import type { OfferDetail } from '../../flights/domain/offer-detail';
+import { pickBags } from './pick-bags';
 import { pickSeats } from './pick-seats';
 import { sameFlights } from './same-flights';
 import { searchOf } from './search-of-offer';
+import { translateBags, type BagRequest } from './translate-bags';
 import { translateSeats } from './translate-seats';
 
 // Long enough to read a new price and accept it.
@@ -69,6 +71,20 @@ export class BookingOfferService {
       requested,
     );
     return pickSeats(maps, translated, copy.supplierTotal.currency);
+  }
+
+  async bags(chosen: OfferDetail, copy: OfferDetail, requested: BagRequest[]) {
+    if (requested.length === 0) return [];
+    const [chosenBags, bags] = await Promise.all([
+      this.supplier.getBaggage(chosen.id),
+      this.supplier.getBaggage(copy.id),
+    ]);
+    const translated = translateBags(
+      { offer: chosen, options: chosenBags.options },
+      { offer: copy, options: bags.options },
+      requested,
+    );
+    return pickBags(bags.options, translated, copy.supplierTotal.currency);
   }
 }
 

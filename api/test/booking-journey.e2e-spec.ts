@@ -1,14 +1,14 @@
 /**
- * The journey of an honest traveller, from sign-up to a confirmed booking with a seat.
+ * The journey of an honest traveller, from sign-up to a confirmed booking with a seat and bags.
  * Objective: the pieces work together through the public routes, on a real database.
  */
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { Booking } from '@sky-airlines/contracts';
 import { aBooking, idOf } from './a-booking';
 import { client, eventually, signUp, startApp } from './app-under-test';
-import { mailbox, OFFER_ID, SEAT_ID, supplier } from './outside-world';
+import { BAG_ID, mailbox, OFFER_ID, SEAT_ID, supplier } from './outside-world';
 
-describe('A traveller books a flight with a seat and pays', () => {
+describe('A traveller books a flight with a seat and bags, and pays', () => {
   let app: NestExpressApplication;
   let email = '';
   let token = '';
@@ -46,15 +46,16 @@ describe('A traveller books a flight with a seat and pays', () => {
    * Books, then books again with a seat.
    * Objective: what was sent last is what will be paid; only one booking stays active.
    */
-  it('books without a seat, changes their mind, and only the booking with the seat stays', async () => {
+  it('books without extras, changes their mind, and only the booking with them stays', async () => {
     const http = client(app, token);
     const first = idOf(await http.post('/bookings', aBooking(email)).expect(201));
     const second = await client(app, token)
       .post(
         '/bookings',
         aBooking(email, {
-          expectedTotal: { amount: '86587', currency: 'XAF' },
+          expectedTotal: { amount: '129881', currency: 'XAF' },
           seats: [{ passenger: 0, serviceId: SEAT_ID }],
+          baggage: [{ passenger: 0, serviceId: BAG_ID, quantity: 2 }],
         }),
       )
       .expect(201);
@@ -84,8 +85,11 @@ describe('A traveller books a flight with a seat and pays', () => {
     expect(confirmed.reference).toBe('JRNY01');
     expect(supplier.createOrder).toHaveBeenCalledWith(
       expect.objectContaining({
-        serviceIds: [SEAT_ID],
-        total: { amount: '120.00', currency: 'EUR' },
+        services: [
+          { id: SEAT_ID, quantity: 1 },
+          { id: BAG_ID, quantity: 2 },
+        ],
+        total: { amount: '180.00', currency: 'EUR' },
       }),
     );
     const mail = await eventually(() => mailbox.filter((m) => m.to === email)[1]);
@@ -94,5 +98,9 @@ describe('A traveller books a flight with a seat and pays', () => {
       { traveller: 'Ada Lovelace', designator: '12A' },
     ]);
     expect(mail.text).toContain('Siège 12A (Ada Lovelace)');
+    expect(confirmed.slices[0].segments[0].bags).toEqual([
+      { traveller: 'Ada Lovelace', type: 'checked', quantity: 2, maxWeightKg: 23 },
+    ]);
+    expect(mail.text).toContain('Bagage en soute 23 kg × 2 (Ada Lovelace)');
   });
 });

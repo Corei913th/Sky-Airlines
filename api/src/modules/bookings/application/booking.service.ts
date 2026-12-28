@@ -13,6 +13,7 @@ import { assignTravellers } from './assign-travellers';
 import { BookingOfferService } from './booking-offer.service';
 import { bookingPrice } from './booking-price';
 import { NewBookingMapper } from './mappers/new-booking.mapper';
+import { bagRequests, seatRequests, slotIdsOf } from './requests-by-slot';
 
 const MAX_LISTED = 50;
 
@@ -40,17 +41,23 @@ export class BookingService {
 
     const lastDeparture = offer.slices[offer.slices.length - 1].departingAt.slice(0, 10);
     const assigned = assignTravellers(offer.passengers, travellers, lastDeparture);
-    const seats = await this.offers.seats(
-      chosen,
-      offer,
-      seatRequests(
-        dto.seats,
-        travellers.map((t) => assigned.find((a) => a.traveller === t)?.slot.id),
-      ),
+    const slotIds = slotIdsOf(travellers, assigned);
+    // The bags were chosen on the other offer: its slots say whose each one was.
+    const chosenSlotIds = slotIdsOf(
+      travellers,
+      assignTravellers(chosen.passengers, travellers, lastDeparture),
     );
+    const [seats, bags] = await Promise.all([
+      this.offers.seats(chosen, offer, seatRequests(dto.seats, slotIds)),
+      this.offers.bags(chosen, offer, bagRequests(dto.baggage, chosenSlotIds, slotIds)),
+    ]).catch(async (error: unknown) => {
+      // The kept copy does not sell it: the next try gets another one.
+      await this.offers.release(userId, dto.offerId);
+      throw error;
+    });
 
     // Priced here from what the supplier answers now: nothing the browser sends is trusted.
-    const price = bookingPrice(offer.supplierTotal, seats);
+    const price = bookingPrice(offer.supplierTotal, seats, bags);
     if (
       price.total.amount !== dto.expectedTotal.amount ||
       price.total.currency !== dto.expectedTotal.currency
@@ -63,7 +70,15 @@ export class BookingService {
 
     const booking = await this.bookings.create(
       userId,
-      this.bookingMapper.toNewBooking(dto.offerId, offer, price, dto.contact, assigned, seats),
+      this.bookingMapper.toNewBooking(
+        dto.offerId,
+        offer,
+        price,
+        dto.contact,
+        assigned,
+        seats,
+        bags,
+      ),
     );
     await this.offers.release(userId, dto.offerId);
     return booking;
@@ -115,14 +130,6 @@ export class BookingService {
       return { profileId: input.profileId, firstName, lastName, dateOfBirth, gender, title };
     });
   }
-}
-
-// A position outside the travellers finds no slot, so no seat matches it.
-function seatRequests(seats: CreateBookingDto['seats'], slotIds: Array<string | undefined>) {
-  return (seats ?? []).map(({ passenger, serviceId }) => ({
-    serviceId,
-    offerPassengerId: slotIds[passenger] ?? '',
-  }));
 }
 
 // Someone else's booking answers exactly like a missing one: its existence is not revealed.

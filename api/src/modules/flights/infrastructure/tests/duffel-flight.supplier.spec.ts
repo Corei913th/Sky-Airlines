@@ -91,6 +91,34 @@ describe('DuffelFlightSupplier', () => {
     });
   });
 
+  describe('getBaggage', () => {
+    const answer = (expiresAt: string) =>
+      get.mockResolvedValue({
+        data: { expires_at: expiresAt, available_services: [], slices: [] },
+      });
+
+    /**
+     * What: the bags of a live offer.
+     * Objective: Duffel is asked for the services, which it leaves out by default.
+     */
+    it('asks for the available services', async () => {
+      answer('2999-01-01T00:00:00Z');
+
+      await expect(supplier.getBaggage('off_1')).resolves.toEqual({ included: [], options: [] });
+      expect(get).toHaveBeenCalledWith('off_1', { return_available_services: true });
+    });
+
+    /**
+     * What: Duffel still answers an offer past its expiry.
+     * Objective: no bag is priced on an offer that cannot be bought.
+     */
+    it('is gone when the offer has expired', async () => {
+      answer('2000-01-01T00:00:00Z');
+
+      await expect(supplier.getBaggage('off_1')).rejects.toThrow(GoneException);
+    });
+  });
+
   describe('getSeatMaps', () => {
     const service = (id: string, passengerId: string) => ({
       id,

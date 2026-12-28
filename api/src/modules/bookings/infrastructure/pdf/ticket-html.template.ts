@@ -1,3 +1,4 @@
+import { BaggageType } from '@sky-airlines/contracts';
 import { MAIL_THEME } from '@/infrastructure/mail/ressources/mail-theme.constants';
 import type { CabinClass } from '../../../flights/domain/search-criteria';
 import type { ETicketData, TicketSegment, TicketSlice } from '../../domain/ticket-pdf-generator';
@@ -13,6 +14,11 @@ const CABIN_LABELS: Record<CabinClass, string> = {
   premium_economy: 'Éco Premium',
   business: 'Affaires',
   first: 'Première',
+};
+
+const BAG_LABELS: Record<BaggageType, string> = {
+  [BaggageType.CHECKED]: 'Soute',
+  [BaggageType.CARRY_ON]: 'Cabine',
 };
 
 const IMPORTANT_INFO = [
@@ -43,7 +49,9 @@ const humanTicketNumber = (id: string): string => {
 };
 
 function baggageLabel(segment: TicketSegment, type: 'checked' | 'carry_on'): string {
-  const quantity = (segment.baggages ?? [])
+  // A ticket rebuilt without the order does not know the allowance: never claim there is none.
+  if (!segment.baggages) return '—';
+  const quantity = segment.baggages
     .filter((b) => b.type === type)
     .reduce((sum, b) => sum + b.quantity, 0);
   return quantity > 0 ? String(quantity) : 'Aucun';
@@ -56,6 +64,17 @@ function seatFact({ seats }: TicketSegment): string {
     .map((s) => (seats.length > 1 ? `${s.designator} ${s.traveller}` : s.designator))
     .join(', ');
   return `<div><span class="label">Siège</span><strong>${escape(text)}</strong></div>`;
+}
+
+function addedBagsFact({ bags }: TicketSegment): string {
+  if (!bags?.length) return '';
+  const text = bags
+    .map((b) => {
+      const weight = b.maxWeightKg === null ? '' : ` ${b.maxWeightKg} kg`;
+      return `${BAG_LABELS[b.type]}${weight} × ${b.quantity} ${b.traveller}`;
+    })
+    .join(', ');
+  return `<div><span class="label">Bagages ajoutés</span><strong>${escape(text)}</strong></div>`;
 }
 
 interface PassContext {
@@ -101,6 +120,7 @@ function passCard(segment: TicketSegment, ctx: PassContext): string {
             ${seatFact(segment)}
             <div><span class="label">Bagage cabine</span><strong>${baggageLabel(segment, 'carry_on')}</strong></div>
             <div><span class="label">Bagage soute</span><strong>${baggageLabel(segment, 'checked')}</strong></div>
+            ${addedBagsFact(segment)}
           </div>
           <div class="pass-barcode-box">
             ${ctx.barcodeImg}

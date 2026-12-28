@@ -19,6 +19,26 @@ describe('buildBookingConfirmationMail', () => {
     expect(mail.text).toContain('samedi 1 juin 2030 à 10:05');
   });
 
+  /**
+   * What: a booking with a checked bag on its flight.
+   * Objective: the traveller can read whose bag it is, how heavy and how many.
+   */
+  it('lists the added bags of each flight', () => {
+    const [slice] = bookingToConfirm.slices;
+    const bags = [
+      { traveller: 'Ada Lovelace', type: 'checked' as const, quantity: 1, maxWeightKg: 23 },
+    ];
+    const { text } = buildBookingConfirmationMail(
+      {
+        ...bookingToConfirm,
+        slices: [{ ...slice, segments: [{ ...slice.segments[0], bags }] }],
+      },
+      'ABC123',
+    );
+
+    expect(text).toContain('Bagage en soute 23 kg × 1 (Ada Lovelace)');
+  });
+
   it('escapes what people typed before it goes in the HTML', () => {
     const html = buildBookingConfirmationMail(
       {

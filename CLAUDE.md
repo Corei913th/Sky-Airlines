@@ -94,6 +94,8 @@ src/modules/<name>/
   `PUPPETEER_EXECUTABLE_PATH` points it at Alpine's own Chromium in Docker). Terminal and included baggage come from the order response (`FlightOrder.segments`), not persisted. The PDF itself **is** persisted, through the
   `StorageProvider` port (`src/infrastructure/storage`, local disk adapter for now, Cloudflare planned later — swap the `useClass` binding, the port does not change) under `tickets/<reference>.pdf`, and re-servable at
   `GET /bookings/:id/ticket.pdf` (owner-only, `StreamableFile`, no `ApiResponse` wrapper). `STORAGE_LOCAL_PATH` is the adapter's root; Docker mounts a volume there.
+- Extra baggage (`GET /flights/offers/:id/baggage`): chosen before paying, checked and priced like seats (the fee per bag, then times the quantity), translated onto the booking's own offer and stored as `BookingService` `BAGGAGE` rows; the Duffel order buys the stored quantities.
+  An offer's included bags are part of what makes two offers the same fare (`sameFlights`). Duffel does not add bought bags to the order's included allowance.
 - `SendFlightRemindersJob` (hourly `@Cron`) mails a CONFIRMED booking's traveller at H-48 and H-3 before their slice's departure (`REMINDER_STAGES`, `domain/booking-reminder.ts`); a `BookingReminder` row per
   `(sliceId, stage)`, inserted with `skipDuplicates: true` as the atomic claim, stops a retried tick from sending the same reminder twice. Tracked per **slice**, not per booking, so a round trip's return leg gets
   its own H-48/H-3 mails instead of being blocked by the outbound leg's. No Duffel webhook involvement: this is purely computed from the booking snapshot already in the database.

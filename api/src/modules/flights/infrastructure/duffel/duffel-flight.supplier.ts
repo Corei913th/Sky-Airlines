@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { LoggerService } from '@/infrastructure/logger/logger';
 import { DUFFEL_CLIENT } from '@/infrastructure/duffel/duffel.client';
+import type { SupplierBaggage } from '../../domain/baggage';
 import type { FlightCancellation } from '../../domain/flight-cancellation';
 import type { FlightOffer } from '../../domain/flight-offer';
 import type { FlightOrder, NewFlightOrder } from '../../domain/flight-order';
@@ -18,6 +19,7 @@ import type { OfferDetail } from '../../domain/offer-detail';
 import type { Place } from '../../domain/place';
 import type { FlightSearchCriteria } from '../../domain/search-criteria';
 import type { SeatMap } from '../../domain/seat-map';
+import { toSupplierBaggage } from './duffel-baggage.mapper';
 import { toCancellation } from './duffel-cancellation.mapper';
 import { toFlightOffer, toOfferDetail } from './duffel-offer.mapper';
 import { toDuffelOrder, toFlightOrder } from './duffel-order.mapper';
@@ -34,6 +36,11 @@ const NO_SEAT_MAP_CODE = 'seat_map_unavailable';
 
 function hasCode(error: unknown, code: string): boolean {
   return error instanceof DuffelError && error.errors.some((e) => e.code === code);
+}
+
+function assertStillSold(expiresAt: string): void {
+  if (new Date(expiresAt) <= new Date())
+    throw new GoneException({ message: OFFER_GONE, data: { code: 'OFFER_GONE' } });
 }
 
 @Injectable()
@@ -73,9 +80,16 @@ export class DuffelFlightSupplier extends FlightSupplier {
 
   async getOffer(id: string): Promise<OfferDetail> {
     const { data } = await this.call(() => this.duffel.offers.get(id));
-    if (new Date(data.expires_at) <= new Date())
-      throw new GoneException({ message: OFFER_GONE, data: { code: 'OFFER_GONE' } });
+    assertStillSold(data.expires_at);
     return toOfferDetail(data);
+  }
+
+  async getBaggage(offerId: string): Promise<SupplierBaggage> {
+    const { data } = await this.call(() =>
+      this.duffel.offers.get(offerId, { return_available_services: true }),
+    );
+    assertStillSold(data.expires_at);
+    return toSupplierBaggage(data);
   }
 
   async getSeatMaps(offerId: string): Promise<SeatMap[]> {

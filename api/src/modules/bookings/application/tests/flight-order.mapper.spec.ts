@@ -13,7 +13,7 @@ describe('FlightOrderMapper', () => {
   });
 
   it('asks for the seats of the booking', () => {
-    expect(order.serviceIds).toEqual(['ase_1']);
+    expect(order.services).toEqual([{ id: 'ase_1', quantity: 1 }]);
   });
 
   it('puts the infant on the first adult, and nobody else', () => {

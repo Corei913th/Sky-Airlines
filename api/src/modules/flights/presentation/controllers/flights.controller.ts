@@ -45,6 +45,12 @@ export class FlightsController {
     return ApiResponse.success(await this.flights.getSeatMaps(id));
   }
 
+  @Get('offers/:id/baggage')
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  async baggage(@Param('id', new ZodValidationPipe(offerIdSchema)) id: string) {
+    return ApiResponse.success(await this.flights.getBaggage(id));
+  }
+
   @Get('places')
   async places(@Query(new ZodValidationPipe(placesSchema)) { query }: PlacesDto) {
     return ApiResponse.success(await this.flights.suggestPlaces(query));

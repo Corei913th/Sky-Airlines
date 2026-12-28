@@ -6,7 +6,7 @@ const order: NewFlightOrder = {
   bookingId: 'b1',
   offerId: 'off_1',
   total: { amount: '100.00', currency: 'EUR' },
-  serviceIds: [],
+  services: [],
   passengers: [
     {
       offerPassengerId: 'pas_1',
@@ -32,16 +32,20 @@ describe('toDuffelOrder', () => {
     });
   });
 
-  it('orders each seat with the flight', () => {
-    const duffel = toDuffelOrder({ ...order, serviceIds: ['ase_1', 'ase_2'] });
-
-    expect(duffel.services).toEqual([
+  /**
+   * What: a seat and two bags of one service.
+   * Objective: the airline is ordered exactly the quantities paid, not one of each.
+   */
+  it('orders each service with the flight, in the quantity paid', () => {
+    const services = [
       { id: 'ase_1', quantity: 1 },
-      { id: 'ase_2', quantity: 1 },
-    ]);
+      { id: 'ase_2', quantity: 2 },
+    ];
+
+    expect(toDuffelOrder({ ...order, services }).services).toEqual(services);
   });
 
-  it('says nothing about services when there is no seat', () => {
+  it('says nothing about services when there is no seat or bag', () => {
     expect(toDuffelOrder(order)).not.toHaveProperty('services');
   });
 

@@ -15,6 +15,7 @@ const fingerprint = ({ owner, slices }: FlightOffer) =>
         s.arrivingAt,
         s.cabinClass,
         s.fareBasis,
+        s.allowance,
       ]),
     ),
   ]);
