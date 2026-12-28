@@ -1,3 +1,4 @@
+import type { BaggageType } from './baggage';
 import type { CabinClass } from './search.schema';
 
 /** Decimal string (never a float) and its ISO 4217 currency. */
@@ -17,6 +18,13 @@ export interface FlightSegment {
   id?: string;
   /** Who sits where; only on a booking with seats. */
   seats?: Array<{ traveller: string; designator: string }>;
+  /** Bags added to this flight; only on a booking that bought some. */
+  bags?: Array<{
+    traveller: string;
+    type: BaggageType;
+    quantity: number;
+    maxWeightKg: number | null;
+  }>;
   origin: string;
   originName: string;
   destination: string;
