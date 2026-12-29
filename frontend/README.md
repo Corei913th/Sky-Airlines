@@ -40,7 +40,7 @@ Google sign-in is not built.
 
 French is served without a prefix, English under `/en`; texts live in `messages/`. Each page has its own title
 (`lib/page-metadata.ts`), private pages are `noindex`, and `app/robots.ts`, `app/sitemap.ts` and `public/og-image.jpg`
-cover search engines and link previews. The public address is in `constants/app.ts`.
+cover search engines and link previews. The public address comes from `NEXT_PUBLIC_SITE_URL`, written in at build time.
 
 ## Layout
 

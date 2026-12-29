@@ -14,6 +14,8 @@ COPY frontend ./frontend
 # NEXT_PUBLIC_* values are written into the browser bundle at build time, not read at runtime.
 ARG NEXT_PUBLIC_API_BASE_URL=/api
 ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
+ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ENV NEXT_OUTPUT=standalone
 RUN pnpm --filter @sky-airlines/contracts build && pnpm --filter frontend build
 

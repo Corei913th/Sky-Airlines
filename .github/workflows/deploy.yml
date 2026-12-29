@@ -36,12 +36,15 @@ jobs:
           - { name: admin, dockerfile: admin/Dockerfile }
 
     steps:
-      # Without it the web app would be built with no API address.
-      - name: require-api-url
+      # Without them the web app would be built with wrong addresses.
+      - name: require-public-urls
         if: matrix.name == 'frontend'
         env:
           API_URL: ${{ secrets.NEXT_PUBLIC_API_BASE_URL }}
-        run: test -n "$API_URL" || { echo "::error::The NEXT_PUBLIC_API_BASE_URL secret is missing"; exit 1; }
+          SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+        run: |
+          test -n "$API_URL" || { echo "::error::The NEXT_PUBLIC_API_BASE_URL secret is missing"; exit 1; }
+          test -n "$SITE_URL" || { echo "::error::The NEXT_PUBLIC_SITE_URL secret is missing"; exit 1; }
 
       # The commit the CI checked, not whatever main has become since.
       - name: checkout-repository
@@ -65,7 +68,10 @@ jobs:
           context: .
           file: ${{ matrix.dockerfile }}
           target: ${{ matrix.target }}
-          build-args: ${{ matrix.name == 'frontend' && format('NEXT_PUBLIC_API_BASE_URL={0}', secrets.NEXT_PUBLIC_API_BASE_URL) || '' }}
+          # Only the frontend image declares them.
+          build-args: |
+            NEXT_PUBLIC_API_BASE_URL=${{ secrets.NEXT_PUBLIC_API_BASE_URL }}
+            NEXT_PUBLIC_SITE_URL=${{ secrets.NEXT_PUBLIC_SITE_URL }}
           # The provenance record would contain the build arguments.
           provenance: false
           push: true

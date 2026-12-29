@@ -3,7 +3,7 @@ export const APP_NAME = 'Sky Airlines';
 export const METADATA = {
   TITLE: APP_NAME,
   DESCRIPTION: 'Application de réservation de vols de la compagnie Sky Airlines',
-  URL: 'https://skyairlines.cdwfs.net',
+  URL: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
   KEYWORDS: 'vols, airlines, sky, réservation',
   THEME_COLORS: {
     light: '#ffffff',
