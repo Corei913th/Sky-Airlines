@@ -34,11 +34,12 @@ shared with the other applications: its routes are in `caddy/sites/skyairlines.c
 
 ## Automatic deployment
 
-`.github/workflows/deploy.yml` runs after the CI workflow finishes on `main`: if every CI job passed, it runs [`deploy.sh`](deploy.sh) on
-the server for that commit, otherwise it does nothing.
+`.github/workflows/deploy.yml` runs after the CI workflow finishes on `main`: if every CI job passed, it builds the images
+of that commit, pushes them to `ghcr.io/corei913th/sky-airlines-{api,migrate,frontend,admin}`, then runs [`deploy.sh`](deploy.sh) on
+the server, which downloads them. Otherwise it does nothing. The server builds nothing, except on the first start above.
 
 The new API and web containers start beside the old ones ([`rollout.sh`](rollout.sh)), which are removed only once the new ones are
-healthy. A failed build or health check leaves the previous version running. Migrations are applied first and are not rolled back: each
+healthy. A failed build, download or health check leaves the previous version running. Migrations are applied first and are not rolled back: each
 one must keep the previous version working. In the GitHub repository settings:
 
 | Kind | Name | Value |
