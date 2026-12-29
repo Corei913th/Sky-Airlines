@@ -31,6 +31,7 @@ export const en: Record<keyof typeof fr, string> = {
   NOT_CONFIRMED: 'Your ticket is not ready yet. Try again in a moment.',
   PASSENGER_NOT_FOUND: 'This traveller could not be found.',
   PASSENGER_LIMIT: 'You have reached the limit of 20 travellers.',
+  PASSENGER_NAME_INVALID: 'Correct this traveller’s name: Latin letters, as on the passport.',
   PASSENGER_INCOMPLETE: 'Add this traveller’s date of birth, gender and title before booking.',
   ALREADY_PAID: 'This booking is already paid.',
   PAYMENT_STARTING: 'Your payment is being prepared. Try again in a moment.',

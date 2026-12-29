@@ -252,7 +252,7 @@
     "infantNeedsAdult": "Each infant needs an adult.",
     "tooManyTravellers": "No more than 9 travellers per booking.",
     "twoCharacters": "At least 2 characters.",
-    "travellerName": "Letters, spaces, hyphens and apostrophes, 20 characters at most",
+    "travellerName": "Latin letters as on the passport, 20 characters at most",
     "birthDate": "This date of birth is not possible.",
     "nothingToChange": "Fill in at least one field.",
     "mobileNumber": "Mobile Money number in international format, e.g. +237670000000.",

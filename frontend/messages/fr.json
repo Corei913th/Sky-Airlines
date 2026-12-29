@@ -252,7 +252,7 @@
     "infantNeedsAdult": "Chaque bébé doit être accompagné d’un adulte.",
     "tooManyTravellers": "Pas plus de 9 voyageurs par réservation.",
     "twoCharacters": "Au moins 2 caractères.",
-    "travellerName": "Lettres, espaces, tirets et apostrophes, 20 caractères maximum",
+    "travellerName": "Lettres latines comme sur le passeport, 20 caractères maximum",
     "birthDate": "Cette date de naissance n’est pas possible.",
     "nothingToChange": "Renseignez au moins un champ.",
     "mobileNumber": "Numéro Mobile Money au format international, par exemple +237670000000.",
