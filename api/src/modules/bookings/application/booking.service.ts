@@ -15,7 +15,7 @@ import { bookingPrice } from './booking-price';
 import { NewBookingMapper } from './mappers/new-booking.mapper';
 import { bagRequests, seatRequests, slotIdsOf } from './requests-by-slot';
 
-const MAX_LISTED = 50;
+const MAX_LISTED = 200;
 
 @Injectable()
 export class BookingService {

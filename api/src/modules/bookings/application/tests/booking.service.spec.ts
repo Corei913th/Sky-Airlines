@@ -525,7 +525,7 @@ describe('BookingService', () => {
     bookings.findAllByUser.mockResolvedValue([booking]);
 
     await expect(service.list('u1')).resolves.toEqual([booking]);
-    expect(bookings.findAllByUser).toHaveBeenCalledWith('u1', 50);
+    expect(bookings.findAllByUser).toHaveBeenCalledWith('u1', 200);
   });
 
   describe('cancel', () => {
