@@ -716,6 +716,15 @@
     "loadFailed": "We could not load your travellers"
   },
   "trips": {
+    "airline": "Airline",
+    "allAirlines": "All airlines",
+    "noneForAirline": "No trip with this airline in this tab.",
+    "pager": {
+      "label": "Pages of my trips",
+      "previous": "Previous",
+      "next": "Next",
+      "position": "Page {page} of {pages}"
+    },
     "title": "My trips",
     "description": "Find your bookings, pay before the fare expires and download your tickets.",
     "cancelling": "Cancelling…",

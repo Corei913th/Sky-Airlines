@@ -716,6 +716,15 @@
     "loadFailed": "Impossible de charger vos voyageurs"
   },
   "trips": {
+    "airline": "Compagnie",
+    "allAirlines": "Toutes les compagnies",
+    "noneForAirline": "Aucun voyage avec cette compagnie dans cet onglet.",
+    "pager": {
+      "label": "Pages de mes voyages",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "position": "Page {page} sur {pages}"
+    },
     "title": "Mes voyages",
     "description": "Retrouvez vos réservations, payez-les avant l’expiration du tarif et téléchargez vos billets.",
     "cancelling": "Annulation…",
