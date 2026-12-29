@@ -47,4 +47,5 @@ one must keep the previous version working. In the GitHub repository settings:
 | Secret | `VPS_HOST` | server IP |
 | Secret | `VPS_USER` | SSH user |
 | Secret | `VPS_SSH_KEY` | private key made for this job only (`ssh-keygen -t ed25519 -f deploy_key`), public half in `~/.ssh/authorized_keys` |
+| Secret | `NEXT_PUBLIC_API_BASE_URL` | public API address, written into the web app when its image is built (the server's `.env` has no effect on it) |
 | Variable | `DEPLOY_ENABLED` | `true` |
