@@ -44,6 +44,7 @@ export {
   Gender,
   GENDERS,
   TITLES,
+  TRAVELLER_NAME_REGEX,
   createPassengerSchema,
   updatePassengerSchema,
 } from './passengers/passenger.schema';
