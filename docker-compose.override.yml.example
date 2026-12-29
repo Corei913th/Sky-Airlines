@@ -38,8 +38,27 @@ services:
       args:
         NEXT_PUBLIC_API_BASE_URL: /api
 
+  # In production Caddy is a separate project (see deploy/README.md).
   caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      - caddy_data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+      admin:
+        condition: service_healthy
     environment:
       FRONTEND_ADDRESS: ":80"
       API_ADDRESS: api.localhost
       ADMIN_ADDRESS: http://admin.localhost
+
+volumes:
+  caddy_data:

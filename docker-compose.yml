@@ -1,3 +1,4 @@
+# The web entry point (Caddy, ports 80 and 443) is a separate project on the server: /opt/corei913th/proxy.
 services:
   # Applies the pending migrations, then exits: the API starts once it has succeeded.
   migrate:
@@ -148,36 +149,7 @@ services:
       start_period: 20s
       retries: 3
 
-  # =========================================================
-  # CADDY REVERSE PROXY SERVICE
-  # =========================================================
-  caddy:
-    container_name: caddy
-    image: caddy:2.10-alpine
-    pull_policy: missing
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      # Caddy uses these names to obtain and renew HTTPS certificates automatically.
-      FRONTEND_ADDRESS: ${FRONTEND_ADDRESS:-:80}
-      API_ADDRESS: ${API_ADDRESS:-api.localhost}
-      ADMIN_ADDRESS: ${ADMIN_ADDRESS:-admin.localhost}
-    volumes:
-      # The folder, not the file: a reload then sees the file git has replaced.
-      - ./caddy:/etc/caddy:ro
-      - caddy_data:/data
-    depends_on:
-      api:
-        condition: service_healthy
-      frontend:
-        condition: service_healthy
-      admin:
-        condition: service_healthy
-
 volumes:
   postgres_data:
   redis_data:
   storage_data:
-  caddy_data:

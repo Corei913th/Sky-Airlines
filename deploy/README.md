@@ -3,7 +3,8 @@
 ## First time
 
 Create three DNS `A` records pointing to the server: the web app, the API and the administration. They are
-`FRONTEND_ADDRESS`, `API_ADDRESS` and `ADMIN_ADDRESS` in `.env`; Caddy cannot obtain the certificates until they resolve.
+`FRONTEND_ADDRESS`, `API_ADDRESS` and `ADMIN_ADDRESS` in `.env`. Caddy is a separate project, `/opt/corei913th/proxy`,
+shared with the other applications: its routes are in `caddy/sites/skyairlines.caddy` there (`caddy/` here is for local development). Caddy cannot obtain the certificates until they resolve.
 
 1. Install Docker, open the firewall, cap container logs:
 
@@ -15,15 +16,15 @@ Create three DNS `A` records pointing to the server: the web app, the API and th
    sudo systemctl restart docker
    ```
 
-2. Clone the repository into `/opt/Sky-Airlines` (branch `main`), owned by the user that deploys:
-   `sudo install -d -o "$USER" -g "$USER" /opt/Sky-Airlines && git clone <repository URL> /opt/Sky-Airlines`. For a private repository, add a read-only
+2. Clone the repository into `/opt/corei913th/Sky-Airlines` (branch `main`), owned by the user that deploys:
+   `sudo install -d /opt/corei913th && sudo install -d -o "$USER" -g "$USER" /opt/corei913th/Sky-Airlines && git clone <repository URL> /opt/corei913th/Sky-Airlines`. For a private repository, add a read-only
    [deploy key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys).
 3. `cp deploy/env.example .env && chmod 600 .env`, then fill it in.
 4. `docker compose up -d --build --remove-orphans`, then `docker compose ps`.
 5. Daily backup at 03:00 (`crontab -e`):
 
    ```
-   0 3 * * * sh /opt/Sky-Airlines/deploy/backup.sh
+   0 3 * * * sh /opt/corei913th/Sky-Airlines/deploy/backup.sh
    ```
 
    The backups stay on the same disk: copy them off the server from time to time.
