@@ -43,7 +43,7 @@ const environmentObject = z.object({
   /** Who collects the money. Change it only when no payment is under way. */
   PAYMENT_PROVIDER: z.enum(PaymentProviderName).default(PaymentProviderName.NOTCHPAY),
 
-  /** Mercy Pay secret key (`mp_sandbox_…` outside production). Empty leaves payments unavailable. */
+  /** Mercy Pay secret key (`mp_sandbox_…` or `mp_live_…`). Empty leaves payments unavailable. */
   MERCYPAY_SECRET_KEY: z.string().default(''),
 
   /** Secret of the Mercy Pay webhook endpoint (`whsec_…`). Empty refuses every webhook. */
@@ -158,14 +158,14 @@ export const environmentSchema = environmentObject
     message: 'JWT_SECRET must be at least 32 characters in production',
     path: ['JWT_SECRET'],
   })
-  // A sandbox payment would buy a real ticket.
+  // Sandbox keys are accepted: use them only with a Duffel test token, or an unpaid booking buys a real ticket.
   .refine(
     (env) =>
       env.NODE_ENV !== NodeEnvironment.Production ||
       env.PAYMENT_PROVIDER !== PaymentProviderName.MERCYPAY ||
-      (env.MERCYPAY_SECRET_KEY.startsWith('mp_live_') && env.MERCYPAY_WEBHOOK_SECRET !== ''),
+      (env.MERCYPAY_SECRET_KEY !== '' && env.MERCYPAY_WEBHOOK_SECRET !== ''),
     {
-      message: 'A live MERCYPAY_SECRET_KEY and MERCYPAY_WEBHOOK_SECRET are required in production',
+      message: 'MERCYPAY_SECRET_KEY and MERCYPAY_WEBHOOK_SECRET are required in production',
       path: ['MERCYPAY_SECRET_KEY'],
     },
   )
