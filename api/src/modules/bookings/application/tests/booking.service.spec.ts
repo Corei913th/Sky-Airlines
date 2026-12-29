@@ -454,6 +454,19 @@ describe('BookingService', () => {
           service.create('u1', dto({ passengers: [{ profileId: PROFILE_ID }] })),
         ).rejects.toThrow(UnprocessableEntityException);
       });
+
+      /**
+       * What: a profile saved before the name rule, holding a name no ticket can carry.
+       * Objective: it must not reach payment by being sent as an identifier.
+       */
+      it('refuses a saved profile whose name the airline would refuse', async () => {
+        profiles.getMany.mockResolvedValue([profile(PROFILE_ID, { lastName: '---' })]);
+
+        await expect(
+          service.create('u1', dto({ passengers: [{ profileId: PROFILE_ID }] })),
+        ).rejects.toMatchObject({ response: { data: { code: 'PASSENGER_NAME_INVALID' } } });
+        expect(bookings.create).not.toHaveBeenCalled();
+      });
     });
 
     it('answers 409 with the new price when it changed, and stores nothing', async () => {

@@ -1,4 +1,4 @@
-import { ERROR_CODE } from '@sky-airlines/contracts';
+import { ERROR_CODE, TRAVELLER_NAME_REGEX } from '@sky-airlines/contracts';
 import {
   ConflictException,
   Injectable,
@@ -125,6 +125,13 @@ export class BookingService {
         throw new UnprocessableEntityException({
           message: `Passenger profile ${input.profileId} needs a date of birth, a gender and a title to be booked`,
           data: { code: ERROR_CODE.PASSENGER_INCOMPLETE },
+        });
+      }
+      // A profile saved before the current rule may hold a name the airline refuses once paid.
+      if (!TRAVELLER_NAME_REGEX.test(firstName) || !TRAVELLER_NAME_REGEX.test(lastName)) {
+        throw new UnprocessableEntityException({
+          message: `Passenger profile ${input.profileId} has a name the airline does not accept`,
+          data: { code: ERROR_CODE.PASSENGER_NAME_INVALID },
         });
       }
       return { profileId: input.profileId, firstName, lastName, dateOfBirth, gender, title };
