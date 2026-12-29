@@ -70,6 +70,8 @@ export function CardForm({ booking, src, onClosed, onLeft }: Readonly<CardFormPr
         style={{ height: height + BORDERS_PX }}
         className="w-full rounded-xl border bg-card shadow-sm"
       />
+      {/* The button is the provider's: all we can do is say not to press it again. */}
+      {processing && <FormAlert>{t('cardProcessing')}</FormAlert>}
       {!processing && <ChangeMethodButton bookingId={bookingId} onLeft={onLeft} />}
     </div>
   );

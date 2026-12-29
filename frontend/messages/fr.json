@@ -631,6 +631,7 @@
     "card": "Carte bancaire",
     "cardNotice": "Saisissez votre carte dans le formulaire sécurisé de notre partenaire. Nous ne recevons jamais vos données de carte.",
     "cardFormClosed": "Le formulaire de carte a été fermé. Lancez à nouveau le paiement.",
+    "cardProcessing": "Paiement en cours : ne cliquez plus et gardez cette page ouverte.",
     "cardFormSilent": "Le formulaire de carte ne se charge pas. Vérifiez votre connexion, puis rechargez la page.",
     "changeMethod": "Choisir un autre moyen de paiement",
     "whyUnavailable": "Pourquoi Mobile Money est indisponible ?",
