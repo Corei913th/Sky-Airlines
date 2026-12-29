@@ -37,6 +37,7 @@ describe('NewBookingMapper', () => {
     contact,
     [{ slot: offer.passengers[0], traveller }],
     [],
+    [],
   );
 
   it('freezes the offer: identifier, expiry, itinerary and the supplier amounts', () => {

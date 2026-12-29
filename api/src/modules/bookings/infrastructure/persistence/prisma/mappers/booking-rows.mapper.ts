@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import type { FlightSegment } from '../../../../../flights/domain/flight-offer';
 import type { NewBooking } from '../../../../domain/booking';
+import { toBagServiceRow } from './bag-service-row';
 import { CABIN_TO_DB } from './cabin-class.map';
 
 /** The rows a new booking is stored as, one list per table. Segments carry the id of their slice. */
@@ -34,6 +35,8 @@ export class BookingRowsMapper {
       })),
     );
     const travellers = b.travellers.map((traveller) => ({ id: randomUUID(), traveller }));
+    const passengerRowId = (offerPassengerId: string) =>
+      travellers.find((t) => t.traveller.offerPassengerId === offerPassengerId)?.id;
 
     return {
       booking: {
@@ -76,18 +79,29 @@ export class BookingRowsMapper {
         durationMinutes: slice.durationMinutes,
       })),
       segments: segments.map((segment) => segment.row),
-      services: b.seats.map((seat) => ({
-        bookingId,
-        passengerId: travellers.find((t) => t.traveller.offerPassengerId === seat.offerPassengerId)
-          ?.id,
-        segmentId: segments.find((s) => s.supplierId === seat.segmentId)?.row.id,
-        type: 'SEAT' as const,
-        seatDesignator: seat.designator,
-        duffelServiceId: seat.serviceId,
-        unitAmount: seat.price.amount,
-        totalAmount: seat.price.amount,
-        currency: seat.price.currency,
-      })),
+      services: [
+        ...b.seats.map((seat) => ({
+          bookingId,
+          passengerId: passengerRowId(seat.offerPassengerId),
+          segmentId: segments.find((s) => s.supplierId === seat.segmentId)?.row.id,
+          type: 'SEAT' as const,
+          seatDesignator: seat.designator,
+          duffelServiceId: seat.serviceId,
+          unitAmount: seat.price.amount,
+          totalAmount: seat.price.amount,
+          currency: seat.price.currency,
+        })),
+        ...b.bags.map((bag) =>
+          toBagServiceRow(
+            bag,
+            { bookingId, passengerId: passengerRowId(bag.offerPassengerId) },
+            // In itinerary order, so the first is the first flight covered.
+            segments
+              .filter((s) => s.supplierId && bag.segmentIds.includes(s.supplierId))
+              .map((s) => s.row.id),
+          ),
+        ),
+      ],
     };
   }
 }

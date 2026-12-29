@@ -1,3 +1,4 @@
+import type { BaggageType } from '@sky-airlines/contracts';
 import type { Money } from '@/modules/shared/money/money';
 import type { CabinClass } from './search-criteria';
 
@@ -14,6 +15,13 @@ export interface FlightSegment {
   id?: string;
   /** Who sits where; only on a booking with seats. */
   seats?: Array<{ traveller: string; designator: string }>;
+  /** Bags added to this flight; only on a booking that bought some. */
+  bags?: Array<{
+    traveller: string;
+    type: BaggageType;
+    quantity: number;
+    maxWeightKg: number | null;
+  }>;
   origin: string;
   originName: string;
   destination: string;
@@ -26,6 +34,8 @@ export interface FlightSegment {
   flightNumber: string;
   /** The airline's fare, telling apart two prices of the same flight; not kept in a booking. */
   fareBasis?: string;
+  /** Bags the fare includes, telling apart two fares of one code; not kept in a booking. */
+  allowance?: string;
   aircraft: string | null;
   cabinClass: CabinClass | null;
   durationMinutes: number;

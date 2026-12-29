@@ -18,6 +18,28 @@ describe('createPassengerSchema', () => {
     });
   });
 
+  /**
+   * What: names no ticket can carry (signs only, another script, look-alike or control characters).
+   * Objective: refuse them before payment, not when the airline does.
+   */
+  it.each(['---', "'", '李', 'Иван', 'محمد', 'Ａｄａ', 'Ada\nDoe', 'Ada 😀', 'Ad\u200Ba', 'Ada×'])(
+    'rejects the name %j',
+    (firstName) => {
+      expect(accepts({ ...valid, firstName })).toBe(false);
+    },
+  );
+
+  /**
+   * What: real names with accents, ligature-free European letters, spaces, hyphens and apostrophes.
+   * Objective: the stricter rule must not turn a traveller away.
+   */
+  it.each(['Ngo Bassa', 'Łukasz', 'Œdipe', 'Søren', "N'Diaye", 'Jean-Éric', 'A'])(
+    'accepts the name %s',
+    (firstName) => {
+      expect(accepts({ ...valid, firstName })).toBe(true);
+    },
+  );
+
   it.each([
     ['a name of 21 characters', { firstName: 'a'.repeat(21) }],
     ['a name with a digit', { firstName: 'Ada2' }],

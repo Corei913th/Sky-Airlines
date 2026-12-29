@@ -5,6 +5,7 @@ import { currencyDigits } from '@/modules/shared/money/currency-digits';
 import { mobileMoneyCeiling } from '@/modules/shared/money/mobile-money-ceiling';
 import type { FlightSegment, FlightSlice } from '../../../../../flights/domain/flight-offer';
 import type { Booking, BookingToConfirm } from '../../../../domain/booking';
+import { bagsOn } from './bags-on';
 import { CABIN_FROM_DB } from './cabin-class.map';
 
 export type BookingRow = Prisma.BookingGetPayload<{
@@ -73,7 +74,9 @@ export class BookingMapper {
     return {
       ...booking,
       offerId: row.duffelOfferId ?? '',
-      serviceIds: row.services.flatMap((s) => (s.duffelServiceId ? [s.duffelServiceId] : [])),
+      services: row.services.flatMap((s) =>
+        s.duffelServiceId ? [{ id: s.duffelServiceId, quantity: s.quantity }] : [],
+      ),
       supplierTotal: {
         amount: row.supplierTotalAmount.toFixed(currencyDigits(supplier)),
         currency: supplier,
@@ -97,7 +100,11 @@ export class BookingMapper {
       durationMinutes: slice.durationMinutes,
       segments: [...slice.segments]
         .sort((a, b) => a.departureAt.getTime() - b.departureAt.getTime())
-        .map((segment) => ({ ...this.toSegment(segment), ...seatsOn(segment.id, row) })),
+        .map((segment) => ({
+          ...this.toSegment(segment),
+          ...seatsOn(segment.id, row),
+          ...bagsOn(segment.id, row),
+        })),
     };
   }
 

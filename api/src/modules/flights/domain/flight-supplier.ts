@@ -1,3 +1,4 @@
+import type { SupplierBaggage } from './baggage';
 import type { FlightCancellation } from './flight-cancellation';
 import type { FlightOffer } from './flight-offer';
 import type { FlightOrder, NewFlightOrder } from './flight-order';
@@ -33,6 +34,15 @@ export abstract class FlightSupplier {
    * @throws {GoneException} When the offer is unknown or has expired.
    */
   abstract getSeatMaps(offerId: string): Promise<SeatMap[]>;
+
+  /**
+   * Reads the bags of an offer.
+   *
+   * @param offerId The supplier's offer identifier.
+   * @returns {Promise<SupplierBaggage>} What the fare includes, and each bag sold to exactly one passenger; no options when the airline sells none.
+   * @throws {GoneException} When the offer is unknown or has expired.
+   */
+  abstract getBaggage(offerId: string): Promise<SupplierBaggage>;
 
   /**
    * Buys the offer for real: the supplier is paid and the tickets are issued.

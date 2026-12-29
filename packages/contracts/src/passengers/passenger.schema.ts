@@ -10,14 +10,10 @@ export const GENDERS = [Gender.MALE, Gender.FEMALE] as const;
 export const TITLES = ['MR', 'MRS', 'MS', 'MISS', 'DR'] as const;
 export type PassengerTitle = (typeof TITLES)[number];
 
-// Duffel takes letters, spaces, hyphens and apostrophes, 20 characters at most: better to refuse here than when ordering.
-const name = z
-  .string()
-  .trim()
-  .regex(
-    /^[\p{L} '-]{1,20}$/u,
-    'travellerName',
-  );
+// Latin letters (accents included), spaces, hyphens and apostrophes, 20 at most, one letter at least: what a ticket can carry.
+export const TRAVELLER_NAME_REGEX = /^(?=.*[A-Za-zÀ-ÖØ-öø-ſ])[A-Za-zÀ-ÖØ-öø-ſ '-]{1,20}$/;
+
+const name = z.string().trim().regex(TRAVELLER_NAME_REGEX, 'travellerName');
 
 const today = () => new Date().toISOString().slice(0, 10);
 const dateOfBirth = z.iso

@@ -155,6 +155,22 @@ describe('buildTicketHtml', () => {
     expect(html).not.toContain('Terminal');
   });
 
+  /**
+   * What: a bag of unknown weight under a hostile name, and a ticket without bags.
+   * Objective: the added bags are printed, escaped, and only when there are some.
+   */
+  it('prints the added bags of a flight', () => {
+    const bags = [
+      { traveller: '<i>Ada', type: 'checked' as const, quantity: 2, maxWeightKg: null },
+    ];
+    const withBags = ticket({
+      slices: [{ ...ticket().slices[0], segments: [segment({ bags })] }],
+    });
+
+    expect(buildTicketHtml(withBags, qrCode, barcode)).toContain('Soute × 2 &#60;i&#62;Ada');
+    expect(buildTicketHtml(ticket(), qrCode, barcode)).not.toContain('Bagages ajoutés');
+  });
+
   it('escapes what people typed before it goes in the HTML', () => {
     const html = buildTicketHtml(
       ticket({ travellers: [{ ...ticket().travellers[0], firstName: `O'<b>` }] }),

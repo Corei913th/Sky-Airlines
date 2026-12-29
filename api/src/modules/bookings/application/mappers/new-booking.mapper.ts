@@ -1,7 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import type { Money } from '../../../flights/domain/flight-offer';
 import type { OfferDetail, OfferPassengerSlot } from '../../../flights/domain/offer-detail';
-import type { BookedSeat, BookedTraveller, BookingContact, NewBooking } from '../../domain/booking';
+import type {
+  BookedBag,
+  BookedSeat,
+  BookedTraveller,
+  BookingContact,
+  NewBooking,
+} from '../../domain/booking';
 
 /** Builds the booking to store from what the service has checked. */
 @Injectable()
@@ -15,6 +21,7 @@ export class NewBookingMapper {
    * @param contact Who to reach about the booking.
    * @param assigned Each traveller with the offer passenger slot they fill.
    * @param seats The seats checked against the airline's maps.
+   * @param bags The bags checked against what the airline sells.
    * @returns {NewBooking} The booking to store.
    */
   toNewBooking(
@@ -24,6 +31,7 @@ export class NewBookingMapper {
     contact: BookingContact,
     assigned: Array<{ slot: OfferPassengerSlot; traveller: BookedTraveller }>,
     seats: BookedSeat[],
+    bags: BookedBag[],
   ): NewBooking {
     return {
       requestedOfferId,
@@ -42,6 +50,7 @@ export class NewBookingMapper {
       })),
       slices: offer.slices,
       seats,
+      bags,
     };
   }
 }

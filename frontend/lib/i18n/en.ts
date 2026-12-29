@@ -23,6 +23,7 @@ export const en: Record<keyof typeof fr, string> = {
   PRICE_CHANGED: 'The price has changed.',
   OFFER_GONE: 'This offer is no longer available. Search again.',
   SEAT_UNAVAILABLE: 'A seat you chose was just taken. Pick another one.',
+  BAGGAGE_UNAVAILABLE: 'A bag is no longer available. Please choose your bags again.',
   IDENTITY_DOCUMENTS_REQUIRED:
     'This flight needs an identity document, which we do not support yet.',
   TRAVELLERS_MISMATCH: 'The travellers do not match your search.',
@@ -30,6 +31,7 @@ export const en: Record<keyof typeof fr, string> = {
   NOT_CONFIRMED: 'Your ticket is not ready yet. Try again in a moment.',
   PASSENGER_NOT_FOUND: 'This traveller could not be found.',
   PASSENGER_LIMIT: 'You have reached the limit of 20 travellers.',
+  PASSENGER_NAME_INVALID: 'Correct this traveller’s name: Latin letters, as on the passport.',
   PASSENGER_INCOMPLETE: 'Add this traveller’s date of birth, gender and title before booking.',
   ALREADY_PAID: 'This booking is already paid.',
   PAYMENT_STARTING: 'Your payment is being prepared. Try again in a moment.',

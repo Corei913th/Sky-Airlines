@@ -101,6 +101,7 @@ describe('BookingService', () => {
       createOrder: jest.fn(),
       findOrder: jest.fn(),
       getSeatMaps: jest.fn(),
+      getBaggage: jest.fn(),
       quoteCancellation: jest.fn(),
       getCancellation: jest.fn(),
       confirmCancellation: jest.fn(),
@@ -151,6 +152,7 @@ describe('BookingService', () => {
         slices: offer.slices,
         supplierServices: { amount: '0.00', currency: 'EUR' },
         seats: [],
+        bags: [],
       });
     });
 
@@ -274,6 +276,131 @@ describe('BookingService', () => {
       });
     });
 
+    describe('bags', () => {
+      const option = (serviceId: string, passengerId: string, currency = 'EUR') => ({
+        serviceId,
+        passengerId,
+        segmentIds: ['seg_1'],
+        type: 'checked' as const,
+        maxWeightKg: 23,
+        maxQuantity: 2,
+        price: { amount: '30.00', currency },
+      });
+      const sells = (...options: ReturnType<typeof option>[]) =>
+        supplier.getBaggage.mockResolvedValue({ included: [], options });
+      const withBags = (
+        bags: Array<{ passenger?: number; serviceId?: string; quantity?: number }>,
+        total = '115450',
+      ) =>
+        dto({
+          expectedTotal: { amount: total, currency: 'XAF' },
+          baggage: bags.map((bag) => ({ passenger: 0, serviceId: 'ase_1', quantity: 2, ...bag })),
+        });
+      const codeOf = async (request: CreateBookingDto) => {
+        const error = await service.create('u1', request).catch((e: ConflictException) => e);
+        return (error as ConflictException).getResponse();
+      };
+
+      beforeEach(() => sells(option('ase_1', 'pas_1')));
+
+      /**
+       * What: two bags of 30 EUR on a 100 EUR flight.
+       * Objective: each is converted and marked up alone, then multiplied, and the supplier is owed both.
+       */
+      it('adds the customer price of one bag times the quantity, to the franc', async () => {
+        await service.create('u1', withBags([{}]));
+
+        expect(bookings.create).toHaveBeenCalledWith(
+          'u1',
+          expect.objectContaining({
+            customerTotal: { amount: '115450', currency: 'XAF' },
+            platformFee: { amount: '10496', currency: 'XAF' },
+            supplierServices: { amount: '60.00', currency: 'EUR' },
+            supplierTotal: { amount: '160.00', currency: 'EUR' },
+            bags: [
+              expect.objectContaining({
+                serviceId: 'ase_1',
+                quantity: 2,
+                price: { amount: '21647', currency: 'XAF' },
+                total: { amount: '43294', currency: 'XAF' },
+              }),
+            ],
+          }),
+        );
+      });
+
+      /**
+       * What: the browser shows the price of the flight alone, or of one bag, while asking for two.
+       * Objective: nothing the browser sends about the price is trusted.
+       */
+      it.each(['72156', '93803'])(
+        'answers the new price when the browser shows %s',
+        async (total) => {
+          await expect(codeOf(withBags([{}], total))).resolves.toMatchObject({
+            data: { code: 'PRICE_CHANGED', total: { amount: '115450', currency: 'XAF' } },
+          });
+        },
+      );
+
+      /**
+       * What: every request the airline would not honour, or that would charge twice.
+       * Objective: refused before anything is stored or paid.
+       */
+      it.each([
+        ['that is not sold', [{ serviceId: 'ase_gone' }]],
+        ['over the maximum', [{ quantity: 3 }]],
+        ['asked twice, to pass the maximum', [{}, {}]],
+        ['for a traveller who does not exist', [{ passenger: 7 }]],
+      ])('refuses a bag %s', async (_name, bags) => {
+        await expect(codeOf(withBags(bags))).resolves.toMatchObject({
+          data: { code: 'BAGGAGE_UNAVAILABLE' },
+        });
+        expect(bookings.create).not.toHaveBeenCalled();
+      });
+
+      /**
+       * What: the same bag priced in another currency than the offer.
+       * Objective: amounts of two currencies are never added up.
+       */
+      it('refuses a bag in another currency', async () => {
+        sells(option('ase_1', 'pas_1', 'GBP'));
+
+        await expect(codeOf(withBags([{}]))).resolves.toMatchObject({
+          data: { code: 'BAGGAGE_UNAVAILABLE' },
+        });
+      });
+
+      /**
+       * What: two adults, and the first asks for the service sold to the second (the same bag, same price).
+       * Objective: a bag is never moved silently from one traveller to another.
+       */
+      it("refuses another passenger's bag, even when the same one exists for the asker", async () => {
+        supplier.getOffer.mockResolvedValue({
+          ...offer,
+          passengers: [
+            { id: 'pas_1', type: 'adult', age: null },
+            { id: 'pas_2', type: 'adult', age: null },
+          ],
+        });
+        sells(option('ase_1', 'pas_1'), option('ase_2', 'pas_2'));
+
+        const request = {
+          ...withBags([{ serviceId: 'ase_2' }]),
+          passengers: [ada, { ...ada }],
+        };
+
+        await expect(codeOf(request)).resolves.toMatchObject({
+          data: { code: 'BAGGAGE_UNAVAILABLE' },
+        });
+      });
+
+      it('does not ask the airline about bags for a booking without any', async () => {
+        await service.create('u1', dto());
+
+        expect(supplier.getBaggage).not.toHaveBeenCalled();
+      });
+    });
+
     describe('saved profiles', () => {
       it('takes them from the caller, and records which profile each traveller came from', async () => {
         profiles.getMany.mockResolvedValue([profile(PROFILE_ID)]);
@@ -326,6 +453,19 @@ describe('BookingService', () => {
         await expect(
           service.create('u1', dto({ passengers: [{ profileId: PROFILE_ID }] })),
         ).rejects.toThrow(UnprocessableEntityException);
+      });
+
+      /**
+       * What: a profile saved before the name rule, holding a name no ticket can carry.
+       * Objective: it must not reach payment by being sent as an identifier.
+       */
+      it('refuses a saved profile whose name the airline would refuse', async () => {
+        profiles.getMany.mockResolvedValue([profile(PROFILE_ID, { lastName: '---' })]);
+
+        await expect(
+          service.create('u1', dto({ passengers: [{ profileId: PROFILE_ID }] })),
+        ).rejects.toMatchObject({ response: { data: { code: 'PASSENGER_NAME_INVALID' } } });
+        expect(bookings.create).not.toHaveBeenCalled();
       });
     });
 
@@ -385,7 +525,7 @@ describe('BookingService', () => {
     bookings.findAllByUser.mockResolvedValue([booking]);
 
     await expect(service.list('u1')).resolves.toEqual([booking]);
-    expect(bookings.findAllByUser).toHaveBeenCalledWith('u1', 50);
+    expect(bookings.findAllByUser).toHaveBeenCalledWith('u1', 200);
   });
 
   describe('cancel', () => {

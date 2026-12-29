@@ -34,6 +34,7 @@ describe('FlightService', () => {
       createOrder: jest.fn(),
       findOrder: jest.fn(),
       getSeatMaps: jest.fn(),
+      getBaggage: jest.fn(),
       quoteCancellation: jest.fn(),
       getCancellation: jest.fn(),
       confirmCancellation: jest.fn(),
@@ -49,6 +50,32 @@ describe('FlightService', () => {
     service = new FlightService(supplier, cache);
     ENV.PLATFORM_CURRENCY = 'XAF';
     ENV.PLATFORM_FEE_PERCENT = 10;
+  });
+
+  /**
+   * What: a bag at 30 EUR.
+   * Objective: the traveller sees the customer price of one, and never the airline's.
+   */
+  it('shows each bag at the customer price', async () => {
+    supplier.getBaggage.mockResolvedValue({
+      included: [],
+      options: [
+        {
+          serviceId: 'ase_1',
+          passengerId: 'pas_1',
+          segmentIds: ['seg_1'],
+          type: 'checked',
+          maxWeightKg: 23,
+          maxQuantity: 2,
+          price: { amount: '30.00', currency: 'EUR' },
+        },
+      ],
+    });
+
+    const { options } = await service.getBaggage('off_1');
+
+    expect(options[0].total).toEqual({ amount: '21647', currency: 'XAF' });
+    expect(options[0]).not.toHaveProperty('price');
   });
 
   describe('search', () => {

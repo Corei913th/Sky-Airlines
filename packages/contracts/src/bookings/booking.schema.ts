@@ -39,6 +39,16 @@ const seat = z.object({
   serviceId: z.string().regex(SERVICE_ID_REGEX, 'Not a seat identifier'),
 });
 
+/** The most of one bag a traveller can buy, whatever the airline allows. */
+export const MAX_BAG_QUANTITY = 10;
+
+/** Bags added for one traveller; `passenger` is their position in `passengers`. */
+const bag = z.object({
+  passenger: z.number().int().min(0),
+  serviceId: z.string().regex(SERVICE_ID_REGEX, 'Not a baggage identifier'),
+  quantity: z.number().int().min(1).max(MAX_BAG_QUANTITY),
+});
+
 export const createBookingSchema = z.object({
   offerId: z.string().regex(/^off_[A-Za-z0-9]{6,64}$/, 'Not an offer identifier'),
   /** The price the customer was shown, platform fee included. */
@@ -53,5 +63,6 @@ export const createBookingSchema = z.object({
     .max(17)
     .refine(savedTravellersAreDistinct, 'A saved traveller cannot be booked twice'),
   seats: z.array(seat).max(150).optional(),
+  baggage: z.array(bag).max(50).optional(),
 });
 export type CreateBookingDto = z.infer<typeof createBookingSchema>;

@@ -13,7 +13,7 @@ export const bookingToConfirm: BookingToConfirm = {
   mobileMoneyMax: null,
   supplierTotal: { amount: '100.00', currency: 'EUR' },
   offerId: 'off_1',
-  serviceIds: ['ase_1'],
+  services: [{ id: 'ase_1', quantity: 1 }],
   contact: { email: 'ada@example.com', phone: '+237677123456' },
   travellers: [
     {

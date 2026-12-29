@@ -62,6 +62,51 @@ describe('BookingRowsMapper', () => {
     ]);
   });
 
+  /**
+   * What: two cabin bags covering two flights, given in reverse order.
+   * Objective: quantity, amounts and every covered flight of our own are kept, on the right traveller.
+   */
+  it('stores a bag with its quantity and the booking flights it covers, in itinerary order', () => {
+    const [slice] = newBooking.slices;
+    const second = { ...slice.segments[0], id: 'seg_2' };
+    const stored = mapper.toRows('u1', {
+      ...newBooking,
+      seats: [],
+      slices: [{ ...slice, segments: [slice.segments[0], second] }],
+      bags: [
+        {
+          serviceId: 'ase_bag',
+          offerPassengerId: 'pas_1',
+          segmentIds: ['seg_2', 'seg_1'],
+          type: 'carry_on',
+          maxWeightKg: 12,
+          quantity: 2,
+          supplierPrice: { amount: '30.00', currency: 'EUR' },
+          price: { amount: '21647', currency: 'XAF' },
+          total: { amount: '43294', currency: 'XAF' },
+        },
+      ],
+    });
+    const ids = stored.segments.map((s) => s.id);
+
+    expect(stored.services).toEqual([
+      {
+        bookingId: stored.booking.id,
+        passengerId: stored.passengers[0].id,
+        segmentId: ids[0],
+        type: 'BAGGAGE',
+        baggageType: 'CABIN',
+        name: '2 × 12 kg',
+        quantity: 2,
+        duffelServiceId: 'ase_bag',
+        unitAmount: '21647',
+        totalAmount: '43294',
+        currency: 'XAF',
+        metadata: { maxWeightKg: 12, segmentIds: ids },
+      },
+    ]);
+  });
+
   it('gives every booking its own ids', () => {
     expect(mapper.toRows('u1', newBooking).booking.id).not.toBe(rows.booking.id);
   });

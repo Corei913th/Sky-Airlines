@@ -6,7 +6,9 @@ import { FormProvider, useForm } from 'react-hook-form';
 import type { FlightOfferDetail } from '@sky-airlines/contracts';
 import { ArrowRight } from 'lucide-react';
 import { PendingButton } from '@/components/pending-button';
+import { useOfferBaggage } from '@/hooks/queries/flights/use-offer-baggage';
 import { usePassengers } from '@/hooks/queries/passengers/use-passengers';
+import { hasBaggage } from '../_lib/baggage-choice';
 import { clearDraft, readDraft } from '../_lib/booking-draft';
 import { DEFAULT_COUNTRY } from '../_lib/countries';
 import { emptyTraveller, type BookingFormValues } from '../_lib/booking-form';
@@ -21,6 +23,7 @@ import { ContactFields } from './contact-fields';
 import { BookingAlerts } from './booking-alerts';
 import { DraftNotice } from './draft-notice';
 import { PassengerSection } from './passenger-section';
+import { BaggageSection } from './baggage-section';
 import { SeatSection } from './seat-section';
 import { FormHeader } from './form-header';
 import { TripSummary } from './trip-summary';
@@ -38,6 +41,7 @@ export function TravellerForm({ offer, email }: TravellerFormProps) {
     countryIso: DEFAULT_COUNTRY.iso,
     phone: '',
     seats: [],
+    baggage: [],
   }));
   const [draft] = useState(() => readDraft(offer.id, slots.length));
   const [kept, setKept] = useState(Boolean(draft));
@@ -49,6 +53,7 @@ export function TravellerForm({ offer, email }: TravellerFormProps) {
     profiles.length,
   );
   const search = searchUrl(offer);
+  const { data: baggage } = useOfferBaggage(offer.id);
 
   function clear() {
     clearDraft(offer.id);
@@ -74,7 +79,8 @@ export function TravellerForm({ offer, email }: TravellerFormProps) {
             {kept && <DraftNotice onClear={clear} />}
             <PassengerSection slots={slots} profiles={profiles} flightDate={flightDateOf(offer)} />
             <ContactFields />
-            <SeatSection offer={offer} />
+            <BaggageSection offer={offer} />
+            <SeatSection offer={offer} step={hasBaggage(baggage) ? 4 : 3} />
             <BookingAlerts
               outcome={outcome}
               total={total}

@@ -38,6 +38,9 @@ export function BookingAlerts({
   if (outcome?.kind === OutcomeKind.SEAT) {
     return <FormAlert>{t('seatTaken')}</FormAlert>;
   }
+  if (outcome?.kind === OutcomeKind.BAGGAGE) {
+    return <FormAlert>{t('baggageGone')}</FormAlert>;
+  }
   if (outcome?.kind === OutcomeKind.FAILED) {
     return <FormAlert>{t('failed')}</FormAlert>;
   }

@@ -32,6 +32,7 @@ export const newBooking: NewBooking = {
       price: { amount: '14431', currency: 'XAF' },
     },
   ],
+  bags: [],
   slices: [
     {
       origin: 'DLA',

@@ -5,6 +5,7 @@ import type {
   Money,
   PassengerTitle,
 } from '@sky-airlines/contracts';
+import type { BagChoice } from './baggage-choice';
 import { countryOf } from './countries';
 
 export interface TravellerValues {
@@ -30,6 +31,7 @@ export interface BookingFormValues {
   phone: string;
   /** Chosen seat service ids. */
   seats: string[];
+  baggage: BagChoice[];
 }
 
 // Spaces, dots and dashes people type between the digits of a number.

@@ -93,6 +93,42 @@ describe('BookingMapper', () => {
     expect(mapper.toDomain(row()).slices[1].segments[0]).not.toHaveProperty('seats');
   });
 
+  const bagRow = (segmentIds: string[], passengerId = 'row_ada') => ({
+    type: 'BAGGAGE',
+    passengerId,
+    baggageType: 'CABIN',
+    quantity: 2,
+    metadata: { maxWeightKg: null, segmentIds },
+  });
+
+  /**
+   * What: a bag covering this flight without it being the row's own segment.
+   * Objective: every covered flight shows the bag, with its owner.
+   */
+  it('puts each bag on every flight it covers', () => {
+    const booked = mapper.toDomain({
+      ...row(),
+      services: [bagRow(['row_other', 'row_seg'])],
+    } as unknown as BookingRow);
+
+    expect(booked.slices[1].segments[0].bags).toEqual([
+      { traveller: 'Ada Lovelace', type: 'carry_on', quantity: 2, maxWeightKg: null },
+    ]);
+  });
+
+  /**
+   * What: a bag of another flight.
+   * Objective: a flight shows no bag it does not carry.
+   */
+  it('says nothing about bags on a flight that has none', () => {
+    const booked = mapper.toDomain({
+      ...row(),
+      services: [bagRow(['row_other'])],
+    } as unknown as BookingRow);
+
+    expect(booked.slices[1].segments[0]).not.toHaveProperty('bags');
+  });
+
   it('writes the amount with the number of decimals of its currency', () => {
     expect(mapper.toDomain(row('EUR', '110')).total).toEqual({ amount: '110.00', currency: 'EUR' });
     expect(mapper.toDomain(row('XAF', '152000')).total).toEqual({
@@ -163,12 +199,12 @@ describe('BookingMapper', () => {
     it("adds what the supplier order needs: the offer, the supplier's price in its own currency, the contact and the slots", () => {
       const booking = mapper.toBookingToConfirm({
         ...row('XAF', '72156'),
-        services: [{ duffelServiceId: 'ase_1' }],
+        services: [{ duffelServiceId: 'ase_1', quantity: 2 }],
       } as unknown as BookingRow);
 
       expect(booking).toMatchObject({
         offerId: 'off_1',
-        serviceIds: ['ase_1'],
+        services: [{ id: 'ase_1', quantity: 2 }],
         supplierTotal: { amount: '100.00', currency: 'EUR' },
         contact: { email: 'secret@example.com', phone: '+33600000000' },
         travellers: [{ firstName: 'Ada', offerPassengerId: 'pas_1' }],

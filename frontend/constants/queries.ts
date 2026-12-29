@@ -36,6 +36,7 @@ export const FLIGHTS = {
 export const OFFERS = {
   detail: (id: string) => ['FLIGHTS', 'OFFER', id],
   seatMaps: (id: string) => ['FLIGHTS', 'OFFER', id, 'SEATS'],
+  baggage: (id: string) => ['FLIGHTS', 'OFFER', id, 'BAGGAGE'],
 };
 
 /** The first key of the queries that hold nothing personal. */

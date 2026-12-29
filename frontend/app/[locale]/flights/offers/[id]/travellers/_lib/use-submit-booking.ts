@@ -12,10 +12,12 @@ import { useToast } from '@/hooks/use-toast';
 import { ROUTES } from '@/constants/routes';
 import { OFFERS } from '@/constants/queries';
 import { ageProblem } from './age-on';
+import { addMoney } from '@/lib/add-money';
 import { clearDraft } from './booking-draft';
 import { flightDateOf } from './flight-date';
 import { toBookingDto, travellersToSave, type BookingFormValues } from './booking-form';
 import { OutcomeKind, outcomeOf, type Outcome } from './booking-outcome';
+import { useChosenBaggage } from './use-chosen-baggage';
 import { useChosenSeats } from './use-chosen-seats';
 import { sortSlots } from './slot-label';
 
@@ -35,7 +37,9 @@ export function useSubmitBooking(
   const createBooking = useCreateBooking();
   const createPassenger = useCreatePassenger();
   const busy = useRef(false);
-  const chosen = useChosenSeats(offer, form);
+  const seats = useChosenSeats(offer, form);
+  const bags = useChosenBaggage(offer, form);
+  const total = addMoney(offer.total, [...seats.prices, ...bags.prices]);
   const queryClient = useQueryClient();
   const [outcome, setOutcome] = useState<Outcome>();
   const slots = sortSlots(offer.passengers);
@@ -60,12 +64,18 @@ export function useSubmitBooking(
 
   async function send(values: BookingFormValues, expected: Money) {
     if (busy.current) return;
+    if (bags.unpriced) {
+      bags.reset();
+      setOutcome({ kind: OutcomeKind.BAGGAGE });
+      return;
+    }
     busy.current = true;
     setOutcome(undefined);
     try {
       const booking = await createBooking.mutateAsync({
         ...toBookingDto(values, offer.id, expected),
-        seats: chosen.seats,
+        seats: seats.seats,
+        baggage: bags.baggage,
       });
       if (Date.now() - Date.parse(booking.createdAt) > ALREADY_HELD_AFTER_MS) {
         toast.info(t('alreadyStarted'));
@@ -80,14 +90,15 @@ export function useSubmitBooking(
       router.push(ROUTES.payment(booking.id));
     } catch (error) {
       const next = outcomeOf(error, toast.error) ?? undefined;
-      if (next?.kind === OutcomeKind.SEAT) chosen.reset();
+      if (next?.kind === OutcomeKind.SEAT) seats.reset();
+      if (next?.kind === OutcomeKind.BAGGAGE) bags.reset();
       setOutcome(next);
       busy.current = false;
     }
   }
 
   const submit = form.handleSubmit(
-    (values) => (agesFit(values) ? send(values, chosen.total) : undefined),
+    (values) => (agesFit(values) ? send(values, total) : undefined),
     () => {
       toast.error(t('fix'));
       scrollToFocus();
@@ -95,7 +106,7 @@ export function useSubmitBooking(
   );
 
   function accept(newTotal: Money) {
-    // Reads the offer and its seats again, so the summary shows the new price too.
+    // Reads the offer its seats and its bags again, so the summary shows the new price too.
     void queryClient.invalidateQueries({ queryKey: OFFERS.detail(offer.id) });
     return form.handleSubmit((values) => send(values, newTotal))();
   }
@@ -103,7 +114,7 @@ export function useSubmitBooking(
   return {
     submit,
     accept,
-    total: chosen.total,
+    total,
     outcome,
     pending: createBooking.isPending || createBooking.isSuccess,
   };

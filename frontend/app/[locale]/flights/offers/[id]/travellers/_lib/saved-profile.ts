@@ -1,4 +1,4 @@
-import type { PassengerProfile } from '@sky-airlines/contracts';
+import { TRAVELLER_NAME_REGEX, type PassengerProfile } from '@sky-airlines/contracts';
 import type { TravellerField } from '@/components/traveller/traveller-fields';
 import type { TravellerValues } from './booking-form';
 
@@ -7,7 +7,8 @@ export function fromProfile(profile: PassengerProfile): TravellerValues {
   const complete = Boolean(title && dateOfBirth && gender);
   return {
     profileId: id,
-    locked: true,
+    // A name saved before the current rule must be shown, to be corrected.
+    locked: TRAVELLER_NAME_REGEX.test(firstName) && TRAVELLER_NAME_REGEX.test(lastName),
     complete,
     title: title ?? undefined,
     firstName,

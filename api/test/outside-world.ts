@@ -9,6 +9,7 @@ import type { PaymentGateway } from '@/modules/payments/domain/payment-gateway';
 const run = Date.now();
 export const OFFER_ID = `off_journey${run}`;
 export const SEAT_ID = `ase_journey${run}`;
+export const BAG_ID = `ase_bag${run}`;
 const eur = (amount: string) => ({ amount, currency: 'EUR' });
 
 const offer = {
@@ -56,6 +57,16 @@ const seat = {
   options: [{ serviceId: SEAT_ID, passengerId: 'pas_1', price: eur('20.00') }],
 };
 
+const bag = {
+  serviceId: BAG_ID,
+  passengerId: 'pas_1',
+  segmentIds: ['seg_1'],
+  type: 'checked' as const,
+  maxWeightKg: 23,
+  maxQuantity: 2,
+  price: eur('30.00'),
+};
+
 export const supplier: jest.Mocked<FlightSupplier> = {
   search: jest.fn().mockResolvedValue([offer]),
   getOffer: jest.fn().mockResolvedValue(offer),
@@ -65,6 +76,7 @@ export const supplier: jest.Mocked<FlightSupplier> = {
       cabins: [{ rows: [{ sections: [[seat]] }] }],
     },
   ]),
+  getBaggage: jest.fn().mockResolvedValue({ included: [], options: [bag] }),
   findOrder: jest.fn().mockResolvedValue(null),
   createOrder: jest.fn().mockResolvedValue({ id: `ord_${run}`, reference: 'JRNY01', segments: [] }),
   quoteCancellation: jest.fn(),

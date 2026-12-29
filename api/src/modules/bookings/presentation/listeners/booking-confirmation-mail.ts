@@ -1,3 +1,4 @@
+import { BaggageType } from '@sky-airlines/contracts';
 import { MailLayoutHelper } from '@/infrastructure/mail/ressources/templates/mail-layout.helper';
 import type { BookingToConfirm } from '../../domain/booking';
 
@@ -5,6 +6,11 @@ interface Section {
   title: string;
   lines: string[];
 }
+
+const BAG_LABELS: Record<BaggageType, string> = {
+  [BaggageType.CHECKED]: 'Bagage en soute',
+  [BaggageType.CARRY_ON]: 'Bagage cabine',
+};
 
 /** The French confirmation mail of a booking: the same sections as plain text and as HTML. */
 export function buildBookingConfirmationMail(booking: BookingToConfirm, reference: string) {
@@ -17,6 +23,10 @@ export function buildBookingConfirmationMail(booking: BookingToConfirm, referenc
         ...slice.segments.flatMap((s) => [
           `${s.carrier.name} ${s.flightNumber} : ${s.origin} → ${s.destination}`,
           ...(s.seats ?? []).map((seat) => `Siège ${seat.designator} (${seat.traveller})`),
+          ...(s.bags ?? []).map(
+            (bag) =>
+              `${BAG_LABELS[bag.type]}${bag.maxWeightKg === null ? '' : ` ${bag.maxWeightKg} kg`} × ${bag.quantity} (${bag.traveller})`,
+          ),
         ]),
       ],
     })),

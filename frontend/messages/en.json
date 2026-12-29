@@ -252,7 +252,7 @@
     "infantNeedsAdult": "Each infant needs an adult.",
     "tooManyTravellers": "No more than 9 travellers per booking.",
     "twoCharacters": "At least 2 characters.",
-    "travellerName": "Letters, spaces, hyphens and apostrophes, 20 characters at most",
+    "travellerName": "Latin letters as on the passport, 20 characters at most",
     "birthDate": "This date of birth is not possible.",
     "nothingToChange": "Fill in at least one field.",
     "mobileNumber": "Mobile Money number in international format, e.g. +237670000000.",
@@ -528,6 +528,7 @@
     "alreadyStarted": "You had already started this booking: here it is.",
     "mismatch": "The travellers do not match this offer: check the dates of birth.",
     "seatTaken": "A chosen seat is no longer available. Pick another one, or continue without a seat.",
+    "baggageGone": "A bag is no longer available. Please choose your bags again.",
     "failed": "The booking could not be created. Your details are kept, try again.",
     "kept": "We kept what you typed.",
     "clear": "Clear",
@@ -543,6 +544,20 @@
     "askedAtBooking": "These details are asked when you book.",
     "editName": "Edit {name}",
     "deleteName": "Delete {name}"
+  },
+  "baggage": {
+    "title": "Baggage",
+    "hint": "Optional. Price per bag, fees included.",
+    "includedCabin": "{count, plural, one {# cabin bag included} other {# cabin bags included}}",
+    "includedChecked": "{count, plural, =0 {No checked bag included} one {# checked bag included} other {# checked bags included}}",
+    "weight": "{kg} kg max",
+    "each": "{price} per bag",
+    "add": "Add a bag: {bag}",
+    "remove": "Remove a bag: {bag}",
+    "types": {
+      "checked": "Checked bag",
+      "carry_on": "Cabin bag"
+    }
   },
   "seats": {
     "title": "Choose your seat",
@@ -616,6 +631,7 @@
     "card": "Bank card",
     "cardNotice": "Enter your card in our partner’s secure form. We never receive your card details.",
     "cardFormClosed": "The card form was closed. Start the payment again.",
+    "cardProcessing": "Payment in progress: do not click again, and keep this page open.",
     "cardFormSilent": "The card form is not loading. Check your connection, then reload the page.",
     "changeMethod": "Choose another payment method",
     "whyUnavailable": "Why is Mobile Money unavailable?",
@@ -700,6 +716,15 @@
     "loadFailed": "We could not load your travellers"
   },
   "trips": {
+    "airline": "Airline",
+    "allAirlines": "All airlines",
+    "noneForAirline": "No trip with this airline in this tab.",
+    "pager": {
+      "label": "Pages of my trips",
+      "previous": "Previous",
+      "next": "Next",
+      "position": "Page {page} of {pages}"
+    },
     "title": "My trips",
     "description": "Find your bookings, pay before the fare expires and download your tickets.",
     "cancelling": "Cancelling…",

@@ -1,5 +1,6 @@
 'use client';
 
+import { TRAVELLER_NAME_REGEX } from '@sky-airlines/contracts';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useController } from 'react-hook-form';
@@ -9,7 +10,7 @@ import { GenderField } from './gender-field';
 import { NameField } from './name-field';
 import { TitleSelect } from './title-select';
 import { isPossibleBirthDate } from './is-possible-birth-date';
-import { MISSING, NAME_PATTERN } from './traveller-messages';
+import { MISSING } from './traveller-messages';
 
 // Age assumed for the calendar's first view when the caller knows nothing about the traveller.
 const DEFAULT_AGE = 30;
@@ -38,7 +39,7 @@ export function TravellerFields<T extends FieldValues>(props: TravellerFieldsPro
   const required = (key: keyof typeof MISSING, needed: boolean) => (needed ? MISSING[key] : false);
   const nameRules = (key: 'firstName' | 'lastName') => ({
     required: MISSING[key],
-    pattern: { value: NAME_PATTERN, message: 'travellerName' },
+    pattern: { value: TRAVELLER_NAME_REGEX, message: 'travellerName' },
   });
 
   const title = useController({

@@ -44,6 +44,7 @@ export {
   Gender,
   GENDERS,
   TITLES,
+  TRAVELLER_NAME_REGEX,
   createPassengerSchema,
   updatePassengerSchema,
 } from './passengers/passenger.schema';
@@ -140,3 +141,6 @@ export type {
 export { PassengerSlotType, PlaceType } from './flights/offer';
 export { CabinElementType } from './flights/seat-map';
 export { Locale } from './i18n/locale';
+export type { BaggageOption, IncludedBaggage, OfferBaggage } from './flights/baggage';
+export { BaggageType } from './flights/baggage';
+export { MAX_BAG_QUANTITY } from './bookings/booking.schema';
